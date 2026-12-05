@@ -198,7 +198,7 @@ public class ItemImportService(
 
         Parallel.ForEach(
             itemsToImport,
-            new ParallelOptions { MaxDegreeOfParallelism = Environment.ProcessorCount / 2 },
+            new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2) },
             SortAndStartEquipmentImport
         );
 
