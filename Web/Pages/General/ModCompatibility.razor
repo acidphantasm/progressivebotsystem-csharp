@@ -487,7 +487,7 @@
                         WarningTooltip1="Automatically disabled if PMC Seasonal Appearance is enabled."
                         WarningTooltip2=""
                         @bind-Value="ModCustomClothingEnabled"
-                        Disabled="@(EnableSeasonalPmcAppearance || UseDynamicEquipmentWeights)"
+                        Disabled="@(EnableSeasonalPmcAppearance)"
                         HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModCustomClothingEnabled"))"
                         IsNonDefault="@(ModCustomClothingEnabled)"
                         OnUndo="UndoCustomClothing"
