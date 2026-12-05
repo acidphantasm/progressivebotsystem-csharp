@@ -161,6 +161,9 @@ public class ItemImportService(
         _processedVanillaWeaponModCombos.Clear();
 
         _loggedRecursiveItems.Clear();
+        _mountedHeadphones.Clear();
+        _slotImportCounts.Clear();
+        _baselineSlotData.Clear();
     }
 
     /// <summary>
