@@ -392,15 +392,6 @@ public class CustomBotInventoryGenerator
             ? 100
             : settings.SpawnChances.EquipmentChances.GetValueOrDefault(settings.RootEquipmentSlot.ToString());
 
-        if (!spawnChance.HasValue)
-        {
-            _logger.Warning(
-                _serverLocalisationService.GetText("bot-no_spawn_chance_defined_for_equipment_slot", settings.RootEquipmentSlot)
-            );
-
-            return false;
-        }
-
         if (questData is not null)
         {
             var rootEquipmentSlot = settings.RootEquipmentSlot.ToString();
@@ -409,12 +400,24 @@ public class CustomBotInventoryGenerator
                 var newEquipmentPool = new Dictionary<MongoId, double>();
                 foreach (var itemTpl in (List<string>)questData[rootEquipmentSlot])
                 {
-                    settings.SpawnChances.EquipmentChances[rootEquipmentSlot] = 100;
                     newEquipmentPool.TryAdd(itemTpl, 1);
                 }
 
-                settings.RootEquipmentPool = newEquipmentPool;
+                if (newEquipmentPool.Count > 0)
+                {
+                    settings.RootEquipmentPool = newEquipmentPool;
+                    spawnChance = 100;
+                }
             }
+        }
+
+        if (!spawnChance.HasValue)
+        {
+            _logger.Warning(
+                _serverLocalisationService.GetText("bot-no_spawn_chance_defined_for_equipment_slot", settings.RootEquipmentSlot)
+            );
+
+            return false;
         }
 
         // Give armoured vest instead of tactical rig if they have no vest
