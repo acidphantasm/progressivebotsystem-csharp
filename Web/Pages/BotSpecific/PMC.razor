@@ -93,7 +93,7 @@
                             TooltipText="Allows PMCs to top load their extra magazines."
                             @bind-Value="PmcWeaponToploadEnabled"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PmcWeaponToploadEnabled") ||
-                                               PresetStateService.PendingChanges.Contains("PmcWeaponToploadEnabled") ||
+                                               PresetStateService.PendingChanges.Contains("PmcWeaponToploadChance") ||
                                                PresetStateService.PendingChanges.Contains("PmcWeaponToploadPercent"))"
                             IsNonDefault="@(!PmcWeaponToploadEnabled ||
                                           PmcWeaponToploadChance != 30 ||
