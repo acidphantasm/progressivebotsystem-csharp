@@ -336,6 +336,7 @@ public class ItemImportHelper(
         return !ModConfig.Config.CompatibilityConfig.EnableModdedEquipment
             && !ModConfig.Config.CompatibilityConfig.EnableModdedAttachments
             && !ModConfig.Config.CompatibilityConfig.EnableModdedWeapons
+            && !ModConfig.Config.CompatibilityConfig.EnableModdedAmmoForExistingCalibers
             && (
                 !ModConfig.Config.CompatibilityConfig.EnableModdedClothing
                 || ModConfig.Config.PmcBots.AdditionalOptions.SeasonalPmcAppearance
@@ -789,12 +790,9 @@ public class ItemImportHelper(
         if (_vanillaEquipmentLookup.Contains(itemId))
         {
             var isVanillaWeapon = itemHelper.IsOfBaseclasses(itemId, _allImportableWeaponBaseClasses);
-            if (isVanillaWeapon && !ModConfig.Config.CompatibilityConfig.EnableModdedAttachments)
-            {
-                return false;
-            }
-
-            return isVanillaWeapon;
+            return isVanillaWeapon
+                && (ModConfig.Config.CompatibilityConfig.EnableModdedAttachments
+                    || ModConfig.Config.CompatibilityConfig.EnableModdedAmmoForExistingCalibers);
         }
 
         var isWeapon =
@@ -913,6 +911,18 @@ public class ItemImportHelper(
     public bool AmmoCaliberNeedsAdded(string caliber)
     {
         return !_vanillaAmmoDictionary.ContainsKey(caliber);
+    }
+
+    public string GetAmmoCaliber(TemplateItem weaponTemplate)
+    {
+        var properties = weaponTemplate.Properties;
+        var caliber = properties?.Caliber;
+        if (string.IsNullOrEmpty(caliber))
+        {
+            caliber = properties?.AmmoCaliber;
+        }
+
+        return caliber == "Caliber9x18PMM" ? "Caliber9x18PM" : caliber ?? string.Empty;
     }
 
     /// <summary>

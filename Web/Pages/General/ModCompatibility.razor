@@ -32,7 +32,8 @@
                         OnUndo="UndoUseDynamicWeaponWeights"
                         OnDefault="DefaultUseDynamicWeaponWeights"/>
 
-                    @if (UseDynamicWeaponWeights){
+                    @if (UseDynamicWeaponWeights)
+                    {
                         <MudSliderChildUndoDefaultTTDouble
                             Label="Pmc Weapon Multiplier"
                             TooltipText="Controls how likely modded weapons are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
@@ -72,7 +73,8 @@
                             OnUndo="UndoGuardDynamicWeaponWeightMultiplier"
                             OnDefault="DefaultGuardDynamicWeaponWeightMultiplier"/>
                     }
-                    else{
+                    else
+                    {
                         <MudSliderChildUndoDefaultTT
                             Label="Pmc Weapon Weights"
                             TooltipText="Higher number is more common. If you import a lot of custom weapons, and see them often - try a lower number."
@@ -108,6 +110,60 @@
                             IsNonDefault="@(ModFollowerWeaponWeights != 6)"
                             OnUndo="UndoFollowerWeaponWeights"
                             OnDefault="DefaultFollowerWeaponWeights"/>
+                    }
+
+                    <MudSwitchTT
+                        Label="Modded Ammo for Existing Calibers"
+                        TooltipText="Imports compatible modded rounds into existing calibers. Use Ammo Blacklists to exclude rounds by tier."
+                        @bind-Value="ModExistingCaliberAmmoEnabled"
+                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(ModExistingCaliberAmmoEnabled)) ||
+                                           PresetStateService.PendingChanges.Contains(nameof(ModdedAmmoWeight)) ||
+                                           PresetStateService.PendingChanges.Contains(nameof(UseDynamicAmmoWeights)) ||
+                                           PresetStateService.PendingChanges.Contains(nameof(DynamicAmmoWeightMultiplier)))"
+                        IsNonDefault="@(ModExistingCaliberAmmoEnabled || ModdedAmmoWeight != 1 || UseDynamicAmmoWeights ||
+                                      Math.Abs(DynamicAmmoWeightMultiplier - 1.0) > 0.001)"
+                        OnUndo="UndoModdedAmmo"
+                        OnDefault="DefaultModdedAmmo"/>
+
+                    <MudSwitchTTDisabledWarning
+                        Label="Dynamic Ammo Weighting"
+                        TooltipText="Automatically balances modded round weights against the vanilla pool. At 1.0 each modded round is equally likely as the average vanilla round in that tier, regardless of how many mods are installed."
+                        @bind-Value="UseDynamicAmmoWeights"
+                        Disabled="@(!ModExistingCaliberAmmoEnabled)"
+                        WarningTooltip1="This is completely dynamic based on the existing mod pool, so test the values and see how you like it."
+                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(UseDynamicAmmoWeights)) ||
+                                           PresetStateService.PendingChanges.Contains(nameof(DynamicAmmoWeightMultiplier)))"
+                        IsNonDefault="@(UseDynamicAmmoWeights || Math.Abs(DynamicAmmoWeightMultiplier - 1.0) > 0.001)"
+                        OnUndo="UndoDynamicAmmoWeights"
+                        OnDefault="DefaultDynamicAmmoWeights"/>
+
+                    @if (UseDynamicAmmoWeights)
+                    {
+                        <MudSliderChildUndoDefaultTTDouble
+                            Label="Dynamic Ammo Multiplier"
+                            TooltipText="Controls how likely modded rounds are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                            @bind-Value="DynamicAmmoWeightMultiplier"
+                            Min="0.1"
+                            Max="3.0"
+                            Step="0.05"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(DynamicAmmoWeightMultiplier)))"
+                            IsNonDefault="@(Math.Abs(DynamicAmmoWeightMultiplier - 1.0) > 0.001)"
+                            OnUndo="UndoDynamicAmmoMultiplier"
+                            OnDefault="DefaultDynamicAmmoMultiplier"/>
+                    }
+                    else
+                    {
+                        <MudSliderChildUndoDefaultTT
+                            Label="Modded Ammo Weight"
+                            TooltipText="Higher number is more common. If you import a lot of custom rounds, and see them often - try a lower number."
+                            @bind-Value="ModdedAmmoWeight"
+                            Disabled="@(!ModExistingCaliberAmmoEnabled)"
+                            Min="1"
+                            Max="25"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(ModdedAmmoWeight)))"
+                            IsNonDefault="@(ModdedAmmoWeight != 1)"
+                            OnUndo="UndoModdedAmmoWeight"
+                            OnDefault="DefaultModdedAmmoWeight"/>
                     }
 
                     <MudSwitchTT
@@ -153,7 +209,8 @@
                         OnUndo="UndoUseDynamicEquipmentWeights"
                         OnDefault="DefaultUseDynamicEquipmentWeights"/>
 
-                    @if (UseDynamicEquipmentWeights){
+                    @if (UseDynamicEquipmentWeights)
+                    {
                         <MudSliderChildUndoDefaultTTDouble
                             Label="Headwear Multiplier"
                             TooltipText="Controls how likely modded headwear is relative to vanilla (no armour slots). 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
@@ -323,7 +380,8 @@
                             OnUndo="UndoDynamicArmband"
                             OnDefault="DefaultDynamicArmband"/>
                     }
-                    else{
+                    else
+                    {
                         <MudSliderChildUndoDefaultTT
                             Label="Headwear Weights"
                             TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number. Probably not armoured."
@@ -642,12 +700,14 @@
                                    Color="Color.Tertiary" Size="Size.Medium"/>
                     </MudItem>
                     <MudItem xs="1">
-                        @if (MainLayout.AppUndoButtonToggle && PresetStateService.PendingChanges.Contains("ModAmmoStackCount")){
+                        @if (MainLayout.AppUndoButtonToggle && PresetStateService.PendingChanges.Contains("ModAmmoStackCount"))
+                        {
                             <MudButton @onclick="UndoAmmoStackCount" Variant="Variant.Filled" Color="Color.Inherit"
                                        Size="Size.Small">Undo
                             </MudButton>
                         }
-                        else if (MainLayout.AppDefaultButtonToggle && ModAmmoStackCount != 20){
+                        else if (MainLayout.AppDefaultButtonToggle && ModAmmoStackCount != 20)
+                        {
                             <MudButton @onclick="DefaultAmmoStackCount" Variant="Variant.Filled" Color="Color.Dark"
                                        Size="Size.Small">Default
                             </MudButton>
@@ -769,6 +829,82 @@
     }
     private void UndoCustomWeapons() => ModCustomWeaponsEnabled = ModConfig.OriginalConfig.CompatibilityConfig.EnableModdedWeapons;
     private void DefaultCustomWeapons() => ModCustomWeaponsEnabled = false;
+
+    private bool ModExistingCaliberAmmoEnabled
+    {
+        get => ModConfig.Config.CompatibilityConfig.EnableModdedAmmoForExistingCalibers;
+        set
+        {
+            ModConfig.Config.CompatibilityConfig.EnableModdedAmmoForExistingCalibers = value;
+            Utils.UpdateView(value, ModConfig.OriginalConfig.CompatibilityConfig.EnableModdedAmmoForExistingCalibers,
+                nameof(ModExistingCaliberAmmoEnabled));
+        }
+    }
+
+    private int ModdedAmmoWeight
+    {
+        get => ModConfig.Config.CompatibilityConfig.ModdedAmmoWeight;
+        set
+        {
+            ModConfig.Config.CompatibilityConfig.ModdedAmmoWeight = value;
+            Utils.UpdateView(value, ModConfig.OriginalConfig.CompatibilityConfig.ModdedAmmoWeight, nameof(ModdedAmmoWeight));
+        }
+    }
+
+    private void UndoModdedAmmo()
+    {
+        ModExistingCaliberAmmoEnabled = ModConfig.OriginalConfig.CompatibilityConfig.EnableModdedAmmoForExistingCalibers;
+        UndoModdedAmmoWeight();
+        UndoDynamicAmmoWeights();
+    }
+
+    private void DefaultModdedAmmo()
+    {
+        ModExistingCaliberAmmoEnabled = false;
+        DefaultModdedAmmoWeight();
+        DefaultDynamicAmmoWeights();
+    }
+
+    private void UndoModdedAmmoWeight() => ModdedAmmoWeight = ModConfig.OriginalConfig.CompatibilityConfig.ModdedAmmoWeight;
+
+    private void DefaultModdedAmmoWeight() => ModdedAmmoWeight = 1;
+
+    private bool UseDynamicAmmoWeights
+    {
+        get => ModConfig.Config.CompatibilityConfig.UseDynamicAmmoWeights;
+        set
+        {
+            ModConfig.Config.CompatibilityConfig.UseDynamicAmmoWeights = value;
+            Utils.UpdateView(value, ModConfig.OriginalConfig.CompatibilityConfig.UseDynamicAmmoWeights, nameof(UseDynamicAmmoWeights));
+        }
+    }
+
+    private double DynamicAmmoWeightMultiplier
+    {
+        get => ModConfig.Config.CompatibilityConfig.DynamicAmmoWeightMultiplier;
+        set
+        {
+            ModConfig.Config.CompatibilityConfig.DynamicAmmoWeightMultiplier = value;
+            Utils.UpdateView(value, ModConfig.OriginalConfig.CompatibilityConfig.DynamicAmmoWeightMultiplier, nameof(DynamicAmmoWeightMultiplier));
+        }
+    }
+
+    private void UndoDynamicAmmoWeights()
+    {
+        UseDynamicAmmoWeights = ModConfig.OriginalConfig.CompatibilityConfig.UseDynamicAmmoWeights;
+        UndoDynamicAmmoMultiplier();
+    }
+
+    private void DefaultDynamicAmmoWeights()
+    {
+        UseDynamicAmmoWeights = false;
+        DefaultDynamicAmmoMultiplier();
+    }
+
+    private void UndoDynamicAmmoMultiplier() =>
+        DynamicAmmoWeightMultiplier = ModConfig.OriginalConfig.CompatibilityConfig.DynamicAmmoWeightMultiplier;
+
+    private void DefaultDynamicAmmoMultiplier() => DynamicAmmoWeightMultiplier = 1.0;
 
     private bool ModCustomEquipmentEnabled
     {

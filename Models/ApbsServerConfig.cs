@@ -1135,6 +1135,18 @@ public class ModCompatibilityConfig
     [JsonPropertyName("followerWeaponWeights")]
     public int FollowerWeaponWeights { get; set; } = 6;
 
+    [JsonPropertyName("enableModdedAmmoForExistingCalibers")]
+    public bool EnableModdedAmmoForExistingCalibers { get; set; } = false;
+
+    [JsonPropertyName("moddedAmmoWeight")]
+    public int ModdedAmmoWeight { get; set; } = 1;
+
+    [JsonPropertyName("useDynamicAmmoWeights")]
+    public bool UseDynamicAmmoWeights { get; set; } = false;
+
+    [JsonPropertyName("dynamicAmmoWeightMultiplier")]
+    public double DynamicAmmoWeightMultiplier { get; set; } = 1.0;
+
     [JsonPropertyName("enableModdedEquipment")]
     public bool EnableModdedEquipment { get; set; } = false;
 
