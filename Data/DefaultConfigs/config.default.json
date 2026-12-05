@@ -3,7 +3,7 @@
   "presetName": "",
   "compatibilityConfig": {
     "enableModdedWeapons": false,
-    "useDynamicWeaponWeights": false,
+    "useDynamicWeaponWeights": true,
     "dynamicWeaponWeightMultipliers": {
       "pmc": 1,
       "scav": 1,
@@ -15,7 +15,7 @@
     "enableModdedEquipment": false,
     "forceScavEquipmentWeight": false,
     "forceScavEquipmentWeightValue": 1,
-    "useDynamicEquipmentWeights": false,
+    "useDynamicEquipmentWeights": true,
     "dynamicEquipmentWeightMultipliers": {
       "headwear": 1,
       "headwearWithSlots": 1,
@@ -969,8 +969,8 @@
         "standard": 20,
         "leftBehind": 10,
         "prepareForEscape": 10,
-        "edgeOfDarkness": 30,
-        "unheardEdition": 20
+        "edgeOfDarkness": 25,
+        "unheardEdition": 10
       },
       "useGroundZeroSplit": true
     },

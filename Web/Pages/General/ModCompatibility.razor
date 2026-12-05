@@ -28,7 +28,7 @@
                         @bind-Value="UseDynamicWeaponWeights"
                         Disabled="@(!ModCustomWeaponsEnabled)"
                         HasPendingChanges="@(PresetStateService.PendingChanges.Contains("UseDynamicWeaponWeights"))"
-                        IsNonDefault="@(UseDynamicWeaponWeights)"
+                        IsNonDefault="@(!UseDynamicWeaponWeights)"
                         OnUndo="UndoUseDynamicWeaponWeights"
                         OnDefault="DefaultUseDynamicWeaponWeights"/>
 
@@ -149,7 +149,7 @@
                         @bind-Value="UseDynamicEquipmentWeights"
                         Disabled="@(!ModCustomEquipmentEnabled)"
                         HasPendingChanges="@(PresetStateService.PendingChanges.Contains("UseDynamicEquipmentWeights"))"
-                        IsNonDefault="@(UseDynamicEquipmentWeights)"
+                        IsNonDefault="@(!UseDynamicEquipmentWeights)"
                         OnUndo="UndoUseDynamicEquipmentWeights"
                         OnDefault="DefaultUseDynamicEquipmentWeights"/>
 
@@ -878,7 +878,7 @@
         }
     }
     private void UndoForceScavEquipmentWeights() => ForceScavEquipmentWeight = ModConfig.OriginalConfig.CompatibilityConfig.ForceScavEquipmentWeight;
-    private void DefaultForceScavEquipmentWeights() => ForceScavEquipmentWeight = true;
+    private void DefaultForceScavEquipmentWeights() => ForceScavEquipmentWeight = false;
 
     private int ForceScavEquipmentWeightValue
     {
@@ -1095,8 +1095,8 @@
             ModConfig.Config.CompatibilityConfig.ArmBandWeight = value;
         }
     }
-    private void UndoArmBandWeight() => ModFollowerWeaponWeights = ModConfig.OriginalConfig.CompatibilityConfig.ArmBandWeight;
-    private void DefaultArmBandWeight() => ModFollowerWeaponWeights = 4;
+    private void UndoArmBandWeight() => ArmBandWeight = ModConfig.OriginalConfig.CompatibilityConfig.ArmBandWeight;
+    private void DefaultArmBandWeight() => ArmBandWeight = 4;
 
     private int ArmourVestWeight
     {
@@ -1376,7 +1376,7 @@
         }
     }
     private void UndoBotLog() => BotEquipmentLogging = ModConfig.OriginalConfig.Debug.EnableBotEquipmentLog;
-    private void DefaultBotLog() => BotEquipmentLogging = false;
+    private void DefaultBotLog() => BotEquipmentLogging = true;
 
     private bool ModImportTuningLog
     {

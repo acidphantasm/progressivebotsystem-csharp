@@ -326,8 +326,8 @@
                                           PmcStandardVersionWeight != 20 ||
                                           PmcLeftBehindVersionWeight != 10 ||
                                           PmcPrepareForEscapeVersionWeight != 10 ||
-                                          PmcEdgeOfDarknessVersionWeight != 30 ||
-                                          PmcUnheardVersionWeight != 20)"
+                                          PmcEdgeOfDarknessVersionWeight != 25 ||
+                                          PmcUnheardVersionWeight != 10)"
                             OnUndo="UndoPmcVersionWeighting"
                             OnDefault="DefaultPmcVersionWeighting"/>
 
@@ -687,7 +687,7 @@
         }
     }
     private void UndoSkipBackPlateIfMissingFrontPlate() => SkipBackPlateIfMissingFrontPlate = ModConfig.OriginalConfig.PmcBots.SkipBackPlateIfMissingFrontPlate;
-    private void DefaultSkipBackPlateIfMissingFrontPlate() => SkipBackPlateIfMissingFrontPlate = false;
+    private void DefaultSkipBackPlateIfMissingFrontPlate() => SkipBackPlateIfMissingFrontPlate = true;
     private bool LimitPlateClassToFrontPlateClass
     {
         get => ModConfig.Config.PmcBots.LimitPlateClassToFrontPlateClass;
@@ -698,7 +698,7 @@
         }
     }
     private void UndoLimitPlateClassToFrontPlateClass() => LimitPlateClassToFrontPlateClass = ModConfig.OriginalConfig.PmcBots.LimitPlateClassToFrontPlateClass;
-    private void DefaultLimitPlateClassToFrontPlateClass() => LimitPlateClassToFrontPlateClass = false;
+    private void DefaultLimitPlateClassToFrontPlateClass() => LimitPlateClassToFrontPlateClass = true;
     #endregion
     #region RESOURCE RANDOMIZATION
     private bool PmcResourceRandomizationEnabled
@@ -1140,7 +1140,7 @@
         PmcStandardVersionWeight = 20;
         PmcLeftBehindVersionWeight = 10;
         PmcPrepareForEscapeVersionWeight = 10;
-        PmcEdgeOfDarknessVersionWeight = 40;
+        PmcEdgeOfDarknessVersionWeight = 25;
         PmcUnheardVersionWeight = 20;
     }
 
@@ -1155,11 +1155,11 @@
     }
     private void UndoPmcUseGroundZeroSplit()
     {
-        PmcVersionWeightingEnabled = ModConfig.OriginalConfig.PmcBots.AdditionalOptions.UseGroundZeroSplit;
+        PmcUseGroundZeroSplit = ModConfig.OriginalConfig.PmcBots.AdditionalOptions.UseGroundZeroSplit;
     }
     private void DefaultPmcUseGroundZeroSplit()
     {
-        PmcVersionWeightingEnabled = true;
+        PmcUseGroundZeroSplit = true;
     }
     #endregion
     #region PLATE CLASSES
