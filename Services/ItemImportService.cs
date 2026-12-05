@@ -63,21 +63,28 @@ public class ItemImportService(
 
     public async Task OnLoadAsync(CancellationToken cancellationToken)
     {
+        ClearImportData();
         if (itemImportHelper.ShouldSkipImport())
         {
             return;
         }
 
-        var stopwatch = Stopwatch.StartNew();
+        try
+        {
+            var stopwatch = Stopwatch.StartNew();
 
-        itemImportHelper.ValidateConfig();
-        await itemImportHelper.BuildVanillaDictionaries();
+            itemImportHelper.ValidateConfig();
+            await itemImportHelper.BuildVanillaDictionaries();
 
-        ImportEquipmentBySlot();
+            ImportEquipmentBySlot();
 
-        stopwatch.Stop();
-        LogImportSummary(stopwatch.ElapsedMilliseconds);
-        ClearImportData();
+            stopwatch.Stop();
+            LogImportSummary(stopwatch.ElapsedMilliseconds);
+        }
+        finally
+        {
+            ClearImportData();
+        }
     }
 
     /// <summary>
