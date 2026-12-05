@@ -305,7 +305,6 @@ public class ItemImportService(
             apbsLogger.Success($"[IMPORT][POOL]   Split: {vanillaShare}% vanilla / {moddedShare}% modded");
         }
 
-        _slotImportCounts.Clear();
     }
 
     /// <summary>
