@@ -1,5 +1,16 @@
 ﻿[
   {
+    "Version": "2.4.2",
+    "ReleaseDate": "September 8, 2026",
+    "IsLatest": false,
+    "NewFeatures": [],
+    "Changes": [],
+    "BugFixes": [
+      "Resolved Pmc Armour Durability not toggling off correctly"
+    ],
+    "KnownIssues": []
+  },
+  {
     "Version": "2.4.1",
     "ReleaseDate": "September 8, 2026",
     "IsLatest": true,

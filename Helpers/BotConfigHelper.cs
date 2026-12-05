@@ -1081,7 +1081,7 @@ public class BotConfigHelper(
             }
         }
 
-        if (!ModConfig.Config.PmcBots.WeaponDurability.Enable)
+        if (!ModConfig.Config.PmcBots.ArmourDurability.Enable)
         {
             return;
         }

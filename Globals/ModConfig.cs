@@ -106,9 +106,6 @@ public class ModConfig : IOnLoad
 
         OriginalBlacklist = DeepClone(Blacklist);
 
-#if DEBUG
-        Config.EnableDebugLog = true;
-#endif
         _apbsLogger.Debug("ModConfig.OnLoad()");
     }
 
