@@ -4,7 +4,9 @@
     "ReleaseDate": "September 8, 2026",
     "IsLatest": false,
     "NewFeatures": [],
-    "Changes": [],
+    "Changes": [
+      "Adjusted exclusive upper bound for large magazine limit to 36"
+    ],
     "BugFixes": [
       "Resolved Pmc Armour Durability not toggling off correctly",
       "Resolved various config defaults not being matched between config and web config",

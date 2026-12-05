@@ -92,7 +92,7 @@ public class ApbsExternalInventoryMagGen(
                             weapon,
                             magazinePool,
                             25,
-                            35
+                            36
                         );
 
                         magazineTpl = randomUtil.GetArrayValue(smallMagazinePool);
