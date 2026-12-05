@@ -11,7 +11,8 @@
       "Resolved Pmc Armour Durability not toggling off correctly",
       "Resolved various config defaults not being matched between config and web config",
       "Resolved Import Modded Clothing requiring Dynamic Equipment Weights",
-      "Resolved Quest assignment from not always correcting the chances for required items"
+      "Resolved Quest assignment from not always correcting the chances for required items",
+      "Resolved various incompatible attachments in mods data"
     ],
     "KnownIssues": []
   },
