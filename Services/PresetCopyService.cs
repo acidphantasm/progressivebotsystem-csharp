@@ -15,9 +15,14 @@ public class PresetCopyService(DataLoader dataLoader, PresetStateService presetS
 {
     private static readonly HashSet<string> _excludedEquipmentCategories = [nameof(ApbsEquipmentSlots.SecuredContainer)];
 
+    private AllTierData EditorData
+    {
+        get { return dataLoader.EditorPreset?.Data ?? throw new InvalidOperationException("Select a preset before copying tier data."); }
+    }
+
     public int CopyAmmoBotType(int sourceTier, string sourceBotType, int targetTier, string targetBotType)
     {
-        if (dataLoader.AllTierDataClean.Tiers[targetTier].AmmoData.GetAmmo(targetBotType) is not { } cleanTargetData)
+        if (EditorData.Tiers[targetTier].AmmoData.GetAmmo(targetBotType) is not { } cleanTargetData)
         {
             return 0;
         }
@@ -62,7 +67,7 @@ public class PresetCopyService(DataLoader dataLoader, PresetStateService presetS
 
     private Dictionary<string, Dictionary<MongoId, double>> BuildEffectiveAmmoData(int tier, string botType)
     {
-        if (dataLoader.AllTierDataClean.Tiers[tier].AmmoData.GetAmmo(botType) is not { } cleanData)
+        if (EditorData.Tiers[tier].AmmoData.GetAmmo(botType) is not { } cleanData)
         {
             return new Dictionary<string, Dictionary<MongoId, double>>();
         }
@@ -81,7 +86,7 @@ public class PresetCopyService(DataLoader dataLoader, PresetStateService presetS
             return -1;
         }
 
-        var cleanTargetAppearance = ResolveAppearance(dataLoader.AllTierDataClean.Tiers[targetTier].AppearanceData, targetBotType);
+        var cleanTargetAppearance = ResolveAppearance(EditorData.Tiers[targetTier].AppearanceData, targetBotType);
         if (cleanTargetAppearance == null)
         {
             return 0;
@@ -220,7 +225,7 @@ public class PresetCopyService(DataLoader dataLoader, PresetStateService presetS
 
     private Dictionary<string, Dictionary<MongoId, double>> BuildEffectiveAppearanceData(int tier, string botType)
     {
-        var appearance = ResolveAppearance(dataLoader.AllTierDataClean.Tiers[tier].AppearanceData, botType);
+        var appearance = ResolveAppearance(EditorData.Tiers[tier].AppearanceData, botType);
         if (appearance == null)
         {
             return new Dictionary<string, Dictionary<MongoId, double>>();
@@ -242,7 +247,7 @@ public class PresetCopyService(DataLoader dataLoader, PresetStateService presetS
 
     public int CopyEquipmentBotType(int sourceTier, string sourceBotType, int targetTier, string targetBotType)
     {
-        if (dataLoader.AllTierDataClean.Tiers[targetTier].EquipmentData.GetBot(targetBotType) is not { } cleanTargetBot)
+        if (EditorData.Tiers[targetTier].EquipmentData.GetBot(targetBotType) is not { } cleanTargetBot)
         {
             return 0;
         }
@@ -306,7 +311,7 @@ public class PresetCopyService(DataLoader dataLoader, PresetStateService presetS
 
     private Dictionary<string, Dictionary<MongoId, double>> BuildEffectiveEquipmentData(int tier, string botType)
     {
-        if (dataLoader.AllTierDataClean.Tiers[tier].EquipmentData.GetBot(botType) is not { } cleanBot)
+        if (EditorData.Tiers[tier].EquipmentData.GetBot(botType) is not { } cleanBot)
         {
             return new Dictionary<string, Dictionary<MongoId, double>>();
         }
@@ -405,7 +410,7 @@ public class PresetCopyService(DataLoader dataLoader, PresetStateService presetS
 
     private BotChancesData? GetBotChancesData(int tier, string botType)
     {
-        return dataLoader.AllTierDataClean.Tiers[tier].ChancesData.GetBot(botType);
+        return EditorData.Tiers[tier].ChancesData.GetBot(botType);
     }
 
     private static (
@@ -418,7 +423,7 @@ public class PresetCopyService(DataLoader dataLoader, PresetStateService presetS
         var generationWhitelist = new Dictionary<string, Dictionary<MongoId, double>>();
         var slotWeights = new Dictionary<string, Dictionary<double, double>>();
 
-        if (botData?.Chances == null)
+        if (botData == null)
         {
             return (chancesWeights, generationWhitelist, slotWeights);
         }
@@ -434,20 +439,8 @@ public class PresetCopyService(DataLoader dataLoader, PresetStateService presetS
 
         foreach (var (genCategory, genData) in genItems.GetGenerationGroups())
         {
-            if (genData == null)
-            {
-                continue;
-            }
-
-            if (genData.Whitelist != null)
-            {
-                generationWhitelist[genCategory] = new Dictionary<MongoId, double>(genData.Whitelist);
-            }
-
-            if (genData.Weights != null)
-            {
-                slotWeights[genCategory] = new Dictionary<double, double>(genData.Weights);
-            }
+            generationWhitelist[genCategory] = new Dictionary<MongoId, double>(genData.Whitelist);
+            slotWeights[genCategory] = new Dictionary<double, double>(genData.Weights);
         }
 
         return (chancesWeights, generationWhitelist, slotWeights);

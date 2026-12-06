@@ -1,4 +1,4 @@
-﻿using ProgressiveBotSystem.Helpers;
+﻿using ProgressiveBotSystem.Globals;
 using ProgressiveBotSystem.Models;
 using ProgressiveBotSystem.Models.Enums;
 using SPTarkov.DI.Annotations;
@@ -9,7 +9,7 @@ using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 namespace ProgressiveBotSystem.Services;
 
 [Injectable(InjectionType.Singleton, TypePriority = OnLoadOrder.Preload + 10)]
-public class PresetApplicationService(DataLoader dataLoader, PresetStateService presetState)
+public class PresetApplicationService(PresetStateService presetState)
 {
     private static readonly Dictionary<string, ApbsEquipmentSlots> _stringToSlot = new()
     {
@@ -32,18 +32,21 @@ public class PresetApplicationService(DataLoader dataLoader, PresetStateService 
         { "ArmouredRig", ApbsEquipmentSlots.ArmouredRig },
     };
 
-    public void ApplyPresetChanges()
+    public AllTierData ApplyPresetChanges(AllTierData original)
     {
+        var edited = ModConfig.DeepClone(original);
         for (var tier = 1; tier <= 7; tier++)
         {
             var tierIndex = tier.ToString();
-            var tierData = dataLoader.AllTierDataClean.Tiers[tier];
+            var tierData = edited.Tiers[tier];
 
             ApplyEquipmentChangesToTier(tierData.EquipmentData, tierIndex);
             ApplyAmmoChangesToTier(tierData.AmmoData, tierIndex);
             ApplyChancesChangesToTier(tierData.ChancesData, tierIndex);
             ApplyAppearanceChangesToTier(tierData.AppearanceData, tierIndex);
         }
+
+        return edited;
     }
 
     private void ApplyEquipmentChangesToTier(EquipmentTierData tier, string tierIndex)
@@ -101,7 +104,6 @@ public class PresetApplicationService(DataLoader dataLoader, PresetStateService 
                         if (presetState.EquipmentWeightChanges.TryGetValue(weightKey, out var weight))
                         {
                             items[id] = weight;
-                            presetState.EquipmentWeightChanges.Remove(weightKey);
                         }
                         else
                         {
@@ -111,7 +113,7 @@ public class PresetApplicationService(DataLoader dataLoader, PresetStateService 
                 );
             }
 
-            foreach (var kvp in presetState.EquipmentWeightChanges.ToList())
+            foreach (var kvp in presetState.EquipmentWeightChanges)
             {
                 if (!kvp.Key.EndsWith("_weight"))
                 {
@@ -173,7 +175,6 @@ public class PresetApplicationService(DataLoader dataLoader, PresetStateService 
                         if (presetState.AmmoWeightChanges.TryGetValue(weightKey, out var weight))
                         {
                             items[id] = weight;
-                            presetState.AmmoWeightChanges.Remove(weightKey);
                         }
                         else
                         {
@@ -183,7 +184,7 @@ public class PresetApplicationService(DataLoader dataLoader, PresetStateService 
                 );
             }
 
-            foreach (var kvp in presetState.AmmoWeightChanges.ToList())
+            foreach (var kvp in presetState.AmmoWeightChanges)
             {
                 if (!kvp.Key.EndsWith("_weight"))
                 {
@@ -199,11 +200,6 @@ public class PresetApplicationService(DataLoader dataLoader, PresetStateService 
     {
         foreach (var (botType, botData) in tierData.GetNamedBots())
         {
-            if (botData?.Chances == null)
-            {
-                continue;
-            }
-
             var chances = botData.Chances;
 
             void ApplyWeightChanges<TKey>(
@@ -269,7 +265,6 @@ public class PresetApplicationService(DataLoader dataLoader, PresetStateService 
                         if (presetState.GenerationWhitelistWeightChanges.TryGetValue(key + "_generationWeight", out var weight))
                         {
                             genData.Whitelist[mongoId] = weight;
-                            presetState.GenerationWhitelistWeightChanges.Remove(key + "_generationWeight");
                         }
                         else
                         {
@@ -293,12 +288,10 @@ public class PresetApplicationService(DataLoader dataLoader, PresetStateService 
                 for (var slotIndex = 0; slotIndex < 8; slotIndex++)
                 {
                     var slotKey = $"Tier{tier}_{botType}_{genCategory}_{slotIndex}";
-                    var value =
-                        presetState.GenerationWeightChanges.TryGetValue(slotKey, out var changedValue) ? changedValue
-                        : genData.Weights.TryGetValue(slotIndex, out var existingValue) ? existingValue
-                        : 0;
-
-                    genData.Weights[slotIndex] = value;
+                    if (presetState.GenerationWeightChanges.TryGetValue(slotKey, out var value))
+                    {
+                        genData.Weights[slotIndex] = value;
+                    }
                 }
             }
         }
@@ -418,7 +411,6 @@ public class PresetApplicationService(DataLoader dataLoader, PresetStateService 
                 {
                     var weight = presetState.AppearanceWeightChanges.TryGetValue(key + "_weight", out var w) ? w : 1;
                     dict[id] = weight;
-                    presetState.AppearanceWeightChanges.Remove(key + "_weight");
                 }
             );
         }

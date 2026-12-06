@@ -1,5 +1,7 @@
 ﻿namespace ProgressiveBotSystem.Models;
 
+public sealed record PresetEditorSelection(string Name, AllTierData Data);
+
 public class PresetItemView
 {
     public string Id { get; set; }

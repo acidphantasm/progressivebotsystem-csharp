@@ -6,12 +6,12 @@
 @inject DataLoader Dataloader
 
 <MudMainContent Class="pa-6">
-    @if (ModConfig.Config.UsePreset){
-        <TierChancesEditorComponent ChancesData="@Dataloader.AllTierDataClean.Tiers[4].ChancesData" Tier="4"/>
+    @if (Dataloader.EditorPreset is { } preset){
+        <TierChancesEditorComponent @key="preset" ChancesData="@preset.Data.Tiers[4].ChancesData" Tier="4"/>
     }
     else{
         <MudPaper Elevation="0" Class="apbs-panel apbs-preset-empty">
-            <p>Enable and save a preset to edit this tier.</p>
+            <p>Select or create a preset to edit this tier.</p>
             <MudButton Variant="Variant.Outlined" Color="Color.Primary" Href="/progressivebotsystem/presets">Preset Settings</MudButton>
         </MudPaper>
     }

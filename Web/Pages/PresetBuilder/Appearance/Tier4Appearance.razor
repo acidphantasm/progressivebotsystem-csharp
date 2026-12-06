@@ -6,12 +6,12 @@
 @inject DataLoader Dataloader
 
 <MudMainContent Class="pa-6">
-    @if (ModConfig.Config.UsePreset){
-        <TierAppearanceEditorComponent AppearanceData="@Dataloader.AllTierDataClean.Tiers[4].AppearanceData" Tier="4"/>
+    @if (Dataloader.EditorPreset is { } preset){
+        <TierAppearanceEditorComponent @key="preset" AppearanceData="@preset.Data.Tiers[4].AppearanceData" Tier="4"/>
     }
     else{
         <MudPaper Elevation="0" Class="apbs-panel apbs-preset-empty">
-            <p>Enable and save a preset to edit this tier.</p>
+            <p>Select or create a preset to edit this tier.</p>
             <MudButton Variant="Variant.Outlined" Color="Color.Primary" Href="/progressivebotsystem/presets">Preset Settings</MudButton>
         </MudPaper>
     }

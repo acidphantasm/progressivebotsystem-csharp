@@ -1,14 +1,11 @@
 ﻿@page "/progressivebotsystem/presets"
 @using Microsoft.AspNetCore.Authorization
-@using ProgressiveBotSystem.Models
 @using ProgressiveBotSystem.Services
 @using ProgressiveBotSystem.Web.Components
-@using SPTarkov.Server.Core.Utils
 @layout MainLayout
 @attribute [Authorize(Policy = "Administrator")]
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
-@inject JsonUtil JsonUtil
 @inject PresetStateService PresetStateService
 
 <MudMainContent>
@@ -16,7 +13,7 @@
         <MudGrid>
             <MudSwitchTT Label="Enable Preset"
                          TooltipText="Load a saved set of bot equipment, ammunition, appearance and chances."
-                         @bind-Value="PresetEnable"
+                         Value="@PresetEnable" ValueChanged="SetPresetEnabled"
                          HasPendingChanges="@PresetStateService.HasPendingPresetNameOrFolderChange()"
                          IsNonDefault="@(PresetEnable || PresetName != "")"
                          OnUndo="UndoPresetDetails"
@@ -24,19 +21,22 @@
 
             @if (PresetEnable)
             {
-                <SettingRow Label="Preset Name" Description="Select a folder and save before editing its tiers." Nested="true">
-                    <MudSelect @bind-Value="PresetName" Label="Preset folder" Margin="Margin.Dense"
-                               Placeholder="Select a preset" Variant="Variant.Outlined">
+                <SettingRow Label="Preset Name"
+                            Description="Select a preset to edit. Save applies your selection and edits to bot generation." Nested="true">
+                    <MudSelect T="string" Value="@PresetName" ValueChanged="SelectPreset" Label="Preset folder" Margin="Margin.Dense"
+                               Placeholder="Select a preset" Variant="Variant.Outlined" Disabled="@_changingPreset">
                         @foreach (var folder in _folderNames)
                         {
                             <MudSelectItem Value="@folder">@folder</MudSelectItem>
                         }
                     </MudSelect>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.CreateNewFolder"
-                               OnClick="ShowCreateFolderDialog">New Preset
-                    </MudButton>
                 </SettingRow>
             }
+            <MudItem xs="12">
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.CreateNewFolder"
+                           OnClick="ShowCreateFolderDialog" Disabled="@_changingPreset">New Preset
+                </MudButton>
+            </MudItem>
         </MudGrid>
     </MudPaper>
 </MudMainContent>
@@ -45,36 +45,20 @@
     private bool PresetEnable
     {
         get => ModConfig.Config.UsePreset;
-        set
-        {
-            if (!value)
-            {
-                PresetName = string.Empty;
-            }
-            ModConfig.Config.UsePreset = value;
-            Utils.UpdateView(value, ModConfig.OriginalConfig.UsePreset, nameof(PresetEnable));
-        }
     }
     private string PresetName
     {
         get => ModConfig.Config.PresetName;
-        set
-        {
-            ModConfig.Config.PresetName = value;
-            Utils.UpdateView(value, ModConfig.OriginalConfig.PresetName, nameof(PresetName));
-        }
     }
+    private bool _changingPreset;
 
-    private void UndoPresetDetails()
-    {
-        PresetEnable = ModConfig.OriginalConfig.UsePreset;
-        PresetName = ModConfig.OriginalConfig.PresetName;
-    }
-    private void DefaultPresetDetails()
-    {
-        PresetEnable = false;
-        PresetName = "";
-    }
+    private Task SetPresetEnabled(bool enabled) => StagePreset(enabled, enabled ? PresetName : string.Empty);
+
+    private Task SelectPreset(string? name) => StagePreset(true, name ?? string.Empty);
+
+    private Task UndoPresetDetails() => StagePreset(ModConfig.OriginalConfig.UsePreset, ModConfig.OriginalConfig.PresetName);
+
+    private Task DefaultPresetDetails() => StagePreset(false, string.Empty);
 
     private List<string?> _folderNames = new();
 
@@ -90,6 +74,7 @@
             if (Directory.Exists(ModConfig.ModPath))
             {
                 _folderNames = Directory.GetDirectories(Path.Combine(ModConfig.ModPath, "Presets"))
+                    .Where(folder => File.Exists(Path.Combine(folder, "manifest.json")))
                     .Select(Path.GetFileName)
                     .Where(name => !string.IsNullOrWhiteSpace(name))
                     .ToList();
@@ -109,80 +94,43 @@
         if (result is not null && !result.Canceled)
         {
             var folderName = (string)result.Data!;
-            CreateFolder(folderName);
+            await StagePreset(true, folderName, true);
         }
     }
 
-    private void CreateFolder(string name)
+    private async Task StagePreset(bool enabled, string name, bool create = false)
     {
-        var path = Path.Combine(ModConfig.ModPath, "Presets", name);
-        if (Directory.Exists(path))
+        if (_changingPreset)
         {
-            Snackbar.Add($"A preset named '{name}' already exists.", Severity.Error, cfg => { cfg.ShowCloseIcon = false; });
             return;
         }
 
-        Directory.CreateDirectory(path);
-
-        CopyPresetBaseFiles(path);
-
-        LoadFolderNames();
-        PresetName = name;
-
-        StateHasChanged();
-    }
-
-    private void CopyPresetBaseFiles(string newFolderPath)
-    {
-        var dataPath = Path.Combine(ModConfig.ModPath, "Data");
-
-        var foldersToCopy = new[]
+        _changingPreset = true;
+        try
         {
-            "Ammo",
-            "Appearance",
-            "Chances",
-            "Equipment",
-            "Mods"
-        };
-
-        foreach (var folder in foldersToCopy)
-        {
-            var sourceFolder = Path.Combine(dataPath, folder);
-            var destinationFolder = Path.Combine(newFolderPath, folder);
-
-            if (!Directory.Exists(sourceFolder))
+            if (!await ModConfig.StagePresetSelection(enabled, name, create))
             {
-                Snackbar.Add($"Required folder '{folder}' does not exist in Data.", Severity.Error,
-                    cfg => { cfg.ShowCloseIcon = false; });
-
+                Snackbar.Add($"A preset named '{name}' already exists.", Severity.Error, cfg => { cfg.ShowCloseIcon = false; });
                 return;
             }
 
-            Directory.CreateDirectory(destinationFolder);
-
-            var files = Directory.GetFiles(sourceFolder);
-
-            foreach (var file in files)
+            if (create)
             {
-                var fileName = Path.GetFileName(file);
-
-                // Tier_0 db files have a 0, nothing else does. Lol. Modern solutions for modern problems I guess.
-                if (!fileName.Contains("0"))
-                {
-                    var destinationFile = Path.Combine(destinationFolder, fileName);
-                    File.Copy(file, destinationFile, true);
-                }
+                LoadFolderNames();
             }
+
+            Utils.UpdateView(PresetEnable, ModConfig.OriginalConfig.UsePreset, nameof(PresetEnable));
+            Utils.UpdateView(PresetName, ModConfig.OriginalConfig.PresetName, nameof(PresetName));
+            PresetStateService.RaisePresetChanged();
         }
-
-        var manifest = new PresetManifest
+        catch (Exception ex)
         {
-            PresetName = Path.GetFileName(newFolderPath),
-            Version = ModConfig.CurrentPresetManifestVersion
-        };
-
-        var manifestPath = Path.Combine(newFolderPath, "manifest.json");
-        File.WriteAllText(manifestPath, JsonUtil.Serialize(manifest, true));
+            Snackbar.Add(ex.Message, Severity.Error, cfg => { cfg.ShowCloseIcon = false; });
+        }
+        finally
+        {
+            _changingPreset = false;
+        }
     }
 
     [CascadingParameter] public MainLayout? Layout { get; set; }

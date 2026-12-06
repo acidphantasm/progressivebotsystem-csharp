@@ -9,7 +9,6 @@
 @inject NavigationManager Navigation
 @inject IDialogService DialogService
 @inject PresetStateService PresetStateService
-@inject PresetApplicationService PresetApplicationService
 
 <HeadContent>
     <link href="@_editorStylesheet" rel="stylesheet"/>
@@ -307,22 +306,10 @@
             _isSaving = true;
             StateHasChanged();
 
-            var savePresetToDisk = false;
             var presetNameChange = PresetStateService.HasPendingPresetNameOrFolderChange();
             var hadPendingPresetChanges = PresetStateService.HasPendingPresetChanges();
 
-            if (presetNameChange && hadPendingPresetChanges)
-            {
-                Snackbar.Add("Undo the preset selection change before saving preset edits.", Severity.Warning, config => { config.ShowCloseIcon = false; });
-                return;
-            }
-
-            if (hadPendingPresetChanges)
-            {
-                PresetApplicationService.ApplyPresetChanges();
-                savePresetToDisk = true;
-            }
-            var result = await ModConfig.SaveConfig(savePresetToDisk, presetNameChange);
+            var result = await ModConfig.SaveConfig(hadPendingPresetChanges);
 
             StateHasChanged();
             switch (result)
@@ -335,6 +322,10 @@
                         PresetStateService.RaisePresetChanged();
                     }
                     PresetStateService.ClearPendingChanges();
+                    if (presetNameChange)
+                    {
+                        PresetStateService.RaiseDataReloaded();
+                    }
                     break;
                 case ConfigOperationResult.ActiveProcess:
                     Snackbar.Add("Another process is already running.", Severity.Warning, config => { config.ShowCloseIcon = false; });

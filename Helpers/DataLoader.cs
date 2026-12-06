@@ -1,7 +1,6 @@
 ﻿using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 using ProgressiveBotSystem.Globals;
 using ProgressiveBotSystem.Models;
 using ProgressiveBotSystem.Utils;
@@ -16,6 +15,18 @@ namespace ProgressiveBotSystem.Helpers;
 [Injectable(InjectionType.Singleton, TypePriority = OnLoadOrder.Preload + 10)]
 public class DataLoader(ModHelper modHelper, TierInformation tierInformation, JsonUtil jsonUtil, ApbsLogger apbsLogger) : IOnLoad
 {
+    private const string OverridesDirectory = "overrides";
+    private const string OverrideBackupDirectory = ".overrides-backup";
+
+    private static readonly Dictionary<string, string> _overrideFiles = new()
+    {
+        [nameof(TierInnerData.EquipmentData)] = "equipment_overrides.json",
+        [nameof(TierInnerData.ChancesData)] = "chances_overrides.json",
+        [nameof(TierInnerData.AmmoData)] = "ammo_overrides.json",
+        [nameof(TierInnerData.AppearanceData)] = "appearance_overrides.json",
+        [nameof(TierInnerData.ModsData)] = "mods_overrides.json",
+    };
+
     private readonly Dictionary<string, string[]> _expectedPresetStructure = new()
     {
         {
@@ -81,6 +92,7 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
     };
     public required AllTierData AllTierDataClean { get; set; }
     public required AllTierData AllTierDataDirty { get; set; }
+    public PresetEditorSelection? EditorPreset { get; set; }
 
     public async Task OnLoadAsync(CancellationToken cancellationToken)
     {
@@ -148,9 +160,14 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
 
     public async Task AssignJsonData(string pathToMod)
     {
-        var tiers = new Dictionary<int, TierInnerData>();
-        var dataRoot = Path.Combine(pathToMod, "Data");
+        AllTierDataClean = await LoadTierFiles(Path.Combine(pathToMod, "Data"));
+        EditorPreset = null;
+        apbsLogger.Success("Database Loaded");
+    }
 
+    private async Task<AllTierData> LoadTierFiles(string dataRoot, string? legacyPresetRoot = null)
+    {
+        var tiers = new Dictionary<int, TierInnerData>();
         var tierNumbers = JsonFileHashes
             .Hashes.Keys.Where(k => k.StartsWith("Ammo/Tier", StringComparison.OrdinalIgnoreCase))
             .Select(ExtractTierFromManifestPath)
@@ -159,25 +176,65 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
 
         foreach (var tier in tierNumbers)
         {
+            var root = tier == 0 ? dataRoot : legacyPresetRoot ?? dataRoot;
             tiers[tier] = new TierInnerData
             {
-                AmmoData = await DeserializeRequired<AmmoTierData>(Path.Combine(dataRoot, "Ammo", $"Tier{tier}_ammo.json")),
+                AmmoData = await DeserializeRequired<AmmoTierData>(Path.Combine(root, "Ammo", $"Tier{tier}_ammo.json")),
                 AppearanceData = await DeserializeRequired<AppearanceTierData>(
-                    Path.Combine(dataRoot, "Appearance", $"Tier{tier}_appearance.json")
+                    Path.Combine(root, "Appearance", $"Tier{tier}_appearance.json")
                 ),
-                ChancesData = await DeserializeRequired<ChancesTierData>(Path.Combine(dataRoot, "Chances", $"Tier{tier}_chances.json")),
-                EquipmentData = await DeserializeRequired<EquipmentTierData>(
-                    Path.Combine(dataRoot, "Equipment", $"Tier{tier}_equipment.json")
-                ),
+                ChancesData = await DeserializeRequired<ChancesTierData>(Path.Combine(root, "Chances", $"Tier{tier}_chances.json")),
+                EquipmentData = await DeserializeRequired<EquipmentTierData>(Path.Combine(root, "Equipment", $"Tier{tier}_equipment.json")),
                 ModsData = await DeserializeRequired<Dictionary<MongoId, Dictionary<string, HashSet<MongoId>>>>(
-                    Path.Combine(dataRoot, "Mods", $"Tier{tier}_mods.json")
+                    Path.Combine(root, "Mods", $"Tier{tier}_mods.json")
                 ),
             };
         }
 
-        AllTierDataClean = new AllTierData { Tiers = tiers };
+        var data = new AllTierData { Tiers = tiers };
+        ValidateEditableTierChances(data);
+        return data;
+    }
 
-        apbsLogger.Success("Database Loaded");
+    private static void ValidateEditableTierChances(AllTierData data)
+    {
+        foreach (var (tier, tierData) in data.Tiers)
+        {
+            if (tier == 0)
+            {
+                continue;
+            }
+
+            foreach (var (botType, botData) in tierData.ChancesData.GetNamedBots())
+            {
+                var location = $"Tier {tier}, bot '{botType}'";
+                if (botData?.Chances is not { } chances)
+                {
+                    throw new InvalidDataException($"{location} is missing its chance data.");
+                }
+
+                foreach (var (category, weights) in chances.GetChanceGroups())
+                {
+                    if (weights == null)
+                    {
+                        throw new InvalidDataException($"{location} is missing chance weights for '{category}'.");
+                    }
+                }
+
+                if (chances.Generation?.Items is not { } generationItems)
+                {
+                    throw new InvalidDataException($"{location} is missing generation items.");
+                }
+
+                foreach (var (category, generationData) in generationItems.GetGenerationGroups())
+                {
+                    if (generationData is not { Weights: not null, Whitelist: not null })
+                    {
+                        throw new InvalidDataException($"{location}, generation group '{category}' must include weights and a whitelist.");
+                    }
+                }
+            }
+        }
     }
 
     private static int ExtractTierFromManifestPath(string path)
@@ -194,49 +251,41 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
 
     public async Task AssignJsonDataFromPreset(string pathToMod)
     {
-        var fullPathToPreset = Path.Combine(pathToMod, "Presets", $"{ModConfig.Config.PresetName}");
-        if (!ValidatePresetFolder(fullPathToPreset, out var errorMessage))
+        var presetName = ModConfig.Config.PresetName;
+        try
         {
-            apbsLogger.Error($"Loading original APBS Database instead...Configured Preset Is Invalid: {ModConfig.Config.PresetName}");
-            apbsLogger.Error($"{errorMessage}");
+            ActivatePreset(await LoadPresetForEditing(pathToMod, presetName));
+            apbsLogger.Success($"Preset Loaded: {presetName}");
+        }
+        catch (Exception ex) when (ex is InvalidDataException or JsonException)
+        {
+            apbsLogger.Error($"Loading original APBS database instead. Preset '{presetName}' is invalid: {ex.Message}");
             ModConfig.Config.UsePreset = false;
             ModConfig.Config.PresetName = string.Empty;
             await AssignJsonData(pathToMod);
-            return;
         }
+    }
 
-        var tiers = new Dictionary<int, TierInnerData>();
-
-        var baseDataRoot = Path.Combine(pathToMod, "Data");
-        var presetRoot = fullPathToPreset;
-
-        var tierNumbers = JsonFileHashes
-            .Hashes.Keys.Where(k => k.StartsWith("Ammo/Tier", StringComparison.OrdinalIgnoreCase))
-            .Select(ExtractTierFromManifestPath)
-            .Distinct()
-            .OrderBy(t => t);
-
-        foreach (var tier in tierNumbers)
+    public async Task<PresetEditorSelection> LoadPresetForEditing(string pathToMod, string presetName)
+    {
+        var presetRoot = GetPresetRoot(pathToMod, presetName);
+        var manifest = await ReadPresetManifest(presetRoot);
+        var dataRoot = Path.Combine(pathToMod, "Data");
+        if (manifest.Version == PresetManifest.LegacyVersion)
         {
-            var root = tier == 0 ? baseDataRoot : presetRoot;
-
-            tiers[tier] = new TierInnerData
-            {
-                AmmoData = await DeserializeRequired<AmmoTierData>(Path.Combine(root, "Ammo", $"Tier{tier}_ammo.json")),
-                AppearanceData = await DeserializeRequired<AppearanceTierData>(
-                    Path.Combine(root, "Appearance", $"Tier{tier}_appearance.json")
-                ),
-                ChancesData = await DeserializeRequired<ChancesTierData>(Path.Combine(root, "Chances", $"Tier{tier}_chances.json")),
-                EquipmentData = await DeserializeRequired<EquipmentTierData>(Path.Combine(root, "Equipment", $"Tier{tier}_equipment.json")),
-                ModsData = await DeserializeRequired<Dictionary<MongoId, Dictionary<string, HashSet<MongoId>>>>(
-                    Path.Combine(root, "Mods", $"Tier{tier}_mods.json")
-                ),
-            };
+            return new PresetEditorSelection(presetName, await LoadTierFiles(dataRoot, presetRoot));
         }
 
-        AllTierDataClean = new AllTierData { Tiers = tiers };
+        var data = await LoadTierFiles(dataRoot);
+        PresetDelta.Apply(data, await ReadPresetChanges(presetRoot));
+        ValidateEditableTierChances(data);
+        return new PresetEditorSelection(presetName, data);
+    }
 
-        apbsLogger.Success($"Preset Loaded: {ModConfig.Config.PresetName}");
+    public void ActivatePreset(PresetEditorSelection preset)
+    {
+        AllTierDataClean = preset.Data;
+        EditorPreset = preset;
     }
 
     public async Task AssignTierData(string pathToMod)
@@ -246,22 +295,17 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
             ?? throw new ArgumentNullException();
     }
 
-    private bool ValidatePresetFolder(string fullPathToPresetRoot, out string errorMessage)
+    private bool ValidateLegacyPresetFolder(string fullPathToPresetRoot, out string errorMessage)
     {
         errorMessage = string.Empty;
-        if (!Directory.Exists(fullPathToPresetRoot))
-        {
-            errorMessage = $"Preset Folder Not Found: {fullPathToPresetRoot}";
-            return false;
-        }
-
-        if (NeedsANewPreset(fullPathToPresetRoot))
-        {
-            errorMessage = "Preset is no longer valid. Make a new preset. This is rarely required but it is for you.";
-            return false;
-        }
-
-        var subFolders = Directory.GetDirectories(fullPathToPresetRoot).Select(Path.GetFileName).ToArray();
+        var subFolders = Directory
+            .GetDirectories(fullPathToPresetRoot)
+            .Select(Path.GetFileName)
+            .Where(name =>
+                name is not OverridesDirectory and not OverrideBackupDirectory
+                && !(name!.StartsWith(".overrides-", StringComparison.Ordinal) && name.EndsWith(".tmp", StringComparison.Ordinal))
+            )
+            .ToArray();
 
         if (!subFolders.OrderBy(f => f).SequenceEqual(_expectedPresetStructure.Keys.OrderBy(f => f)))
         {
@@ -302,69 +346,314 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
         return true;
     }
 
-    public async Task<bool> SavePresetChangesToDisk(string pathToMod)
+    public async Task<PresetEditorSelection?> CreatePreset(string pathToMod, string presetName)
     {
-        var fullPathToPreset = Path.Combine(pathToMod, "Presets", ModConfig.Config.PresetName);
-        if (!Directory.Exists(fullPathToPreset))
+        var presetRoot = GetPresetRoot(pathToMod, presetName);
+        if (Directory.Exists(presetRoot))
         {
-            return false;
-        }
-        if (!ValidatePresetFolder(fullPathToPreset, out var errorMessage))
-        {
-            apbsLogger.Error($"Loading original APBS Database instead...Configured Preset Is Invalid: {ModConfig.Config.PresetName}");
-            apbsLogger.Error($"{errorMessage}");
-            ModConfig.Config.UsePreset = false;
-            ModConfig.Config.PresetName = string.Empty;
-            await AssignJsonData(pathToMod);
-            return false;
+            return null;
         }
 
-        async Task SerializeAndWrite<T>(string subfolder, string fileName, T data)
+        var data = await LoadTierFiles(Path.Combine(pathToMod, "Data"));
+        var stagingRoot = Path.Combine(Path.GetDirectoryName(presetRoot)!, $".preset-{Guid.NewGuid():N}.tmp");
+        Directory.CreateDirectory(stagingRoot);
+        try
         {
-            var folderPath = Path.Combine(fullPathToPreset, subfolder);
-            Directory.CreateDirectory(folderPath);
-
-            var filePath = Path.Combine(folderPath, fileName);
-            var options = new JsonSerializerOptions
+            var manifest = new PresetManifest { PresetName = presetName, Version = PresetManifest.DeltaVersion };
+            await WritePresetFiles(stagingRoot, manifest, [], CancellationToken.None);
+            Directory.Move(stagingRoot, presetRoot);
+            return new PresetEditorSelection(presetName, data);
+        }
+        catch (IOException) when (Directory.Exists(presetRoot))
+        {
+            return null;
+        }
+        finally
+        {
+            if (Directory.Exists(stagingRoot))
             {
-                WriteIndented = true,
-                Converters = { new JsonStringEnumConverter(), new MongoIdDictionaryKeyConverter() },
-            };
-
-            var json = JsonSerializer.Serialize(data, options);
-            await File.WriteAllTextAsync(filePath, json);
-        }
-
-        foreach (var kvp in AllTierDataClean.Tiers)
-        {
-            var tier = kvp.Key;
-            var tierData = kvp.Value;
-
-            if (tier == 0)
-            {
-                continue;
+                try
+                {
+                    File.Delete(Path.Combine(stagingRoot, "manifest.json"));
+                    RemoveOverrideDirectory(Path.Combine(stagingRoot, OverridesDirectory));
+                    Directory.Delete(stagingRoot);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    apbsLogger.Warning($"Could not remove temporary preset folder '{stagingRoot}': {ex.Message}");
+                }
             }
-
-            await SerializeAndWrite("Equipment", $"Tier{tier}_equipment.json", tierData.EquipmentData);
-            await SerializeAndWrite("Ammo", $"Tier{tier}_ammo.json", tierData.AmmoData);
-            await SerializeAndWrite("Appearance", $"Tier{tier}_appearance.json", tierData.AppearanceData);
-            await SerializeAndWrite("Chances", $"Tier{tier}_chances.json", tierData.ChancesData);
-            await SerializeAndWrite("Mods", $"Tier{tier}_mods.json", tierData.ModsData);
         }
-
-        apbsLogger.Warning($"Preset: {ModConfig.Config.PresetName} changes saved to disk.");
-        return true;
     }
 
-    private bool NeedsANewPreset(string rootPresetFolder)
+    public async Task<AllTierData> SavePresetChangesToDisk(
+        string pathToMod,
+        string presetName,
+        AllTierData edited,
+        CancellationToken cancellationToken
+    )
     {
-        var manifestPath = Path.Combine(rootPresetFolder, "manifest.json");
-        if (!File.Exists(manifestPath))
+        var presetRoot = GetPresetRoot(pathToMod, presetName);
+        var currentManifest = await ReadPresetManifest(presetRoot);
+        var isLegacy = currentManifest.Version == PresetManifest.LegacyVersion;
+        if (!isLegacy)
         {
-            return true;
+            await ReadPresetChanges(presetRoot);
         }
 
-        var manifest = jsonUtil.DeserializeFromFile<PresetManifest>(manifestPath) ?? new PresetManifest { Version = 0 };
-        return manifest.Version != ModConfig.CurrentPresetManifestVersion;
+        var baseline = await LoadTierFiles(Path.Combine(pathToMod, "Data"));
+        var manifest =
+            isLegacy || !string.Equals(currentManifest.PresetName, presetName, StringComparison.Ordinal)
+                ? new PresetManifest { PresetName = presetName, Version = PresetManifest.DeltaVersion }
+                : null;
+        var changes = PresetDelta.Create(baseline, edited);
+        await WritePresetFiles(presetRoot, manifest, changes, cancellationToken, baseline, edited);
+
+        if (isLegacy)
+        {
+            RemoveLegacyTierFiles(presetRoot);
+        }
+
+        apbsLogger.Warning($"Preset: {presetName} changes saved to disk.");
+        return baseline;
+    }
+
+    private static string GetPresetRoot(string pathToMod, string presetName)
+    {
+        if (
+            string.IsNullOrWhiteSpace(presetName)
+            || presetName.EndsWith('.')
+            || presetName.EndsWith(' ')
+            || presetName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
+            || !string.Equals(presetName, Path.GetFileName(presetName), StringComparison.Ordinal)
+        )
+        {
+            throw new InvalidDataException("A preset name must be a single valid folder name.");
+        }
+
+        var presetsRoot = Path.GetFullPath(Path.Combine(pathToMod, "Presets"));
+        var presetRoot = Path.GetFullPath(Path.Combine(presetsRoot, presetName));
+        if (!string.Equals(Path.GetDirectoryName(presetRoot), presetsRoot, StringComparison.Ordinal))
+        {
+            throw new InvalidDataException("Preset folder must be directly under Presets.");
+        }
+
+        return presetRoot;
+    }
+
+    private async Task<PresetManifest> ReadPresetManifest(string presetRoot)
+    {
+        var manifest = await DeserializeRequired<PresetManifest>(Path.Combine(presetRoot, "manifest.json"));
+        switch (manifest.Version)
+        {
+            case PresetManifest.LegacyVersion:
+                if (!ValidateLegacyPresetFolder(presetRoot, out var errorMessage))
+                {
+                    throw new InvalidDataException(errorMessage);
+                }
+                break;
+            case PresetManifest.DeltaVersion:
+                break;
+            default:
+                throw new InvalidDataException($"Unsupported or incomplete preset manifest version {manifest.Version}.");
+        }
+
+        return manifest;
+    }
+
+    private Task<List<PresetChange>> ReadPresetChanges(string presetRoot)
+    {
+        var overridesRoot = Path.Combine(presetRoot, OverridesDirectory);
+        var backupRoot = Path.Combine(presetRoot, OverrideBackupDirectory);
+
+        return ReadOverrideFiles(Directory.Exists(overridesRoot) ? overridesRoot : backupRoot);
+    }
+
+    private async Task<List<PresetChange>> ReadOverrideFiles(string overridesRoot)
+    {
+        var changes = new List<PresetChange>();
+        foreach (var (section, fileName) in _overrideFiles)
+        {
+            var path = Path.Combine(overridesRoot, fileName);
+            var sectionChanges = await DeserializeRequired<List<PresetChange>>(path);
+            if (sectionChanges.Any(change => change?.Path is not { Length: > 0 } || change.Path[0] != section))
+            {
+                throw new InvalidDataException($"Preset override file '{path}' contains changes for another section or an invalid path.");
+            }
+
+            changes.AddRange(sectionChanges);
+        }
+
+        return changes;
+    }
+
+    private async Task WritePresetFiles(
+        string presetRoot,
+        PresetManifest? manifest,
+        List<PresetChange> changes,
+        CancellationToken cancellationToken,
+        AllTierData? baseline = null,
+        AllTierData? edited = null
+    )
+    {
+        var overridesRoot = Path.Combine(presetRoot, OverridesDirectory);
+        var backupRoot = Path.Combine(presetRoot, OverrideBackupDirectory);
+        var stagingRoot = Path.Combine(presetRoot, $".overrides-{Guid.NewGuid():N}.tmp");
+        var manifestPath = Path.Combine(presetRoot, "manifest.json");
+        var temporaryManifestPath = Path.Combine(presetRoot, $".manifest-{Guid.NewGuid():N}.tmp");
+
+        if ((File.GetAttributes(presetRoot) & FileAttributes.ReparsePoint) != 0)
+        {
+            throw new InvalidDataException($"Preset folder '{presetRoot}' is a directory link.");
+        }
+
+        Directory.CreateDirectory(stagingRoot);
+        try
+        {
+            var changesBySection = changes.ToLookup(change => change.Path[0]);
+            foreach (var (section, fileName) in _overrideFiles)
+            {
+                var path = Path.Combine(stagingRoot, fileName);
+                await File.WriteAllTextAsync(path, jsonUtil.Serialize(changesBySection[section].ToArray(), true)!, cancellationToken);
+            }
+
+            if (manifest != null)
+            {
+                await File.WriteAllTextAsync(temporaryManifestPath, jsonUtil.Serialize(manifest, true)!, cancellationToken);
+                var writtenManifest = await DeserializeRequired<PresetManifest>(temporaryManifestPath);
+                if (writtenManifest.Version != manifest.Version || writtenManifest.PresetName != manifest.PresetName)
+                {
+                    throw new InvalidDataException("Could not verify the preset manifest.");
+                }
+            }
+
+            var writtenChanges = await ReadOverrideFiles(stagingRoot);
+            if (writtenChanges.Count != changes.Count)
+            {
+                throw new InvalidDataException("Could not verify the preset overrides.");
+            }
+
+            if (baseline != null)
+            {
+                PresetDelta.Apply(baseline, writtenChanges, edited);
+                ValidateEditableTierChances(baseline);
+            }
+
+            cancellationToken.ThrowIfCancellationRequested();
+            if (Directory.Exists(overridesRoot))
+            {
+                if ((File.GetAttributes(overridesRoot) & FileAttributes.ReparsePoint) != 0)
+                {
+                    throw new InvalidDataException($"Preset override folder '{overridesRoot}' is a directory link.");
+                }
+
+                RemoveOverrideDirectory(backupRoot);
+                Directory.Move(overridesRoot, backupRoot);
+            }
+
+            Directory.Move(stagingRoot, overridesRoot);
+            if (manifest != null)
+            {
+                File.Move(temporaryManifestPath, manifestPath, true);
+            }
+
+            TryRemoveOverrideDirectory(backupRoot);
+        }
+        finally
+        {
+            RemoveTemporaryPresetFile(temporaryManifestPath);
+            TryRemoveOverrideDirectory(stagingRoot);
+        }
+    }
+
+    private static void RemoveOverrideDirectory(string path)
+    {
+        if (!Directory.Exists(path))
+        {
+            return;
+        }
+
+        if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0)
+        {
+            throw new IOException($"Preset override folder '{path}' is a directory link.");
+        }
+
+        foreach (var fileName in _overrideFiles.Values)
+        {
+            File.Delete(Path.Combine(path, fileName));
+        }
+
+        Directory.Delete(path);
+    }
+
+    private void TryRemoveOverrideDirectory(string path)
+    {
+        try
+        {
+            RemoveOverrideDirectory(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            apbsLogger.Warning($"Could not remove temporary override directory '{path}': {ex.Message}");
+        }
+    }
+
+    private void RemoveTemporaryPresetFile(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            apbsLogger.Warning($"Could not remove temporary preset file '{path}': {ex.Message}");
+        }
+    }
+
+    private void RemoveLegacyTierFiles(string presetRoot)
+    {
+        try
+        {
+            if (
+                (File.GetAttributes(presetRoot) & FileAttributes.ReparsePoint) != 0
+                || (File.GetAttributes(Path.GetDirectoryName(presetRoot)!) & FileAttributes.ReparsePoint) != 0
+            )
+            {
+                apbsLogger.Warning($"Legacy preset files were kept because '{presetRoot}' uses a directory link.");
+                return;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            apbsLogger.Warning($"Could not verify the legacy preset path '{presetRoot}': {ex.Message}");
+            return;
+        }
+
+        foreach (var (folderName, files) in _expectedPresetStructure)
+        {
+            var folderPath = Path.Combine(presetRoot, folderName);
+            try
+            {
+                if ((File.GetAttributes(folderPath) & FileAttributes.ReparsePoint) != 0)
+                {
+                    apbsLogger.Warning($"Legacy preset files were kept because '{folderPath}' is a directory link.");
+                    continue;
+                }
+
+                foreach (var file in files)
+                {
+                    File.Delete(Path.Combine(folderPath, file));
+                }
+
+                if (!Directory.EnumerateFileSystemEntries(folderPath).Any())
+                {
+                    Directory.Delete(folderPath);
+                }
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                apbsLogger.Warning($"Could not remove legacy preset files from '{folderPath}': {ex.Message}");
+            }
+        }
     }
 }

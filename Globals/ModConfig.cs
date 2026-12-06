@@ -20,9 +20,11 @@ public class ModConfig : IOnLoad
     private static FileUtil _fileUtil = null!;
     private static BotConfigHelper _botConfigHelper = null!;
     private static DataLoader _dataLoader = null!;
+    private static PresetApplicationService _presetApplicationService = null!;
     private static BotBlacklistService _botBlacklistService = null!;
     private static ItemImportService _itemImportService = null!;
     private static DateHelper _dateHelper = null!;
+    private static CustomBotLootCacheService _customBotLootCacheService = null!;
 
     private static int _isActivelyProcessingFlag;
     public static string ModPath = string.Empty;
@@ -32,7 +34,6 @@ public class ModConfig : IOnLoad
     public static bool WttPackNStrap;
 
     public static readonly int CurrentVanillaMappingManifestVersion = 2;
-    public static readonly int CurrentPresetManifestVersion = 1;
 
     public ModConfig(
         ModHelper modHelper,
@@ -41,9 +42,11 @@ public class ModConfig : IOnLoad
         FileUtil fileUtil,
         BotConfigHelper botConfigHelper,
         DataLoader dataLoader,
+        PresetApplicationService presetApplicationService,
         BotBlacklistService botBlacklistService,
         ItemImportService itemImportService,
-        DateHelper dateHelper
+        DateHelper dateHelper,
+        CustomBotLootCacheService customBotLootCacheService
     )
     {
         _apbsLogger = apbsLogger;
@@ -52,9 +55,11 @@ public class ModConfig : IOnLoad
         _fileUtil = fileUtil;
         _botConfigHelper = botConfigHelper;
         _dataLoader = dataLoader;
+        _presetApplicationService = presetApplicationService;
         _botBlacklistService = botBlacklistService;
         _itemImportService = itemImportService;
         _dateHelper = dateHelper;
+        _customBotLootCacheService = customBotLootCacheService;
         ModPath = _modHelper.GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly());
     }
 
@@ -150,6 +155,7 @@ public class ModConfig : IOnLoad
             await _itemImportService.OnLoadAsync(cancellationToken);
             await Task.Run(() => _botBlacklistService.RunBlacklisting(), cancellationToken);
             await Task.Run(() => _botConfigHelper.ApplyEvents(), cancellationToken);
+            _customBotLootCacheService.ClearApbsCache();
 
             _apbsLogger.Success("ModConfig reloaded successfully.");
             return ConfigOperationResult.Success;
@@ -165,11 +171,61 @@ public class ModConfig : IOnLoad
         }
     }
 
-    public static async Task<ConfigOperationResult> SaveConfig(
-        bool savePresetToDisk = false,
-        bool presetNameChange = false,
-        CancellationToken cancellationToken = default
-    )
+    public static async Task<bool> StagePresetSelection(bool enabled, string presetName, bool create = false)
+    {
+        if (Interlocked.CompareExchange(ref _isActivelyProcessingFlag, 1, 0) != 0)
+        {
+            throw new InvalidOperationException("Another configuration operation is running.");
+        }
+
+        try
+        {
+            if (
+                !create
+                && enabled == Config.UsePreset
+                && presetName == Config.PresetName
+                && (presetName.Length == 0 || _dataLoader.EditorPreset?.Name == presetName)
+            )
+            {
+                return true;
+            }
+
+            EnsureNoPendingPresetEdits();
+
+            PresetEditorSelection? selection = null;
+            if (create || enabled && presetName.Length > 0)
+            {
+                selection = create
+                    ? await _dataLoader.CreatePreset(ModPath, presetName)
+                    : await _dataLoader.LoadPresetForEditing(ModPath, presetName);
+                if (selection == null)
+                {
+                    return false;
+                }
+
+                EnsureNoPendingPresetEdits();
+            }
+
+            _dataLoader.EditorPreset = selection;
+            Config.UsePreset = enabled;
+            Config.PresetName = enabled ? presetName : string.Empty;
+            return true;
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _isActivelyProcessingFlag, 0);
+        }
+    }
+
+    private static void EnsureNoPendingPresetEdits()
+    {
+        if (PresetStateService.Instance.HasPendingPresetChanges())
+        {
+            throw new InvalidOperationException("Save or discard your current preset edits before changing presets.");
+        }
+    }
+
+    public static async Task<ConfigOperationResult> SaveConfig(bool savePresetToDisk = false, CancellationToken cancellationToken = default)
     {
         if (Interlocked.CompareExchange(ref _isActivelyProcessingFlag, 1, 0) != 0)
         {
@@ -182,6 +238,25 @@ public class ModConfig : IOnLoad
             var configPath = Path.Combine(pathToMod, "config.json");
             var blacklistPath = Path.Combine(pathToMod, "blacklists.json");
 
+            var presetNameChange =
+                Config.UsePreset != OriginalConfig.UsePreset
+                || !string.Equals(Config.PresetName, OriginalConfig.PresetName, StringComparison.Ordinal);
+            var preset = _dataLoader.EditorPreset;
+            if (savePresetToDisk || presetNameChange && Config.UsePreset)
+            {
+                if (!Config.UsePreset || preset == null || !string.Equals(preset.Name, Config.PresetName, StringComparison.Ordinal))
+                {
+                    throw new InvalidOperationException("Select a preset before saving its settings or changes.");
+                }
+
+                if (savePresetToDisk)
+                {
+                    var edited = _presetApplicationService.ApplyPresetChanges(preset.Data);
+                    var saved = await _dataLoader.SavePresetChangesToDisk(pathToMod, preset.Name, edited, cancellationToken);
+                    preset = preset with { Data = saved };
+                }
+            }
+
             var serializedConfigTask = Task.Run(() => _jsonUtil.Serialize(Config, true), cancellationToken);
             var serializedBlacklistTask = Task.Run(() => _jsonUtil.Serialize(Blacklist, true), cancellationToken);
             await Task.WhenAll(serializedConfigTask, serializedBlacklistTask);
@@ -192,24 +267,13 @@ public class ModConfig : IOnLoad
 
             await _dataLoader.AssignTierData(ModPath);
 
-            if (Config.UsePreset)
-            {
-                var goodToReassignPreset = false;
-                if (savePresetToDisk)
-                {
-                    if (await _dataLoader.SavePresetChangesToDisk(ModPath))
-                    {
-                        goodToReassignPreset = true;
-                    }
-                }
-                if (presetNameChange || goodToReassignPreset)
-                {
-                    await _dataLoader.AssignJsonDataFromPreset(ModPath);
-                }
-            }
-            else
+            if (!Config.UsePreset)
             {
                 await _dataLoader.AssignJsonData(ModPath);
+            }
+            else if ((savePresetToDisk || presetNameChange) && preset != null)
+            {
+                _dataLoader.ActivatePreset(preset);
             }
 
             // DeepClone the Clean data into the Dirty data for use
@@ -220,6 +284,7 @@ public class ModConfig : IOnLoad
             await _itemImportService.OnLoadAsync(cancellationToken);
             await Task.Run(() => _botBlacklistService.RunBlacklisting(), cancellationToken);
             await Task.Run(() => _botConfigHelper.ApplyEvents(), cancellationToken);
+            _customBotLootCacheService.ClearApbsCache();
 
             // Update 'Original' config stuff since we've saved so the 'Undo' function works
             OriginalConfig = DeepClone(Config);
