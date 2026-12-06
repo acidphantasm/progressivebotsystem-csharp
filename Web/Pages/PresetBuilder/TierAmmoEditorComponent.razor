@@ -1,10 +1,12 @@
 ﻿@using ProgressiveBotSystem.Models
 @using ProgressiveBotSystem.Models.Enums
 @using ProgressiveBotSystem.Services
+@using SPTarkov.Server.Core.Helpers.Items
 @using SPTarkov.Server.Core.Models.Common
 @using SPTarkov.Server.Core.Utils
 @inject ISnackbar Snackbar
 @inject JsonUtil JsonUtil
+@inject ItemHelper ItemHelper
 @inject IDialogService DialogService
 @inject PresetStateService PresetState
 @inject PresetCopyService PresetCopyService
@@ -62,7 +64,7 @@ else
                 <h2 class="apbs-preset-pool-heading">@CaliberLabel(category)</h2>
                 <PresetItemPool @key="category" Category="@CaliberLabel(category)"
                                 AssignedItems="@(_botTypes[botType].Where(i => i.Category == category))"
-                                AvailableItems="@GetAvailableItems(botType, category)"
+                                AvailableItems="@GetAvailableItems(botType, category)" ItemDetail="@GetAmmoStats"
                                 ItemAdded="@(item => MoveToUsed(botType, category, item))"
                                 ItemRemoved="@(item => MoveToAvailable(botType, category, item))"
                                 WeightChanged="@(change => OnWeightChanged(botType, category, change.Item, change.Weight))"/>
@@ -377,6 +379,14 @@ else
         UpdatePendingChanges(botType, category, item);
     }
 
+    private string? GetAmmoStats(string itemId)
+    {
+        var properties = ItemHelper.GetItem(itemId).Value?.Properties;
+        return properties is { PenetrationPower: {} penetration, Damage: {} damage }
+            ? $"Pen {penetration} · Flesh {damage:0.##}"
+            : null;
+    }
+
     private void OnWeightChanged(string botType, string category, PresetItemView item, double newValue)
     {
         item.Weight = newValue;
@@ -429,7 +439,7 @@ else
             {
                 _cachedItems[kv.Key] = kv.Value;
             }
-            return dict.Keys.ToList() ?? [];
+            return dict.Keys.ToList();
         }
         catch
         {

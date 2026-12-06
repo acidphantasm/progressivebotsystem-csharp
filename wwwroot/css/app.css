@@ -245,6 +245,18 @@
     font-weight: 600;
 }
 
+.apbs-topbar-actions .mud-button,
+.apbs-save-status .mud-button,
+.apbs-preset-header .mud-button,
+.apbs-preset-library-toolbar .mud-button,
+.apbs-preset-list-row .mud-button {
+    font-family: inherit;
+    font-size: .9rem;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+}
+
 .apbs-save-status {
     color: var(--apbs-muted);
     white-space: nowrap;
@@ -573,6 +585,21 @@
     font-size: .875rem;
     line-height: 1.25;
     overflow-wrap: anywhere;
+}
+
+.apbs-preset-item-detail {
+    margin-inline-start: .5rem;
+    color: var(--apbs-muted);
+    font-size: .9em;
+    white-space: nowrap;
+}
+
+.apbs-preset-item-share {
+    flex: 0 0 3.25rem;
+    color: var(--apbs-muted);
+    font-size: .8rem;
+    font-variant-numeric: tabular-nums;
+    text-align: end;
 }
 
 .apbs-preset-item-row .apbs-item-action {

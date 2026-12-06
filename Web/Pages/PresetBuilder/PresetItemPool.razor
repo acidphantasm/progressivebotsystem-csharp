@@ -1,7 +1,8 @@
 @using ProgressiveBotSystem.Models
 @{
-    var assigned = AssignedItems.ToArray();
-    var available = AvailableItems.ToArray();
+    var assigned = _assignedOrder.ToArray();
+    var available = AvailableItems.OrderBy(item => item.DisplayName, StringComparer.OrdinalIgnoreCase).ToArray();
+    var totalWeight = assigned.Sum(item => item.Weight);
 }
 
 <div class="apbs-list-pair">
@@ -45,7 +46,13 @@
                                                title="@($"Add {item.DisplayName}")" Class="apbs-item-action"/>
                             }
 
-                            <span class="apbs-preset-item-name">@item.DisplayName</span>
+                            <span class="apbs-preset-item-name">
+                                @item.DisplayName
+                                @if (ItemDetail?.Invoke(item.Id) is { } detail)
+                                {
+                                    <span class="apbs-preset-item-detail">@detail</span>
+                                }
+                            </span>
 
                             @if (isAssigned)
                             {
@@ -54,6 +61,10 @@
                                                  Variant="Variant.Outlined" HideSpinButtons="true" Margin="Margin.None"
                                                  FullWidth="false" Class="apbs-item-weight"
                                                  aria-label="@($"Weight for {item.DisplayName}")"/>
+
+                                <span class="apbs-preset-item-share" title="Share of total assigned weight">
+                                    @(totalWeight > 0 ? (item.Weight / totalWeight).ToString("0.#%") : "—")
+                                </span>
 
                                 <MudIconButton Icon="@Icons.Material.Filled.Remove" Size="Size.Small" Color="Color.Default"
                                                OnClick="@(() => ItemRemoved.InvokeAsync(item))" aria-label="@($"Remove {item.DisplayName}")"
@@ -74,6 +85,23 @@
     [Parameter] [EditorRequired] public EventCallback<PresetItemView> ItemAdded { get; set; }
     [Parameter] [EditorRequired] public EventCallback<PresetItemView> ItemRemoved { get; set; }
     [Parameter] [EditorRequired] public EventCallback<(PresetItemView Item, double Weight)> WeightChanged { get; set; }
+
+    [Parameter] public Func<string, string?>? ItemDetail { get; set; }
+
+    private readonly List<PresetItemView> _assignedOrder = new();
+
+    protected override void OnInitialized()
+    {
+        _assignedOrder.AddRange(AssignedItems.OrderByDescending(item => item.Weight));
+    }
+
+    protected override void OnParametersSet()
+    {
+        var assigned = AssignedItems.ToHashSet();
+        _assignedOrder.RemoveAll(item => !assigned.Contains(item));
+        assigned.ExceptWith(_assignedOrder);
+        _assignedOrder.AddRange(assigned);
+    }
 
     private string? _assignedSearch;
     private string? _availableSearch;
