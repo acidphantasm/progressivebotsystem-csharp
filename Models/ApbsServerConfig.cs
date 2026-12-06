@@ -944,24 +944,31 @@ public class NormalizeHealthConfig
 
 public class TierBlacklistConfig
 {
+    [JsonInclude]
     [JsonPropertyName("tier1Blacklist")]
     private List<string> Tier1Blacklist { get; set; } = [];
 
+    [JsonInclude]
     [JsonPropertyName("tier2Blacklist")]
     private List<string> Tier2Blacklist { get; set; } = [];
 
+    [JsonInclude]
     [JsonPropertyName("tier3Blacklist")]
     private List<string> Tier3Blacklist { get; set; } = [];
 
+    [JsonInclude]
     [JsonPropertyName("tier4Blacklist")]
     private List<string> Tier4Blacklist { get; set; } = [];
 
+    [JsonInclude]
     [JsonPropertyName("tier5Blacklist")]
     private List<string> Tier5Blacklist { get; set; } = [];
 
+    [JsonInclude]
     [JsonPropertyName("tier6Blacklist")]
     private List<string> Tier6Blacklist { get; set; } = [];
 
+    [JsonInclude]
     [JsonPropertyName("tier7Blacklist")]
     private List<string> Tier7Blacklist { get; set; } = [];
 
