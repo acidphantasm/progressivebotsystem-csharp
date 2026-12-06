@@ -62,7 +62,7 @@ public class PresetStateService
 
     public bool HasPendingPresetNameOrFolderChange()
     {
-        return PendingChanges.Contains("_presetName") || PendingChanges.Contains("_presetEnable");
+        return PendingChanges.Contains("PresetName") || PendingChanges.Contains("PresetEnable");
     }
 
     public bool HasPendingPresetChanges()
@@ -220,11 +220,11 @@ public class PresetStateService
         changeList.AddRange(AppearanceRemovedItems.Select(x => $"Appearance Removed: {x}"));
         changeList.AddRange(AppearanceWeightChanges.Select(x => $"Appearance Weight Changed: {x.Key}"));
 
-        if (PendingChanges.Contains("_presetName"))
+        if (PendingChanges.Contains("PresetName"))
         {
             changeList.Add($"Preset Name Changed: {presetName}");
         }
-        if (PendingChanges.Contains("_presetEnable"))
+        if (PendingChanges.Contains("PresetEnable"))
         {
             changeList.Add($"Preset Enablement Changed: {presetEnabled}");
         }

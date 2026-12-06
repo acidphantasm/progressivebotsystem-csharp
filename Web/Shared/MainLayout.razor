@@ -299,6 +299,12 @@
             var presetNameChange = PresetStateService.HasPendingPresetNameOrFolderChange();
             var hadPendingPresetChanges = PresetStateService.HasPendingPresetChanges();
 
+            if (presetNameChange && hadPendingPresetChanges)
+            {
+                Snackbar.Add("Undo the preset selection change before saving preset edits.", Severity.Warning, config => { config.ShowCloseIcon = false; });
+                return;
+            }
+
             if (hadPendingPresetChanges)
             {
                 PresetApplicationService.ApplyPresetChanges();

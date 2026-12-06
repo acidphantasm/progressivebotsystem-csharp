@@ -1,6 +1,5 @@
 ﻿@page "/progressivebotsystem/presets"
 @using Microsoft.AspNetCore.Authorization
-@using ProgressiveBotSystem.Helpers
 @using ProgressiveBotSystem.Models
 @using ProgressiveBotSystem.Services
 @using SPTarkov.Server.Core.Utils
@@ -8,7 +7,6 @@
 @attribute [Authorize(Policy = "Administrator")]
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
-@inject DataLoader DataLoader
 @inject JsonUtil JsonUtil
 @inject PresetStateService PresetStateService
 
@@ -52,7 +50,7 @@
                         </MudPaper>
                     </MudItem>
                     <MudItem xs="1">
-                        @if (MainLayout.AppUndoButtonToggle && (PresetStateService.PendingChanges.Contains("_presetEnable") || PresetStateService.PendingChanges.Contains("_presetName")))
+                        @if (MainLayout.AppUndoButtonToggle && PresetStateService.HasPendingPresetNameOrFolderChange())
                         {
                             <MudButton @onclick="UndoPresetDetails" Variant="Variant.Filled" Color="Color.Inherit"
                                        Size="Size.Small">Undo
@@ -182,11 +180,11 @@
         if (result is not null && !result.Canceled)
         {
             var folderName = (string)result.Data!;
-            await CreateFolder(folderName);
+            CreateFolder(folderName);
         }
     }
 
-    private async Task CreateFolder(string name)
+    private void CreateFolder(string name)
     {
         var path = Path.Combine(ModConfig.ModPath, "Presets", name);
         Directory.CreateDirectory(path);
@@ -195,7 +193,6 @@
 
         LoadFolderNames();
         PresetName = name;
-        await DataLoader.AssignJsonDataFromPreset(ModConfig.ModPath);
 
         StateHasChanged();
     }
