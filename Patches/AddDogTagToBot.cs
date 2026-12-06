@@ -1,8 +1,6 @@
-﻿namespace ProgressiveBotSystem.Patches;
-
-using System.Reflection;
-using Globals;
+﻿using System.Reflection;
 using HarmonyLib;
+using ProgressiveBotSystem.Globals;
 using SPTarkov.Common.Extensions;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Reflection.Patching;
@@ -14,13 +12,15 @@ using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Enums;
 using SPTarkov.Server.Core.Utils;
 
+namespace ProgressiveBotSystem.Patches;
+
 [Injectable]
 public class AddDogTagToBotPatch : AbstractPatch
 {
-    private static WeightedRandomHelper _weightedRandomHelper = default!;
-    private static RandomUtil _randomUtil = default!;
+    private static WeightedRandomHelper _weightedRandomHelper = null!;
+    private static RandomUtil _randomUtil = null!;
 
-    private static readonly Dictionary<string, Dictionary<MongoId, double>> BackportDogtagDictionary = new()
+    private static readonly Dictionary<string, Dictionary<MongoId, double>> _backportDogtagDictionary = new()
     {
         {
             "usec",
@@ -56,7 +56,10 @@ public class AddDogTagToBotPatch : AbstractPatch
         _randomUtil = randomUtil;
     }
 
-    protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(BotGenerator), "AddDogtagToBot");
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(BotGenerator), "AddDogtagToBot");
+    }
 
     [PatchPrefix]
     public static bool Prefix(BotBase bot)
@@ -139,7 +142,7 @@ public class AddDogTagToBotPatch : AbstractPatch
             };
         }
 
-        return wttBackportAvailable ? _weightedRandomHelper.GetWeightedValue(BackportDogtagDictionary[side])
+        return wttBackportAvailable ? _weightedRandomHelper.GetWeightedValue(_backportDogtagDictionary[side])
             : side == "usec" ? ItemTpl.BARTER_DOGTAG_USEC
             : ItemTpl.BARTER_DOGTAG_BEAR;
     }
