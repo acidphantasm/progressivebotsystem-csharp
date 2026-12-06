@@ -365,14 +365,7 @@ else
                             _generationSlotRanges[botTypeName] = new Dictionary<string, Dictionary<double, double>>();
                         }
 
-                        if (genData?.Weights != null)
-                        {
-                            _generationSlotRanges[botTypeName][genCategory] = new Dictionary<double, double>(genData.Weights);
-                        }
-                        else
-                        {
-                            _generationSlotRanges[botTypeName][genCategory] = new Dictionary<double, double>();
-                        }
+                        _generationSlotRanges[botTypeName][genCategory] = new Dictionary<double, double>(genData.Weights);
                     }
                 }
 
