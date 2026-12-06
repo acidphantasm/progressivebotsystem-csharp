@@ -187,6 +187,12 @@
     private void CreateFolder(string name)
     {
         var path = Path.Combine(ModConfig.ModPath, "Presets", name);
+        if (Directory.Exists(path))
+        {
+            Snackbar.Add($"A preset named '{name}' already exists.", Severity.Error, cfg => { cfg.ShowCloseIcon = false; });
+            return;
+        }
+
         Directory.CreateDirectory(path);
 
         CopyPresetBaseFiles(path);
