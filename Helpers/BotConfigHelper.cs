@@ -218,6 +218,8 @@ public class BotConfigHelper(
         if (ModConfig.Config.PmcBots.LootConfig.Enable)
         {
             apbsLogger.Debug("Setting Pmc Loot");
+            botConfig.DisableLootOnBotTypes.Remove("pmcusec");
+            botConfig.DisableLootOnBotTypes.Remove("pmcbear");
             foreach (var item in ModConfig.Config.PmcBots.LootConfig.Blacklist)
             {
                 pmcConfig.BackpackLoot.Blacklist.Add(item);
@@ -497,6 +499,7 @@ public class BotConfigHelper(
         }
         else
         {
+            botConfig.DisableLootOnBotTypes.ExceptWith(_scavRoles);
             var bots = botTable.Types;
             foreach (var (botType, data) in bots)
             {
@@ -645,6 +648,7 @@ public class BotConfigHelper(
         }
         else
         {
+            botConfig.DisableLootOnBotTypes.ExceptWith(_bossRoles);
             var bots = botTable.Types;
             foreach (var (botType, data) in bots)
             {
@@ -725,6 +729,7 @@ public class BotConfigHelper(
         }
         else
         {
+            botConfig.DisableLootOnBotTypes.ExceptWith(_followerRoles);
             var bots = botTable.Types;
             foreach (var (botType, data) in bots)
             {
@@ -804,6 +809,7 @@ public class BotConfigHelper(
         }
         else
         {
+            botConfig.DisableLootOnBotTypes.ExceptWith(_specialRoles);
             var bots = botTable.Types;
             foreach (var (botType, data) in bots)
             {
