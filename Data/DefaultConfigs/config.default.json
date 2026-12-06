@@ -12,7 +12,7 @@
     "pmcWeaponWeights": 8,
     "scavWeaponWeights": 1,
     "followerWeaponWeights": 6,
-    "enableModdedAmmoForExistingCalibers": true,
+    "enableModdedAmmoForExistingCalibers": false,
     "useDynamicAmmoWeights": true,
     "dynamicAmmoWeightMultiplier": 1.0,
     "moddedAmmoWeight": 1,
@@ -1697,7 +1697,7 @@
   "configAppSettings": {
     "showUndo": true,
     "showDefault": false,
-    "allowUpdateChecks": false,
+    "allowUpdateChecks": true,
     "reduceAnimation": false
   }
 }

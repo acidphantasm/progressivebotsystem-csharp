@@ -1410,7 +1410,7 @@ public class ConfigAppSettings
     public bool ShowDefault { get; set; } = false;
 
     [JsonPropertyName("allowUpdateChecks")]
-    public bool AllowUpdateChecks { get; set; } = false;
+    public bool AllowUpdateChecks { get; set; } = true;
 
     [JsonPropertyName("reduceAnimation")]
     public bool ReduceAnimation { get; set; } = false;
