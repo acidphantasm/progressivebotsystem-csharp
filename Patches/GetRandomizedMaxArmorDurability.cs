@@ -23,27 +23,6 @@ public class GetRandomizedMaxArmorDurabilityPatch : AbstractPatch
     private static BotConfig _botConfig = null!;
     private static ISptLogger<DurabilityLimitsHelper> _logger = null!;
 
-    private static readonly HashSet<string> ScavRoles = typeof(ScavBots)
-        .GetFields()
-        .Select(x => (string)x.GetValue(null))
-        .ToHashSet(StringComparer.Ordinal);
-    private static readonly HashSet<string> BossRoles = typeof(BossBots)
-        .GetFields()
-        .Select(x => (string)x.GetValue(null))
-        .ToHashSet(StringComparer.Ordinal);
-    private static readonly HashSet<string> FollowerRoles = typeof(FollowerBots)
-        .GetFields()
-        .Select(x => (string)x.GetValue(null))
-        .ToHashSet(StringComparer.Ordinal);
-    private static readonly HashSet<string> SpecialRoles = typeof(SpecialBots)
-        .GetFields()
-        .Select(x => (string)x.GetValue(null))
-        .ToHashSet(StringComparer.Ordinal);
-    private static readonly HashSet<string> PmcRoles = typeof(PmcBots)
-        .GetFields()
-        .Select(x => (string)x.GetValue(null))
-        .ToHashSet(StringComparer.Ordinal);
-
     public GetRandomizedMaxArmorDurabilityPatch(
         BotActivityHelper botActivityHelper,
         RandomUtil randomUtil,
@@ -74,23 +53,23 @@ public class GetRandomizedMaxArmorDurabilityPatch : AbstractPatch
         {
             return true;
         }
-        if (ScavRoles.Contains(botRole) && !ModConfig.Config.ScavBots.ArmourDurability.Enable)
+        if (ScavBots.Roles.Contains(botRole) && !ModConfig.Config.ScavBots.ArmourDurability.Enable)
         {
             return true;
         }
-        if (BossRoles.Contains(botRole) && !ModConfig.Config.BossBots.ArmourDurability.Enable)
+        if (BossBots.Roles.Contains(botRole) && !ModConfig.Config.BossBots.ArmourDurability.Enable)
         {
             return true;
         }
-        if (FollowerRoles.Contains(botRole) && !ModConfig.Config.FollowerBots.ArmourDurability.Enable)
+        if (FollowerBots.Roles.Contains(botRole) && !ModConfig.Config.FollowerBots.ArmourDurability.Enable)
         {
             return true;
         }
-        if (SpecialRoles.Contains(botRole) && !ModConfig.Config.SpecialBots.ArmourDurability.Enable)
+        if (SpecialBots.Roles.Contains(botRole) && !ModConfig.Config.SpecialBots.ArmourDurability.Enable)
         {
             return true;
         }
-        if (PmcRoles.Contains(botRole) && !ModConfig.Config.PmcBots.ArmourDurability.Enable)
+        if (PmcBots.Roles.Contains(botRole) && !ModConfig.Config.PmcBots.ArmourDurability.Enable)
         {
             return true;
         }
@@ -115,17 +94,17 @@ public class GetRandomizedMaxArmorDurabilityPatch : AbstractPatch
         {
             range = (durability.Armor.LowestMaxPercent, durability.Armor.HighestMaxPercent);
         }
-        else if (FollowerRoles.Contains(botRole))
+        else if (FollowerBots.Roles.Contains(botRole))
         {
             var armor = _botConfig.Durability.BotDurabilities["follower"].Armor;
             range = (armor.LowestMaxPercent, armor.HighestMaxPercent);
         }
-        else if (BossRoles.Contains(botRole))
+        else if (BossBots.Roles.Contains(botRole))
         {
             var armor = _botConfig.Durability.BotDurabilities["boss"].Armor;
             range = (armor.LowestMaxPercent, armor.HighestMaxPercent);
         }
-        else if (PmcRoles.Contains(botRole))
+        else if (PmcBots.Roles.Contains(botRole))
         {
             var armor = _botConfig.Durability.Pmc.Armor;
             range = (armor.LowestMaxPercent, armor.HighestMaxPercent);

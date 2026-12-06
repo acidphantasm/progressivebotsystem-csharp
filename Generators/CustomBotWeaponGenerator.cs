@@ -47,17 +47,7 @@ public class CustomBotWeaponGenerator(
 {
     private const string modMagazineSlotId = "mod_magazine";
 
-    private readonly IEnumerable<string> _alwaysDisabled = typeof(AlwaysDisabledBots)
-        .GetFields()
-        .Select(x => x.GetValue(null))
-        .Cast<string>();
-    private readonly IEnumerable<string> _bosses = typeof(BossBots).GetFields().Select(x => x.GetValue(null)).Cast<string>();
-    private readonly IEnumerable<string> _events = typeof(EventBots).GetFields().Select(x => x.GetValue(null)).Cast<string>();
-    private readonly IEnumerable<string> _followers = typeof(FollowerBots).GetFields().Select(x => x.GetValue(null)).Cast<string>();
     private readonly IEnumerable<IApbsInventoryMagGen> _inventoryMagGenComponents = MagGenSetUp(inventoryMagGenComponents);
-    private readonly IEnumerable<string> _pmcs = typeof(PmcBots).GetFields().Select(x => x.GetValue(null)).Cast<string>();
-    private readonly IEnumerable<string> _scavs = typeof(ScavBots).GetFields().Select(x => x.GetValue(null)).Cast<string>();
-    private readonly IEnumerable<string> _specials = typeof(SpecialBots).GetFields().Select(x => x.GetValue(null)).Cast<string>();
 
     private static List<IApbsInventoryMagGen> MagGenSetUp(IEnumerable<IApbsInventoryMagGen> components)
     {
@@ -384,23 +374,23 @@ public class CustomBotWeaponGenerator(
             .ToList();
 
         var weaponEnhancementChance = 0;
-        if (_pmcs.Contains(botGenerationDetails.RoleLowercase))
+        if (PmcBots.Roles.Contains(botGenerationDetails.RoleLowercase))
         {
             weaponEnhancementChance = ModConfig.Config.PmcBots.WeaponDurability.EnhancementChance;
         }
-        if (_scavs.Contains(botGenerationDetails.RoleLowercase))
+        if (ScavBots.Roles.Contains(botGenerationDetails.RoleLowercase))
         {
             weaponEnhancementChance = ModConfig.Config.ScavBots.WeaponDurability.EnhancementChance;
         }
-        if (_bosses.Contains(botGenerationDetails.RoleLowercase))
+        if (BossBots.Roles.Contains(botGenerationDetails.RoleLowercase))
         {
             weaponEnhancementChance = ModConfig.Config.BossBots.WeaponDurability.EnhancementChance;
         }
-        if (_followers.Contains(botGenerationDetails.RoleLowercase))
+        if (FollowerBots.Roles.Contains(botGenerationDetails.RoleLowercase))
         {
             weaponEnhancementChance = ModConfig.Config.FollowerBots.WeaponDurability.EnhancementChance;
         }
-        if (_specials.Contains(botGenerationDetails.RoleLowercase))
+        if (SpecialBots.Roles.Contains(botGenerationDetails.RoleLowercase))
         {
             weaponEnhancementChance = ModConfig.Config.SpecialBots.WeaponDurability.EnhancementChance;
         }
@@ -1245,23 +1235,23 @@ public class CustomBotWeaponGenerator(
 
     private EnableChance GetRerollConfig(string botRole)
     {
-        if (_bosses.Contains(botRole))
+        if (BossBots.Roles.Contains(botRole))
         {
             return ModConfig.Config.BossBots.RerollConfig;
         }
-        if (_followers.Contains(botRole))
+        if (FollowerBots.Roles.Contains(botRole))
         {
             return ModConfig.Config.FollowerBots.RerollConfig;
         }
-        if (_pmcs.Contains(botRole))
+        if (PmcBots.Roles.Contains(botRole))
         {
             return ModConfig.Config.PmcBots.RerollConfig;
         }
-        if (_scavs.Contains(botRole))
+        if (ScavBots.Roles.Contains(botRole))
         {
             return ModConfig.Config.ScavBots.RerollConfig;
         }
-        if (_specials.Contains(botRole))
+        if (SpecialBots.Roles.Contains(botRole))
         {
             return ModConfig.Config.SpecialBots.RerollConfig;
         }
@@ -1274,23 +1264,23 @@ public class CustomBotWeaponGenerator(
 
     private ToploadConfig GetToploadConfig(string botRole)
     {
-        if (_bosses.Contains(botRole))
+        if (BossBots.Roles.Contains(botRole))
         {
             return ModConfig.Config.BossBots.ToploadConfig;
         }
-        if (_followers.Contains(botRole))
+        if (FollowerBots.Roles.Contains(botRole))
         {
             return ModConfig.Config.FollowerBots.ToploadConfig;
         }
-        if (_pmcs.Contains(botRole))
+        if (PmcBots.Roles.Contains(botRole))
         {
             return ModConfig.Config.PmcBots.ToploadConfig;
         }
-        if (_scavs.Contains(botRole))
+        if (ScavBots.Roles.Contains(botRole))
         {
             return ModConfig.Config.ScavBots.ToploadConfig;
         }
-        if (_specials.Contains(botRole))
+        if (SpecialBots.Roles.Contains(botRole))
         {
             return ModConfig.Config.SpecialBots.ToploadConfig;
         }

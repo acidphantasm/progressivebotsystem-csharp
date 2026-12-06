@@ -27,27 +27,6 @@ public class BotConfigHelper(
     DateHelper dateHelper
 ) : IOnLoad
 {
-    private static readonly HashSet<string> _scavRoles = typeof(ScavBots)
-        .GetFields()
-        .Select(x => (string)x.GetValue(null)!)
-        .ToHashSet(StringComparer.Ordinal);
-    private static readonly HashSet<string> _bossRoles = typeof(BossBots)
-        .GetFields()
-        .Select(x => (string)x.GetValue(null)!)
-        .ToHashSet(StringComparer.Ordinal);
-    private static readonly HashSet<string> _followerRoles = typeof(FollowerBots)
-        .GetFields()
-        .Select(x => (string)x.GetValue(null)!)
-        .ToHashSet(StringComparer.Ordinal);
-    private static readonly HashSet<string> _specialRoles = typeof(SpecialBots)
-        .GetFields()
-        .Select(x => (string)x.GetValue(null)!)
-        .ToHashSet(StringComparer.Ordinal);
-    private static readonly HashSet<string> _pmcRoles = typeof(PmcBots)
-        .GetFields()
-        .Select(x => (string)x.GetValue(null)!)
-        .ToHashSet(StringComparer.Ordinal);
-
     private readonly Dictionary<MongoId, double> _pmcItemLimits = new()
     {
         ["5448e8d04bdc2ddf718b4569"] = 1,
@@ -380,7 +359,7 @@ public class BotConfigHelper(
             {
                 continue;
             }
-            if (!_pmcRoles.Contains(botType))
+            if (!PmcBots.Roles.Contains(botType))
             {
                 continue;
             }
@@ -492,18 +471,18 @@ public class BotConfigHelper(
         if (!ModConfig.Config.ScavBots.LootConfig.Enable)
         {
             apbsLogger.Debug("Disabling Scav Loot");
-            foreach (var bot in _scavRoles)
+            foreach (var bot in ScavBots.Roles)
             {
                 botConfig.DisableLootOnBotTypes.Add(bot);
             }
         }
         else
         {
-            botConfig.DisableLootOnBotTypes.ExceptWith(_scavRoles);
+            botConfig.DisableLootOnBotTypes.ExceptWith(ScavBots.Roles);
             var bots = botTable.Types;
             foreach (var (botType, data) in bots)
             {
-                if (!_scavRoles.Contains(botType))
+                if (!ScavBots.Roles.Contains(botType))
                 {
                     continue;
                 }
@@ -555,7 +534,7 @@ public class BotConfigHelper(
             {
                 continue;
             }
-            if (!_scavRoles.Contains(botType))
+            if (!ScavBots.Roles.Contains(botType))
             {
                 continue;
             }
@@ -641,18 +620,18 @@ public class BotConfigHelper(
         if (!ModConfig.Config.BossBots.LootConfig.Enable)
         {
             apbsLogger.Debug("Disabling Boss Loot");
-            foreach (var botType in _bossRoles)
+            foreach (var botType in BossBots.Roles)
             {
                 botConfig.DisableLootOnBotTypes.Add(botType);
             }
         }
         else
         {
-            botConfig.DisableLootOnBotTypes.ExceptWith(_bossRoles);
+            botConfig.DisableLootOnBotTypes.ExceptWith(BossBots.Roles);
             var bots = botTable.Types;
             foreach (var (botType, data) in bots)
             {
-                if (!_bossRoles.Contains(botType))
+                if (!BossBots.Roles.Contains(botType))
                 {
                     continue;
                 }
@@ -681,7 +660,7 @@ public class BotConfigHelper(
             {
                 continue;
             }
-            if (!_bossRoles.Contains(botType))
+            if (!BossBots.Roles.Contains(botType))
             {
                 continue;
             }
@@ -722,18 +701,18 @@ public class BotConfigHelper(
         if (!ModConfig.Config.FollowerBots.LootConfig.Enable)
         {
             apbsLogger.Debug("Disabling Follower Loot");
-            foreach (var botType in _followerRoles)
+            foreach (var botType in FollowerBots.Roles)
             {
                 botConfig.DisableLootOnBotTypes.Add(botType);
             }
         }
         else
         {
-            botConfig.DisableLootOnBotTypes.ExceptWith(_followerRoles);
+            botConfig.DisableLootOnBotTypes.ExceptWith(FollowerBots.Roles);
             var bots = botTable.Types;
             foreach (var (botType, data) in bots)
             {
-                if (!_followerRoles.Contains(botType))
+                if (!FollowerBots.Roles.Contains(botType))
                 {
                     continue;
                 }
@@ -761,7 +740,7 @@ public class BotConfigHelper(
             {
                 continue;
             }
-            if (!_followerRoles.Contains(botType))
+            if (!FollowerBots.Roles.Contains(botType))
             {
                 continue;
             }
@@ -802,18 +781,18 @@ public class BotConfigHelper(
         if (!ModConfig.Config.SpecialBots.LootConfig.Enable)
         {
             apbsLogger.Debug("Disabling Special Bot Loot");
-            foreach (var botType in _specialRoles)
+            foreach (var botType in SpecialBots.Roles)
             {
                 botConfig.DisableLootOnBotTypes.Add(botType);
             }
         }
         else
         {
-            botConfig.DisableLootOnBotTypes.ExceptWith(_specialRoles);
+            botConfig.DisableLootOnBotTypes.ExceptWith(SpecialBots.Roles);
             var bots = botTable.Types;
             foreach (var (botType, data) in bots)
             {
-                if (!_specialRoles.Contains(botType))
+                if (!SpecialBots.Roles.Contains(botType))
                 {
                     continue;
                 }
@@ -841,7 +820,7 @@ public class BotConfigHelper(
             {
                 continue;
             }
-            if (!_specialRoles.Contains(botType))
+            if (!SpecialBots.Roles.Contains(botType))
             {
                 continue;
             }
@@ -981,7 +960,7 @@ public class BotConfigHelper(
             {
                 continue;
             }
-            if (_scavRoles.Contains(botType) && ModConfig.Config.ScavBots.WeaponDurability.Enable)
+            if (ScavBots.Roles.Contains(botType) && ModConfig.Config.ScavBots.WeaponDurability.Enable)
             {
                 botDurability.BotDurabilities[botType].Weapon.HighestMax = ModConfig.Config.ScavBots.WeaponDurability.Max;
                 botDurability.BotDurabilities[botType].Weapon.LowestMax = ModConfig.Config.ScavBots.WeaponDurability.Min;
@@ -989,7 +968,7 @@ public class BotConfigHelper(
                 botDurability.BotDurabilities[botType].Weapon.MinDelta = ModConfig.Config.ScavBots.WeaponDurability.MinDelta;
                 botDurability.BotDurabilities[botType].Weapon.MinLimitPercent = ModConfig.Config.ScavBots.WeaponDurability.MinLimitPercent;
             }
-            else if (_bossRoles.Contains(botType) && ModConfig.Config.BossBots.WeaponDurability.Enable)
+            else if (BossBots.Roles.Contains(botType) && ModConfig.Config.BossBots.WeaponDurability.Enable)
             {
                 botDurability.BotDurabilities[botType].Weapon.HighestMax = ModConfig.Config.BossBots.WeaponDurability.Max;
                 botDurability.BotDurabilities[botType].Weapon.LowestMax = ModConfig.Config.BossBots.WeaponDurability.Min;
@@ -997,7 +976,7 @@ public class BotConfigHelper(
                 botDurability.BotDurabilities[botType].Weapon.MinDelta = ModConfig.Config.BossBots.WeaponDurability.MinDelta;
                 botDurability.BotDurabilities[botType].Weapon.MinLimitPercent = ModConfig.Config.BossBots.WeaponDurability.MinLimitPercent;
             }
-            else if (_followerRoles.Contains(botType) && ModConfig.Config.FollowerBots.WeaponDurability.Enable)
+            else if (FollowerBots.Roles.Contains(botType) && ModConfig.Config.FollowerBots.WeaponDurability.Enable)
             {
                 botDurability.BotDurabilities[botType].Weapon.HighestMax = ModConfig.Config.FollowerBots.WeaponDurability.Max;
                 botDurability.BotDurabilities[botType].Weapon.LowestMax = ModConfig.Config.FollowerBots.WeaponDurability.Min;
@@ -1009,7 +988,7 @@ public class BotConfigHelper(
                     .WeaponDurability
                     .MinLimitPercent;
             }
-            else if (_specialRoles.Contains(botType) && ModConfig.Config.SpecialBots.WeaponDurability.Enable)
+            else if (SpecialBots.Roles.Contains(botType) && ModConfig.Config.SpecialBots.WeaponDurability.Enable)
             {
                 botDurability.BotDurabilities[botType].Weapon.HighestMax = ModConfig.Config.SpecialBots.WeaponDurability.Max;
                 botDurability.BotDurabilities[botType].Weapon.LowestMax = ModConfig.Config.SpecialBots.WeaponDurability.Min;
@@ -1045,7 +1024,7 @@ public class BotConfigHelper(
             {
                 continue;
             }
-            if (_scavRoles.Contains(botType) && ModConfig.Config.ScavBots.ArmourDurability.Enable)
+            if (ScavBots.Roles.Contains(botType) && ModConfig.Config.ScavBots.ArmourDurability.Enable)
             {
                 botDurability.BotDurabilities[botType].Armor.HighestMaxPercent = ModConfig.Config.ScavBots.ArmourDurability.Max;
                 botDurability.BotDurabilities[botType].Armor.LowestMaxPercent = ModConfig.Config.ScavBots.ArmourDurability.Min;
@@ -1053,7 +1032,7 @@ public class BotConfigHelper(
                 botDurability.BotDurabilities[botType].Armor.MinDelta = ModConfig.Config.ScavBots.ArmourDurability.MinDelta;
                 botDurability.BotDurabilities[botType].Armor.MinLimitPercent = ModConfig.Config.ScavBots.ArmourDurability.MinLimitPercent;
             }
-            else if (_bossRoles.Contains(botType) && ModConfig.Config.BossBots.ArmourDurability.Enable)
+            else if (BossBots.Roles.Contains(botType) && ModConfig.Config.BossBots.ArmourDurability.Enable)
             {
                 botDurability.BotDurabilities[botType].Armor.HighestMaxPercent = ModConfig.Config.BossBots.ArmourDurability.Max;
                 botDurability.BotDurabilities[botType].Armor.LowestMaxPercent = ModConfig.Config.BossBots.ArmourDurability.Min;
@@ -1061,7 +1040,7 @@ public class BotConfigHelper(
                 botDurability.BotDurabilities[botType].Armor.MinDelta = ModConfig.Config.BossBots.ArmourDurability.MinDelta;
                 botDurability.BotDurabilities[botType].Armor.MinLimitPercent = ModConfig.Config.BossBots.ArmourDurability.MinLimitPercent;
             }
-            else if (_followerRoles.Contains(botType) && ModConfig.Config.FollowerBots.ArmourDurability.Enable)
+            else if (FollowerBots.Roles.Contains(botType) && ModConfig.Config.FollowerBots.ArmourDurability.Enable)
             {
                 botDurability.BotDurabilities[botType].Armor.HighestMaxPercent = ModConfig.Config.FollowerBots.ArmourDurability.Max;
                 botDurability.BotDurabilities[botType].Armor.LowestMaxPercent = ModConfig.Config.FollowerBots.ArmourDurability.Min;
@@ -1073,7 +1052,7 @@ public class BotConfigHelper(
                     .ArmourDurability
                     .MinLimitPercent;
             }
-            else if (_specialRoles.Contains(botType) && ModConfig.Config.SpecialBots.ArmourDurability.Enable)
+            else if (SpecialBots.Roles.Contains(botType) && ModConfig.Config.SpecialBots.ArmourDurability.Enable)
             {
                 botDurability.BotDurabilities[botType].Armor.HighestMaxPercent = ModConfig.Config.SpecialBots.ArmourDurability.Max;
                 botDurability.BotDurabilities[botType].Armor.LowestMaxPercent = ModConfig.Config.SpecialBots.ArmourDurability.Min;
@@ -1155,27 +1134,27 @@ public class BotConfigHelper(
 
     private ResourceRandomizationConfig? GetResourceRandomizationConfig(string botType)
     {
-        if (_pmcRoles.Contains(botType) && ModConfig.Config.PmcBots.ResourceRandomization.Enable)
+        if (PmcBots.Roles.Contains(botType) && ModConfig.Config.PmcBots.ResourceRandomization.Enable)
         {
             return ModConfig.Config.PmcBots.ResourceRandomization;
         }
 
-        if (_scavRoles.Contains(botType) && ModConfig.Config.ScavBots.ResourceRandomization.Enable)
+        if (ScavBots.Roles.Contains(botType) && ModConfig.Config.ScavBots.ResourceRandomization.Enable)
         {
             return ModConfig.Config.ScavBots.ResourceRandomization;
         }
 
-        if (_bossRoles.Contains(botType) && ModConfig.Config.BossBots.ResourceRandomization.Enable)
+        if (BossBots.Roles.Contains(botType) && ModConfig.Config.BossBots.ResourceRandomization.Enable)
         {
             return ModConfig.Config.BossBots.ResourceRandomization;
         }
 
-        if (_followerRoles.Contains(botType) && ModConfig.Config.FollowerBots.ResourceRandomization.Enable)
+        if (FollowerBots.Roles.Contains(botType) && ModConfig.Config.FollowerBots.ResourceRandomization.Enable)
         {
             return ModConfig.Config.FollowerBots.ResourceRandomization;
         }
 
-        if (_specialRoles.Contains(botType) && ModConfig.Config.SpecialBots.ResourceRandomization.Enable)
+        if (SpecialBots.Roles.Contains(botType) && ModConfig.Config.SpecialBots.ResourceRandomization.Enable)
         {
             return ModConfig.Config.SpecialBots.ResourceRandomization;
         }

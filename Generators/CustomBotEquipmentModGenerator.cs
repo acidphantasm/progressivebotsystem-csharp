@@ -90,14 +90,9 @@ public class CustomBotEquipmentModGenerator(
         "cartridges",
     ];
     private readonly ConcurrentDictionary<MongoId, HashSet<MongoId>> _barrelModsCache = new();
-    private readonly IEnumerable<string> _bosses = typeof(BossBots).GetFields().Select(x => x.GetValue(null)).Cast<string>();
 
     private readonly ConcurrentDictionary<MongoId, bool> _canHoldSilencerCache = new();
-    private readonly IEnumerable<string> _followers = typeof(FollowerBots).GetFields().Select(x => x.GetValue(null)).Cast<string>();
     private readonly ConcurrentDictionary<MongoId, HashSet<MongoId>> _muzzleModsCache = new();
-    private readonly IEnumerable<string> _pmcs = typeof(PmcBots).GetFields().Select(x => x.GetValue(null)).Cast<string>();
-    private readonly IEnumerable<string> _scavs = typeof(ScavBots).GetFields().Select(x => x.GetValue(null)).Cast<string>();
-    private readonly IEnumerable<string> _specials = typeof(SpecialBots).GetFields().Select(x => x.GetValue(null)).Cast<string>();
 
     private readonly FrozenSet<MongoId> GloballyBlacklistedMods =
     [
@@ -404,11 +399,11 @@ public class CustomBotEquipmentModGenerator(
 
         var botRole = role.ToLowerInvariant();
 
-        return _pmcs.Contains(botRole) && ModConfig.Config.PmcBots.SkipBackPlateIfMissingFrontPlate
-            || _scavs.Contains(botRole) && ModConfig.Config.ScavBots.SkipBackPlateIfMissingFrontPlate
-            || _bosses.Contains(botRole) && ModConfig.Config.BossBots.SkipBackPlateIfMissingFrontPlate
-            || _followers.Contains(botRole) && ModConfig.Config.FollowerBots.SkipBackPlateIfMissingFrontPlate
-            || _specials.Contains(botRole) && ModConfig.Config.SpecialBots.SkipBackPlateIfMissingFrontPlate;
+        return PmcBots.Roles.Contains(botRole) && ModConfig.Config.PmcBots.SkipBackPlateIfMissingFrontPlate
+            || ScavBots.Roles.Contains(botRole) && ModConfig.Config.ScavBots.SkipBackPlateIfMissingFrontPlate
+            || BossBots.Roles.Contains(botRole) && ModConfig.Config.BossBots.SkipBackPlateIfMissingFrontPlate
+            || FollowerBots.Roles.Contains(botRole) && ModConfig.Config.FollowerBots.SkipBackPlateIfMissingFrontPlate
+            || SpecialBots.Roles.Contains(botRole) && ModConfig.Config.SpecialBots.SkipBackPlateIfMissingFrontPlate;
     }
 
     private bool ShouldCapPlateClass(string? role)
@@ -420,11 +415,11 @@ public class CustomBotEquipmentModGenerator(
 
         var botRole = role.ToLowerInvariant();
 
-        return _pmcs.Contains(botRole) && ModConfig.Config.PmcBots.LimitPlateClassToFrontPlateClass
-            || _scavs.Contains(botRole) && ModConfig.Config.ScavBots.LimitPlateClassToFrontPlateClass
-            || _bosses.Contains(botRole) && ModConfig.Config.BossBots.LimitPlateClassToFrontPlateClass
-            || _followers.Contains(botRole) && ModConfig.Config.FollowerBots.LimitPlateClassToFrontPlateClass
-            || _specials.Contains(botRole) && ModConfig.Config.SpecialBots.LimitPlateClassToFrontPlateClass;
+        return PmcBots.Roles.Contains(botRole) && ModConfig.Config.PmcBots.LimitPlateClassToFrontPlateClass
+            || ScavBots.Roles.Contains(botRole) && ModConfig.Config.ScavBots.LimitPlateClassToFrontPlateClass
+            || BossBots.Roles.Contains(botRole) && ModConfig.Config.BossBots.LimitPlateClassToFrontPlateClass
+            || FollowerBots.Roles.Contains(botRole) && ModConfig.Config.FollowerBots.LimitPlateClassToFrontPlateClass
+            || SpecialBots.Roles.Contains(botRole) && ModConfig.Config.SpecialBots.LimitPlateClassToFrontPlateClass;
     }
 
     /// <summary>

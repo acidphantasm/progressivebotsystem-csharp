@@ -11,36 +11,6 @@ namespace ProgressiveBotSystem.Services;
 [Injectable(InjectionType.Singleton)]
 public class BotLogService(ApbsLogger apbsLogger, BotLogHelper botLogHelper, BotActivityHelper botActivityHelper)
 {
-    private static readonly HashSet<string> _scavRoles = typeof(ScavBots)
-        .GetFields()
-        .Select(x => (string)x.GetValue(null)!)
-        .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-    private static readonly HashSet<string> _bossRoles = typeof(BossBots)
-        .GetFields()
-        .Select(x => (string)x.GetValue(null)!)
-        .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-    private static readonly HashSet<string> _followerRoles = typeof(FollowerBots)
-        .GetFields()
-        .Select(x => (string)x.GetValue(null)!)
-        .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-    private static readonly HashSet<string> _specialRoles = typeof(SpecialBots)
-        .GetFields()
-        .Select(x => (string)x.GetValue(null)!)
-        .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-    private static readonly HashSet<string> _pmcRoles = typeof(PmcBots)
-        .GetFields()
-        .Select(x => (string)x.GetValue(null)!)
-        .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-    private static readonly HashSet<string> _eventRoles = typeof(EventBots)
-        .GetFields()
-        .Select(x => (string)x.GetValue(null)!)
-        .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
     public void StartBotLogging(IEnumerable<BotBase?> botData)
     {
         try
@@ -72,27 +42,29 @@ public class BotLogService(ApbsLogger apbsLogger, BotLogHelper botLogHelper, Bot
 
     private BotLogType GetBotType(string role)
     {
-        if (_scavRoles.Contains(role))
+        role = role.ToLowerInvariant();
+
+        if (ScavBots.Roles.Contains(role))
         {
             return BotLogType.Scav;
         }
 
-        if (_bossRoles.Contains(role) || _followerRoles.Contains(role))
+        if (BossBots.Roles.Contains(role) || FollowerBots.Roles.Contains(role))
         {
             return BotLogType.Boss;
         }
 
-        if (_specialRoles.Contains(role))
+        if (SpecialBots.Roles.Contains(role))
         {
             return BotLogType.Special;
         }
 
-        if (_pmcRoles.Contains(role))
+        if (PmcBots.Roles.Contains(role))
         {
             return BotLogType.Pmc;
         }
 
-        if (_eventRoles.Contains(role))
+        if (EventBots.Roles.Contains(role))
         {
             return BotLogType.Event;
         }

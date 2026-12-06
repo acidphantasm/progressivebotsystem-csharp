@@ -21,6 +21,7 @@ namespace ProgressiveBotSystem.Patches;
 public class GenerateInventoryPatch : AbstractPatch
 {
     private static BotActivityHelper _botActivityHelper = null!;
+    private static BotConfigHelper _botConfigHelper = null!;
     private static CustomBotInventoryGenerator _customBotInventoryGenerator = null!;
     private static BotInventoryContainerService _botInventoryContainerService = null!;
     private static BotQuestHelper _botQuestHelper = null!;
@@ -31,6 +32,7 @@ public class GenerateInventoryPatch : AbstractPatch
 
     public GenerateInventoryPatch(
         BotActivityHelper botActivityHelper,
+        BotConfigHelper botConfigHelper,
         CustomBotInventoryGenerator customBotInventoryGenerator,
         BotInventoryContainerService botInventoryContainerService,
         BotQuestHelper botQuestHelper,
@@ -41,6 +43,7 @@ public class GenerateInventoryPatch : AbstractPatch
     )
     {
         _botActivityHelper = botActivityHelper;
+        _botConfigHelper = botConfigHelper;
         _customBotInventoryGenerator = customBotInventoryGenerator;
         _botInventoryContainerService = botInventoryContainerService;
         _botQuestHelper = botQuestHelper;
@@ -68,7 +71,7 @@ public class GenerateInventoryPatch : AbstractPatch
         if (
             RaidInformation.FreshProfile
             || RaidInformation.CurrentSessionId is null
-            || !_botActivityHelper.IsBotEnabled(botGenerationDetails.Role)
+            || _botActivityHelper.GetEnabledBotGroup(botGenerationDetails.Role) is not { } botGroup
         )
         {
             return true;
