@@ -170,6 +170,11 @@ else
 
             foreach (var (slot, dict) in AppearanceTierData.GetSlots(appearance))
             {
+                if (slot == "voice")
+                {
+                    continue;
+                }
+
                 if (!_masterItemsPerCategory[botTypeName].ContainsKey(slot))
                 {
                     var name = botTypeName.ToLowerInvariant().Contains("pmcusec") ? "pmcUsec" : "pmcBear";
@@ -480,7 +485,7 @@ else
             {
                 _cachedItems[kv.Key] = kv.Value;
             }
-            return dict.Keys.ToList() ?? [];
+            return dict.Keys.ToList();
         }
         catch
         {
