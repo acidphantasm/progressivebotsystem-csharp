@@ -1,8 +1,8 @@
-﻿namespace ProgressiveBotSystem.Models;
-
-using System.Text.Json.Serialization;
-using Enums;
+﻿using System.Text.Json.Serialization;
+using ProgressiveBotSystem.Models.Enums;
 using SPTarkov.Server.Core.Models.Common;
+
+namespace ProgressiveBotSystem.Models;
 
 public class BotChancesData
 {
@@ -53,8 +53,10 @@ public class ApbsChances
 
     public IEnumerable<(string Name, Dictionary<string, double> Data)> GetChanceGroups()
     {
-        yield return (nameof(EquipmentChances), EquipmentChances);
-        yield return (nameof(EquipmentModsChances), EquipmentModsChances);
+        foreach (var group in GetEquipmentChanceGroups())
+        {
+            yield return group;
+        }
 
         foreach (var group in GetWeaponChanceGroups())
         {
@@ -66,14 +68,17 @@ public class ApbsChances
     {
         foreach (var (_, chances) in GetWeaponChanceGroups())
         {
-            if (chances != null)
-            {
-                yield return chances;
-            }
+            yield return chances;
         }
     }
 
-    private IEnumerable<(string Name, Dictionary<string, double> Data)> GetWeaponChanceGroups()
+    public IEnumerable<(string Name, Dictionary<string, double> Data)> GetEquipmentChanceGroups()
+    {
+        yield return (nameof(EquipmentChances), EquipmentChances);
+        yield return (nameof(EquipmentModsChances), EquipmentModsChances);
+    }
+
+    public IEnumerable<(string Name, Dictionary<string, double> Data)> GetWeaponChanceGroups()
     {
         yield return (nameof(WeaponModsChances), WeaponModsChances);
         yield return (nameof(AssaultCarbineChances), AssaultCarbineChances);

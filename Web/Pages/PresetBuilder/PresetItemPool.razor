@@ -1,0 +1,88 @@
+@using ProgressiveBotSystem.Models
+@{
+    var assigned = AssignedItems.ToArray();
+    var available = AvailableItems.ToArray();
+}
+
+<div class="apbs-list-pair">
+    @foreach (var isAssigned in new[] { true, false })
+    {
+        var items = isAssigned ? assigned : available;
+        var name = isAssigned ? "Assigned" : "Available";
+        var search = isAssigned ? _assignedSearch : _availableSearch;
+        var filter = search?.Trim() ?? string.Empty;
+        var visible = filter.Length == 0
+            ? items
+            : items.Where(item => item.DisplayName.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToArray();
+
+        <section class="apbs-list-column" aria-label="@($"{name} {Category}")">
+            <div class="apbs-preset-list-heading">
+                <span>@name</span>
+                <span
+                    class="apbs-preset-list-count">@(filter.Length == 0 ? items.Length.ToString() : $"{visible.Length} of {items.Length}")</span>
+            </div>
+
+            <MudTextField T="string" Value="@search" ValueChanged="@(value => SetSearch(isAssigned, value))"
+                          Placeholder="@($"Search {name.ToLowerInvariant()}")"
+                          aria-label="@($"Search {name.ToLowerInvariant()} {Category}")"
+                          Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Clearable="true"
+                          Variant="Variant.Outlined" Immediate="true" Margin="Margin.Dense" Class="apbs-preset-list-search"/>
+
+            <div class="apbs-item-list">
+                @if (visible.Length == 0)
+                {
+                    <p class="apbs-preset-list-empty">@(items.Length == 0 ? $"No {name.ToLowerInvariant()} items." : "No matching items.")</p>
+                }
+                else
+                {
+                    @foreach (var item in visible)
+                    {
+                        <div class="apbs-row apbs-preset-item-row" @key="item">
+                            @if (!isAssigned)
+                            {
+                                <MudIconButton Icon="@Icons.Material.Filled.Add" Size="Size.Small" Color="Color.Primary"
+                                               OnClick="@(() => ItemAdded.InvokeAsync(item))" aria-label="@($"Add {item.DisplayName}")"
+                                               title="@($"Add {item.DisplayName}")" Class="apbs-item-action"/>
+                            }
+
+                            <span class="apbs-preset-item-name">@item.DisplayName</span>
+
+                            @if (isAssigned)
+                            {
+                                <MudNumericField T="double" Min="0.0" Value="item.Weight"
+                                                 ValueChanged="@(weight => WeightChanged.InvokeAsync((item, weight)))"
+                                                 Variant="Variant.Outlined" HideSpinButtons="true" Margin="Margin.None"
+                                                 FullWidth="false" Class="apbs-item-weight"
+                                                 aria-label="@($"Weight for {item.DisplayName}")"/>
+
+                                <MudIconButton Icon="@Icons.Material.Filled.Remove" Size="Size.Small" Color="Color.Default"
+                                               OnClick="@(() => ItemRemoved.InvokeAsync(item))" aria-label="@($"Remove {item.DisplayName}")"
+                                               title="@($"Remove {item.DisplayName}")" Class="apbs-item-action"/>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+        </section>
+    }
+</div>
+
+@code {
+    [Parameter] [EditorRequired] public string Category { get; set; } = string.Empty;
+    [Parameter] [EditorRequired] public IEnumerable<PresetItemView> AssignedItems { get; set; } = [];
+    [Parameter] [EditorRequired] public IEnumerable<PresetItemView> AvailableItems { get; set; } = [];
+    [Parameter] [EditorRequired] public EventCallback<PresetItemView> ItemAdded { get; set; }
+    [Parameter] [EditorRequired] public EventCallback<PresetItemView> ItemRemoved { get; set; }
+    [Parameter] [EditorRequired] public EventCallback<(PresetItemView Item, double Weight)> WeightChanged { get; set; }
+
+    private string? _assignedSearch;
+    private string? _availableSearch;
+
+    private void SetSearch(bool isAssigned, string? value)
+    {
+        if (isAssigned)
+            _assignedSearch = value;
+        else
+            _availableSearch = value;
+    }
+}

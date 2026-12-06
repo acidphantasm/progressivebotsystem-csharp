@@ -1,44 +1,74 @@
 ﻿@page "/progressivebotsystem/presets"
-@using Microsoft.AspNetCore.Authorization
-@using ProgressiveBotSystem.Services
-@using ProgressiveBotSystem.Web.Components
 @layout MainLayout
+@using Microsoft.AspNetCore.Authorization
+@using ProgressiveBotSystem.Helpers
+@using ProgressiveBotSystem.Services
+@implements IDisposable
 @attribute [Authorize(Policy = "Administrator")]
 @inject IDialogService DialogService
 @inject ISnackbar Snackbar
 @inject PresetStateService PresetStateService
+@inject DataLoader DataLoader
+@inject NavigationManager Navigation
 
 <MudMainContent>
-    <MudPaper Elevation="0" Class="apbs-panel">
-        <MudGrid>
-            <MudSwitchTT Label="Enable Preset"
-                         TooltipText="Load a saved set of bot equipment, ammunition, appearance and chances."
-                         Value="@PresetEnable" ValueChanged="SetPresetEnabled"
-                         HasPendingChanges="@PresetStateService.HasPendingPresetNameOrFolderChange()"
-                         IsNonDefault="@(PresetEnable || PresetName != "")"
-                         OnUndo="UndoPresetDetails"
-                         OnDefault="DefaultPresetDetails"/>
+    <section aria-labelledby="apbs-saved-presets">
+        <div class="apbs-preset-library-toolbar">
+            <div>
+                <h2 id="apbs-saved-presets" class="apbs-section-title">Saved presets</h2>
+                <p>Save applies your selected preset and any edits to bot generation.</p>
+            </div>
+            <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.CreateNewFolder"
+                       OnClick="ShowCreateFolderDialog" Disabled="@_changingPreset">New preset
+            </MudButton>
+        </div>
 
-            @if (PresetEnable)
-            {
-                <SettingRow Label="Preset Name"
-                            Description="Select a preset to edit. Save applies your selection and edits to bot generation." Nested="true">
-                    <MudSelect T="string" Value="@PresetName" ValueChanged="SelectPreset" Label="Preset folder" Margin="Margin.Dense"
-                               Placeholder="Select a preset" Variant="Variant.Outlined" Disabled="@_changingPreset">
-                        @foreach (var folder in _folderNames)
+        <MudPaper Elevation="0" Class="apbs-panel apbs-preset-library">
+            <ul class="apbs-preset-list">
+                @foreach (var name in _folderNames)
+                {
+                    var active = string.Equals(DataLoader.ActivePresetName, name, StringComparison.Ordinal);
+                    var selected = string.Equals(StagedPresetName, name, StringComparison.Ordinal);
+                    var action = active || selected ? "Edit preset" : "Switch & edit";
+
+                    <li class="apbs-preset-list-row" aria-current="@(active ? "true" : null)" @key="name">
+                        <div class="apbs-preset-row-name">
+                            <span>@name</span>
+                            @if (active)
+                            {
+                                <span class="apbs-preset-status">In use</span>
+                            }
+                            else if (selected)
+                            {
+                                <span class="apbs-preset-status apbs-preset-status-pending">Applies on Save</span>
+                            }
+                        </div>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Inherit" Disabled="@_changingPreset"
+                                   aria-label="@($"{action} {name}")" OnClick="@(() => StagePreset(true, name))">
+                            @action
+                        </MudButton>
+                    </li>
+                }
+
+                <li class="apbs-preset-list-row" aria-current="@(DataLoader.ActivePresetName == null ? "true" : null)">
+                    <div class="apbs-preset-row-name">
+                        <span>Shipped APBS data</span>
+                        @if (DataLoader.ActivePresetName == null)
                         {
-                            <MudSelectItem Value="@folder">@folder</MudSelectItem>
+                            <span class="apbs-preset-status">In use</span>
                         }
-                    </MudSelect>
-                </SettingRow>
-            }
-            <MudItem xs="12">
-                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.CreateNewFolder"
-                           OnClick="ShowCreateFolderDialog" Disabled="@_changingPreset">New Preset
-                </MudButton>
-            </MudItem>
-        </MudGrid>
-    </MudPaper>
+                        else if (StagedPresetName == null)
+                        {
+                            <span class="apbs-preset-status apbs-preset-status-pending">Applies on Save</span>
+                        }
+                    </div>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Inherit" OnClick="UseShippedData"
+                               Disabled="@(_changingPreset || !PresetEnable)">Use shipped data
+                    </MudButton>
+                </li>
+            </ul>
+        </MudPaper>
+    </section>
 </MudMainContent>
 
 @code {
@@ -50,45 +80,55 @@
     {
         get => ModConfig.Config.PresetName;
     }
+    private string? StagedPresetName
+    {
+        get => PresetEnable && !string.IsNullOrEmpty(PresetName) ? PresetName : null;
+    }
     private bool _changingPreset;
-
-    private Task SetPresetEnabled(bool enabled) => StagePreset(enabled, enabled ? PresetName : string.Empty);
-
-    private Task SelectPreset(string? name) => StagePreset(true, name ?? string.Empty);
-
-    private Task UndoPresetDetails() => StagePreset(ModConfig.OriginalConfig.UsePreset, ModConfig.OriginalConfig.PresetName);
-
-    private Task DefaultPresetDetails() => StagePreset(false, string.Empty);
-
-    private List<string?> _folderNames = new();
+    private List<string> _folderNames = new();
 
     protected override void OnInitialized()
     {
         LoadFolderNames();
+        PresetStateService.OnPresetChanged += RefreshView;
+        PresetStateService.OnDataReloaded += RefreshView;
     }
+
+    public void Dispose()
+    {
+        PresetStateService.OnPresetChanged -= RefreshView;
+        PresetStateService.OnDataReloaded -= RefreshView;
+    }
+
+    private void RefreshView()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private Task UseShippedData() => StagePreset(false, string.Empty);
 
     private void LoadFolderNames()
     {
+        var presetsPath = Path.Combine(ModConfig.ModPath, "Presets");
         try
         {
-            if (Directory.Exists(ModConfig.ModPath))
-            {
-                _folderNames = Directory.GetDirectories(Path.Combine(ModConfig.ModPath, "Presets"))
+            _folderNames = Directory.Exists(presetsPath)
+                ? Directory.EnumerateDirectories(presetsPath)
                     .Where(folder => File.Exists(Path.Combine(folder, "manifest.json")))
-                    .Select(Path.GetFileName)
-                    .Where(name => !string.IsNullOrWhiteSpace(name))
-                    .ToList();
-            }
+                    .Select(folder => Path.GetFileName(folder))
+                    .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+                    .ToList()
+                : [];
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Console.WriteLine("Error loading folders: " + ex.Message);
+            Snackbar.Add($"Could not load the preset library: {ex.Message}", Severity.Error, cfg => { cfg.ShowCloseIcon = false; });
         }
     }
 
     private async Task ShowCreateFolderDialog()
     {
-        var dialog = await DialogService.ShowAsync<FolderCreateDialog>("Create Folder");
+        var dialog = await DialogService.ShowAsync<FolderCreateDialog>("New preset");
         var result = await dialog.Result;
 
         if (result is not null && !result.Canceled)
@@ -122,6 +162,10 @@
             Utils.UpdateView(PresetEnable, ModConfig.OriginalConfig.UsePreset, nameof(PresetEnable));
             Utils.UpdateView(PresetName, ModConfig.OriginalConfig.PresetName, nameof(PresetName));
             PresetStateService.RaisePresetChanged();
+            if (enabled)
+            {
+                Navigation.NavigateTo("/progressivebotsystem/presets/editor");
+            }
         }
         catch (Exception ex)
         {
@@ -132,6 +176,4 @@
             _changingPreset = false;
         }
     }
-
-    [CascadingParameter] public MainLayout? Layout { get; set; }
 }

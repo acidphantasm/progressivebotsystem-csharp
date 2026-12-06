@@ -93,6 +93,7 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
     public required AllTierData AllTierDataClean { get; set; }
     public required AllTierData AllTierDataDirty { get; set; }
     public PresetEditorSelection? EditorPreset { get; set; }
+    public string? ActivePresetName { get; private set; }
 
     public async Task OnLoadAsync(CancellationToken cancellationToken)
     {
@@ -162,6 +163,7 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
     {
         AllTierDataClean = await LoadTierFiles(Path.Combine(pathToMod, "Data"));
         EditorPreset = null;
+        ActivePresetName = null;
         apbsLogger.Success("Database Loaded");
     }
 
@@ -208,7 +210,7 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
             foreach (var (botType, botData) in tierData.ChancesData.GetNamedBots())
             {
                 var location = $"Tier {tier}, bot '{botType}'";
-                if (botData?.Chances is not { } chances)
+                if (botData.Chances is not { } chances)
                 {
                     throw new InvalidDataException($"{location} is missing its chance data.");
                 }
@@ -221,7 +223,7 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
                     }
                 }
 
-                if (chances.Generation?.Items is not { } generationItems)
+                if (chances.Generation.Items is not { } generationItems)
                 {
                     throw new InvalidDataException($"{location} is missing generation items.");
                 }
@@ -286,6 +288,7 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
     {
         AllTierDataClean = preset.Data;
         EditorPreset = preset;
+        ActivePresetName = preset.Name;
     }
 
     public async Task AssignTierData(string pathToMod)
@@ -476,7 +479,7 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
         {
             var path = Path.Combine(overridesRoot, fileName);
             var sectionChanges = await DeserializeRequired<List<PresetChange>>(path);
-            if (sectionChanges.Any(change => change?.Path is not { Length: > 0 } || change.Path[0] != section))
+            if (sectionChanges.Any(change => change.Path is not { Length: > 0 } || change.Path[0] != section))
             {
                 throw new InvalidDataException($"Preset override file '{path}' contains changes for another section or an invalid path.");
             }

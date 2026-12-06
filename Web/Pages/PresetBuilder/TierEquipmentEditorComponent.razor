@@ -19,130 +19,106 @@
 }
 else
 {
-    <MudPaper Elevation="0" Class="apbs-panel apbs-preset-editor">
-        <MudTabs Rounded="true" Class="apbs-tabs">
-            @foreach (var botType in _botTypes.Keys)
-            {
-                <MudTabPanel Text="@botType">
+    <PresetBotTypeLayout BotTypes="@_botTypes.Keys" @bind-SelectedBotType="_selectedBotType" BodyKey="@ActiveEquipmentGroup">
+        <HeaderContent Context="botType">
+            <div class="apbs-copy-area">
+                <MudPaper Elevation="0" Class="apbs-copy-controls">
+                    <MudText Typo="Typo.body2" Class="apbs-copy-label">
+                        Copy Tier @Tier @botType
+                    </MudText>
+                    <MudSelect T="int" @bind-Value="_copyTargetTier[botType]" Dense="true" Margin="Margin.Dense"
+                               FullWidth="false" Label="Destination tier" Variant="Variant.Outlined" Class="apbs-copy-tier">
+                        <MudSelectItem Value="0">All Tiers</MudSelectItem>
+                        @for (var t = 1; t <= 7; t++)
+                        {
+                            var tierValue = t;
+                            <MudSelectItem Value="@tierValue">Tier @tierValue</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudSelect T="string" @bind-Value="_copyTargetBotType[botType]" Dense="true"
+                               Margin="Margin.Dense" FullWidth="false" Label="Destination bot type" Variant="Variant.Outlined"
+                               Class="apbs-copy-type">
+                        @foreach (var target in _botTypes.Keys)
+                        {
+                            <MudSelectItem Value="@target">@target</MudSelectItem>
+                        }
+                    </MudSelect>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" Size="Size.Small"
+                               OnClick="@(() => ConfirmAndCopy(botType))">
+                        Copy
+                    </MudButton>
+                </MudPaper>
+            </div>
 
-                    <div class="apbs-copy-area">
-                        <MudPaper Elevation="0" Class="apbs-copy-controls">
-                            <MudText Typo="Typo.body2" Class="apbs-copy-label">
-                                Copy Tier @Tier @botType
-                            </MudText>
-                            <MudSelect T="int" @bind-Value="_copyTargetTier[botType]" Dense="true" Margin="Margin.Dense"
-                                       FullWidth="false" Label="Destination tier" Variant="Variant.Outlined" Class="apbs-copy-tier">
-                                <MudSelectItem Value="0">All Tiers</MudSelectItem>
-                                @for (var t = 1; t <= 7; t++)
-                                {
-                                    var tierValue = t;
-                                    <MudSelectItem Value="@tierValue">Tier @tierValue</MudSelectItem>
-                                }
-                            </MudSelect>
-                            <MudSelect T="string" @bind-Value="_copyTargetBotType[botType]" Dense="true"
-                                       Margin="Margin.Dense" FullWidth="false" Label="Destination bot type" Variant="Variant.Outlined"
-                                       Class="apbs-copy-type">
-                                @foreach (var target in _botTypes.Keys)
-                                {
-                                    <MudSelectItem Value="@target">@target</MudSelectItem>
-                                }
-                            </MudSelect>
-                            <MudButton Variant="Variant.Outlined" Color="Color.Warning" Size="Size.Small"
-                                       OnClick="@(() => ConfirmAndCopy(botType))">
-                                Copy
-                            </MudButton>
-                        </MudPaper>
-                    </div>
-
-                    @foreach (var category in _masterItemsPerCategory.Keys)
-                    {
-                        var assignedCount = _botTypes[botType].Count(i => i.Category == category);
-
-                        <div class="d-flex align-center mb-1" style="gap:0.6rem;">
-                            <MudText Typo="Typo.subtitle1">@category</MudText>
-                            <MudChip T="string" Size="Size.Small" Color="Color.Secondary" Variant="Variant.Text">
-                                @assignedCount assigned
-                            </MudChip>
-                        </div>
-
-                        <div class="apbs-list-pair">
-                            <!-- Assigned -->
-                            <div class="apbs-list-column">
-                                <div class="d-flex align-center mb-1" style="height:32px;">
-                                    <MudText Typo="Typo.caption" Style="color:#9ca3af;">Assigned</MudText>
-                                </div>
-                                <div class="apbs-item-list">
-                                    @foreach (var item in _botTypes[botType].Where(i => i.Category == category))
-                                    {
-                                        <div class="apbs-row">
-                                            <MudNumericField T="double"
-                                                             Min="0.0"
-                                                             Value="item.Weight"
-                                                             ValueChanged="@(v => OnWeightChanged(botType, category, item, v))"
-                                                             Variant="Variant.Outlined"
-                                                             HideSpinButtons="true"
-                                                             Margin="Margin.None"
-                                                             FullWidth="false"
-                                                             Class="apbs-item-weight" aria-label="Weight"/>
-
-                                            <MudText Typo="Typo.body2" Class="flex-grow-1"
-                                                     Style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                                @item.DisplayName
-                                            </MudText>
-
-                                            <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small"
-                                                           Color="Color.Default"
-                                                           OnClick="@(() => MoveToAvailable(botType, category, item))"
-                                                           aria-label="@($"Remove {item.DisplayName}")" Class="apbs-item-action"/>
-                                        </div>
-                                    }
-                                </div>
-                            </div>
-
-                            <!-- Available -->
-                            <div class="apbs-list-column">
-                                <div class="d-flex align-center mb-1" style="height:32px; gap:0.5rem;">
-                                    <MudText Typo="Typo.caption" Style="color:#9ca3af;">Available</MudText>
-                                    <MudSpacer/>
-                                    <MudTextField T="string"
-                                                  Value="@(_searchTextPerCategory.GetValueOrDefault(category, string.Empty))"
-                                                  ValueChanged="@(v => _searchTextPerCategory[category] = v)"
-                                                  Placeholder="Search..."
-                                                  Adornment="Adornment.Start"
-                                                  AdornmentIcon="@Icons.Material.Filled.Search"
-                                                  Immediate="true"
-                                                  Margin="Margin.Dense"
-                                                  FullWidth="false"
-                                                  Class="apbs-item-search"/>
-                                </div>
-
-                                <div class="apbs-item-list">
-                                    @foreach (var item in GetAvailableItems(botType, category, _searchTextPerCategory.GetValueOrDefault(category, "")))
-                                    {
-                                        <div class="apbs-row">
-                                            <MudIconButton Icon="@Icons.Material.Filled.Add" Size="Size.Small"
-                                                           Color="Color.Primary"
-                                                           OnClick="@(() => MoveToUsed(botType, category, item))"
-                                                           aria-label="@($"Add {item.DisplayName}")" Class="apbs-item-action"/>
-                                            <MudText Typo="Typo.body2"
-                                                     Style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
-                                                @item.DisplayName
-                                            </MudText>
-                                        </div>
-                                    }
-                                </div>
-                            </div>
-                        </div>
-                    }
-                </MudTabPanel>
+            <PresetGroupNavigation Label="Equipment groups" Groups="@EquipmentGroups" SelectedGroup="@ActiveEquipmentGroup"
+                                   SelectedGroupChanged="@SelectedGroupChanged"/>
+        </HeaderContent>
+        <ChildContent Context="botType">
+            @{
+                var categories = _masterItemsPerCategory.Keys.Where(category => DescribeCategory(category).Group == ActiveEquipmentGroup).ToList();
             }
-        </MudTabs>
-    </MudPaper>
+
+            @if (categories.Count == 0)
+            {
+                <p class="apbs-preset-list-empty">No equipment pools in this group.</p>
+            }
+
+            @foreach (var category in categories)
+            {
+                var label = DescribeCategory(category).Label;
+                <h2 class="apbs-preset-pool-heading">@label</h2>
+                <PresetItemPool @key="category" Category="@label"
+                                AssignedItems="@(_botTypes[botType].Where(i => i.Category == category))"
+                                AvailableItems="@GetAvailableItems(botType, category)"
+                                ItemAdded="@(item => MoveToUsed(botType, category, item))"
+                                ItemRemoved="@(item => MoveToAvailable(botType, category, item))"
+                                WeightChanged="@(change => OnWeightChanged(botType, category, change.Item, change.Weight))"/>
+            }
+        </ChildContent>
+    </PresetBotTypeLayout>
 }
 
 @code {
     [Parameter] [EditorRequired] public EquipmentTierData EquipmentData { get; set; }
     [Parameter] [EditorRequired] public string Tier { get; set; }
+    [Parameter] public string SelectedGroup { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string> SelectedGroupChanged { get; set; }
+
+    // ReSharper disable once InconsistentNaming
+    private const string WeaponsGroup = "Weapons";
+    // ReSharper disable once InconsistentNaming
+    private const string ArmourAndGearGroup = "Armour & gear";
+    // ReSharper disable once InconsistentNaming
+    private const string StorageGroup = "Storage";
+
+    private static readonly string[] EquipmentGroups = [WeaponsGroup, ArmourAndGearGroup, StorageGroup];
+
+    private string ActiveEquipmentGroup
+    {
+        get => EquipmentGroups.Contains(SelectedGroup) ? SelectedGroup : WeaponsGroup;
+    }
+
+    private static (string Group, string Label) DescribeCategory(string category)
+    {
+        return category switch
+        {
+            nameof(ApbsEquipmentSlots.FirstPrimaryWeapon_LongRange) => (WeaponsGroup, "Primary weapon · Long range"),
+            nameof(ApbsEquipmentSlots.FirstPrimaryWeapon_ShortRange) => (WeaponsGroup, "Primary weapon · Short range"),
+            nameof(ApbsEquipmentSlots.SecondPrimaryWeapon_LongRange) => (WeaponsGroup, "Secondary weapon · Long range"),
+            nameof(ApbsEquipmentSlots.SecondPrimaryWeapon_ShortRange) => (WeaponsGroup, "Secondary weapon · Short range"),
+            nameof(ApbsEquipmentSlots.Holster) => (WeaponsGroup, "Holster"),
+            nameof(ApbsEquipmentSlots.Scabbard) => (WeaponsGroup, "Scabbard"),
+            nameof(ApbsEquipmentSlots.Pockets) => (StorageGroup, "Pockets"),
+            nameof(ApbsEquipmentSlots.Backpack) => (StorageGroup, "Backpack"),
+            nameof(ApbsEquipmentSlots.SecuredContainer) => (StorageGroup, "Secure container"),
+            nameof(ApbsEquipmentSlots.TacticalVest) => (StorageGroup, "Tactical vest"),
+            nameof(ApbsEquipmentSlots.ArmorVest) => (ArmourAndGearGroup, "Armour vest"),
+            nameof(ApbsEquipmentSlots.ArmouredRig) => (ArmourAndGearGroup, "Armoured rig"),
+            nameof(ApbsEquipmentSlots.FaceCover) => (ArmourAndGearGroup, "Face cover"),
+            nameof(ApbsEquipmentSlots.ArmBand) => (ArmourAndGearGroup, "Armband"),
+            _ => (ArmourAndGearGroup, category)
+        };
+    }
 
     private static readonly HashSet<string> ExcludedCategories = [nameof(ApbsEquipmentSlots.SecuredContainer)];
 
@@ -154,7 +130,7 @@ else
     ];
 
     private bool _loading = true;
-    private readonly Dictionary<string, string?> _searchTextPerCategory = new();
+    private string _selectedBotType = string.Empty;
     private readonly Dictionary<string, List<PresetItemView>> _masterItemsPerCategory = new();
     private readonly Dictionary<string, List<PresetItemView>> _originalBotTypes = new();
     private readonly Dictionary<string, List<PresetItemView>> _botTypes = new();
@@ -221,8 +197,6 @@ else
         {
             foreach (var (botTypeName, botData) in EquipmentData.GetNamedBots())
             {
-                if (botData == null) continue;
-
                 var usedItems = new List<PresetItemView>();
 
                 foreach (var categoryKvp in botData.Equipment)
@@ -385,12 +359,11 @@ else
         return itemId;
     }
 
-    private IEnumerable<PresetItemView> GetAvailableItems(string botType, string category, string? searchText)
+    private IEnumerable<PresetItemView> GetAvailableItems(string botType, string category)
     {
-        searchText ??= string.Empty;
         var usedIds = _botTypes[botType].Where(i => i.Category == category).Select(i => i.Id).ToHashSet();
         return _masterItemsPerCategory[category]
-            .Where(i => !usedIds.Contains(i.Id) && i.DisplayName.Contains(searchText, StringComparison.OrdinalIgnoreCase));
+            .Where(i => !usedIds.Contains(i.Id));
     }
 
     private void MoveToUsed(string botType, string category, PresetItemView item)

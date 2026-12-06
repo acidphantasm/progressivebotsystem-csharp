@@ -53,7 +53,10 @@
         </aside>
         <div class="apbs-editor">
             <div class="apbs-content">
-                <h1 class="apbs-page-title" tabindex="-1">@PageHeading</h1>
+                @if (!IsPresetEditorPage)
+                {
+                    <h1 class="apbs-page-title" tabindex="-1">@PageHeading</h1>
+                }
                 <CascadingValue Value="this">
                     @Body
                 </CascadingValue>
@@ -245,26 +248,20 @@
         _app?.StateHasChanged();
     }
 
+    private bool IsPresetEditorPage
+    {
+        get => string.Equals(
+            Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].TrimEnd('/'),
+            "progressivebotsystem/presets/editor",
+            StringComparison.OrdinalIgnoreCase);
+    }
+
     private string PageHeading
     {
         get
         {
             var segments = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0]
                 .ToLowerInvariant().Split('/', StringSplitOptions.RemoveEmptyEntries);
-
-            if (segments.Length == 4 && segments[1] == "presets" && segments[2].StartsWith("tier", StringComparison.Ordinal))
-            {
-                var category = segments[3] switch
-                {
-                    "ammo" => "Ammunition",
-                    "appearance" => "Appearance",
-                    "chances" => "Chances",
-                    "equipment" => "Equipment",
-                    _ => "Preset"
-                };
-
-                return $"Tier {segments[2][4..]} · {category}";
-            }
 
             return segments.LastOrDefault() switch
             {
@@ -476,10 +473,5 @@
             _isReloading = false;
             StateHasChanged();
         }
-    }
-
-    private void RefreshPage()
-    {
-        StateHasChanged();
     }
 }

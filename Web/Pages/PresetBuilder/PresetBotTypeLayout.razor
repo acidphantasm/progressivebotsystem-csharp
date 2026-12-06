@@ -1,0 +1,47 @@
+@{
+    var selectedBotType = BotTypes.Contains(SelectedBotType) ? SelectedBotType : BotTypes.FirstOrDefault();
+}
+
+@if (selectedBotType != null)
+{
+    <div class="apbs-preset-bot-layout">
+        <nav class="apbs-preset-bot-list" aria-label="Preset bot types">
+            @foreach (var botType in BotTypes)
+            {
+                <button type="button" class="apbs-preset-nav-link" @key="botType"
+                        aria-pressed="@(botType == selectedBotType ? "true" : "false")"
+                        @onclick="@(() => SelectedBotTypeChanged.InvokeAsync(botType))">@botType</button>
+            }
+        </nav>
+        <div class="apbs-preset-bot-select">
+            <MudSelect T="string" Value="@selectedBotType" ValueChanged="@SelectedBotTypeChanged" Label="Bot type"
+                       Dense="true" Margin="Margin.Dense" Variant="Variant.Outlined" aria-label="Bot type">
+                @foreach (var botType in BotTypes)
+                {
+                    <MudSelectItem Value="@botType">@botType</MudSelectItem>
+                }
+            </MudSelect>
+        </div>
+        <MudPaper Elevation="0" Class="apbs-panel apbs-preset-editor" @key="selectedBotType">
+            <div class="apbs-preset-editor-header">
+                @HeaderContent(selectedBotType)
+            </div>
+            <section class="apbs-preset-editor-viewport" aria-label="Preset settings" tabindex="0" @key="BodyKey">
+                @ChildContent(selectedBotType)
+            </section>
+        </MudPaper>
+    </div>
+}
+else
+{
+    <MudPaper Elevation="0" Class="apbs-panel apbs-preset-empty">No bot types are available for this section.</MudPaper>
+}
+
+@code {
+    [Parameter] [EditorRequired] public IReadOnlyCollection<string> BotTypes { get; set; } = [];
+    [Parameter] [EditorRequired] public RenderFragment<string> HeaderContent { get; set; } = default!;
+    [Parameter] [EditorRequired] public RenderFragment<string> ChildContent { get; set; } = default!;
+    [Parameter] public object? BodyKey { get; set; }
+    [Parameter] public string SelectedBotType { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string> SelectedBotTypeChanged { get; set; }
+}

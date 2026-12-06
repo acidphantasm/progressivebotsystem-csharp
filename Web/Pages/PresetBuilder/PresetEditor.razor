@@ -1,0 +1,99 @@
+@page "/progressivebotsystem/presets/editor"
+@layout MainLayout
+@attribute [Authorize(Policy = "Administrator")]
+@using Microsoft.AspNetCore.Authorization
+@using ProgressiveBotSystem.Helpers
+@using ProgressiveBotSystem.Services
+@implements IDisposable
+@inject DataLoader DataLoader
+@inject PresetStateService PresetStateService
+
+<MudMainContent Class="apbs-preset-page">
+    <header class="apbs-preset-header">
+        <h1 class="apbs-page-title" tabindex="-1">@(DataLoader.EditorPreset?.Name ?? "Preset editor")</h1>
+        <MudButton Href="/progressivebotsystem/presets" Variant="Variant.Outlined" Color="Color.Inherit"
+                   StartIcon="@Icons.Material.Filled.ArrowBack">Preset library
+        </MudButton>
+    </header>
+
+    @if (DataLoader.EditorPreset is not {} preset)
+    {
+        <MudPaper Elevation="0" Class="apbs-panel apbs-preset-empty">Open or create a preset in the library to edit its tiers.</MudPaper>
+    }
+    else
+    {
+        var tierData = preset.Data.Tiers[_tierNumber];
+        var editorKey = (preset, _tierNumber);
+        var tier = _tierNumber.ToString();
+
+        <div class="apbs-preset-navigation">
+            <nav class="apbs-preset-nav-row" aria-label="Preset tiers">
+                @foreach (var tierNumber in Enumerable.Range(1, 7))
+                {
+                    <button type="button" class="apbs-preset-nav-link" @onclick="@(() => _tierNumber = tierNumber)"
+                            aria-pressed="@(tierNumber == _tierNumber ? "true" : "false")">Tier @tierNumber</button>
+                }
+            </nav>
+            <nav class="apbs-preset-nav-row" aria-label="Preset sections">
+                @foreach (var section in Sections)
+                {
+                    <button type="button" class="apbs-preset-nav-link" @onclick="@(() => _section = section.Route)"
+                            aria-pressed="@(section.Route == _section ? "true" : "false")">@section.Label</button>
+                }
+            </nav>
+        </div>
+
+        @switch (_section)
+        {
+            case "equipment":
+                <TierEquipmentEditorComponent @key="editorKey" EquipmentData="@tierData.EquipmentData" Tier="@tier"
+                                              @bind-SelectedGroup="_equipmentGroup"/>
+                break;
+            case "ammo":
+                <TierAmmoEditorComponent @key="editorKey" AmmoData="@tierData.AmmoData" Tier="@tier"
+                                         @bind-Caliber="_ammoCaliber"/>
+                break;
+            case "appearance":
+                <TierAppearanceEditorComponent @key="editorKey" AppearanceData="@tierData.AppearanceData" Tier="@tier"/>
+                break;
+            case "chances":
+                <TierChancesEditorComponent @key="editorKey" ChancesData="@tierData.ChancesData" Tier="@tier"
+                                            @bind-SelectedGroup="_chanceGroup" @bind-WeaponFamily="_weaponFamily"/>
+                break;
+        }
+    }
+</MudMainContent>
+
+@code {
+    private static readonly (string Route, string Label)[] Sections =
+    [
+        ("equipment", "Equipment"),
+        ("ammo", "Ammo"),
+        ("appearance", "Appearance"),
+        ("chances", "Spawn chances")
+    ];
+
+    private int _tierNumber = 1;
+    private string _section = "equipment";
+    private string _equipmentGroup = string.Empty;
+    private string _ammoCaliber = string.Empty;
+    private string _chanceGroup = string.Empty;
+    private string _weaponFamily = string.Empty;
+
+    protected override void OnInitialized()
+    {
+        PresetStateService.OnPresetChanged += RefreshView;
+        PresetStateService.OnDataReloaded += RefreshView;
+    }
+
+    public void Dispose()
+    {
+        PresetStateService.OnPresetChanged -= RefreshView;
+        PresetStateService.OnDataReloaded -= RefreshView;
+    }
+
+    private void RefreshView()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+}

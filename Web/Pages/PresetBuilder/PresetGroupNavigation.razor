@@ -1,0 +1,17 @@
+<nav class="apbs-preset-subnav @Class" aria-label="@Label">
+    @foreach (var group in Groups)
+    {
+        <button type="button" class="apbs-preset-nav-link" @key="group"
+                aria-pressed="@(group == SelectedGroup ? "true" : "false")"
+                @onclick="@(() => SelectedGroupChanged.InvokeAsync(group))">@(GroupLabel?.Invoke(group) ?? group)</button>
+    }
+</nav>
+
+@code {
+    [Parameter] [EditorRequired] public string Label { get; set; } = string.Empty;
+    [Parameter] [EditorRequired] public IReadOnlyList<string> Groups { get; set; } = [];
+    [Parameter] [EditorRequired] public string SelectedGroup { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string> SelectedGroupChanged { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public Func<string, string>? GroupLabel { get; set; }
+}
