@@ -66,6 +66,7 @@ public class BotConfigHelper(
         AllBotConfigs();
         AllBotsConfigsBypassEnableCheck();
         SpecialHandlingConfigs();
+        ApplyEvents();
 
         return Task.CompletedTask;
     }
@@ -160,6 +161,10 @@ public class BotConfigHelper(
         SetItemResourceRandomization();
         SetWeaponModLimits();
         AmmoStackCompatibility();
+    }
+
+    public void ApplyEvents()
+    {
         EnableHalloweenEvent();
         EnableChristmasEvent();
     }

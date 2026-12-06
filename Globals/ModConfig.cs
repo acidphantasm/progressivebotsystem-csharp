@@ -149,6 +149,7 @@ public class ModConfig : IOnLoad
             await Task.Run(() => _botConfigHelper.ReapplyConfig(), cancellationToken);
             await _itemImportService.OnLoadAsync(cancellationToken);
             await Task.Run(() => _botBlacklistService.RunBlacklisting(), cancellationToken);
+            await Task.Run(() => _botConfigHelper.ApplyEvents(), cancellationToken);
 
             _apbsLogger.Success("ModConfig reloaded successfully.");
             return ConfigOperationResult.Success;
@@ -218,6 +219,7 @@ public class ModConfig : IOnLoad
             await Task.Run(() => _botConfigHelper.ReapplyConfig(), cancellationToken);
             await _itemImportService.OnLoadAsync(cancellationToken);
             await Task.Run(() => _botBlacklistService.RunBlacklisting(), cancellationToken);
+            await Task.Run(() => _botConfigHelper.ApplyEvents(), cancellationToken);
 
             // Update 'Original' config stuff since we've saved so the 'Undo' function works
             OriginalConfig = DeepClone(Config);
