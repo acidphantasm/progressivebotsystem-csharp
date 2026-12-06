@@ -512,6 +512,14 @@ else
         {
             return;
         }
+
+        var currentItemsInCategory = previewItemList.Count(i => i.Category == category);
+        if (currentItemsInCategory <= 1)
+        {
+            Snackbar.Add($"You cannot remove all items from {category}.", Severity.Error, config => { config.ShowCloseIcon = false; });
+            return;
+        }
+
         previewItemList.RemoveAll(i => i.Id == item.Id && i.Category == category);
         item.Weight = 1;
 
