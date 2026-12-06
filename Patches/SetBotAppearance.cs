@@ -1,9 +1,7 @@
-﻿namespace ProgressiveBotSystem.Patches;
-
-using System.Reflection;
-using Globals;
+﻿using System.Reflection;
 using HarmonyLib;
-using Helpers;
+using ProgressiveBotSystem.Globals;
+using ProgressiveBotSystem.Helpers;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Reflection.Patching;
 using SPTarkov.Server.Core.Generators.Bot;
@@ -13,15 +11,17 @@ using SPTarkov.Server.Core.Models.Spt.Bots;
 using SPTarkov.Server.Core.Models.Spt.Tables;
 using SPTarkov.Server.Core.Services.Server;
 
+namespace ProgressiveBotSystem.Patches;
+
 [Injectable]
 public class SetBotAppearancePatch : AbstractPatch
 {
-    private static WeightedRandomHelper _weightedRandomHelper = default!;
-    private static GlobalTable _globalTable = default!;
-    private static TemplateTable _templateTable = default!;
-    private static SeasonalEventService _seasonalEventService = default!;
-    private static BotEquipmentHelper _botEquipmentHelper = default!;
-    private static TierHelper _tierHelper = default!;
+    private static WeightedRandomHelper _weightedRandomHelper = null!;
+    private static GlobalTable _globalTable = null!;
+    private static TemplateTable _templateTable = null!;
+    private static SeasonalEventService _seasonalEventService = null!;
+    private static BotEquipmentHelper _botEquipmentHelper = null!;
+    private static TierHelper _tierHelper = null!;
 
     public SetBotAppearancePatch(
         WeightedRandomHelper weightedRandomHelper,
@@ -40,7 +40,10 @@ public class SetBotAppearancePatch : AbstractPatch
         _tierHelper = tierHelper;
     }
 
-    protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(BotGenerator), "SetBotAppearance");
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(BotGenerator), "SetBotAppearance");
+    }
 
     [PatchPrefix]
     public static bool Prefix(BotBase bot, Appearance appearance, BotGenerationDetails botGenerationDetails)
