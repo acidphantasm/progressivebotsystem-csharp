@@ -1,23 +1,19 @@
-﻿<MudItem xs="2"/>
-<MudItem xs="3">
-    <MudTooltip Text="@TooltipText" Color="Color.Dark" Placement="Placement.Right" Arrow="true">
-        <MudText>@Label</MudText>
-    </MudTooltip>
-</MudItem>
-<MudItem xs="7">
-    <MudPaper Class="d-flex align-start mud-width-full" Style="margin-top: -20px;" Elevation="0">
-        @for (var i = 0; i < Values.Count; i++){
+﻿<SettingRow Label="@Label" Description="@TooltipText" Nested="true" Visible="@(!Disabled)">
+    <div class="apbs-number-grid">
+        @for (var i = 0; i < Values.Count; i++)
+        {
             var index = i;
             <MudNumericField T="int" Margin="Margin.Dense" HideSpinButtons="true"
-                             Value="@Values[index]" ValueChanged="@(v => {
+                             Value="@Values[index]" ValueChanged="@(v =>
+                                                                  {
                                                                       Values[index] = v;
                                                                       ValuesChanged.InvokeAsync((index, v));
                                                                   })"
-                             Label="Chance" HelperText="@($"Tier {index + 1}")" Variant="Variant.Filled"
+                             Label="@($"Tier {index + 1}")" Variant="Variant.Outlined"
                              Min="0" Max="100" Disabled="@Disabled"/>
         }
-    </MudPaper>
-</MudItem>
+    </div>
+</SettingRow>
 
 @code {
     [Parameter] public string Label { get; set; } = "";

@@ -1,242 +1,274 @@
 ﻿@page "/progressivebotsystem/boss"
 @using Microsoft.AspNetCore.Authorization
+@using ProgressiveBotSystem.Models
 @using ProgressiveBotSystem.Services
 @using ProgressiveBotSystem.Web.Components
 @layout MainLayout
 @inject PresetStateService PresetStateService
 @attribute [Authorize(Policy = "Administrator")]
+
 <MudMainContent>
     <MudContainer Class="mb-20">
-        <MudExpansionPanels MultiExpansion="true">
-            <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Text="Boss Specific Configuration"
-                               Expanded="true">
-                <MudGrid>
-
-                    <MudSwitchTTWarning
-                        Label="Boss Bot Generation"
-                        TooltipText="Grants APBS control over Bosses (including Goons). You will have vanilla versions of these bots if disabled."
-                        WarningTooltip1="All settings on this page, and any other setting that may impact these bots are controlled by this toggle."
-                        WarningTooltip2="EXCEPTION: Normalize Health is always applied if enabled but not excluded."
-                        @bind-Value="BossEnabled"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("BossEnabled"))"
-                        IsNonDefault="@(!BossEnabled)"
-                        OnUndo="UndoBossBots"
-                        OnDefault="DefaultBossBots"/>
-
-                </MudGrid>
-            </MudExpansionPanel>
-            @if (BossEnabled){
-                <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Text="Boss Specific Options"
-                                   Expanded="true">
+        <MudTabs Class="apbs-tabs apbs-section-tabs"
+                 TabHeaderClass="apbs-section-tab-header" MinimumTabWidth="auto" KeepPanelsAlive="true" LazyLoadPanels="true"
+                 @key="BossEnabled">
+            <MudTabPanel Text="General" PanelClass="apbs-section-panel">
+                <MudPaper Elevation="0" Class="apbs-panel">
                     <MudGrid>
-
-                        <MudSwitchTT
-                            Label="Loot"
-                            TooltipText="Allows Boss Bots to spawn with additional loot."
-                            @bind-Value="BossLootEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("BossLootEnabled") ||
-                                               PresetStateService.PendingChanges.Contains("BossLootBlacklist"))"
-                            IsNonDefault="@(!BossLootEnabled ||
-                                          BossLootBlacklist.Count > 0)"
-                            OnUndo="UndoLoot"
-                            OnDefault="DefaultLoot"/>
-
-                        <LootBlacklistValues
-                            Blacklist="BossLootBlacklist"
-                            OriginalBlacklist="ModConfig.OriginalConfig.BossBots.LootConfig.Blacklist"
-                            ChangeKey="BossLootBlacklist"/>
-
-                        <MudDivider DividerType="DividerType.FullWidth" Class="my-3"/>
-
-                        <MudSwitchTT
-                            Label="Roll Ammunition Selection Again"
-                            TooltipText="Allows Bosses to reroll their selected round from their weapons caliber, max one time per each magazine."
-                            @bind-Value="BossWeaponAmmunitionRollEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("BossWeaponAmmunitionRollEnabled") ||
-                                               PresetStateService.PendingChanges.Contains("BossWeaponAmmunitionRollChance"))"
-                            IsNonDefault="@(!BossWeaponAmmunitionRollEnabled ||
-                                          BossWeaponAmmunitionRollChance != 50)"
-                            OnUndo="UndoRollAmmunitionEnabled"
-                            OnDefault="DefaultRollAmmunitionEnabled"/>
-
-                        <MudSliderChildTT
-                            Label="Roll Again Chance"
-                            TooltipText="This is the chance that Bosses will roll for a different round from the same caliber, max one time per each magazine."
-                            @bind-Value="BossWeaponAmmunitionRollChance"
-                            Min="1"
-                            Max="100"
-                            Disabled="@(!BossWeaponAmmunitionRollEnabled)"/>
-
-                        <MudSwitchTT
-                            Label="Toploading"
-                            TooltipText="Allows Bosses to top load their extra magazines."
-                            @bind-Value="BossWeaponToploadEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("BossWeaponToploadEnabled") ||
-                                               PresetStateService.PendingChanges.Contains("BossWeaponToploadChance") ||
-                                               PresetStateService.PendingChanges.Contains("BossWeaponToploadPercent"))"
-                            IsNonDefault="@(BossWeaponToploadEnabled ||
-                                          BossWeaponToploadChance != 30 ||
-                                          BossWeaponToploadPercent != 30)"
-                            OnUndo="UndoToploadEnabled"
-                            OnDefault="DefaultToploadEnabled"/>
-
-                        <MudSliderChildTT
-                            Label="Topload Chance"
-                            TooltipText="This is the chance that Bosses will top load their extra magazines."
-                            @bind-Value="BossWeaponToploadChance"
-                            Min="1"
-                            Max="100"
-                            Disabled="@(!BossWeaponToploadEnabled)"/>
-
-                        <MudSliderChildTT
-                            Label="Topload Percent"
-                            TooltipText="This is the percentage of their extra magazines that Bosses will top load."
-                            @bind-Value="BossWeaponToploadPercent"
-                            Min="10"
-                            Max="50"
-                            Disabled="@(!BossWeaponToploadEnabled)"/>
-
-                        <MudSwitchTT
-                            Label="Skip Backplate When Missing Front Plate"
-                            TooltipText="Will skip backplates when the front plate is missing, if they had one it would be in the front right?"
-                            @bind-Value="SkipBackPlateIfMissingFrontPlate"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SkipBackPlateIfMissingFrontPlate"))"
-                            IsNonDefault="@(SkipBackPlateIfMissingFrontPlate)"
-                            OnUndo="UndoSkipBackPlateIfMissingFrontPlate"
-                            OnDefault="DefaultSkipBackPlateIfMissingFrontPlate"/>
-
-                        <MudSwitchTT
-                            Label="Limit Plate Class to Front Plate"
-                            TooltipText="Tries to limit the plate class of all plates to the class of the front plate, if possible."
-                            @bind-Value="LimitPlateClassToFrontPlateClass"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("LimitPlateClassToFrontPlateClass"))"
-                            IsNonDefault="@(LimitPlateClassToFrontPlateClass)"
-                            OnUndo="UndoLimitPlateClassToFrontPlateClass"
-                            OnDefault="DefaultLimitPlateClassToFrontPlateClass"/>
-
-                        <MudSwitchTT
-                            Label="Resource Randomization"
-                            TooltipText="Allows random resource consumption on Food/Drink/Medical Items."
-                            @bind-Value="BossResourceRandomizationEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("BossResourceRandomizationEnabled") ||
-                                               PresetStateService.PendingChanges.Contains("BossMedRateMaxChance") ||
-                                               PresetStateService.PendingChanges.Contains("BossMedRateUsagePercent") ||
-                                               PresetStateService.PendingChanges.Contains("BossFoodRateMaxChance") ||
-                                               PresetStateService.PendingChanges.Contains("BossFoodRateUsagePercent"))"
-                            IsNonDefault="@(!BossResourceRandomizationEnabled ||
-                                          BossMedRateMaxChance != 50 ||
-                                          BossMedRateUsagePercent != 50 ||
-                                          BossFoodRateMaxChance != 50 ||
-                                          BossFoodRateUsagePercent != 50)"
-                            OnUndo="UndoResourceRandomization"
-                            OnDefault="DefaultResourceRandomization"/>
-
-                        <MedicalFoodValues
-                            @bind-MedMaxChance="BossMedRateMaxChance"
-                            @bind-MedUsagePercent="BossMedRateUsagePercent"
-                            @bind-FoodMaxChance="BossFoodRateMaxChance"
-                            @bind-FoodUsagePercent="BossFoodRateUsagePercent"
-                            Disabled="@(!BossResourceRandomizationEnabled)"/>
-
-                        <MudSwitchTT
-                            Label="Weapon Durability Changes"
-                            TooltipText="Allows configurable weapon durability."
-                            @bind-Value="BossWeaponDurabilityEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("BossWeaponDurabilityEnabled") ||
-                                               PresetStateService.PendingChanges.Contains("BossWeaponDurabilityMin") ||
-                                               PresetStateService.PendingChanges.Contains("BossWeaponDurabilityMax") ||
-                                               PresetStateService.PendingChanges.Contains("BossWeaponDurabilityMinDelta") ||
-                                               PresetStateService.PendingChanges.Contains("BossWeaponDurabilityMaxDelta") ||
-                                               PresetStateService.PendingChanges.Contains("BossWeaponDurabilityEnhancementChance"))"
-                            IsNonDefault="@(!BossWeaponDurabilityEnabled ||
-                                          BossWeaponDurabilityMin != 90 ||
-                                          BossWeaponDurabilityMax != 100 ||
-                                          BossWeaponDurabilityMinDelta != 0 ||
-                                          BossWeaponDurabilityMaxDelta != 5 ||
-                                          BossWeaponDurabilityEnhancementChance != 0)"
-                            OnUndo="UndoWeaponDurability"
-                            OnDefault="DefaultWeaponDurability"/>
-
-                        <DurabilityValues
-                            Label="Weapon"
-                            @bind-Min="BossWeaponDurabilityMin"
-                            @bind-Max="BossWeaponDurabilityMax"
-                            @bind-MinDelta="BossWeaponDurabilityMinDelta"
-                            @bind-MaxDelta="BossWeaponDurabilityMaxDelta"
-                            MinLimitPercent="BossWeaponDurabilityMinLimitPercent"
-                            MaxLimitPercent="BossWeaponDurabilityMaxLimitPercent"
-                            Disabled="@(!BossWeaponDurabilityEnabled)"/>
-
-                        <MudSliderChildTT
-                            Label="Enhancement Chance"
-                            TooltipText="This is the chance that bot weapons have an enhancement applied to them."
-                            @bind-Value="BossWeaponDurabilityEnhancementChance"
-                            Min="0"
-                            Max="100"
-                            Disabled="@(!BossWeaponDurabilityEnabled)"/>
-
-                        <MudSwitchTT
-                            Label="Armour Durability Changes"
-                            TooltipText="Allows configurable armour durability."
-                            @bind-Value="BossArmourDurabilityEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("BossArmourDurabilityEnabled") ||
-                                               PresetStateService.PendingChanges.Contains("BossArmourDurabilityMin") ||
-                                               PresetStateService.PendingChanges.Contains("BossArmourDurabilityMax") ||
-                                               PresetStateService.PendingChanges.Contains("BossArmourDurabilityMinDelta") ||
-                                               PresetStateService.PendingChanges.Contains("BossArmourDurabilityMaxDelta"))"
-                            IsNonDefault="@(!BossArmourDurabilityEnabled ||
-                                          BossArmourDurabilityMin != 90 ||
-                                          BossArmourDurabilityMax != 100 ||
-                                          BossArmourDurabilityMinDelta != 0 ||
-                                          BossArmourDurabilityMaxDelta != 5)"
-                            OnUndo="UndoArmourDurability"
-                            OnDefault="DefaultArmourDurability"/>
-
-                        <DurabilityValues
-                            Label="Armour"
-                            @bind-Min="BossArmourDurabilityMin"
-                            @bind-Max="BossArmourDurabilityMax"
-                            @bind-MinDelta="BossArmourDurabilityMinDelta"
-                            @bind-MaxDelta="BossArmourDurabilityMaxDelta"
-                            MinLimitPercent="BossArmourDurabilityMinLimitPercent"
-                            MaxLimitPercent="BossArmourDurabilityMaxLimitPercent"
-                            Disabled="@(!BossArmourDurabilityEnabled)"/>
-
+                        <MudSwitchTTWarning
+                            Label="Boss Bot Generation"
+                            TooltipText="Grants APBS control over Bosses (including Goons). You will have vanilla versions of these bots if disabled."
+                            WarningTooltip1="All settings on this page, and any other setting that may impact these bots are controlled by this toggle."
+                            WarningTooltip2="EXCEPTION: Normalize Health is always applied if enabled but not excluded."
+                            @bind-Value="BossEnabled"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("BossEnabled"))"
+                            IsNonDefault="@(!BossEnabled)"
+                            OnUndo="UndoBossBots"
+                            OnDefault="DefaultBossBots"/>
                     </MudGrid>
-                </MudExpansionPanel>
-                <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Style="padding-bottom:25px"
-                                   Text="Plate Class Selection" Expanded="true">
-                    <MudGrid>
-                        @foreach (var tier in new[]
-                        {
-                            ("Tier 1 (Lv1-10)", "Boss_PlateClass_Tier1", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier1, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier1),
-                            ("Tier 2 (Lv11-20)", "Boss_PlateClass_Tier2", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier2, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier2),
-                            ("Tier 3 (Lv21-30)", "Boss_PlateClass_Tier3", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier3, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier3),
-                            ("Tier 4 (Lv31-40)", "Boss_PlateClass_Tier4", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier4, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier4),
-                            ("Tier 5 (Lv41-50)", "Boss_PlateClass_Tier5", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier5, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier5),
-                            ("Tier 6 (Lv51-60)", "Boss_PlateClass_Tier6", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier6, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier6),
-                            ("Tier 7 (Lv61-79)", "Boss_PlateClass_Tier7", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier7, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier7)
-                        }){
-                            var tierTooltip = $"Adjust the plate class levels for {tier.Item1}. If a plate is selected that cannot fit in the armour, APBS will upgrade the plate level by 1 until it is valid.";
-                            var tierDefaults = BossTierDefaults[tier.Item1];
+                </MudPaper>
+            </MudTabPanel>
 
-                            <PlateClassTier
-                                TierLabel="@tier.Item1"
-                                TooltipText="@tierTooltip"
-                                ChangeKeyPrefix="@tier.Item2"
-                                FrontValues="@ToDict(tier.Item3["front_plate"])"
-                                BackValues="@ToDict(tier.Item3["back_plate"])"
-                                LeftValues="@ToDict(tier.Item3["left_side_plate"])"
-                                RightValues="@ToDict(tier.Item3["right_side_plate"])"
-                                Defaults="@tierDefaults"
-                                ValuesChanged="@(e => HandlePlateChanged(tier.Item2, tier.Item3, tier.Item4, e))"
-                                OnUndo="@(pos => HandlePlateUndo(tier.Item2, tier.Item3, tier.Item4, pos))"
-                                OnDefault="@(pos => HandlePlateDefault(tier.Item2, tier.Item3, pos, tierDefaults))"/>
-                        }
-                    </MudGrid>
-                </MudExpansionPanel>
+            @if (BossEnabled)
+            {
+                <MudTabPanel Text="Loot" PanelClass="apbs-section-panel">
+                    <MudPaper Elevation="0" Class="apbs-panel">
+                        <MudGrid>
+                            <MudSwitchTT
+                                Label="Loot"
+                                TooltipText="Allows Boss Bots to spawn with additional loot."
+                                @bind-Value="BossLootEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("BossLootEnabled") ||
+                                                   PresetStateService.PendingChanges.Contains("BossLootBlacklist"))"
+                                IsNonDefault="@(!BossLootEnabled ||
+                                              BossLootBlacklist.Count > 0)"
+                                OnUndo="UndoLoot"
+                                OnDefault="DefaultLoot"/>
+
+                            <LootBlacklistValues
+                                ParentEnabled="@BossLootEnabled"
+                                Blacklist="BossLootBlacklist"
+                                OriginalBlacklist="ModConfig.OriginalConfig.BossBots.LootConfig.Blacklist"
+                                ChangeKey="BossLootBlacklist"/>
+
+                            <MudDivider DividerType="DividerType.FullWidth" Class="my-3"/>
+                        </MudGrid>
+                    </MudPaper>
+                </MudTabPanel>
+
+                <MudTabPanel Text="Weapons & Ammo" PanelClass="apbs-section-panel">
+                    <MudPaper Elevation="0" Class="apbs-panel">
+                        <MudGrid>
+                            <MudSwitchTT
+                                Label="Roll Ammunition Selection Again"
+                                TooltipText="Allows Bosses to reroll their selected round from their weapons caliber, max one time per each magazine."
+                                @bind-Value="BossWeaponAmmunitionRollEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("BossWeaponAmmunitionRollEnabled") ||
+                                                   PresetStateService.PendingChanges.Contains("BossWeaponAmmunitionRollChance"))"
+                                IsNonDefault="@(!BossWeaponAmmunitionRollEnabled ||
+                                              BossWeaponAmmunitionRollChance != 50)"
+                                OnUndo="UndoRollAmmunitionEnabled"
+                                OnDefault="DefaultRollAmmunitionEnabled"/>
+
+                            <MudSliderChildTT
+                                Label="Roll Again Chance"
+                                TooltipText="This is the chance that Bosses will roll for a different round from the same caliber, max one time per each magazine."
+                                @bind-Value="BossWeaponAmmunitionRollChance"
+                                Min="1"
+                                Max="100"
+                                Disabled="@(!BossWeaponAmmunitionRollEnabled)"/>
+
+                            <MudSwitchTT
+                                Label="Toploading"
+                                TooltipText="Allows Bosses to top load their extra magazines."
+                                @bind-Value="BossWeaponToploadEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("BossWeaponToploadEnabled") ||
+                                                   PresetStateService.PendingChanges.Contains("BossWeaponToploadChance") ||
+                                                   PresetStateService.PendingChanges.Contains("BossWeaponToploadPercent"))"
+                                IsNonDefault="@(BossWeaponToploadEnabled ||
+                                              BossWeaponToploadChance != 30 ||
+                                              BossWeaponToploadPercent != 30)"
+                                OnUndo="UndoToploadEnabled"
+                                OnDefault="DefaultToploadEnabled"/>
+
+                            <MudSliderChildTT
+                                Label="Topload Chance"
+                                TooltipText="This is the chance that Bosses will top load their extra magazines."
+                                @bind-Value="BossWeaponToploadChance"
+                                Min="1"
+                                Max="100"
+                                Disabled="@(!BossWeaponToploadEnabled)"/>
+
+                            <MudSliderChildTT
+                                Label="Topload Percent"
+                                TooltipText="This is the percentage of their extra magazines that Bosses will top load."
+                                @bind-Value="BossWeaponToploadPercent"
+                                Min="10"
+                                Max="50"
+                                Disabled="@(!BossWeaponToploadEnabled)"/>
+                        </MudGrid>
+                    </MudPaper>
+                </MudTabPanel>
+
+                <MudTabPanel Text="Equipment" PanelClass="apbs-section-panel">
+                    <MudPaper Elevation="0" Class="apbs-panel">
+                        <MudGrid>
+                            <MudSwitchTT
+                                Label="Skip Backplate When Missing Front Plate"
+                                TooltipText="Will skip backplates when the front plate is missing, if they had one it would be in the front right?"
+                                @bind-Value="SkipBackPlateIfMissingFrontPlate"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SkipBackPlateIfMissingFrontPlate"))"
+                                IsNonDefault="@(SkipBackPlateIfMissingFrontPlate)"
+                                OnUndo="UndoSkipBackPlateIfMissingFrontPlate"
+                                OnDefault="DefaultSkipBackPlateIfMissingFrontPlate"/>
+
+                            <MudSwitchTT
+                                Label="Limit Plate Class to Front Plate"
+                                TooltipText="Tries to limit the plate class of all plates to the class of the front plate, if possible."
+                                @bind-Value="LimitPlateClassToFrontPlateClass"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("LimitPlateClassToFrontPlateClass"))"
+                                IsNonDefault="@(LimitPlateClassToFrontPlateClass)"
+                                OnUndo="UndoLimitPlateClassToFrontPlateClass"
+                                OnDefault="DefaultLimitPlateClassToFrontPlateClass"/>
+                        </MudGrid>
+                    </MudPaper>
+                </MudTabPanel>
+
+                <MudTabPanel Text="Plate Chances" PanelClass="apbs-section-panel">
+                    <MudPaper Elevation="0" Class="apbs-panel">
+                        <PlateChanceOverrideEditor Group="PlateChanceGroup.Boss"/>
+                    </MudPaper>
+                </MudTabPanel>
+
+                <MudTabPanel Text="Resources & Durability" PanelClass="apbs-section-panel">
+                    <MudPaper Elevation="0" Class="apbs-panel">
+                        <MudGrid>
+                            <MudSwitchTT
+                                Label="Resource Randomization"
+                                TooltipText="Allows random resource consumption on Food/Drink/Medical Items."
+                                @bind-Value="BossResourceRandomizationEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("BossResourceRandomizationEnabled") ||
+                                                   PresetStateService.PendingChanges.Contains("BossMedRateMaxChance") ||
+                                                   PresetStateService.PendingChanges.Contains("BossMedRateUsagePercent") ||
+                                                   PresetStateService.PendingChanges.Contains("BossFoodRateMaxChance") ||
+                                                   PresetStateService.PendingChanges.Contains("BossFoodRateUsagePercent"))"
+                                IsNonDefault="@(!BossResourceRandomizationEnabled ||
+                                              BossMedRateMaxChance != 50 ||
+                                              BossMedRateUsagePercent != 50 ||
+                                              BossFoodRateMaxChance != 50 ||
+                                              BossFoodRateUsagePercent != 50)"
+                                OnUndo="UndoResourceRandomization"
+                                OnDefault="DefaultResourceRandomization"/>
+
+                            <MedicalFoodValues
+                                @bind-MedMaxChance="BossMedRateMaxChance"
+                                @bind-MedUsagePercent="BossMedRateUsagePercent"
+                                @bind-FoodMaxChance="BossFoodRateMaxChance"
+                                @bind-FoodUsagePercent="BossFoodRateUsagePercent"
+                                Disabled="@(!BossResourceRandomizationEnabled)"/>
+
+                            <MudSwitchTT
+                                Label="Weapon Durability Changes"
+                                TooltipText="Allows configurable weapon durability."
+                                @bind-Value="BossWeaponDurabilityEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("BossWeaponDurabilityEnabled") ||
+                                                   PresetStateService.PendingChanges.Contains("BossWeaponDurabilityMin") ||
+                                                   PresetStateService.PendingChanges.Contains("BossWeaponDurabilityMax") ||
+                                                   PresetStateService.PendingChanges.Contains("BossWeaponDurabilityMinDelta") ||
+                                                   PresetStateService.PendingChanges.Contains("BossWeaponDurabilityMaxDelta") ||
+                                                   PresetStateService.PendingChanges.Contains("BossWeaponDurabilityEnhancementChance"))"
+                                IsNonDefault="@(!BossWeaponDurabilityEnabled ||
+                                              BossWeaponDurabilityMin != 90 ||
+                                              BossWeaponDurabilityMax != 100 ||
+                                              BossWeaponDurabilityMinDelta != 0 ||
+                                              BossWeaponDurabilityMaxDelta != 5 ||
+                                              BossWeaponDurabilityEnhancementChance != 0)"
+                                OnUndo="UndoWeaponDurability"
+                                OnDefault="DefaultWeaponDurability"/>
+
+                            <DurabilityValues
+                                Label="Weapon"
+                                @bind-Min="BossWeaponDurabilityMin"
+                                @bind-Max="BossWeaponDurabilityMax"
+                                @bind-MinDelta="BossWeaponDurabilityMinDelta"
+                                @bind-MaxDelta="BossWeaponDurabilityMaxDelta"
+                                MinLimitPercent="BossWeaponDurabilityMinLimitPercent"
+                                MaxLimitPercent="BossWeaponDurabilityMaxLimitPercent"
+                                Disabled="@(!BossWeaponDurabilityEnabled)"/>
+
+                            <MudSliderChildTT
+                                Label="Enhancement Chance"
+                                TooltipText="This is the chance that bot weapons have an enhancement applied to them."
+                                @bind-Value="BossWeaponDurabilityEnhancementChance"
+                                Min="0"
+                                Max="100"
+                                Disabled="@(!BossWeaponDurabilityEnabled)"/>
+
+                            <MudSwitchTT
+                                Label="Armour Durability Changes"
+                                TooltipText="Allows configurable armour durability."
+                                @bind-Value="BossArmourDurabilityEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("BossArmourDurabilityEnabled") ||
+                                                   PresetStateService.PendingChanges.Contains("BossArmourDurabilityMin") ||
+                                                   PresetStateService.PendingChanges.Contains("BossArmourDurabilityMax") ||
+                                                   PresetStateService.PendingChanges.Contains("BossArmourDurabilityMinDelta") ||
+                                                   PresetStateService.PendingChanges.Contains("BossArmourDurabilityMaxDelta"))"
+                                IsNonDefault="@(!BossArmourDurabilityEnabled ||
+                                              BossArmourDurabilityMin != 90 ||
+                                              BossArmourDurabilityMax != 100 ||
+                                              BossArmourDurabilityMinDelta != 0 ||
+                                              BossArmourDurabilityMaxDelta != 5)"
+                                OnUndo="UndoArmourDurability"
+                                OnDefault="DefaultArmourDurability"/>
+
+                            <DurabilityValues
+                                Label="Armour"
+                                @bind-Min="BossArmourDurabilityMin"
+                                @bind-Max="BossArmourDurabilityMax"
+                                @bind-MinDelta="BossArmourDurabilityMinDelta"
+                                @bind-MaxDelta="BossArmourDurabilityMaxDelta"
+                                MinLimitPercent="BossArmourDurabilityMinLimitPercent"
+                                MaxLimitPercent="BossArmourDurabilityMaxLimitPercent"
+                                Disabled="@(!BossArmourDurabilityEnabled)"/>
+                        </MudGrid>
+                    </MudPaper>
+                </MudTabPanel>
+
+                <MudTabPanel Text="Plate Classes" PanelClass="apbs-section-panel">
+                    <MudPaper Elevation="0" Class="apbs-panel">
+                        <MudGrid>
+                            @foreach (var tier in new[]
+                            {
+                                ("Tier 1 (Lv1-10)", "Boss_PlateClass_Tier1", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier1, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier1),
+                                ("Tier 2 (Lv11-20)", "Boss_PlateClass_Tier2", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier2, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier2),
+                                ("Tier 3 (Lv21-30)", "Boss_PlateClass_Tier3", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier3, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier3),
+                                ("Tier 4 (Lv31-40)", "Boss_PlateClass_Tier4", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier4, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier4),
+                                ("Tier 5 (Lv41-50)", "Boss_PlateClass_Tier5", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier5, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier5),
+                                ("Tier 6 (Lv51-60)", "Boss_PlateClass_Tier6", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier6, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier6),
+                                ("Tier 7 (Lv61-79)", "Boss_PlateClass_Tier7", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier7, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier7)
+                            })
+                            {
+                                var tierTooltip = $"Adjust the plate class levels for {tier.Item1}. If a plate is selected that cannot fit in the armour, APBS will upgrade the plate level by 1 until it is valid.";
+                                var tierDefaults = BossTierDefaults[tier.Item1];
+
+                                <PlateClassTier
+                                    TierLabel="@tier.Item1"
+                                    TooltipText="@tierTooltip"
+                                    ChangeKeyPrefix="@tier.Item2"
+                                    FrontValues="@ToDict(tier.Item3["front_plate"])"
+                                    BackValues="@ToDict(tier.Item3["back_plate"])"
+                                    LeftValues="@ToDict(tier.Item3["left_side_plate"])"
+                                    RightValues="@ToDict(tier.Item3["right_side_plate"])"
+                                    Defaults="@tierDefaults"
+                                    ValuesChanged="@(e => HandlePlateChanged(tier.Item2, tier.Item3, tier.Item4, e))"
+                                    OnUndo="@(pos => HandlePlateUndo(tier.Item2, tier.Item3, tier.Item4, pos))"
+                                    OnDefault="@(pos => HandlePlateDefault(tier.Item2, tier.Item3, pos, tierDefaults))"/>
+                            }
+                        </MudGrid>
+                    </MudPaper>
+                </MudTabPanel>
             }
-        </MudExpansionPanels>
+        </MudTabs>
     </MudContainer>
 </MudMainContent>
 
@@ -273,7 +305,8 @@
     {
         BossLootEnabled = ModConfig.OriginalConfig.BossBots.LootConfig.Enable;
         BossLootBlacklist.Clear();
-        foreach (var item in ModConfig.OriginalConfig.BossBots.LootConfig.Blacklist){
+        foreach (var item in ModConfig.OriginalConfig.BossBots.LootConfig.Blacklist)
+        {
             BossLootBlacklist.Add(item);
         }
         PresetStateService.PendingChanges.Remove("BossLootBlacklist");
@@ -292,9 +325,13 @@
         get => ModConfig.Config.BossBots.RerollConfig.Enable;
         set
         {
-            Utils.UpdateView(value, ModConfig.OriginalConfig.BossBots.RerollConfig.Enable, nameof(BossWeaponAmmunitionRollEnabled));
+            if (value && BossWeaponToploadEnabled)
+            {
+                BossWeaponToploadEnabled = false;
+            }
+
             ModConfig.Config.BossBots.RerollConfig.Enable = value;
-            ModConfig.Config.BossBots.ToploadConfig.Enable = !value;
+            Utils.UpdateView(value, ModConfig.OriginalConfig.BossBots.RerollConfig.Enable, nameof(BossWeaponAmmunitionRollEnabled));
         }
     }
     private int BossWeaponAmmunitionRollChance
@@ -329,9 +366,13 @@
         get => ModConfig.Config.BossBots.ToploadConfig.Enable;
         set
         {
-            Utils.UpdateView(value, ModConfig.OriginalConfig.BossBots.ToploadConfig.Enable, nameof(BossWeaponToploadEnabled));
+            if (value && BossWeaponAmmunitionRollEnabled)
+            {
+                BossWeaponAmmunitionRollEnabled = false;
+            }
+
             ModConfig.Config.BossBots.ToploadConfig.Enable = value;
-            ModConfig.Config.BossBots.RerollConfig.Enable = !value;
+            Utils.UpdateView(value, ModConfig.OriginalConfig.BossBots.ToploadConfig.Enable, nameof(BossWeaponToploadEnabled));
         }
     }
     private int BossWeaponToploadChance
@@ -633,7 +674,8 @@
 
     private void HandlePlateUndo(string keyPrefix, Dictionary<string, Dictionary<string, double>> config, Dictionary<string, Dictionary<string, double>> original, string position)
     {
-        foreach (var classNum in new[] { "2", "3", "4", "5", "6" }){
+        foreach (var classNum in new[] { "2", "3", "4", "5", "6" })
+        {
             config[position][classNum] = original[position][classNum];
             PresetStateService.PendingChanges.Remove($"{keyPrefix}_{position}_Class{classNum}");
         }
@@ -642,7 +684,8 @@
 
     private void HandlePlateDefault(string keyPrefix, Dictionary<string, Dictionary<string, double>> config, string position, Dictionary<string, double> defaults)
     {
-        foreach (var (classNum, value) in defaults){
+        foreach (var (classNum, value) in defaults)
+        {
             config[position][classNum] = value;
             Utils.UpdateView(value, value, $"{keyPrefix}_{position}_Class{classNum}");
         }

@@ -1,20 +1,23 @@
-﻿<MudDialog>
+﻿<MudDialog Class="apbs-dialog">
     <DialogContent>
-        <MudText>@ContentText</MudText>
-        @if (ChangeHashSet != null)
+        @if (!string.IsNullOrWhiteSpace(ContentText))
         {
-            <MudText> Changes:</MudText>
-            <MudSpacer/>
-            foreach (var item in ChangeHashSet)
-            {
-                <MudText>@item</MudText>
-            }
+            <p class="apbs-dialog-description">@ContentText</p>
+        }
+        @if (ChangeHashSet is { Count: > 0 })
+        {
+            <ul class="apbs-change-list">
+                @foreach (var item in ChangeHashSet.OrderBy(item => item, StringComparer.OrdinalIgnoreCase))
+                {
+                    <li>@item</li>
+                }
+            </ul>
         }
     </DialogContent>
     <DialogActions>
         @if (ShowCancel)
         {
-            <MudButton OnClick="Cancel">Cancel</MudButton>
+            <MudButton Variant="Variant.Outlined" Color="Color.Inherit" OnClick="Cancel">Cancel</MudButton>
         }
         <MudButton Color="@Color" Variant="Variant.Filled" OnClick="Submit">@ButtonText</MudButton>
     </DialogActions>

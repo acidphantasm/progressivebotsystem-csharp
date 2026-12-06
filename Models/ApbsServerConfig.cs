@@ -30,13 +30,13 @@ public class ApbsServerConfig
     public ScavBotData ScavBots { get; set; } = new();
 
     [JsonPropertyName("bossBots")]
-    public GeneralBotData BossBots { get; set; } = new();
+    public GeneralBotData<BossPlateChanceConfig> BossBots { get; set; } = new();
 
     [JsonPropertyName("followerBots")]
-    public GeneralBotData FollowerBots { get; set; } = new();
+    public GeneralBotData<PlateChanceConfig> FollowerBots { get; set; } = new();
 
     [JsonPropertyName("specialBots")]
-    public GeneralBotData SpecialBots { get; set; } = new();
+    public GeneralBotData<PlateChanceConfig> SpecialBots { get; set; } = new();
 
     [JsonPropertyName("levelPickingMode")]
     public BotLevelPickingMode LevelPickingMode { get; set; } = BotLevelPickingMode.Weighted;
@@ -58,6 +58,19 @@ public class ApbsServerConfig
 
     [JsonPropertyName("configAppSettings")]
     public ConfigAppSettings ConfigAppSettings { get; set; } = new();
+
+    public PlateChanceConfig GetPlateChances(PlateChanceGroup group)
+    {
+        return group switch
+        {
+            PlateChanceGroup.Pmc => PmcBots.PlateChances,
+            PlateChanceGroup.Scav => ScavBots.PlateChances,
+            PlateChanceGroup.Boss => BossBots.PlateChances,
+            PlateChanceGroup.Follower => FollowerBots.PlateChances,
+            PlateChanceGroup.Special => SpecialBots.PlateChances,
+            _ => throw new ArgumentOutOfRangeException(nameof(group)),
+        };
+    }
 }
 
 public class DebugSettings
@@ -108,8 +121,12 @@ public class PlayerScavConfig
     public List<string> AllowedBosses { get; set; } = [];
 }
 
-public class GeneralBotData
+public class GeneralBotData<TPlateChanceConfig>
+    where TPlateChanceConfig : PlateChanceConfig, new()
 {
+    [JsonPropertyName("plateChances")]
+    public TPlateChanceConfig PlateChances { get; set; } = new();
+
     [JsonPropertyName("enable")]
     public bool Enable { get; set; } = true;
 
@@ -140,6 +157,9 @@ public class GeneralBotData
 
 public class PmcBotData
 {
+    [JsonPropertyName("plateChances")]
+    public PmcPlateChanceConfig PlateChances { get; set; } = new();
+
     [JsonPropertyName("enable")]
     public bool Enable { get; set; } = true;
 
@@ -215,6 +235,9 @@ public class PmcBotData
 
 public class ScavBotData
 {
+    [JsonPropertyName("plateChances")]
+    public ScavPlateChanceConfig PlateChances { get; set; } = new();
+
     [JsonPropertyName("enable")]
     public bool Enable { get; set; } = true;
 
@@ -512,9 +535,6 @@ public class GeneralConfig
     [JsonPropertyName("mapRangeWeighting")]
     public MapRangeWeights MapRangeWeighting { get; set; } = new();
 
-    [JsonPropertyName("plateChances")]
-    public PlateWeightConfig PlateChances { get; set; } = new();
-
     [JsonPropertyName("plateClasses")]
     public PlateClasses PlateClasses { get; set; } = new();
 }
@@ -619,40 +639,52 @@ public class LongShortRange
     }
 }
 
-public class PlateWeightConfig
+public enum PlateChanceGroup
+{
+    Pmc,
+    Scav,
+    Boss,
+    Follower,
+    Special,
+}
+
+public class PlateChanceConfig
 {
     [JsonPropertyName("enable")]
     public bool Enable { get; set; } = false;
 
-    [JsonPropertyName("pmcMainPlateChance")]
-    public List<int> PmcMainPlateChance { get; set; } = [65, 75, 90, 90, 95, 100, 100];
+    [JsonPropertyName("mainPlateChance")]
+    public List<int> MainPlateChance { get; set; } = [75, 75, 75, 75, 75, 75, 75];
 
-    [JsonPropertyName("pmcSidePlateChance")]
-    public List<int> PmcSidePlateChance { get; set; } = [15, 25, 35, 55, 75, 95, 100];
+    [JsonPropertyName("sidePlateChance")]
+    public List<int> SidePlateChance { get; set; } = [50, 50, 50, 50, 50, 50, 50];
+}
 
-    [JsonPropertyName("scavMainPlateChance")]
-    public List<int> ScavMainPlateChance { get; set; } = [25, 25, 25, 25, 25, 25, 25];
+public class PmcPlateChanceConfig : PlateChanceConfig
+{
+    public PmcPlateChanceConfig()
+    {
+        MainPlateChance = [65, 75, 90, 90, 95, 100, 100];
+        SidePlateChance = [15, 25, 35, 55, 75, 95, 100];
+    }
+}
 
-    [JsonPropertyName("scavSidePlateChance")]
-    public List<int> ScavSidePlateChance { get; set; } = [10, 10, 10, 10, 10, 10, 10];
+public class ScavPlateChanceConfig : PlateChanceConfig
+{
+    public ScavPlateChanceConfig()
+    {
+        MainPlateChance = [25, 25, 25, 25, 25, 25, 25];
+        SidePlateChance = [10, 10, 10, 10, 10, 10, 10];
+    }
+}
 
-    [JsonPropertyName("bossMainPlateChance")]
-    public List<int> BossMainPlateChance { get; set; } = [90, 90, 90, 90, 90, 90, 90];
-
-    [JsonPropertyName("bossSidePlateChance")]
-    public List<int> BossSidePlateChance { get; set; } = [75, 75, 75, 75, 75, 75, 75];
-
-    [JsonPropertyName("followerMainPlateChance")]
-    public List<int> FollowerMainPlateChance { get; set; } = [75, 75, 75, 75, 75, 75, 75];
-
-    [JsonPropertyName("followerSidePlateChance")]
-    public List<int> FollowerSidePlateChance { get; set; } = [50, 50, 50, 50, 50, 50, 50];
-
-    [JsonPropertyName("specialMainPlateChance")]
-    public List<int> SpecialMainPlateChance { get; set; } = [75, 75, 75, 75, 75, 75, 75];
-
-    [JsonPropertyName("specialSidePlateChance")]
-    public List<int> SpecialSidePlateChance { get; set; } = [50, 50, 50, 50, 50, 50, 50];
+public class BossPlateChanceConfig : PlateChanceConfig
+{
+    public BossPlateChanceConfig()
+    {
+        MainPlateChance = [90, 90, 90, 90, 90, 90, 90];
+        SidePlateChance = [75, 75, 75, 75, 75, 75, 75];
+    }
 }
 
 public class PlateClasses
@@ -1138,14 +1170,14 @@ public class ModCompatibilityConfig
     [JsonPropertyName("enableModdedAmmoForExistingCalibers")]
     public bool EnableModdedAmmoForExistingCalibers { get; set; } = false;
 
-    [JsonPropertyName("moddedAmmoWeight")]
-    public int ModdedAmmoWeight { get; set; } = 1;
-
     [JsonPropertyName("useDynamicAmmoWeights")]
-    public bool UseDynamicAmmoWeights { get; set; } = false;
+    public bool UseDynamicAmmoWeights { get; set; } = true;
 
     [JsonPropertyName("dynamicAmmoWeightMultiplier")]
     public double DynamicAmmoWeightMultiplier { get; set; } = 1.0;
+
+    [JsonPropertyName("moddedAmmoWeight")]
+    public int ModdedAmmoWeight { get; set; } = 1;
 
     [JsonPropertyName("enableModdedEquipment")]
     public bool EnableModdedEquipment { get; set; } = false;

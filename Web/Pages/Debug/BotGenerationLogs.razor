@@ -6,184 +6,154 @@
 @inject BotLogReaderService BotLogReaderService
 
 <MudMainContent>
-    <MudContainer Class="mb-20">
+    <MudContainer Class="apbs-log-browser">
+        <div class="apbs-log-overview">
+            <dl class="apbs-log-stats" aria-label="Counts for the current filters">
+                <div>
+                    <dt>Matching Bots</dt>
+                    <dd>@TotalBots</dd>
+                </div>
+                <div>
+                    <dt>APBS</dt>
+                    <dd>@ApbsBots</dd>
+                </div>
+                <div>
+                    <dt>Vanilla</dt>
+                    <dd>@VanillaBots</dd>
+                </div>
+                <div>
+                    <dt>Poverty Bots</dt>
+                    <dd>@PovertyBots</dd>
+                </div>
+            </dl>
+            <div class="apbs-log-actions">
+                <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Refresh"
+                           OnClick="@LoadBots" Disabled="@_loading">Refresh
+                </MudButton>
+                <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.DeleteForever"
+                           OnClick="@ConfirmClearLogs" Disabled="@_loading">Clear Logs
+                </MudButton>
+            </div>
+        </div>
 
-        <MudGrid Class="mb-4">
-            <MudItem xs="12" sm="6" md="3">
-                <MudPaper Class="pa-4 mud-expansion-panels-borders" Elevation="0">
-                    <MudText Typo="Typo.overline">Total Bots</MudText>
-                    <MudText Typo="Typo.h4">@TotalBots</MudText>
-                </MudPaper>
-            </MudItem>
-            <MudItem xs="12" sm="6" md="3">
-                <MudPaper Class="pa-4 mud-expansion-panels-borders" Elevation="0">
-                    <MudText Typo="Typo.overline">APBS Bots</MudText>
-                    <MudText Typo="Typo.h4">@ApbsBots</MudText>
-                </MudPaper>
-            </MudItem>
-            <MudItem xs="12" sm="6" md="3">
-                <MudPaper Class="pa-4 mud-expansion-panels-borders" Elevation="0">
-                    <MudText Typo="Typo.overline">Vanilla Bots</MudText>
-                    <MudText Typo="Typo.h4">@VanillaBots</MudText>
-                </MudPaper>
-            </MudItem>
-            <MudItem xs="12" sm="6" md="3">
-                <MudPaper Class="pa-4 mud-expansion-panels-borders" Elevation="0">
-                    <MudText Typo="Typo.overline">Poverty Bots</MudText>
-                    <MudText Typo="Typo.h4">@PovertyBots</MudText>
-                </MudPaper>
-            </MudItem>
-        </MudGrid>
-
-        <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Text="Tier Distribution" Expanded="true">
-            @if (_apbsTierSeries.Any(s => s.Data.Any(v => v > 0)))
-            {
-                <MudPaper Class="pa-4" Elevation="0">
-                    <MudChart T="double" ChartType="ChartType.Bar"
-                              ChartSeries="_apbsTierSeries"
-                              ChartLabels="@_tierLabels"
-                              Width="100%" Height="280px"
-                              CanHideSeries MatchBoundsToSize/>
-                </MudPaper>
-                <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mt-2">
-                    @_chartCaption
-                </MudText>
-            }
-            else
-            {
-                <MudText Color="Color.Secondary">No bot data to chart yet.</MudText>
-            }
-        </MudExpansionPanel>
-
-        <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Text="Filters" Expanded="true">
-            <MudGrid>
-                <MudItem xs="12" sm="6" md="2">
-                    <MudSelect T="BotLogType" Label="Bot Type" Value="_typeFilter" ValueChanged="OnTypeFilterChanged"
-                               Variant="Variant.Filled">
-                        <MudSelectItem T="BotLogType" Value="@BotLogType.Unknown">All</MudSelectItem>
-                        <MudSelectItem T="BotLogType" Value="@BotLogType.Pmc">PMC</MudSelectItem>
-                        <MudSelectItem T="BotLogType" Value="@BotLogType.Scav">Scav</MudSelectItem>
-                        <MudSelectItem T="BotLogType" Value="@BotLogType.Boss">Boss</MudSelectItem>
-                        <MudSelectItem T="BotLogType" Value="@BotLogType.Special">Special</MudSelectItem>
-                        <MudSelectItem T="BotLogType" Value="@BotLogType.Event">Event</MudSelectItem>
-                        <MudSelectItem T="BotLogType" Value="@BotLogType.Unhandled">Unhandled</MudSelectItem>
-                    </MudSelect>
-                </MudItem>
-                <MudItem xs="12" sm="6" md="2">
-                    <MudSelect T="bool?" Label="Source" Value="_apbsFilter" ValueChanged="OnApbsFilterChanged" Variant="Variant.Filled">
-                        <MudSelectItem T="bool?" Value="@(null)">All</MudSelectItem>
-                        <MudSelectItem T="bool?" Value="@(true)">APBS</MudSelectItem>
-                        <MudSelectItem T="bool?" Value="@(false)">Vanilla</MudSelectItem>
-                    </MudSelect>
-                </MudItem>
-                <MudItem xs="12" sm="6" md="2">
-                    <MudSelect T="BotSortField" Label="Sort By" Value="_sortField" ValueChanged="OnSortFieldChanged"
-                               Variant="Variant.Filled">
-                        <MudSelectItem T="BotSortField" Value="@BotSortField.Spawned">Spawned (newest first)</MudSelectItem>
-                        <MudSelectItem T="BotSortField" Value="@BotSortField.Level">Level (highest first)</MudSelectItem>
-                        <MudSelectItem T="BotSortField" Value="@BotSortField.Tier">Tier (highest first)</MudSelectItem>
-                        <MudSelectItem T="BotSortField" Value="@BotSortField.Name">Name (A-Z)</MudSelectItem>
-                    </MudSelect>
-                </MudItem>
-                <MudItem xs="12" sm="6" md="6">
-                    <MudTextField T="string" Value="_search" ValueChanged="OnSearchChanged" Label="Search"
-                                  Placeholder="Search name, role, or weapon..."
-                                  Variant="Variant.Filled" Immediate="true"
-                                  Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"/>
-                </MudItem>
-                <MudItem xs="12" sm="6" md="2">
-                    <MudButton FullWidth="true" Variant="Variant.Filled" Color="Color.Primary" Style="color: black;"
-                               StartIcon="@Icons.Material.Filled.Refresh" OnClick="@LoadBots">
-                        Refresh Data
-                    </MudButton>
-                </MudItem>
-                <MudSpacer/>
-                <MudItem xs="12" sm="6" md="2">
-                    <MudButton FullWidth="true" Variant="Variant.Filled" Color="Color.Error"
-                               StartIcon="@Icons.Material.Filled.DeleteForever" OnClick="@ConfirmClearLogs">
-                        Clear Logs
-                    </MudButton>
-                </MudItem>
-            </MudGrid>
-        </MudExpansionPanel>
-
-        <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Text="@($"Bots ({TotalBots})")" Expanded="true">
-
-            @if (_loading)
-            {
-                <MudProgressLinear Indeterminate="true" Class="my-4"/>
-            }
-            else if (!PagedBots.Any())
-            {
-                <MudText Class="pa-4" Color="Color.Secondary">No bots match the current filters.</MudText>
-            }
-            else
-            {
-                <MudGrid>
-                    @foreach (var bot in PagedBots)
-                    {
-                        <MudItem xs="12" sm="6" md="4" lg="3">
-                            <div style="@($"border-left: 4px solid {TierColor(bot)}; border-radius: 4px;")">
-                                <MudPaper Class="pa-3 cursor-pointer" Elevation="4" @onclick="@(() => OpenDetail(bot))">
-
-                                    <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Start">
-                                        <div>
-                                            <MudText Typo="Typo.body1">@bot.Name</MudText>
-                                            <MudText Typo="Typo.caption" Color="Color.Secondary">@bot.Role</MudText>
-                                        </div>
-                                        <MudStack Row="true" Spacing="1">
-                                            @if (!bot.IsApbsBot)
-                                            {
-                                                <MudTooltip Text="Vanilla bot (not generated by APBS)">
-                                                    <MudIcon Icon="@Icons.Material.Filled.CodeOff" Size="Size.Small"
-                                                             Color="Color.Secondary"/>
-                                                </MudTooltip>
-                                            }
-                                            else if (bot.PovertyBot)
-                                            {
-                                                <MudTooltip Text="Poverty bot">
-                                                    <MudIcon Icon="@Icons.Material.Filled.MoneyOff" Size="Size.Small"
-                                                             Color="Color.Warning"/>
-                                                </MudTooltip>
-                                            }
-                                        </MudStack>
-                                    </MudStack>
-
-                                    <MudStack Row="true" Justify="Justify.SpaceBetween" Class="mt-2">
-                                        <MudText Typo="Typo.body2">Lvl @bot.Level</MudText>
-                                        @if (bot.IsApbsBot)
-                                        {
-                                            <MudText Typo="Typo.body2">Tier @bot.Tier</MudText>
-                                        }
-                                    </MudStack>
-
-                                </MudPaper>
-                            </div>
-                        </MudItem>
-                    }
-                </MudGrid>
-
-                <MudStack Row="true" Justify="Justify.SpaceBetween" AlignItems="AlignItems.Center" Class="mt-4">
-                    <MudText Typo="Typo.caption" Color="Color.Secondary">
-                        Showing @(_page * _pageSize + 1)–@(Math.Min((_page + 1) * _pageSize, TotalBots)) of @TotalBots
-                    </MudText>
-                    <MudStack Row="true" AlignItems="AlignItems.Center">
-                        <MudSelect T="int" Value="_pageSize" ValueChanged="OnPageSizeChanged" Style="width:100px" Variant="Variant.Filled">
-                            <MudSelectItem T="int" Value="12">12</MudSelectItem>
-                            <MudSelectItem T="int" Value="24">24</MudSelectItem>
-                            <MudSelectItem T="int" Value="48">48</MudSelectItem>
-                            <MudSelectItem T="int" Value="96">96</MudSelectItem>
+        <MudTabs Class="apbs-tabs apbs-section-tabs"
+                 TabHeaderClass="apbs-section-tab-header" MinimumTabWidth="auto" KeepPanelsAlive="true" LazyLoadPanels="true">
+            <MudTabPanel Text="Bot List" PanelClass="apbs-section-panel">
+                <MudPaper Elevation="0" Class="apbs-panel apbs-log-panel">
+                    <div class="apbs-log-filters">
+                        <MudTextField T="string" Value="@_search" ValueChanged="OnSearchChanged" Label="Search"
+                                      Placeholder="Search name, role, or weapon..."
+                                      Variant="Variant.Outlined" Margin="Margin.Dense" Class="apbs-log-search" Immediate="true"
+                                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"/>
+                        <MudSelect T="BotLogType" Label="Bot Type" Value="_typeFilter" ValueChanged="OnTypeFilterChanged"
+                                   Variant="Variant.Outlined" Margin="Margin.Dense">
+                            <MudSelectItem T="BotLogType" Value="@BotLogType.Unknown">All</MudSelectItem>
+                            <MudSelectItem T="BotLogType" Value="@BotLogType.Pmc">PMC</MudSelectItem>
+                            <MudSelectItem T="BotLogType" Value="@BotLogType.Scav">Scav</MudSelectItem>
+                            <MudSelectItem T="BotLogType" Value="@BotLogType.Boss">Boss</MudSelectItem>
+                            <MudSelectItem T="BotLogType" Value="@BotLogType.Special">Special</MudSelectItem>
+                            <MudSelectItem T="BotLogType" Value="@BotLogType.Event">Event</MudSelectItem>
+                            <MudSelectItem T="BotLogType" Value="@BotLogType.Unhandled">Unhandled</MudSelectItem>
                         </MudSelect>
-                        <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Disabled="@(_page == 0)" OnClick="@(() => _page--)"/>
-                        <MudText Typo="Typo.body2">Page @(_page + 1) / @Math.Max(1, TotalPages)</MudText>
-                        <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Disabled="@(_page >= TotalPages - 1)"
-                                       OnClick="@(() => _page++)"/>
-                    </MudStack>
-                </MudStack>
-            }
+                        <MudSelect T="bool?" Label="Source" Value="_apbsFilter" ValueChanged="OnApbsFilterChanged"
+                                   Variant="Variant.Outlined" Margin="Margin.Dense">
+                            <MudSelectItem T="bool?" Value="@(null)">All</MudSelectItem>
+                            <MudSelectItem T="bool?" Value="@(true)">APBS</MudSelectItem>
+                            <MudSelectItem T="bool?" Value="@(false)">Vanilla</MudSelectItem>
+                        </MudSelect>
+                        <MudSelect T="BotSortField" Label="Sort By" Value="_sortField" ValueChanged="OnSortFieldChanged"
+                                   Variant="Variant.Outlined" Margin="Margin.Dense">
+                            <MudSelectItem T="BotSortField" Value="@BotSortField.Spawned">Spawned (newest first)</MudSelectItem>
+                            <MudSelectItem T="BotSortField" Value="@BotSortField.Level">Level (highest first)</MudSelectItem>
+                            <MudSelectItem T="BotSortField" Value="@BotSortField.Tier">Tier (highest first)</MudSelectItem>
+                            <MudSelectItem T="BotSortField" Value="@BotSortField.Name">Name (A-Z)</MudSelectItem>
+                        </MudSelect>
+                    </div>
 
-        </MudExpansionPanel>
+                    @if (_loading)
+                    {
+                        <MudProgressLinear Indeterminate="true" Class="my-4" aria-label="Loading bot logs"/>
+                    }
+                    else if (!PagedBots.Any())
+                    {
+                        <div class="apbs-log-empty">
+                            <h2 class="apbs-section-title">@(_bots.Count == 0 ? "No bot generation logs" : "No matching bots")</h2>
+                            <p class="apbs-section-description">@(_bots.Count == 0 ? "Refresh after running a raid with bot equipment logging enabled." : "Change the search or filters to see more results.")</p>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="apbs-log-columns" aria-hidden="true">
+                            <span>Bot</span><span>Primary Weapon</span><span>Level</span><span>Source</span><span>Generated</span><span></span>
+                        </div>
+                        <ul class="apbs-log-list" aria-label="Bot generation results">
+                            @foreach (var bot in PagedBots)
+                            {
+                                <li>
+                                    <button type="button" class="apbs-log-row" style="@($"--apbs-log-tier: {TierColor(bot)}")"
+                                            @onclick="@(() => OpenDetail(bot))" aria-label="@($"View details for {bot.Name}")">
+                                        <span class="apbs-log-identity"><strong>@bot.Name</strong><span>@bot.Role</span></span>
+                                        <span class="apbs-log-weapon">@(bot.Primary?.Name ?? "—")</span>
+                                        <span class="apbs-log-level">
+                                            <strong>Lv. @bot.Level</strong>
+                                            @if (bot.IsApbsBot)
+                                            {
+                                                <span>Tier @bot.Tier</span>
+                                            }
+                                        </span>
+                                        <span class="apbs-log-source">
+                                            <span class="apbs-log-badge">@(bot.IsApbsBot ? "APBS" : "Vanilla")</span>
+                                            @if (bot.IsApbsBot && bot.PovertyBot)
+                                            {
+                                                <span class="apbs-log-badge apbs-log-badge-warning">Poverty</span>
+                                            }
+                                        </span>
+                                        <time class="apbs-log-time"
+                                              datetime="@(bot.Timestamp.ToString("O"))">@bot.Timestamp.ToString("MMM d, HH:mm:ss")</time>
+                                        <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" Class="apbs-log-chevron"/>
+                                    </button>
+                                </li>
+                            }
+                        </ul>
 
+                        <div class="apbs-log-pagination">
+                            <span>Showing @(_page * _pageSize + 1)–@(Math.Min((_page + 1) * _pageSize, TotalBots)) of @TotalBots</span>
+                            <div class="apbs-log-pagination-controls">
+                                <MudSelect T="int" Label="Per page" Value="_pageSize" ValueChanged="OnPageSizeChanged"
+                                           Style="width:100px" Variant="Variant.Outlined" Margin="Margin.Dense">
+                                    <MudSelectItem T="int" Value="12">12</MudSelectItem>
+                                    <MudSelectItem T="int" Value="24">24</MudSelectItem>
+                                    <MudSelectItem T="int" Value="48">48</MudSelectItem>
+                                    <MudSelectItem T="int" Value="96">96</MudSelectItem>
+                                </MudSelect>
+                                <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Disabled="@(_page == 0)"
+                                               aria-label="Previous page" OnClick="@(() => _page--)"/>
+                                <span>Page @(_page + 1) of @Math.Max(1, TotalPages)</span>
+                                <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" Disabled="@(_page >= TotalPages - 1)"
+                                               aria-label="Next page" OnClick="@(() => _page++)"/>
+                            </div>
+                        </div>
+                    }
+                </MudPaper>
+            </MudTabPanel>
+
+            <MudTabPanel Text="Tier Distribution" PanelClass="apbs-section-panel">
+                <MudPaper Elevation="0" Class="apbs-panel apbs-log-chart">
+                    <h2 class="apbs-section-title">APBS Bots by Tier</h2>
+                    @if (_apbsTierSeries.Any(series => series.Data.Any(value => value > 0)))
+                    {
+                        <p class="apbs-section-description">@_chartCaption</p>
+                        <MudChart T="double" ChartType="ChartType.Bar"
+                                  ChartSeries="_apbsTierSeries" ChartLabels="@_tierLabels"
+                                  Width="100%" Height="330px" CanHideSeries MatchBoundsToSize/>
+                    }
+                    else
+                    {
+                        <p class="apbs-section-description">No APBS bots to chart for the current filters.</p>
+                    }
+                </MudPaper>
+            </MudTabPanel>
+        </MudTabs>
     </MudContainer>
 </MudMainContent>
 
@@ -437,9 +407,9 @@
     private async Task ConfirmClearLogs()
     {
         var confirmed = await DialogService.ShowMessageBoxAsync(
-        "Clear Bot Logs",
-        "This permanently deletes all bot generation logs on disk. This cannot be undone. Continue?",
-        "Clear", cancelText: "Cancel");
+            "Clear Bot Logs",
+            "This permanently deletes all bot generation logs on disk. This cannot be undone. Continue?",
+            "Clear", cancelText: "Cancel");
 
         if (confirmed == true)
         {

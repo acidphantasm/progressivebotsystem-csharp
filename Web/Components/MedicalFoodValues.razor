@@ -1,44 +1,32 @@
-﻿<MudItem xs="2"/>
-<MudItem xs="3">
-    <MudTooltip Text="Medical & Food full chances and minimum usage percent." Color="Color.Dark"
-                Placement="Placement.Right" Arrow="true">
-        <MudText>Medical & Food Values</MudText>
-    </MudTooltip>
-</MudItem>
-<MudItem xs="3">
-    <MudPaper Class="d-flex align-start mud-width-full" Style="margin-top: -20px;" Elevation="0">
+﻿<SettingRow Label="Medical &amp; Food Values" Description="Set full-resource chances and minimum remaining amounts." Nested="true"
+            Visible="@(!Disabled)">
+    <div class="apbs-number-grid">
         <MudTooltip Text="Chance for medical items to be full resource usage." Color="Color.Dark"
                     Placement="Placement.Right" Arrow="true">
             <MudNumericField Margin="Margin.Dense" HideSpinButtons="true" Value="@MedMaxChance"
-                             ValueChanged="@MedMaxChanceChanged" Label="Full Chance" HelperText="Medical"
-                             Variant="Variant.Filled" Min="1" Max="100" Disabled="@Disabled"/>
+                             ValueChanged="@MedMaxChanceChanged" Label="Medical full chance"
+                             Variant="Variant.Outlined" Min="1" Max="100" Disabled="@Disabled"/>
         </MudTooltip>
         <MudTooltip Text="Lowest percent possible for a medical item's remaining usage to be." Color="Color.Dark"
                     Placement="Placement.Right" Arrow="true">
             <MudNumericField Margin="Margin.Dense" HideSpinButtons="true" Value="@MedUsagePercent"
-                             ValueChanged="@MedUsagePercentChanged" Label="Minimum %" HelperText="Medical"
-                             Variant="Variant.Filled" Min="1" Max="100" Disabled="@Disabled"/>
+                             ValueChanged="@MedUsagePercentChanged" Label="Medical minimum %"
+                             Variant="Variant.Outlined" Min="1" Max="100" Disabled="@Disabled"/>
         </MudTooltip>
-    </MudPaper>
-</MudItem>
-<MudItem xs="3">
-    <MudPaper Class="d-flex align-start mud-width-full" Style="margin-top: -20px;" Elevation="0">
         <MudTooltip Text="Chance for food/drink items to be full resource usage." Color="Color.Dark"
                     Placement="Placement.Left" Arrow="true">
             <MudNumericField Margin="Margin.Dense" HideSpinButtons="true" Value="@FoodMaxChance"
-                             ValueChanged="@FoodMaxChanceChanged" Label="Full Chance" HelperText="Food/Drink"
-                             Variant="Variant.Filled" Min="1" Max="100" Disabled="@Disabled"/>
+                             ValueChanged="@FoodMaxChanceChanged" Label="Food / drink full chance"
+                             Variant="Variant.Outlined" Min="1" Max="100" Disabled="@Disabled"/>
         </MudTooltip>
         <MudTooltip Text="Lowest percent possible for a food/drink item's remaining usage to be." Color="Color.Dark"
                     Placement="Placement.Left" Arrow="true">
             <MudNumericField Margin="Margin.Dense" HideSpinButtons="true" Value="@FoodUsagePercent"
-                             ValueChanged="@FoodUsagePercentChanged" Label="Minimum %" HelperText="Food/Drink"
-                             Variant="Variant.Filled" Min="1" Max="100" Disabled="@Disabled"/>
+                             ValueChanged="@FoodUsagePercentChanged" Label="Food / drink minimum %"
+                             Variant="Variant.Outlined" Min="1" Max="100" Disabled="@Disabled"/>
         </MudTooltip>
-        <MudSpacer/>
-    </MudPaper>
-</MudItem>
-<MudItem xs="1"/>
+    </div>
+</SettingRow>
 
 @code {
     [Parameter] public int MedMaxChance { get; set; }

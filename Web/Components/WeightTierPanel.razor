@@ -2,32 +2,27 @@
 @using ProgressiveBotSystem.Services
 @inject PresetStateService PresetStateService
 
-<MudGrid>
+<MudGrid Class="apbs-level-rows apbs-weight-rows">
     @for (var i = 0; i < 7; i++)
     {
         var targetTier = i + 1;
-        var index = i;
+        var defaultWeight = DefaultWeights[i];
         var (_, targetMin, targetMax) = TierDefaults.Ranges[i];
         var entry = GetOrAddEntry(Entries, targetTier);
         var originalEntry = GetOrAddEntry(Original, targetTier);
-        <MudSliderDisabledTT
-            Label="@($"Levels {targetMin}-{targetMax}")"
-            TooltipText="@($"Relative chance that bots roll a level from the {targetMin}-{targetMax} range.")"
-            @bind-Value:get="entry.Weight"
-            @bind-Value:set="@(v => OnWeightChanged(targetTier, v, originalEntry.Weight))"
-            Disabled="@(!Enabled)"
-            Min="0"
-            Max="200"
-            HasPendingChanges="@HasPendingChange(targetTier)"
-            IsNonDefault="@(entry.Weight != DefaultWeights[index])"
-            OnUndo="@(() => OnWeightChanged(targetTier, originalEntry.Weight, originalEntry.Weight))"
-            OnDefault="@(() => OnWeightChanged(targetTier, DefaultWeights[index], originalEntry.Weight))"/>
+        <SettingRow Label="@($"Tier {targetTier}")" Description="@($"Bot levels {targetMin}–{targetMax}")" Nested="true"
+                    HasPendingChanges="@HasPendingChange(targetTier)"
+                    IsNonDefault="@(entry.Weight != defaultWeight)"
+                    OnUndo="@(() => OnWeightChanged(targetTier, originalEntry.Weight, originalEntry.Weight))"
+                    OnDefault="@(() => OnWeightChanged(targetTier, defaultWeight, originalEntry.Weight))">
+            <MudNumericField T="int" Label="Weight" Value="@entry.Weight"
+                             ValueChanged="@(v => OnWeightChanged(targetTier, v, originalEntry.Weight))"
+                             Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Min="0" Max="200"/>
+        </SettingRow>
     }
 </MudGrid>
 
 @code {
-    [Parameter] public int Tier { get; set; }
-    [Parameter] public bool Enabled { get; set; }
     [Parameter] public List<WeightedTierChance> Entries { get; set; } = null!;
     [Parameter] public List<WeightedTierChance> Original { get; set; } = null!;
     [Parameter] public int[] DefaultWeights { get; set; } = null!;

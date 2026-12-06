@@ -2,6 +2,7 @@
 @using Microsoft.AspNetCore.Authorization
 @using ProgressiveBotSystem.Models
 @using ProgressiveBotSystem.Services
+@using ProgressiveBotSystem.Web.Components
 @using SPTarkov.Server.Core.Utils
 @layout MainLayout
 @attribute [Authorize(Policy = "Administrator")]
@@ -11,105 +12,33 @@
 @inject PresetStateService PresetStateService
 
 <MudMainContent>
-    <MudContainer>
-        <MudCard Class="ma-3 pa-4">
-            <MudCardContent>
-                <MudStack Spacing="2" AlignItems="AlignItems.Center">
-                    <MudText Typo="Typo.h4">Editor is now live! Have fun!</MudText>
-                    <MudText Typo="Typo.body1">If you find problems, report them on the SPT Discord, Fika Discord, or
-                        WTT Discord - IN MY THREAD.
-                    </MudText>
-                    <MudText Typo="Typo.subtitle2">Don't report them on the mod page or I will ignore you for life.
-                    </MudText>
-                    <MudText Typo="Typo.subtitle2">Note: You must save after selecting a preset before you go edit your
-                        preset. That's just the way it is.
-                    </MudText>
-                </MudStack>
-            </MudCardContent>
-        </MudCard>
-    </MudContainer>
+    <MudPaper Elevation="0" Class="apbs-panel">
+        <MudGrid>
+            <MudSwitchTT Label="Enable Preset"
+                         TooltipText="Load a saved set of bot equipment, ammunition, appearance and chances."
+                         @bind-Value="PresetEnable"
+                         HasPendingChanges="@PresetStateService.HasPendingPresetNameOrFolderChange()"
+                         IsNonDefault="@(PresetEnable || PresetName != "")"
+                         OnUndo="UndoPresetDetails"
+                         OnDefault="DefaultPresetDetails"/>
 
-    <MudContainer Class="mb-20">
-        <MudCard Class="ma-3 pa-5" Elevation="6">
-            <MudCardContent>
-                <MudGrid>
-                    <MudItem xs="1"/>
-                    <MudItem xs="4">
-                        <MudPaper Class="d-flex align-center mud-width-full ma-1" Elevation="0">
-                            <MudTooltip Text="Allows you to load a preset specified by name." Color="Color.Primary"
-                                        Placement="Placement.Right" Arrow="true">
-                                <MudText>Enable Preset</MudText>
-                            </MudTooltip>
-                        </MudPaper>
-                    </MudItem>
-                    <MudItem xs="6">
-                        <MudPaper Class="d-flex align-center mud-width-full" Elevation="0">
-                            <MudSwitch T="bool" @bind-Value="PresetEnable" Color="Color.Tertiary"
-                                       UncheckedColor="Color.Default"
-                                       LabelPlacement="Placement.End">@PresetEnable</MudSwitch>
-                        </MudPaper>
-                    </MudItem>
-                    <MudItem xs="1">
-                        @if (MainLayout.AppUndoButtonToggle && PresetStateService.HasPendingPresetNameOrFolderChange())
+            @if (PresetEnable)
+            {
+                <SettingRow Label="Preset Name" Description="Select a folder and save before editing its tiers." Nested="true">
+                    <MudSelect @bind-Value="PresetName" Label="Preset folder" Margin="Margin.Dense"
+                               Placeholder="Select a preset" Variant="Variant.Outlined">
+                        @foreach (var folder in _folderNames)
                         {
-                            <MudButton @onclick="UndoPresetDetails" Variant="Variant.Filled" Color="Color.Inherit"
-                                       Size="Size.Small">Undo
-                            </MudButton>
+                            <MudSelectItem Value="@folder">@folder</MudSelectItem>
                         }
-                        else if (MainLayout.AppDefaultButtonToggle && (PresetEnable || PresetName != ""))
-                        {
-                            <MudButton @onclick="DefaultPresetDetails" Variant="Variant.Filled" Color="Color.Dark"
-                                       Size="Size.Small">Default
-                            </MudButton>
-                        }
-                    </MudItem>
-                </MudGrid>
-            </MudCardContent>
-        </MudCard>
-
-        @if (PresetEnable)
-        {
-            <MudCard Class="ma-3 pa-5" Elevation="6">
-                <MudCardContent>
-                    <MudGrid>
-                        <MudItem xs="1"/>
-                        <MudItem xs="3">
-                            <MudPaper Class="d-flex align-center mud-width-full" Elevation="0">
-                                <MudTooltip Text="Specify folder name of your preset here." Color="Color.Primary"
-                                            Placement="Placement.Right" Arrow="true">
-                                    <MudText>Preset Name</MudText>
-                                </MudTooltip>
-                            </MudPaper>
-                        </MudItem>
-                        <MudItem xs="5">
-                            <MudPaper Class="d-flex align-center mud-width-full" Style="margin-top: -15px;"
-                                      Elevation="0">
-                                <MudSelect @bind-Value="PresetName"
-                                           Label="Folder Name"
-                                           Placeholder="Select a Preset or make a new one..."
-                                           Variant="Variant.Text"
-                                           Class="mud-width-full">
-
-                                    @foreach (var folder in _folderNames)
-                                    {
-                                        <MudSelectItem Value="@folder">@folder</MudSelectItem>
-                                    }
-
-                                </MudSelect>
-                            </MudPaper>
-                        </MudItem>
-                        <MudItem xs="2">
-                            <MudPaper Class="d-flex align-center mud-width-full" Elevation="0">
-                                <MudButton StartIcon="@Icons.Material.Rounded.CreateNewFolder"
-                                           OnClick="ShowCreateFolderDialog">New Preset
-                                </MudButton>
-                            </MudPaper>
-                        </MudItem>
-                    </MudGrid>
-                </MudCardContent>
-            </MudCard>
-        }
-    </MudContainer>
+                    </MudSelect>
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Rounded.CreateNewFolder"
+                               OnClick="ShowCreateFolderDialog">New Preset
+                    </MudButton>
+                </SettingRow>
+            }
+        </MudGrid>
+    </MudPaper>
 </MudMainContent>
 
 @code {
@@ -224,7 +153,7 @@
             if (!Directory.Exists(sourceFolder))
             {
                 Snackbar.Add($"Required folder '{folder}' does not exist in Data.", Severity.Error,
-                cfg => { cfg.ShowCloseIcon = false; });
+                    cfg => { cfg.ShowCloseIcon = false; });
 
                 return;
             }

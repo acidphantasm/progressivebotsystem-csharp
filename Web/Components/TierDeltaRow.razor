@@ -1,11 +1,7 @@
-﻿<MudItem xs="1"/>
-<MudItem xs="4" Style="margin-top: 20px;">
-    <MudTooltip Text="@TooltipText" Color="Color.Dark" Placement="Placement.Right" Arrow="true">
-        <MudText>@Label</MudText>
-    </MudTooltip>
-</MudItem>
-<MudItem xs="6">
-    <MudPaper Class="d-flex align-start mud-width-full" Elevation="0">
+﻿<SettingRow Label="@Label" Description="@TooltipText"
+            HasPendingChanges="@HasPendingChanges" IsNonDefault="@IsNonDefault" OnUndo="@OnUndo" OnDefault="@OnDefault" Nested="true"
+            Visible="@(!Disabled)">
+    <div class="apbs-number-grid">
         <MudTooltip Text="Levels below you that bots can spawn at." Color="Color.Dark" Placement="Placement.Bottom" Arrow="true">
             <MudNumericField T="int" Margin="Margin.Dense" HideSpinButtons="true"
                              Value="MinValue"
@@ -14,7 +10,7 @@
                                                MinValueChanged.InvokeAsync(v);
                                                StateHasChanged();
                                            })"
-                             Label="Levels" HelperText="Below You" Variant="Variant.Filled" Min="0" Max="79"
+                             Label="Levels below" Variant="Variant.Outlined" Min="0" Max="79"
                              Disabled="@Disabled"/>
         </MudTooltip>
         <MudTooltip Text="Levels above you that bots can spawn at." Color="Color.Dark" Placement="Placement.Bottom" Arrow="true">
@@ -25,21 +21,11 @@
                                                MaxValueChanged.InvokeAsync(v);
                                                StateHasChanged();
                                            })"
-                             Label="Levels" HelperText="Above You" Variant="Variant.Filled" Min="MinAllowedMax" Max="79"
+                             Label="Levels above" Variant="Variant.Outlined" Min="MinAllowedMax" Max="79"
                              Disabled="@Disabled"/>
         </MudTooltip>
-    </MudPaper>
-</MudItem>
-<MudItem xs="1">
-    @if (HasPendingChanges && MainLayout.AppUndoButtonToggle)
-    {
-        <MudButton @onclick="OnUndo" Variant="Variant.Filled" Color="Color.Inherit" Size="Size.Small">Undo</MudButton>
-    }
-    else if (IsNonDefault && MainLayout.AppDefaultButtonToggle)
-    {
-        <MudButton @onclick="OnDefault" Variant="Variant.Filled" Color="Color.Dark" Size="Size.Small">Default</MudButton>
-    }
-</MudItem>
+    </div>
+</SettingRow>
 
 @code {
     [Parameter] public string Label { get; set; } = "";

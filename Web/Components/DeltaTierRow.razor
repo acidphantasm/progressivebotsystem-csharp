@@ -3,8 +3,8 @@
 @inject PresetStateService PresetStateService
 
 <TierDeltaRow
-    Label="@($"Tier {Tier} Deltas")"
-    TooltipText="@($"While your PMC is level {PlayerMin}-{PlayerMax}, AI will spawn within the levels you configure here.")"
+    Label="@($"Tier {Tier}")"
+    TooltipText="@($"Player levels {PlayerMin}–{PlayerMax}")"
     MinValue="Current.Min"
     MinValueChanged="OnMinChanged"
     MaxValue="Current.Max"

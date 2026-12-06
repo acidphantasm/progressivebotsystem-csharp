@@ -1,319 +1,357 @@
 ﻿@page "/progressivebotsystem/scav"
 @using Microsoft.AspNetCore.Authorization
+@using ProgressiveBotSystem.Models
 @using ProgressiveBotSystem.Services
 @using ProgressiveBotSystem.Web.Components
 @layout MainLayout
 @inject PresetStateService PresetStateService
 @attribute [Authorize(Policy = "Administrator")]
+
 <MudMainContent>
     <MudContainer Class="mb-20">
-        <MudExpansionPanels MultiExpansion="true">
-            <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Text="Scav Specific Configuration"
-                               Expanded="true">
-                <MudGrid>
-
-                    <MudSwitchTTWarning
-                        Label="Scav Bot Generation"
-                        TooltipText="Grants APBS control over Scav Bots. You will have vanilla versions of these bots if disabled."
-                        WarningTooltip1="All settings on this page, and any other setting that may impact these bots are controlled by this toggle."
-                        WarningTooltip2="EXCEPTION: Normalize Health is always applied if enabled but not excluded."
-                        @bind-Value="ScavEnabled"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavEnabled"))"
-                        IsNonDefault="@(!ScavEnabled)"
-                        OnUndo="UndoScavBots"
-                        OnDefault="DefaultScavBots"/>
-
-                </MudGrid>
-            </MudExpansionPanel>
-            @if (ScavEnabled){
-                <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Style="padding-bottom:25px"
-                                   Text="Scav Specific Options" Expanded="true">
+        <MudTabs Class="apbs-tabs apbs-section-tabs"
+                 TabHeaderClass="apbs-section-tab-header" MinimumTabWidth="auto" KeepPanelsAlive="true" LazyLoadPanels="true"
+                 @key="ScavEnabled">
+            <MudTabPanel Text="General" PanelClass="apbs-section-panel">
+                <MudPaper Elevation="0" Class="apbs-panel">
                     <MudGrid>
-
-                        <MudSwitchTT
-                            Label="Loot"
-                            TooltipText="Allows Scav Bots to spawn with additional loot."
-                            @bind-Value="ScavLootEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavLootEnabled") ||
-                                               PresetStateService.PendingChanges.Contains("ScavLootBlacklist"))"
-                            IsNonDefault="@(!ScavLootEnabled ||
-                                          ScavLootBlacklist.Count > 0)"
-                            OnUndo="UndoLoot"
-                            OnDefault="DefaultLoot"/>
-
-                        <LootBlacklistValues
-                            Blacklist="ScavLootBlacklist"
-                            OriginalBlacklist="ModConfig.OriginalConfig.ScavBots.LootConfig.Blacklist"
-                            ChangeKey="ScavLootBlacklist"/>
-
-                        <MudDivider DividerType="DividerType.FullWidth" Class="my-3"/>
-
-                        <MudSwitchTT
-                            Label="Roll Ammunition Selection Again"
-                            TooltipText="Allows Scavs to reroll their selected round from their weapons caliber, max one time per each magazine."
-                            @bind-Value="ScavWeaponAmmunitionRollEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavWeaponAmmunitionRollEnabled") ||
-                                               PresetStateService.PendingChanges.Contains("ScavWeaponAmmunitionRollChance"))"
-                            IsNonDefault="@(!ScavWeaponAmmunitionRollEnabled ||
-                                          ScavWeaponAmmunitionRollChance != 50)"
-                            OnUndo="UndoRollAmmunitionEnabled"
-                            OnDefault="DefaultRollAmmunitionEnabled"/>
-
-                        <MudSliderChildTT
-                            Label="Roll Again Chance"
-                            TooltipText="This is the chance that Scavs will roll for a different round from the same caliber, max one time per each magazine."
-                            @bind-Value="ScavWeaponAmmunitionRollChance"
-                            Min="1"
-                            Max="100"
-                            Disabled="@(!ScavWeaponAmmunitionRollEnabled)"/>
-
-                        <MudSwitchTT
-                            Label="Toploading"
-                            TooltipText="Allows Scavs to top load their extra magazines."
-                            @bind-Value="ScavWeaponToploadEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavWeaponToploadEnabled") ||
-                                               PresetStateService.PendingChanges.Contains("ScavWeaponToploadChance") ||
-                                               PresetStateService.PendingChanges.Contains("ScavWeaponToploadPercent"))"
-                            IsNonDefault="@(ScavWeaponToploadEnabled ||
-                                          ScavWeaponToploadChance != 30 ||
-                                          ScavWeaponToploadPercent != 30)"
-                            OnUndo="UndoToploadEnabled"
-                            OnDefault="DefaultToploadEnabled"/>
-
-                        <MudSliderChildTT
-                            Label="Topload Chance"
-                            TooltipText="This is the chance that Scavs will topload their extra magazines."
-                            @bind-Value="ScavWeaponToploadChance"
-                            Min="1"
-                            Max="100"
-                            Disabled="@(!ScavWeaponToploadEnabled)"/>
-
-                        <MudSliderChildTT
-                            Label="Topload Percent"
-                            TooltipText="This is the percentage of their extra magazine that Scavs will topload."
-                            @bind-Value="ScavWeaponToploadPercent"
-                            Min="10"
-                            Max="50"
-                            Disabled="@(!ScavWeaponToploadEnabled)"/>
-
-                        <MudSwitchTT
-                            Label="Skip Backplate When Missing Front Plate"
-                            TooltipText="Will skip backplates when the front plate is missing, if they had one it would be in the front right?"
-                            @bind-Value="SkipBackPlateIfMissingFrontPlate"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SkipBackPlateIfMissingFrontPlate"))"
-                            IsNonDefault="@(SkipBackPlateIfMissingFrontPlate)"
-                            OnUndo="UndoSkipBackPlateIfMissingFrontPlate"
-                            OnDefault="DefaultSkipBackPlateIfMissingFrontPlate"/>
-
-                        <MudSwitchTT
-                            Label="Limit Plate Class to Front Plate"
-                            TooltipText="Tries to limit the plate class of all plates to the class of the front plate, if possible."
-                            @bind-Value="LimitPlateClassToFrontPlateClass"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("LimitPlateClassToFrontPlateClass"))"
-                            IsNonDefault="@(LimitPlateClassToFrontPlateClass)"
-                            OnUndo="UndoLimitPlateClassToFrontPlateClass"
-                            OnDefault="DefaultLimitPlateClassToFrontPlateClass"/>
-
-                        <MudSwitchTT
-                            Label="Resource Randomization"
-                            TooltipText="Allows random resource consumption on Food/Drink/Medical Items."
-                            @bind-Value="ScavResourceRandomizationEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavResourceRandomizationEnabled") ||
-                                               PresetStateService.PendingChanges.Contains("ScavMedRateMaxChance") ||
-                                               PresetStateService.PendingChanges.Contains("ScavMedRateUsagePercent") ||
-                                               PresetStateService.PendingChanges.Contains("ScavFoodRateMaxChance") ||
-                                               PresetStateService.PendingChanges.Contains("ScavFoodRateUsagePercent"))"
-                            IsNonDefault="@(!ScavResourceRandomizationEnabled ||
-                                          ScavMedRateMaxChance != 10 ||
-                                          ScavMedRateUsagePercent != 10 ||
-                                          ScavFoodRateMaxChance != 10 ||
-                                          ScavFoodRateUsagePercent != 10)"
-                            OnUndo="UndoResourceRandomization"
-                            OnDefault="DefaultResourceRandomization"/>
-
-                        <MedicalFoodValues
-                            @bind-MedMaxChance="ScavMedRateMaxChance"
-                            @bind-MedUsagePercent="ScavMedRateUsagePercent"
-                            @bind-FoodMaxChance="ScavFoodRateMaxChance"
-                            @bind-FoodUsagePercent="ScavFoodRateUsagePercent"
-                            Disabled="@(!ScavResourceRandomizationEnabled)"/>
-
-                        <MudSwitchTT
-                            Label="Weapon Durability Changes"
-                            TooltipText="Allows configurable weapon durability."
-                            @bind-Value="ScavWeaponDurabilityEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavWeaponDurabilityEnabled") ||
-                                               PresetStateService.PendingChanges.Contains("ScavWeaponDurabilityMin") ||
-                                               PresetStateService.PendingChanges.Contains("ScavWeaponDurabilityMax") ||
-                                               PresetStateService.PendingChanges.Contains("ScavWeaponDurabilityMinDelta") ||
-                                               PresetStateService.PendingChanges.Contains("ScavWeaponDurabilityMaxDelta") ||
-                                               PresetStateService.PendingChanges.Contains("ScavWeaponDurabilityEnhancementChance"))"
-                            IsNonDefault="@(!ScavWeaponDurabilityEnabled ||
-                                          ScavWeaponDurabilityMin != 70 ||
-                                          ScavWeaponDurabilityMax != 90 ||
-                                          ScavWeaponDurabilityMinDelta != 5 ||
-                                          ScavWeaponDurabilityMaxDelta != 20 ||
-                                          ScavWeaponDurabilityEnhancementChance != 1)"
-                            OnUndo="UndoWeaponDurability"
-                            OnDefault="DefaultWeaponDurability"/>
-
-                        <DurabilityValues
-                            Label="Weapon"
-                            @bind-Min="ScavWeaponDurabilityMin"
-                            @bind-Max="ScavWeaponDurabilityMax"
-                            @bind-MinDelta="ScavWeaponDurabilityMinDelta"
-                            @bind-MaxDelta="ScavWeaponDurabilityMaxDelta"
-                            MinLimitPercent="ScavWeaponDurabilityMinLimitPercent"
-                            MaxLimitPercent="ScavWeaponDurabilityMaxLimitPercent"
-                            Disabled="@(!ScavWeaponDurabilityEnabled)"/>
-
-                        <MudSliderChildTT
-                            Label="Enhancement Chance"
-                            TooltipText="This is the chance that bot weapons have an enhancement applied to them."
-                            @bind-Value="ScavWeaponDurabilityEnhancementChance"
-                            Min="0"
-                            Max="100"
-                            Disabled="@(!ScavWeaponDurabilityEnabled)"/>
-
-                        <MudSwitchTT
-                            Label="Armour Durability Changes"
-                            TooltipText="Allows configurable armour durability."
-                            @bind-Value="ScavArmourDurabilityEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavArmourDurabilityEnabled") ||
-                                               PresetStateService.PendingChanges.Contains("ScavArmourDurabilityMin") ||
-                                               PresetStateService.PendingChanges.Contains("ScavArmourDurabilityMax") ||
-                                               PresetStateService.PendingChanges.Contains("ScavArmourDurabilityMinDelta") ||
-                                               PresetStateService.PendingChanges.Contains("ScavArmourDurabilityMaxDelta"))"
-                            IsNonDefault="@(!ScavArmourDurabilityEnabled ||
-                                          ScavArmourDurabilityMin != 70 ||
-                                          ScavArmourDurabilityMax != 90 ||
-                                          ScavArmourDurabilityMinDelta != 5 ||
-                                          ScavArmourDurabilityMaxDelta != 20)"
-                            OnUndo="UndoArmourDurability"
-                            OnDefault="DefaultArmourDurability"/>
-
-                        <DurabilityValues
-                            Label="Armour"
-                            @bind-Min="ScavArmourDurabilityMin"
-                            @bind-Max="ScavArmourDurabilityMax"
-                            @bind-MinDelta="ScavArmourDurabilityMinDelta"
-                            @bind-MaxDelta="ScavArmourDurabilityMaxDelta"
-                            MinLimitPercent="ScavArmourDurabilityMinLimitPercent"
-                            MaxLimitPercent="ScavArmourDurabilityMaxLimitPercent"
-                            Disabled="@(!ScavArmourDurabilityEnabled)"/>
-
-                        <MudSwitchTT
-                            Label="Add All Keys"
-                            TooltipText="Adds all keys to existing scav loot pool."
-                            Value="@ScavAddAllKeys"
-                            ValueChanged="@(v => ScavAddAllKeys = v)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavAddAllKeys"))"
-                            IsNonDefault="@(ScavAddAllKeys)"
-                            OnUndo="UndoScavAllKeys"
-                            OnDefault="DefaultScavAllKeys"/>
-
-                        <MudSwitchTT
-                            Label="Add Only Mechanical Keys"
-                            TooltipText="Adds all mechanical keys to existing scav loot pool."
-                            Value="@ScavAddMechanicalKeys"
-                            ValueChanged="@(v => ScavAddMechanicalKeys = v)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavAddMechanicalKeys"))"
-                            IsNonDefault="@(ScavAddMechanicalKeys)"
-                            OnUndo="UndoScavMechanicalKeys"
-                            OnDefault="DefaultScavMechanicalKeys"/>
-
-                        <MudSwitchTT
-                            Label="Add Only Keycards"
-                            TooltipText="Adds all keycards to existing scav loot pool."
-                            Value="@ScavAddKeycards"
-                            ValueChanged="@(v => ScavAddKeycards = v)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavAddKeycards"))"
-                            IsNonDefault="@(ScavAddKeycards)"
-                            OnUndo="UndoScavKeyCards"
-                            OnDefault="DefaultScavKeyCards"/>
-
-                        <MudSliderDoubleTT
-                            Label="Key Probability"
-                            TooltipText="Chance of key being picked for backpack loot (rolled once per item rolled to be added). 0.5 = roughly 50%"
-                            @bind-Value="ScavKeyProbability"
-                            Min="0.01"
-                            Max="0.5"
-                            Disabled="@(!ScavAddKeycards && !ScavAddMechanicalKeys && !ScavAddAllKeys)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavKeyProbability"))"
-                            IsNonDefault="@(Math.Abs(ScavKeyProbability - 0.15) > 0.0001)"
-                            OnUndo="UndoScavKeyProbability"
-                            OnDefault="DefaultScavKeyProbability"/>
-
-                        <MudSwitchTT
-                            Label="Scav Attachment Tiering"
-                            TooltipText="Allows Scavs to use tiered attachments."
-                            @bind-Value="ScavAttachmentTieringEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavAttachmentTieringEnabled"))"
-                            IsNonDefault="@(ScavAttachmentTieringEnabled)"
-                            OnUndo="UndoScavAttachmentTiering"
-                            OnDefault="DefaultScavAttachmentTiering"/>
-
-                        <MudSwitchTT
-                            Label="Normalize Equipment Chance"
-                            TooltipText="Makes all equipment in the generated Scav's Tier equal chance of being selected."
-                            @bind-Value="ScavEqualEquipmentWeightsEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavEqualEquipmentWeightsEnabled"))"
-                            IsNonDefault="@(ScavEqualEquipmentWeightsEnabled)"
-                            OnUndo="UndoScavEquipmentTiering"
-                            OnDefault="DefaultScavEquipmentTiering"/>
-
+                        <MudSwitchTTWarning
+                            Label="Scav Bot Generation"
+                            TooltipText="Grants APBS control over Scav Bots. You will have vanilla versions of these bots if disabled."
+                            WarningTooltip1="All settings on this page, and any other setting that may impact these bots are controlled by this toggle."
+                            WarningTooltip2="EXCEPTION: Normalize Health is always applied if enabled but not excluded."
+                            @bind-Value="ScavEnabled"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavEnabled"))"
+                            IsNonDefault="@(!ScavEnabled)"
+                            OnUndo="UndoScavBots"
+                            OnDefault="DefaultScavBots"/>
                     </MudGrid>
-                </MudExpansionPanel>
+                </MudPaper>
+            </MudTabPanel>
 
-                <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Style="padding-bottom:25px"
-                                   Text="Scav Plate Class Selection" Expanded="true">
-                    <MudGrid>
-                        @foreach (var tier in new[]
-                        {
-                            ("Tier 1 (Lv1-10)", "Scav_PlateClass_Tier1", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier1, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier1),
-                            ("Tier 2 (Lv11-20)", "Scav_PlateClass_Tier2", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier2, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier2),
-                            ("Tier 3 (Lv21-30)", "Scav_PlateClass_Tier3", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier3, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier3),
-                            ("Tier 4 (Lv31-40)", "Scav_PlateClass_Tier4", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier4, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier4),
-                            ("Tier 5 (Lv41-50)", "Scav_PlateClass_Tier5", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier5, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier5),
-                            ("Tier 6 (Lv51-60)", "Scav_PlateClass_Tier6", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier6, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier6),
-                            ("Tier 7 (Lv61-79)", "Scav_PlateClass_Tier7", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier7, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier7)
-                        }){
-                            var tierTooltip = $"Adjust the plate class levels for {tier.Item1}. If a plate is selected that cannot fit in the armour, APBS will upgrade the plate level by 1 until it is valid.";
-                            var scavDefaults = new Dictionary<string, double> { { "2", 0 }, { "3", 85 }, { "4", 9 }, { "5", 5 }, { "6", 1 } };
+            @if (ScavEnabled)
+            {
+                <MudTabPanel Text="Loot" PanelClass="apbs-section-panel">
+                    <MudPaper Elevation="0" Class="apbs-panel">
+                        <MudGrid>
+                            <MudSwitchTT
+                                Label="Loot"
+                                TooltipText="Allows Scav Bots to spawn with additional loot."
+                                @bind-Value="ScavLootEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavLootEnabled") ||
+                                                   PresetStateService.PendingChanges.Contains("ScavLootBlacklist"))"
+                                IsNonDefault="@(!ScavLootEnabled ||
+                                              ScavLootBlacklist.Count > 0)"
+                                OnUndo="UndoLoot"
+                                OnDefault="DefaultLoot"/>
 
-                            <PlateClassTier
-                                TierLabel="@tier.Item1"
-                                TooltipText="@tierTooltip"
-                                ChangeKeyPrefix="@tier.Item2"
-                                FrontValues="@ToDict(tier.Item3["front_plate"])"
-                                BackValues="@ToDict(tier.Item3["back_plate"])"
-                                LeftValues="@ToDict(tier.Item3["left_side_plate"])"
-                                RightValues="@ToDict(tier.Item3["right_side_plate"])"
-                                Defaults="@scavDefaults"
-                                ValuesChanged="@(e => HandlePlateChanged(tier.Item2, tier.Item3, tier.Item4, e))"
-                                OnUndo="@(pos => HandlePlateUndo(tier.Item2, tier.Item3, tier.Item4, pos))"
-                                OnDefault="@(pos => HandlePlateDefault(tier.Item2, tier.Item3, pos, scavDefaults))"/>
-                        }
-                    </MudGrid>
-                </MudExpansionPanel>
+                            <LootBlacklistValues
+                                ParentEnabled="@ScavLootEnabled"
+                                Blacklist="ScavLootBlacklist"
+                                OriginalBlacklist="ModConfig.OriginalConfig.ScavBots.LootConfig.Blacklist"
+                                ChangeKey="ScavLootBlacklist"/>
 
-                <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Style="padding-bottom:25px"
-                                   Text="Nothing to see here..." Expanded="false">
-                    <MudGrid>
+                            <MudDivider DividerType="DividerType.FullWidth" Class="my-3"/>
+                        </MudGrid>
+                    </MudPaper>
+                </MudTabPanel>
 
-                        <MudSwitchTT
-                            Label="Jackpot Rouble Stack"
-                            TooltipText="Gives Scavs a 0.5% chance to have a 1m (or max stack size if lower) stack of roubles."
-                            @bind-Value="ScavSecretJackpotRoublesEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavSecretJackpotRoublesEnabled"))"
-                            IsNonDefault="@(!ScavSecretJackpotRoublesEnabled)"
-                            OnUndo="UndoScavSecretJackpotRoubles"
-                            OnDefault="DefaultScavSecretJackpotRoubles"/>
+                <MudTabPanel Text="Weapons & Ammo" PanelClass="apbs-section-panel">
+                    <MudPaper Elevation="0" Class="apbs-panel">
+                        <MudGrid>
+                            <MudSwitchTT
+                                Label="Roll Ammunition Selection Again"
+                                TooltipText="Allows Scavs to reroll their selected round from their weapons caliber, max one time per each magazine."
+                                @bind-Value="ScavWeaponAmmunitionRollEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavWeaponAmmunitionRollEnabled") ||
+                                                   PresetStateService.PendingChanges.Contains("ScavWeaponAmmunitionRollChance"))"
+                                IsNonDefault="@(!ScavWeaponAmmunitionRollEnabled ||
+                                              ScavWeaponAmmunitionRollChance != 50)"
+                                OnUndo="UndoRollAmmunitionEnabled"
+                                OnDefault="DefaultRollAmmunitionEnabled"/>
 
-                    </MudGrid>
-                </MudExpansionPanel>
+                            <MudSliderChildTT
+                                Label="Roll Again Chance"
+                                TooltipText="This is the chance that Scavs will roll for a different round from the same caliber, max one time per each magazine."
+                                @bind-Value="ScavWeaponAmmunitionRollChance"
+                                Min="1"
+                                Max="100"
+                                Disabled="@(!ScavWeaponAmmunitionRollEnabled)"/>
+
+                            <MudSwitchTT
+                                Label="Toploading"
+                                TooltipText="Allows Scavs to top load their extra magazines."
+                                @bind-Value="ScavWeaponToploadEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavWeaponToploadEnabled") ||
+                                                   PresetStateService.PendingChanges.Contains("ScavWeaponToploadChance") ||
+                                                   PresetStateService.PendingChanges.Contains("ScavWeaponToploadPercent"))"
+                                IsNonDefault="@(ScavWeaponToploadEnabled ||
+                                              ScavWeaponToploadChance != 30 ||
+                                              ScavWeaponToploadPercent != 30)"
+                                OnUndo="UndoToploadEnabled"
+                                OnDefault="DefaultToploadEnabled"/>
+
+                            <MudSliderChildTT
+                                Label="Topload Chance"
+                                TooltipText="This is the chance that Scavs will topload their extra magazines."
+                                @bind-Value="ScavWeaponToploadChance"
+                                Min="1"
+                                Max="100"
+                                Disabled="@(!ScavWeaponToploadEnabled)"/>
+
+                            <MudSliderChildTT
+                                Label="Topload Percent"
+                                TooltipText="This is the percentage of their extra magazine that Scavs will topload."
+                                @bind-Value="ScavWeaponToploadPercent"
+                                Min="10"
+                                Max="50"
+                                Disabled="@(!ScavWeaponToploadEnabled)"/>
+                        </MudGrid>
+                    </MudPaper>
+                </MudTabPanel>
+
+                <MudTabPanel Text="Equipment" PanelClass="apbs-section-panel">
+                    <MudPaper Elevation="0" Class="apbs-panel">
+                        <MudGrid>
+                            <MudSwitchTT
+                                Label="Skip Backplate When Missing Front Plate"
+                                TooltipText="Will skip backplates when the front plate is missing, if they had one it would be in the front right?"
+                                @bind-Value="SkipBackPlateIfMissingFrontPlate"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SkipBackPlateIfMissingFrontPlate"))"
+                                IsNonDefault="@(SkipBackPlateIfMissingFrontPlate)"
+                                OnUndo="UndoSkipBackPlateIfMissingFrontPlate"
+                                OnDefault="DefaultSkipBackPlateIfMissingFrontPlate"/>
+
+                            <MudSwitchTT
+                                Label="Limit Plate Class to Front Plate"
+                                TooltipText="Tries to limit the plate class of all plates to the class of the front plate, if possible."
+                                @bind-Value="LimitPlateClassToFrontPlateClass"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("LimitPlateClassToFrontPlateClass"))"
+                                IsNonDefault="@(LimitPlateClassToFrontPlateClass)"
+                                OnUndo="UndoLimitPlateClassToFrontPlateClass"
+                                OnDefault="DefaultLimitPlateClassToFrontPlateClass"/>
+                        </MudGrid>
+                    </MudPaper>
+                </MudTabPanel>
+
+                <MudTabPanel Text="Plate Chances" PanelClass="apbs-section-panel">
+                    <MudPaper Elevation="0" Class="apbs-panel">
+                        <PlateChanceOverrideEditor Group="PlateChanceGroup.Scav"/>
+                    </MudPaper>
+                </MudTabPanel>
+
+                <MudTabPanel Text="Resources & Durability" PanelClass="apbs-section-panel">
+                    <MudPaper Elevation="0" Class="apbs-panel">
+                        <MudGrid>
+                            <MudSwitchTT
+                                Label="Resource Randomization"
+                                TooltipText="Allows random resource consumption on Food/Drink/Medical Items."
+                                @bind-Value="ScavResourceRandomizationEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavResourceRandomizationEnabled") ||
+                                                   PresetStateService.PendingChanges.Contains("ScavMedRateMaxChance") ||
+                                                   PresetStateService.PendingChanges.Contains("ScavMedRateUsagePercent") ||
+                                                   PresetStateService.PendingChanges.Contains("ScavFoodRateMaxChance") ||
+                                                   PresetStateService.PendingChanges.Contains("ScavFoodRateUsagePercent"))"
+                                IsNonDefault="@(!ScavResourceRandomizationEnabled ||
+                                              ScavMedRateMaxChance != 10 ||
+                                              ScavMedRateUsagePercent != 10 ||
+                                              ScavFoodRateMaxChance != 10 ||
+                                              ScavFoodRateUsagePercent != 10)"
+                                OnUndo="UndoResourceRandomization"
+                                OnDefault="DefaultResourceRandomization"/>
+
+                            <MedicalFoodValues
+                                @bind-MedMaxChance="ScavMedRateMaxChance"
+                                @bind-MedUsagePercent="ScavMedRateUsagePercent"
+                                @bind-FoodMaxChance="ScavFoodRateMaxChance"
+                                @bind-FoodUsagePercent="ScavFoodRateUsagePercent"
+                                Disabled="@(!ScavResourceRandomizationEnabled)"/>
+
+                            <MudSwitchTT
+                                Label="Weapon Durability Changes"
+                                TooltipText="Allows configurable weapon durability."
+                                @bind-Value="ScavWeaponDurabilityEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavWeaponDurabilityEnabled") ||
+                                                   PresetStateService.PendingChanges.Contains("ScavWeaponDurabilityMin") ||
+                                                   PresetStateService.PendingChanges.Contains("ScavWeaponDurabilityMax") ||
+                                                   PresetStateService.PendingChanges.Contains("ScavWeaponDurabilityMinDelta") ||
+                                                   PresetStateService.PendingChanges.Contains("ScavWeaponDurabilityMaxDelta") ||
+                                                   PresetStateService.PendingChanges.Contains("ScavWeaponDurabilityEnhancementChance"))"
+                                IsNonDefault="@(!ScavWeaponDurabilityEnabled ||
+                                              ScavWeaponDurabilityMin != 70 ||
+                                              ScavWeaponDurabilityMax != 90 ||
+                                              ScavWeaponDurabilityMinDelta != 5 ||
+                                              ScavWeaponDurabilityMaxDelta != 20 ||
+                                              ScavWeaponDurabilityEnhancementChance != 1)"
+                                OnUndo="UndoWeaponDurability"
+                                OnDefault="DefaultWeaponDurability"/>
+
+                            <DurabilityValues
+                                Label="Weapon"
+                                @bind-Min="ScavWeaponDurabilityMin"
+                                @bind-Max="ScavWeaponDurabilityMax"
+                                @bind-MinDelta="ScavWeaponDurabilityMinDelta"
+                                @bind-MaxDelta="ScavWeaponDurabilityMaxDelta"
+                                MinLimitPercent="ScavWeaponDurabilityMinLimitPercent"
+                                MaxLimitPercent="ScavWeaponDurabilityMaxLimitPercent"
+                                Disabled="@(!ScavWeaponDurabilityEnabled)"/>
+
+                            <MudSliderChildTT
+                                Label="Enhancement Chance"
+                                TooltipText="This is the chance that bot weapons have an enhancement applied to them."
+                                @bind-Value="ScavWeaponDurabilityEnhancementChance"
+                                Min="0"
+                                Max="100"
+                                Disabled="@(!ScavWeaponDurabilityEnabled)"/>
+
+                            <MudSwitchTT
+                                Label="Armour Durability Changes"
+                                TooltipText="Allows configurable armour durability."
+                                @bind-Value="ScavArmourDurabilityEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavArmourDurabilityEnabled") ||
+                                                   PresetStateService.PendingChanges.Contains("ScavArmourDurabilityMin") ||
+                                                   PresetStateService.PendingChanges.Contains("ScavArmourDurabilityMax") ||
+                                                   PresetStateService.PendingChanges.Contains("ScavArmourDurabilityMinDelta") ||
+                                                   PresetStateService.PendingChanges.Contains("ScavArmourDurabilityMaxDelta"))"
+                                IsNonDefault="@(!ScavArmourDurabilityEnabled ||
+                                              ScavArmourDurabilityMin != 70 ||
+                                              ScavArmourDurabilityMax != 90 ||
+                                              ScavArmourDurabilityMinDelta != 5 ||
+                                              ScavArmourDurabilityMaxDelta != 20)"
+                                OnUndo="UndoArmourDurability"
+                                OnDefault="DefaultArmourDurability"/>
+
+                            <DurabilityValues
+                                Label="Armour"
+                                @bind-Min="ScavArmourDurabilityMin"
+                                @bind-Max="ScavArmourDurabilityMax"
+                                @bind-MinDelta="ScavArmourDurabilityMinDelta"
+                                @bind-MaxDelta="ScavArmourDurabilityMaxDelta"
+                                MinLimitPercent="ScavArmourDurabilityMinLimitPercent"
+                                MaxLimitPercent="ScavArmourDurabilityMaxLimitPercent"
+                                Disabled="@(!ScavArmourDurabilityEnabled)"/>
+                        </MudGrid>
+                    </MudPaper>
+                </MudTabPanel>
+
+                <MudTabPanel Text="Keys & Tiering" PanelClass="apbs-section-panel">
+                    <MudPaper Elevation="0" Class="apbs-panel">
+                        <MudGrid>
+                            <MudSwitchTT
+                                Label="Add All Keys"
+                                TooltipText="Adds all keys to existing scav loot pool."
+                                Value="@ScavAddAllKeys"
+                                ValueChanged="@(v => ScavAddAllKeys = v)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavAddAllKeys"))"
+                                IsNonDefault="@(ScavAddAllKeys)"
+                                OnUndo="UndoScavAllKeys"
+                                OnDefault="DefaultScavAllKeys"/>
+
+                            <MudSwitchTT
+                                Label="Add Only Mechanical Keys"
+                                TooltipText="Adds all mechanical keys to existing scav loot pool."
+                                Value="@ScavAddMechanicalKeys"
+                                ValueChanged="@(v => ScavAddMechanicalKeys = v)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavAddMechanicalKeys"))"
+                                IsNonDefault="@(ScavAddMechanicalKeys)"
+                                OnUndo="UndoScavMechanicalKeys"
+                                OnDefault="DefaultScavMechanicalKeys"/>
+
+                            <MudSwitchTT
+                                Label="Add Only Keycards"
+                                TooltipText="Adds all keycards to existing scav loot pool."
+                                Value="@ScavAddKeycards"
+                                ValueChanged="@(v => ScavAddKeycards = v)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavAddKeycards"))"
+                                IsNonDefault="@(ScavAddKeycards)"
+                                OnUndo="UndoScavKeyCards"
+                                OnDefault="DefaultScavKeyCards"/>
+
+                            <MudSliderDoubleTT
+                                Label="Key Probability"
+                                TooltipText="Chance of key being picked for backpack loot (rolled once per item rolled to be added). 0.5 = roughly 50%"
+                                @bind-Value="ScavKeyProbability"
+                                Min="0.01"
+                                Max="0.5"
+                                Disabled="@(!ScavAddKeycards && !ScavAddMechanicalKeys && !ScavAddAllKeys)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavKeyProbability"))"
+                                IsNonDefault="@(Math.Abs(ScavKeyProbability - 0.15) > 0.0001)"
+                                OnUndo="UndoScavKeyProbability"
+                                OnDefault="DefaultScavKeyProbability"/>
+
+                            <MudSwitchTT
+                                Label="Scav Attachment Tiering"
+                                TooltipText="Allows Scavs to use tiered attachments."
+                                @bind-Value="ScavAttachmentTieringEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavAttachmentTieringEnabled"))"
+                                IsNonDefault="@(ScavAttachmentTieringEnabled)"
+                                OnUndo="UndoScavAttachmentTiering"
+                                OnDefault="DefaultScavAttachmentTiering"/>
+
+                            <MudSwitchTT
+                                Label="Normalize Equipment Chance"
+                                TooltipText="Makes all equipment in the generated Scav's Tier equal chance of being selected."
+                                @bind-Value="ScavEqualEquipmentWeightsEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavEqualEquipmentWeightsEnabled"))"
+                                IsNonDefault="@(ScavEqualEquipmentWeightsEnabled)"
+                                OnUndo="UndoScavEquipmentTiering"
+                                OnDefault="DefaultScavEquipmentTiering"/>
+                        </MudGrid>
+                    </MudPaper>
+                </MudTabPanel>
+
+                <MudTabPanel Text="Plate Classes" PanelClass="apbs-section-panel">
+                    <MudPaper Elevation="0" Class="apbs-panel">
+                        <MudGrid>
+                            @foreach (var tier in new[]
+                            {
+                                ("Tier 1 (Lv1-10)", "Scav_PlateClass_Tier1", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier1, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier1),
+                                ("Tier 2 (Lv11-20)", "Scav_PlateClass_Tier2", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier2, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier2),
+                                ("Tier 3 (Lv21-30)", "Scav_PlateClass_Tier3", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier3, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier3),
+                                ("Tier 4 (Lv31-40)", "Scav_PlateClass_Tier4", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier4, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier4),
+                                ("Tier 5 (Lv41-50)", "Scav_PlateClass_Tier5", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier5, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier5),
+                                ("Tier 6 (Lv51-60)", "Scav_PlateClass_Tier6", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier6, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier6),
+                                ("Tier 7 (Lv61-79)", "Scav_PlateClass_Tier7", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier7, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier7)
+                            })
+                            {
+                                var tierTooltip = $"Adjust the plate class levels for {tier.Item1}. If a plate is selected that cannot fit in the armour, APBS will upgrade the plate level by 1 until it is valid.";
+                                var scavDefaults = new Dictionary<string, double> { { "2", 0 }, { "3", 85 }, { "4", 9 }, { "5", 5 }, { "6", 1 } };
+
+                                <PlateClassTier
+                                    TierLabel="@tier.Item1"
+                                    TooltipText="@tierTooltip"
+                                    ChangeKeyPrefix="@tier.Item2"
+                                    FrontValues="@ToDict(tier.Item3["front_plate"])"
+                                    BackValues="@ToDict(tier.Item3["back_plate"])"
+                                    LeftValues="@ToDict(tier.Item3["left_side_plate"])"
+                                    RightValues="@ToDict(tier.Item3["right_side_plate"])"
+                                    Defaults="@scavDefaults"
+                                    ValuesChanged="@(e => HandlePlateChanged(tier.Item2, tier.Item3, tier.Item4, e))"
+                                    OnUndo="@(pos => HandlePlateUndo(tier.Item2, tier.Item3, tier.Item4, pos))"
+                                    OnDefault="@(pos => HandlePlateDefault(tier.Item2, tier.Item3, pos, scavDefaults))"/>
+                            }
+                        </MudGrid>
+                    </MudPaper>
+                </MudTabPanel>
+
+                <MudTabPanel Text="Jackpot" PanelClass="apbs-section-panel">
+                    <MudPaper Elevation="0" Class="apbs-panel">
+                        <MudGrid>
+
+                            <MudSwitchTT
+                                Label="Jackpot Rouble Stack"
+                                TooltipText="Gives Scavs a 0.5% chance to have a 1m (or max stack size if lower) stack of roubles."
+                                @bind-Value="ScavSecretJackpotRoublesEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavSecretJackpotRoublesEnabled"))"
+                                IsNonDefault="@(!ScavSecretJackpotRoublesEnabled)"
+                                OnUndo="UndoScavSecretJackpotRoubles"
+                                OnDefault="DefaultScavSecretJackpotRoubles"/>
+
+                        </MudGrid>
+                    </MudPaper>
+                </MudTabPanel>
             }
-        </MudExpansionPanels>
+        </MudTabs>
     </MudContainer>
 </MudMainContent>
 
@@ -368,9 +406,13 @@
         get => ModConfig.Config.ScavBots.RerollConfig.Enable;
         set
         {
-            Utils.UpdateView(value, ModConfig.OriginalConfig.ScavBots.RerollConfig.Enable, nameof(ScavWeaponAmmunitionRollEnabled));
+            if (value && ScavWeaponToploadEnabled)
+            {
+                ScavWeaponToploadEnabled = false;
+            }
+
             ModConfig.Config.ScavBots.RerollConfig.Enable = value;
-            ModConfig.Config.ScavBots.ToploadConfig.Enable = !value;
+            Utils.UpdateView(value, ModConfig.OriginalConfig.ScavBots.RerollConfig.Enable, nameof(ScavWeaponAmmunitionRollEnabled));
         }
     }
     private int ScavWeaponAmmunitionRollChance
@@ -405,9 +447,13 @@
         get => ModConfig.Config.ScavBots.ToploadConfig.Enable;
         set
         {
-            Utils.UpdateView(value, ModConfig.OriginalConfig.ScavBots.ToploadConfig.Enable, nameof(ScavWeaponToploadEnabled));
+            if (value && ScavWeaponAmmunitionRollEnabled)
+            {
+                ScavWeaponAmmunitionRollEnabled = false;
+            }
+
             ModConfig.Config.ScavBots.ToploadConfig.Enable = value;
-            ModConfig.Config.ScavBots.RerollConfig.Enable = !value;
+            Utils.UpdateView(value, ModConfig.OriginalConfig.ScavBots.ToploadConfig.Enable, nameof(ScavWeaponToploadEnabled));
         }
     }
     private int ScavWeaponToploadChance
@@ -693,7 +739,8 @@
         get => ModConfig.Config.ScavBots.KeyConfig.AddAllKeysToScavs;
         set
         {
-            if (value){
+            if (value)
+            {
                 ScavAddMechanicalKeys = false;
                 ScavAddKeycards = false;
             }
@@ -709,7 +756,8 @@
         get => ModConfig.Config.ScavBots.KeyConfig.AddOnlyMechanicalKeysToScavs;
         set
         {
-            if (value){
+            if (value)
+            {
                 ScavAddAllKeys = false;
                 ScavAddKeycards = false;
             }
@@ -725,7 +773,8 @@
         get => ModConfig.Config.ScavBots.KeyConfig.AddOnlyKeyCardsToScavs;
         set
         {
-            if (value){
+            if (value)
+            {
                 ScavAddAllKeys = false;
                 ScavAddMechanicalKeys = false;
             }
@@ -784,7 +833,8 @@
 
     private void HandlePlateUndo(string keyPrefix, Dictionary<string, Dictionary<string, double>> config, Dictionary<string, Dictionary<string, double>> original, string position)
     {
-        foreach (var classNum in new[] { "2", "3", "4", "5", "6" }){
+        foreach (var classNum in new[] { "2", "3", "4", "5", "6" })
+        {
             config[position][classNum] = original[position][classNum];
             PresetStateService.PendingChanges.Remove($"{keyPrefix}_{position}_Class{classNum}");
         }
@@ -793,7 +843,8 @@
 
     private void HandlePlateDefault(string keyPrefix, Dictionary<string, Dictionary<string, double>> config, string position, Dictionary<string, double> defaults)
     {
-        foreach (var (classNum, value) in defaults){
+        foreach (var (classNum, value) in defaults)
+        {
             config[position][classNum] = value;
             Utils.UpdateView(value, value, $"{keyPrefix}_{position}_Class{classNum}");
         }

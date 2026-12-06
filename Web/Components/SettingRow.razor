@@ -1,0 +1,105 @@
+@{
+    var descriptionBreak = GetDescriptionBreak();
+    var summary = descriptionBreak < 0 ? Description : Description[..descriptionBreak];
+    var extraDescription = descriptionBreak < 0 ? "" : Description[descriptionBreak..].TrimStart();
+}
+
+<MudItem xs="12" Class="@ColumnClass" Style="@IndentStyle" hidden="@(!Visible)">
+    <div class="apbs-setting-reveal">
+        <div>
+            <div class="apbs-setting">
+                <div class="apbs-setting-copy" id="@_labelId">
+                    <span class="apbs-setting-label">@Label</span>
+                    @if (!string.IsNullOrWhiteSpace(summary))
+                    {
+                        <p class="apbs-setting-description">@summary</p>
+                    }
+                    @if (HasMoreInformation || extraDescription.Length > 0)
+                    {
+                        <details class="apbs-more">
+                            <summary>More information</summary>
+                            @if (extraDescription.Length > 0)
+                            {
+                                <p>@extraDescription</p>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(Details))
+                            {
+                                <p>@Details</p>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(Warning))
+                            {
+                                <p>@Warning</p>
+                            }
+                            @if (!string.IsNullOrWhiteSpace(AdditionalWarning))
+                            {
+                                <p>@AdditionalWarning</p>
+                            }
+                        </details>
+                    }
+                </div>
+                <div class="apbs-setting-control" role="group" aria-labelledby="@_labelId">
+                    @ChildContent
+                </div>
+                <div class="apbs-setting-actions">
+                    @if (Actions is not null)
+                    {
+                        @Actions
+                    }
+                    else if (HasPendingChanges && MainLayout.AppUndoButtonToggle && OnUndo.HasDelegate)
+                    {
+                        <MudButton OnClick="@OnUndo" Variant="Variant.Outlined" Color="Color.Inherit" Size="Size.Small">Undo</MudButton>
+                    }
+                    else if (IsNonDefault && MainLayout.AppDefaultButtonToggle && OnDefault.HasDelegate)
+                    {
+                        <MudButton OnClick="@OnDefault" Variant="Variant.Outlined" Color="Color.Inherit" Size="Size.Small">Default
+                        </MudButton>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</MudItem>
+
+@code {
+    private readonly string _labelId = $"apbs-setting-{Guid.NewGuid():N}";
+
+    [Parameter] public string Label { get; set; } = "";
+    [Parameter] public string Description { get; set; } = "";
+    [Parameter] public string Details { get; set; } = "";
+    [Parameter] public string Warning { get; set; } = "";
+    [Parameter] public string AdditionalWarning { get; set; } = "";
+    [Parameter] public bool Nested { get; set; }
+    [Parameter] public int NestingDepth { get; set; } = 1;
+    [Parameter] public bool Visible { get; set; } = true;
+    [Parameter] public bool HasPendingChanges { get; set; }
+    [Parameter] public bool IsNonDefault { get; set; }
+    [Parameter] public EventCallback OnUndo { get; set; }
+    [Parameter] public EventCallback OnDefault { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? Actions { get; set; }
+
+    private string ColumnClass
+    {
+        get => Nested ? "apbs-setting-item apbs-setting-item-nested" : "apbs-setting-item";
+    }
+    private string? IndentStyle
+    {
+        get => Nested ? $"--apbs-setting-depth: {NestingDepth}" : null;
+    }
+    private bool HasMoreInformation
+    {
+        get => !string.IsNullOrWhiteSpace(Details) || !string.IsNullOrWhiteSpace(Warning)
+                                                                                                                      || !string.IsNullOrWhiteSpace(AdditionalWarning);
+    }
+
+    private int GetDescriptionBreak()
+    {
+        if (Description.Length <= 135)
+        {
+            return -1;
+        }
+
+        var sentenceEnd = Description.IndexOf(". ", StringComparison.Ordinal);
+        return sentenceEnd is >= 24 and <= 134 ? sentenceEnd + 1 : Description.LastIndexOf(' ', 110);
+    }
+}

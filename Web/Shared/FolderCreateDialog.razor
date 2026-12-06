@@ -1,13 +1,13 @@
-﻿<MudDialog>
+﻿<MudDialog Class="apbs-dialog">
     <DialogContent>
         <MudTextField @bind-Value="FolderName"
-                      Label="New Folder Name"
-                      Variant="Variant.Text"/>
+                      Label="Preset folder name"
+                      Variant="Variant.Outlined" Margin="Margin.Dense"/>
     </DialogContent>
 
     <DialogActions>
-        <MudButton Color="Color.Primary" OnClick="@Submit">Create</MudButton>
-        <MudButton OnClick="@Cancel">Cancel</MudButton>
+        <MudButton Variant="Variant.Outlined" Color="Color.Inherit" OnClick="@Cancel">Cancel</MudButton>
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="@Submit">Create</MudButton>
     </DialogActions>
 </MudDialog>
 

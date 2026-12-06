@@ -1458,105 +1458,45 @@ public class BotConfigHelper(
 
     private void SetPlateChances()
     {
-        if (!ModConfig.Config.GeneralConfig.PlateChances.Enable)
-        {
-            return;
-        }
+        var config = ModConfig.Config;
         apbsLogger.Debug("Setting Bot Plate Chances");
-        for (var i = 1; i <= 7; i++)
+        for (var tier = 1; tier <= 7; tier++)
         {
-            var chancesData = GetTierChancesData(i);
-            var indexPosition = i - 1;
+            var chancesData = GetTierChancesData(tier);
+            var index = tier - 1;
 
             foreach (var botProp in typeof(ChancesTierData).GetProperties())
             {
-                var botType = botProp.Name.ToLowerInvariant();
-                var data = botProp.GetValue(chancesData) as BotChancesData;
-                if (data?.Chances == null)
+                PlateChanceGroup? group = botProp.Name.ToLowerInvariant() switch
+                {
+                    "pmcusec" or "pmcbear" => PlateChanceGroup.Pmc,
+                    "scav" => PlateChanceGroup.Scav,
+                    "followerbirdeye" or "followerbigpipe" => PlateChanceGroup.Boss,
+                    var role when role.Contains("boss") => PlateChanceGroup.Boss,
+                    "exusec" or "pmcbot" => PlateChanceGroup.Special,
+                    var role when role.Contains("sectant") => PlateChanceGroup.Special,
+                    "default" => PlateChanceGroup.Follower,
+                    _ => null,
+                };
+
+                if (group is not { } botGroup)
                 {
                     continue;
                 }
 
-                foreach (var chanceProp in typeof(ApbsChances).GetProperties())
+                var plateChances = config.GetPlateChances(botGroup);
+                if (!plateChances.Enable)
                 {
-                    var keyName = chanceProp.Name;
-                    if (!keyName.Contains("EquipmentMods", StringComparison.OrdinalIgnoreCase))
-                    {
-                        continue;
-                    }
-
-                    var chancesDict = chanceProp.GetValue(data.Chances) as Dictionary<string, double>;
-                    if (chancesDict == null)
-                    {
-                        continue;
-                    }
-
-                    if (botType == "pmcusec" || botType == "pmcbear")
-                    {
-                        SetModChance(
-                            chancesDict,
-                            ModConfig.Config.GeneralConfig.PlateChances.PmcMainPlateChance[indexPosition],
-                            ["back_plate", "front_plate"]
-                        );
-                        SetModChance(
-                            chancesDict,
-                            ModConfig.Config.GeneralConfig.PlateChances.PmcSidePlateChance[indexPosition],
-                            ["left_side_plate", "right_side_plate"]
-                        );
-                    }
-                    if (botType == "followerbirdeye" || botType == "followerbigpipe" || botType.Contains("boss"))
-                    {
-                        SetModChance(
-                            chancesDict,
-                            ModConfig.Config.GeneralConfig.PlateChances.BossMainPlateChance[indexPosition],
-                            ["back_plate", "front_plate"]
-                        );
-                        SetModChance(
-                            chancesDict,
-                            ModConfig.Config.GeneralConfig.PlateChances.BossSidePlateChance[indexPosition],
-                            ["left_side_plate", "right_side_plate"]
-                        );
-                    }
-                    if (botType == "scav")
-                    {
-                        SetModChance(
-                            chancesDict,
-                            ModConfig.Config.GeneralConfig.PlateChances.ScavMainPlateChance[indexPosition],
-                            ["back_plate", "front_plate"]
-                        );
-                        SetModChance(
-                            chancesDict,
-                            ModConfig.Config.GeneralConfig.PlateChances.ScavSidePlateChance[indexPosition],
-                            ["left_side_plate", "right_side_plate"]
-                        );
-                    }
-                    if (botType == "exusec" || botType == "pmcbot" || botType.Contains("sectant"))
-                    {
-                        SetModChance(
-                            chancesDict,
-                            ModConfig.Config.GeneralConfig.PlateChances.SpecialMainPlateChance[indexPosition],
-                            ["back_plate", "front_plate"]
-                        );
-                        SetModChance(
-                            chancesDict,
-                            ModConfig.Config.GeneralConfig.PlateChances.SpecialSidePlateChance[indexPosition],
-                            ["left_side_plate", "right_side_plate"]
-                        );
-                    }
-                    if (botType == "default")
-                    {
-                        SetModChance(
-                            chancesDict,
-                            ModConfig.Config.GeneralConfig.PlateChances.FollowerMainPlateChance[indexPosition],
-                            ["back_plate", "front_plate"]
-                        );
-                        SetModChance(
-                            chancesDict,
-                            ModConfig.Config.GeneralConfig.PlateChances.FollowerSidePlateChance[indexPosition],
-                            ["left_side_plate", "right_side_plate"]
-                        );
-                    }
+                    continue;
                 }
+
+                if (botProp.GetValue(chancesData) is not BotChancesData { Chances.EquipmentModsChances: { } chances })
+                {
+                    continue;
+                }
+
+                SetModChance(chances, plateChances.MainPlateChance[index], ["back_plate", "front_plate"]);
+                SetModChance(chances, plateChances.SidePlateChance[index], ["left_side_plate", "right_side_plate"]);
             }
         }
     }

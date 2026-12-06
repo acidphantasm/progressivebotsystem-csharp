@@ -1,7 +1,7 @@
 ﻿@using ProgressiveBotSystem.Models
 <MudPaper Elevation="2" Class="mb-4" Style="background-color:#0a0c0e;">
     <MudExpansionPanels>
-        <MudExpansionPanel Expanded="@IsLatestInstalled">
+        <MudExpansionPanel Expanded="@ExpandedByDefault">
             <TitleContent>
                 <div class="d-flex align-center justify-space-between" style="width:100%;">
                     <div class="d-flex align-center" style="gap:0.5rem;">
@@ -33,4 +33,5 @@
 @code {
     [Parameter] [EditorRequired] public ReleaseNote Release { get; set; } = null!;
     [Parameter] public bool IsLatestInstalled { get; set; }
+    [Parameter] public bool ExpandedByDefault { get; set; }
 }

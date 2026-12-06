@@ -1,28 +1,12 @@
-﻿<MudItem xs="2"/>
-<MudItem xs="3">
-    <MudPaper Class="d-flex align-center mud-width-full ma-1" Elevation="0">
-        <MudTooltip Text="@TooltipText" Color="Color.Dark" Placement="Placement.Right" Arrow="true">
-            <MudText>@Label</MudText>
-        </MudTooltip>
-    </MudPaper>
-</MudItem>
-<MudItem xs="1">
-    <MudButton Variant="Variant.Outlined" Color="Color.Inherit" Size="Size.Small"
-               Disabled="@Disabled">@Value</MudButton>
-</MudItem>
-<MudItem xs="5">
-    <MudSlider Value="@Value" ValueChanged="@ValueChanged" ValueLabel="true" Min="@Min" Max="@Max" Step="0.01"
-               Color="Color.Tertiary" Variant="Variant.Outlined" Size="Size.Medium" Disabled="@Disabled"/>
-</MudItem>
-<MudItem xs="1">
-    @if (HasPendingChanges && MainLayout.AppUndoButtonToggle){
-        <MudButton @onclick="OnUndo" Variant="Variant.Filled" Color="Color.Inherit" Size="Size.Small">Undo</MudButton>
-    }
-    else if (IsNonDefault && MainLayout.AppDefaultButtonToggle){
-        <MudButton @onclick="OnDefault" Variant="Variant.Filled" Color="Color.Dark" Size="Size.Small">Default
-        </MudButton>
-    }
-</MudItem>
+﻿<SettingRow Label="@Label" Description="@TooltipText"
+            HasPendingChanges="@HasPendingChanges" IsNonDefault="@IsNonDefault" OnUndo="@OnUndo" OnDefault="@OnDefault" Nested="true"
+            Visible="@(!Disabled)">
+    <div class="apbs-slider-control">
+        <span class="apbs-slider-value">@Value</span>
+        <MudSlider Value="@Value" ValueChanged="@ValueChanged" ValueLabel="true" Min="@Min" Max="@Max" Step="0.01"
+                   Color="Color.Tertiary" Variant="Variant.Outlined" Size="Size.Medium" Disabled="@Disabled" aria-label="@Label"/>
+    </div>
+</SettingRow>
 
 @code {
     [Parameter] public string Label { get; set; } = "";

@@ -1,211 +1,240 @@
 ﻿@page "/progressivebotsystem/special"
 @using Microsoft.AspNetCore.Authorization
+@using ProgressiveBotSystem.Models
 @using ProgressiveBotSystem.Services
 @using ProgressiveBotSystem.Web.Components
 @layout MainLayout
 @inject PresetStateService PresetStateService
 @attribute [Authorize(Policy = "Administrator")]
+
 <MudMainContent>
     <MudContainer Class="mb-20">
-        <MudExpansionPanels MultiExpansion="true">
-            <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Text="Special Specific Configuration"
-                               Expanded="true">
-                <MudGrid>
-
-                    <MudSwitchTTWarning
-                        Label="Special Bot Generation"
-                        TooltipText="Grants APBS control over Special Bots (Raiders, Rogues, Cultists, and Bloodhounds). You will have vanilla versions of these bots if disabled."
-                        WarningTooltip1="All settings on this page, and any other setting that may impact these bots are controlled by this toggle."
-                        WarningTooltip2="EXCEPTION: Normalize Health is always applied if enabled but not excluded."
-                        @bind-Value="SpecialEnabled"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SpecialEnabled"))"
-                        IsNonDefault="@(!SpecialEnabled)"
-                        OnUndo="UndoSpecialBots"
-                        OnDefault="DefaultSpecialBots"/>
-
-                </MudGrid>
-            </MudExpansionPanel>
-            @if (SpecialEnabled){
-                <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Style="padding-bottom:25px"
-                                   Text="Special Specific Options" Expanded="true">
+        <MudTabs Class="apbs-tabs apbs-section-tabs"
+                 TabHeaderClass="apbs-section-tab-header" MinimumTabWidth="auto" KeepPanelsAlive="true" LazyLoadPanels="true"
+                 @key="SpecialEnabled">
+            <MudTabPanel Text="General" PanelClass="apbs-section-panel">
+                <MudPaper Elevation="0" Class="apbs-panel">
                     <MudGrid>
-
-                        <MudSwitchTT
-                            Label="Loot"
-                            TooltipText="Allows Special Bots to spawn with additional loot."
-                            @bind-Value="SpecialLootEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SpecialLootEnabled") ||
-                                               PresetStateService.PendingChanges.Contains("SpecialLootBlacklist"))"
-                            IsNonDefault="@(!SpecialLootEnabled ||
-                                          SpecialLootBlacklist.Count > 0)"
-                            OnUndo="UndoLoot"
-                            OnDefault="DefaultLoot"/>
-
-                        <LootBlacklistValues
-                            Blacklist="SpecialLootBlacklist"
-                            OriginalBlacklist="ModConfig.OriginalConfig.SpecialBots.LootConfig.Blacklist"
-                            ChangeKey="SpecialLootBlacklist"/>
-
-                        <MudDivider DividerType="DividerType.FullWidth" Class="my-3"/>
-
-                        <MudSwitchTT
-                            Label="Roll Ammunition Selection Again"
-                            TooltipText="Allows Special bots to reroll their selected round from their weapons caliber, max one time per each magazine."
-                            @bind-Value="SpecialWeaponAmmunitionRollEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SpecialWeaponAmmunitionRollEnabled") ||
-                                               PresetStateService.PendingChanges.Contains("SpecialWeaponAmmunitionRollChance"))"
-                            IsNonDefault="@(!SpecialWeaponAmmunitionRollEnabled ||
-                                          SpecialWeaponAmmunitionRollChance != 50)"
-                            OnUndo="UndoRollAmmunitionEnabled"
-                            OnDefault="DefaultRollAmmunitionEnabled"/>
-
-                        <MudSliderChildTT
-                            Label="Roll Again Chance"
-                            TooltipText="This is the chance that Special bots will roll for a different round from the same caliber, max one time per each magazine."
-                            @bind-Value="SpecialWeaponAmmunitionRollChance"
-                            Min="1"
-                            Max="100"
-                            Disabled="@(!SpecialWeaponAmmunitionRollEnabled)"/>
-
-                        <MudSwitchTT
-                            Label="Toploading"
-                            TooltipText="Allows Special bots to top load their extra magazines."
-                            @bind-Value="SpecialWeaponToploadEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SpecialWeaponToploadEnabled") ||
-                                               PresetStateService.PendingChanges.Contains("SpecialWeaponToploadChance") ||
-                                               PresetStateService.PendingChanges.Contains("SpecialWeaponToploadPercent"))"
-                            IsNonDefault="@(SpecialWeaponToploadEnabled ||
-                                          SpecialWeaponToploadChance != 30 ||
-                                          SpecialWeaponToploadPercent != 30)"
-                            OnUndo="UndoToploadEnabled"
-                            OnDefault="DefaultToploadEnabled"/>
-
-                        <MudSliderChildTT
-                            Label="Topload Chance"
-                            TooltipText="This is the chance that Special bots will topload their extra magazines."
-                            @bind-Value="SpecialWeaponToploadChance"
-                            Min="1"
-                            Max="100"
-                            Disabled="@(!SpecialWeaponToploadEnabled)"/>
-
-                        <MudSliderChildTT
-                            Label="Topload Percent"
-                            TooltipText="This is the percentage of their extra magazine that Special bots will topload."
-                            @bind-Value="SpecialWeaponToploadPercent"
-                            Min="10"
-                            Max="50"
-                            Disabled="@(!SpecialWeaponToploadEnabled)"/>
-
-                        <MudSwitchTT
-                            Label="Skip Backplate When Missing Front Plate"
-                            TooltipText="Will skip backplates when the front plate is missing, if they had one it would be in the front right?"
-                            @bind-Value="SkipBackPlateIfMissingFrontPlate"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SkipBackPlateIfMissingFrontPlate"))"
-                            IsNonDefault="@(SkipBackPlateIfMissingFrontPlate)"
-                            OnUndo="UndoSkipBackPlateIfMissingFrontPlate"
-                            OnDefault="DefaultSkipBackPlateIfMissingFrontPlate"/>
-
-                        <MudSwitchTT
-                            Label="Limit Plate Class to Front Plate"
-                            TooltipText="Tries to limit the plate class of all plates to the class of the front plate, if possible."
-                            @bind-Value="LimitPlateClassToFrontPlateClass"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("LimitPlateClassToFrontPlateClass"))"
-                            IsNonDefault="@(LimitPlateClassToFrontPlateClass)"
-                            OnUndo="UndoLimitPlateClassToFrontPlateClass"
-                            OnDefault="DefaultLimitPlateClassToFrontPlateClass"/>
-
-                        <MudSwitchTT
-                            Label="Resource Randomization"
-                            TooltipText="Allows random resource consumption on Food/Drink/Medical Items."
-                            @bind-Value="SpecialResourceRandomizationEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SpecialResourceRandomizationEnabled") ||
-                                               PresetStateService.PendingChanges.Contains("SpecialMedRateMaxChance") ||
-                                               PresetStateService.PendingChanges.Contains("SpecialMedRateUsagePercent") ||
-                                               PresetStateService.PendingChanges.Contains("SpecialFoodRateMaxChance") ||
-                                               PresetStateService.PendingChanges.Contains("SpecialFoodRateUsagePercent"))"
-                            IsNonDefault="@(!SpecialResourceRandomizationEnabled ||
-                                          SpecialMedRateMaxChance != 15 ||
-                                          SpecialMedRateUsagePercent != 25 ||
-                                          SpecialFoodRateMaxChance != 15 ||
-                                          SpecialFoodRateUsagePercent != 25)"
-                            OnUndo="UndoResourceRandomization"
-                            OnDefault="DefaultResourceRandomization"/>
-
-                        <MedicalFoodValues
-                            @bind-MedMaxChance="SpecialMedRateMaxChance"
-                            @bind-MedUsagePercent="SpecialMedRateUsagePercent"
-                            @bind-FoodMaxChance="SpecialFoodRateMaxChance"
-                            @bind-FoodUsagePercent="SpecialFoodRateUsagePercent"
-                            Disabled="@(!SpecialResourceRandomizationEnabled)"/>
-
-                        <MudSwitchTT
-                            Label="Weapon Durability Changes"
-                            TooltipText="Allows configurable weapon durability."
-                            @bind-Value="SpecialWeaponDurabilityEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SpecialWeaponDurabilityEnabled") ||
-                                               PresetStateService.PendingChanges.Contains("SpecialWeaponDurabilityMin") ||
-                                               PresetStateService.PendingChanges.Contains("SpecialWeaponDurabilityMax") ||
-                                               PresetStateService.PendingChanges.Contains("SpecialWeaponDurabilityMinDelta") ||
-                                               PresetStateService.PendingChanges.Contains("SpecialWeaponDurabilityMaxDelta") ||
-                                               PresetStateService.PendingChanges.Contains("SpecialWeaponDurabilityEnhancementChance"))"
-                            IsNonDefault="@(!SpecialWeaponDurabilityEnabled ||
-                                          SpecialWeaponDurabilityMin != 90 ||
-                                          SpecialWeaponDurabilityMax != 100 ||
-                                          SpecialWeaponDurabilityMinDelta != 0 ||
-                                          SpecialWeaponDurabilityMaxDelta != 10 ||
-                                          SpecialWeaponDurabilityEnhancementChance != 0)"
-                            OnUndo="UndoWeaponDurability"
-                            OnDefault="DefaultWeaponDurability"/>
-
-                        <DurabilityValues
-                            Label="Weapon"
-                            @bind-Min="SpecialWeaponDurabilityMin"
-                            @bind-Max="SpecialWeaponDurabilityMax"
-                            @bind-MinDelta="SpecialWeaponDurabilityMinDelta"
-                            @bind-MaxDelta="SpecialWeaponDurabilityMaxDelta"
-                            MinLimitPercent="SpecialWeaponDurabilityMinLimitPercent"
-                            MaxLimitPercent="SpecialWeaponDurabilityMaxLimitPercent"
-                            Disabled="@(!SpecialWeaponDurabilityEnabled)"/>
-
-                        <MudSliderChildTT
-                            Label="Enhancement Chance"
-                            TooltipText="This is the chance that bot weapons have an enhancement applied to them."
-                            @bind-Value="SpecialWeaponDurabilityEnhancementChance"
-                            Min="0"
-                            Max="100"
-                            Disabled="@(!SpecialWeaponDurabilityEnabled)"/>
-
-                        <MudSwitchTT
-                            Label="Armour Durability Changes"
-                            TooltipText="Allows configurable armour durability."
-                            @bind-Value="SpecialArmourDurabilityEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SpecialArmourDurabilityEnabled") ||
-                                               PresetStateService.PendingChanges.Contains("SpecialArmourDurabilityMin") ||
-                                               PresetStateService.PendingChanges.Contains("SpecialArmourDurabilityMax") ||
-                                               PresetStateService.PendingChanges.Contains("SpecialArmourDurabilityMinDelta") ||
-                                               PresetStateService.PendingChanges.Contains("SpecialArmourDurabilityMaxDelta"))"
-                            IsNonDefault="@(!SpecialArmourDurabilityEnabled ||
-                                          SpecialArmourDurabilityMin != 90 ||
-                                          SpecialArmourDurabilityMax != 100 ||
-                                          SpecialArmourDurabilityMinDelta != 0 ||
-                                          SpecialArmourDurabilityMaxDelta != 10)"
-                            OnUndo="UndoArmourDurability"
-                            OnDefault="DefaultArmourDurability"/>
-
-                        <DurabilityValues
-                            Label="Armour"
-                            @bind-Min="SpecialArmourDurabilityMin"
-                            @bind-Max="SpecialArmourDurabilityMax"
-                            @bind-MinDelta="SpecialArmourDurabilityMinDelta"
-                            @bind-MaxDelta="SpecialArmourDurabilityMaxDelta"
-                            MinLimitPercent="SpecialArmourDurabilityMinLimitPercent"
-                            MaxLimitPercent="SpecialArmourDurabilityMaxLimitPercent"
-                            Disabled="@(!SpecialArmourDurabilityEnabled)"/>
-
+                        <MudSwitchTTWarning
+                            Label="Special Bot Generation"
+                            TooltipText="Grants APBS control over Special Bots (Raiders, Rogues, Cultists, and Bloodhounds). You will have vanilla versions of these bots if disabled."
+                            WarningTooltip1="All settings on this page, and any other setting that may impact these bots are controlled by this toggle."
+                            WarningTooltip2="EXCEPTION: Normalize Health is always applied if enabled but not excluded."
+                            @bind-Value="SpecialEnabled"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SpecialEnabled"))"
+                            IsNonDefault="@(!SpecialEnabled)"
+                            OnUndo="UndoSpecialBots"
+                            OnDefault="DefaultSpecialBots"/>
                     </MudGrid>
-                </MudExpansionPanel>
+                </MudPaper>
+            </MudTabPanel>
+
+            @if (SpecialEnabled)
+            {
+                <MudTabPanel Text="Loot" PanelClass="apbs-section-panel">
+                    <MudPaper Elevation="0" Class="apbs-panel">
+                        <MudGrid>
+                            <MudSwitchTT
+                                Label="Loot"
+                                TooltipText="Allows Special Bots to spawn with additional loot."
+                                @bind-Value="SpecialLootEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SpecialLootEnabled") ||
+                                                   PresetStateService.PendingChanges.Contains("SpecialLootBlacklist"))"
+                                IsNonDefault="@(!SpecialLootEnabled ||
+                                              SpecialLootBlacklist.Count > 0)"
+                                OnUndo="UndoLoot"
+                                OnDefault="DefaultLoot"/>
+
+                            <LootBlacklistValues
+                                ParentEnabled="@SpecialLootEnabled"
+                                Blacklist="SpecialLootBlacklist"
+                                OriginalBlacklist="ModConfig.OriginalConfig.SpecialBots.LootConfig.Blacklist"
+                                ChangeKey="SpecialLootBlacklist"/>
+
+                            <MudDivider DividerType="DividerType.FullWidth" Class="my-3"/>
+                        </MudGrid>
+                    </MudPaper>
+                </MudTabPanel>
+
+                <MudTabPanel Text="Weapons & Ammo" PanelClass="apbs-section-panel">
+                    <MudPaper Elevation="0" Class="apbs-panel">
+                        <MudGrid>
+                            <MudSwitchTT
+                                Label="Roll Ammunition Selection Again"
+                                TooltipText="Allows Special bots to reroll their selected round from their weapons caliber, max one time per each magazine."
+                                @bind-Value="SpecialWeaponAmmunitionRollEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SpecialWeaponAmmunitionRollEnabled") ||
+                                                   PresetStateService.PendingChanges.Contains("SpecialWeaponAmmunitionRollChance"))"
+                                IsNonDefault="@(!SpecialWeaponAmmunitionRollEnabled ||
+                                              SpecialWeaponAmmunitionRollChance != 50)"
+                                OnUndo="UndoRollAmmunitionEnabled"
+                                OnDefault="DefaultRollAmmunitionEnabled"/>
+
+                            <MudSliderChildTT
+                                Label="Roll Again Chance"
+                                TooltipText="This is the chance that Special bots will roll for a different round from the same caliber, max one time per each magazine."
+                                @bind-Value="SpecialWeaponAmmunitionRollChance"
+                                Min="1"
+                                Max="100"
+                                Disabled="@(!SpecialWeaponAmmunitionRollEnabled)"/>
+
+                            <MudSwitchTT
+                                Label="Toploading"
+                                TooltipText="Allows Special bots to top load their extra magazines."
+                                @bind-Value="SpecialWeaponToploadEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SpecialWeaponToploadEnabled") ||
+                                                   PresetStateService.PendingChanges.Contains("SpecialWeaponToploadChance") ||
+                                                   PresetStateService.PendingChanges.Contains("SpecialWeaponToploadPercent"))"
+                                IsNonDefault="@(SpecialWeaponToploadEnabled ||
+                                              SpecialWeaponToploadChance != 30 ||
+                                              SpecialWeaponToploadPercent != 30)"
+                                OnUndo="UndoToploadEnabled"
+                                OnDefault="DefaultToploadEnabled"/>
+
+                            <MudSliderChildTT
+                                Label="Topload Chance"
+                                TooltipText="This is the chance that Special bots will topload their extra magazines."
+                                @bind-Value="SpecialWeaponToploadChance"
+                                Min="1"
+                                Max="100"
+                                Disabled="@(!SpecialWeaponToploadEnabled)"/>
+
+                            <MudSliderChildTT
+                                Label="Topload Percent"
+                                TooltipText="This is the percentage of their extra magazine that Special bots will topload."
+                                @bind-Value="SpecialWeaponToploadPercent"
+                                Min="10"
+                                Max="50"
+                                Disabled="@(!SpecialWeaponToploadEnabled)"/>
+                        </MudGrid>
+                    </MudPaper>
+                </MudTabPanel>
+
+                <MudTabPanel Text="Equipment" PanelClass="apbs-section-panel">
+                    <MudPaper Elevation="0" Class="apbs-panel">
+                        <MudGrid>
+                            <MudSwitchTT
+                                Label="Skip Backplate When Missing Front Plate"
+                                TooltipText="Will skip backplates when the front plate is missing, if they had one it would be in the front right?"
+                                @bind-Value="SkipBackPlateIfMissingFrontPlate"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SkipBackPlateIfMissingFrontPlate"))"
+                                IsNonDefault="@(SkipBackPlateIfMissingFrontPlate)"
+                                OnUndo="UndoSkipBackPlateIfMissingFrontPlate"
+                                OnDefault="DefaultSkipBackPlateIfMissingFrontPlate"/>
+
+                            <MudSwitchTT
+                                Label="Limit Plate Class to Front Plate"
+                                TooltipText="Tries to limit the plate class of all plates to the class of the front plate, if possible."
+                                @bind-Value="LimitPlateClassToFrontPlateClass"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("LimitPlateClassToFrontPlateClass"))"
+                                IsNonDefault="@(LimitPlateClassToFrontPlateClass)"
+                                OnUndo="UndoLimitPlateClassToFrontPlateClass"
+                                OnDefault="DefaultLimitPlateClassToFrontPlateClass"/>
+                        </MudGrid>
+                    </MudPaper>
+                </MudTabPanel>
+
+                <MudTabPanel Text="Plate Chances" PanelClass="apbs-section-panel">
+                    <MudPaper Elevation="0" Class="apbs-panel">
+                        <PlateChanceOverrideEditor Group="PlateChanceGroup.Special"/>
+                    </MudPaper>
+                </MudTabPanel>
+
+                <MudTabPanel Text="Resources & Durability" PanelClass="apbs-section-panel">
+                    <MudPaper Elevation="0" Class="apbs-panel">
+                        <MudGrid>
+                            <MudSwitchTT
+                                Label="Resource Randomization"
+                                TooltipText="Allows random resource consumption on Food/Drink/Medical Items."
+                                @bind-Value="SpecialResourceRandomizationEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SpecialResourceRandomizationEnabled") ||
+                                                   PresetStateService.PendingChanges.Contains("SpecialMedRateMaxChance") ||
+                                                   PresetStateService.PendingChanges.Contains("SpecialMedRateUsagePercent") ||
+                                                   PresetStateService.PendingChanges.Contains("SpecialFoodRateMaxChance") ||
+                                                   PresetStateService.PendingChanges.Contains("SpecialFoodRateUsagePercent"))"
+                                IsNonDefault="@(!SpecialResourceRandomizationEnabled ||
+                                              SpecialMedRateMaxChance != 15 ||
+                                              SpecialMedRateUsagePercent != 25 ||
+                                              SpecialFoodRateMaxChance != 15 ||
+                                              SpecialFoodRateUsagePercent != 25)"
+                                OnUndo="UndoResourceRandomization"
+                                OnDefault="DefaultResourceRandomization"/>
+
+                            <MedicalFoodValues
+                                @bind-MedMaxChance="SpecialMedRateMaxChance"
+                                @bind-MedUsagePercent="SpecialMedRateUsagePercent"
+                                @bind-FoodMaxChance="SpecialFoodRateMaxChance"
+                                @bind-FoodUsagePercent="SpecialFoodRateUsagePercent"
+                                Disabled="@(!SpecialResourceRandomizationEnabled)"/>
+
+                            <MudSwitchTT
+                                Label="Weapon Durability Changes"
+                                TooltipText="Allows configurable weapon durability."
+                                @bind-Value="SpecialWeaponDurabilityEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SpecialWeaponDurabilityEnabled") ||
+                                                   PresetStateService.PendingChanges.Contains("SpecialWeaponDurabilityMin") ||
+                                                   PresetStateService.PendingChanges.Contains("SpecialWeaponDurabilityMax") ||
+                                                   PresetStateService.PendingChanges.Contains("SpecialWeaponDurabilityMinDelta") ||
+                                                   PresetStateService.PendingChanges.Contains("SpecialWeaponDurabilityMaxDelta") ||
+                                                   PresetStateService.PendingChanges.Contains("SpecialWeaponDurabilityEnhancementChance"))"
+                                IsNonDefault="@(!SpecialWeaponDurabilityEnabled ||
+                                              SpecialWeaponDurabilityMin != 90 ||
+                                              SpecialWeaponDurabilityMax != 100 ||
+                                              SpecialWeaponDurabilityMinDelta != 0 ||
+                                              SpecialWeaponDurabilityMaxDelta != 10 ||
+                                              SpecialWeaponDurabilityEnhancementChance != 0)"
+                                OnUndo="UndoWeaponDurability"
+                                OnDefault="DefaultWeaponDurability"/>
+
+                            <DurabilityValues
+                                Label="Weapon"
+                                @bind-Min="SpecialWeaponDurabilityMin"
+                                @bind-Max="SpecialWeaponDurabilityMax"
+                                @bind-MinDelta="SpecialWeaponDurabilityMinDelta"
+                                @bind-MaxDelta="SpecialWeaponDurabilityMaxDelta"
+                                MinLimitPercent="SpecialWeaponDurabilityMinLimitPercent"
+                                MaxLimitPercent="SpecialWeaponDurabilityMaxLimitPercent"
+                                Disabled="@(!SpecialWeaponDurabilityEnabled)"/>
+
+                            <MudSliderChildTT
+                                Label="Enhancement Chance"
+                                TooltipText="This is the chance that bot weapons have an enhancement applied to them."
+                                @bind-Value="SpecialWeaponDurabilityEnhancementChance"
+                                Min="0"
+                                Max="100"
+                                Disabled="@(!SpecialWeaponDurabilityEnabled)"/>
+
+                            <MudSwitchTT
+                                Label="Armour Durability Changes"
+                                TooltipText="Allows configurable armour durability."
+                                @bind-Value="SpecialArmourDurabilityEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SpecialArmourDurabilityEnabled") ||
+                                                   PresetStateService.PendingChanges.Contains("SpecialArmourDurabilityMin") ||
+                                                   PresetStateService.PendingChanges.Contains("SpecialArmourDurabilityMax") ||
+                                                   PresetStateService.PendingChanges.Contains("SpecialArmourDurabilityMinDelta") ||
+                                                   PresetStateService.PendingChanges.Contains("SpecialArmourDurabilityMaxDelta"))"
+                                IsNonDefault="@(!SpecialArmourDurabilityEnabled ||
+                                              SpecialArmourDurabilityMin != 90 ||
+                                              SpecialArmourDurabilityMax != 100 ||
+                                              SpecialArmourDurabilityMinDelta != 0 ||
+                                              SpecialArmourDurabilityMaxDelta != 10)"
+                                OnUndo="UndoArmourDurability"
+                                OnDefault="DefaultArmourDurability"/>
+
+                            <DurabilityValues
+                                Label="Armour"
+                                @bind-Min="SpecialArmourDurabilityMin"
+                                @bind-Max="SpecialArmourDurabilityMax"
+                                @bind-MinDelta="SpecialArmourDurabilityMinDelta"
+                                @bind-MaxDelta="SpecialArmourDurabilityMaxDelta"
+                                MinLimitPercent="SpecialArmourDurabilityMinLimitPercent"
+                                MaxLimitPercent="SpecialArmourDurabilityMaxLimitPercent"
+                                Disabled="@(!SpecialArmourDurabilityEnabled)"/>
+                        </MudGrid>
+                    </MudPaper>
+                </MudTabPanel>
             }
-        </MudExpansionPanels>
+        </MudTabs>
     </MudContainer>
 </MudMainContent>
 
@@ -241,7 +270,8 @@
     {
         SpecialLootEnabled = ModConfig.OriginalConfig.SpecialBots.LootConfig.Enable;
         SpecialLootBlacklist.Clear();
-        foreach (var item in ModConfig.OriginalConfig.SpecialBots.LootConfig.Blacklist){
+        foreach (var item in ModConfig.OriginalConfig.SpecialBots.LootConfig.Blacklist)
+        {
             SpecialLootBlacklist.Add(item);
         }
         PresetStateService.PendingChanges.Remove("SpecialLootEnabled");
@@ -261,9 +291,13 @@
         get => ModConfig.Config.SpecialBots.RerollConfig.Enable;
         set
         {
-            Utils.UpdateView(value, ModConfig.OriginalConfig.SpecialBots.RerollConfig.Enable, nameof(SpecialWeaponAmmunitionRollEnabled));
+            if (value && SpecialWeaponToploadEnabled)
+            {
+                SpecialWeaponToploadEnabled = false;
+            }
+
             ModConfig.Config.SpecialBots.RerollConfig.Enable = value;
-            ModConfig.Config.SpecialBots.ToploadConfig.Enable = !value;
+            Utils.UpdateView(value, ModConfig.OriginalConfig.SpecialBots.RerollConfig.Enable, nameof(SpecialWeaponAmmunitionRollEnabled));
         }
     }
     private int SpecialWeaponAmmunitionRollChance
@@ -298,9 +332,13 @@
         get => ModConfig.Config.SpecialBots.ToploadConfig.Enable;
         set
         {
-            Utils.UpdateView(value, ModConfig.OriginalConfig.SpecialBots.ToploadConfig.Enable, nameof(SpecialWeaponToploadEnabled));
+            if (value && SpecialWeaponAmmunitionRollEnabled)
+            {
+                SpecialWeaponAmmunitionRollEnabled = false;
+            }
+
             ModConfig.Config.SpecialBots.ToploadConfig.Enable = value;
-            ModConfig.Config.SpecialBots.RerollConfig.Enable = !value;
+            Utils.UpdateView(value, ModConfig.OriginalConfig.SpecialBots.ToploadConfig.Enable, nameof(SpecialWeaponToploadEnabled));
         }
     }
     private int SpecialWeaponToploadChance

@@ -1,5 +1,5 @@
 ﻿@using ProgressiveBotSystem.Models
-<MudDialog @bind-Visible="Visible" Options="_dialogOptions">
+<MudDialog Class="apbs-dialog apbs-log-details" @bind-Visible="Visible" Options="_dialogOptions">
     <TitleContent>
         @if (Bot is not null)
         {
@@ -12,8 +12,8 @@
         {
             var bot = Bot;
 
-            <MudText Typo="Typo.subtitle2" Class="mb-2">Bot Information</MudText>
-            <MudGrid>
+            <h3 class="apbs-section-title">Bot Information</h3>
+            <MudGrid Class="apbs-log-detail-grid">
                 <MudItem xs="12" sm="6" md="3">
                     <MudText Typo="Typo.overline">Type</MudText>
                     <MudText>@bot.BotType</MudText>
@@ -62,8 +62,8 @@
 
             <MudDivider Class="my-4"/>
 
-            <MudText Typo="Typo.subtitle2" Class="mb-2">Weapons</MudText>
-            <MudGrid>
+            <h3 class="apbs-section-title">Weapons</h3>
+            <MudGrid Class="apbs-log-detail-grid">
                 <MudItem xs="6" sm="3">
                     <MudText Typo="Typo.overline">Primary</MudText>
                     <MudText>@(bot.Primary?.Name ?? "—")</MudText>
@@ -96,8 +96,8 @@
 
             <MudDivider Class="my-4"/>
 
-            <MudText Typo="Typo.subtitle2" Class="mb-2">Equipment</MudText>
-            <MudGrid>
+            <h3 class="apbs-section-title">Equipment</h3>
+            <MudGrid Class="apbs-log-detail-grid">
                 <MudItem xs="6" sm="4">
                     <MudText Typo="Typo.overline">Helmet</MudText>
                     <MudText>@(bot.Helmet?.Name ?? "—")</MudText>
@@ -114,10 +114,10 @@
 
             <MudDivider Class="my-4"/>
 
-            <MudText Typo="Typo.subtitle2" Class="mb-2">Armor</MudText>
+            <h3 class="apbs-section-title">Armor</h3>
             @if (bot.Armor is not null)
             {
-                <MudGrid>
+                <MudGrid Class="apbs-log-detail-grid">
                     <MudItem xs="12" sm="4">
                         <MudText Typo="Typo.overline">Armor</MudText>
                         <MudText>@bot.Armor.Name</MudText>
@@ -147,7 +147,7 @@
         }
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="@Close" Variant="Variant.Filled" Color="Color.Tertiary">Close</MudButton>
+        <MudButton OnClick="@Close" Variant="Variant.Outlined" Color="Color.Inherit">Close</MudButton>
     </DialogActions>
 </MudDialog>
 

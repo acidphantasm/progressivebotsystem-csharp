@@ -19,20 +19,19 @@
 }
 else
 {
-    <MudPaper Elevation="4" Class="pa-6 ma-4" Style="background-color:#101316;">
-        <MudTabs Rounded="true" PanelClass="pt-4">
+    <MudPaper Elevation="0" Class="apbs-panel apbs-preset-editor">
+        <MudTabs Rounded="true" Class="apbs-tabs">
             @foreach (var botType in _botTypes.Keys)
             {
                 <MudTabPanel Text="@botType">
 
-                    <div class="d-flex justify-center mb-4">
-                        <MudPaper Elevation="0" Class="d-flex align-center pa-2"
-                                  Style="gap:0.6rem; background-color:#0a0c0e; border:1px solid #1f2328; width:fit-content;">
-                            <MudText Typo="Typo.body2" Style="color:#9ca3af; white-space:nowrap;">
-                                Copy Tier@(Tier) @botType to
+                    <div class="apbs-copy-area">
+                        <MudPaper Elevation="0" Class="apbs-copy-controls">
+                            <MudText Typo="Typo.body2" Class="apbs-copy-label">
+                                Copy Tier @Tier @botType
                             </MudText>
                             <MudSelect T="int" @bind-Value="_copyTargetTier[botType]" Dense="true" Margin="Margin.Dense"
-                                       FullWidth="false" Style="width:110px;">
+                                       FullWidth="false" Label="Destination tier" Variant="Variant.Outlined" Class="apbs-copy-tier">
                                 <MudSelectItem Value="0">All Tiers</MudSelectItem>
                                 @for (var t = 1; t <= 7; t++)
                                 {
@@ -41,7 +40,7 @@ else
                                 }
                             </MudSelect>
                             <MudSelect T="string" @bind-Value="_copyTargetBotType[botType]" Dense="true"
-                                       Margin="Margin.Dense" FullWidth="false" Style="width:200px;">
+                                       Margin="Margin.Dense" FullWidth="false" Label="Destination bot type" Variant="Variant.Outlined" Class="apbs-copy-type">
                                 @foreach (var target in GetSameFactionBotTypes(botType))
                                 {
                                     <MudSelectItem Value="@target">@target</MudSelectItem>
@@ -67,18 +66,16 @@ else
                                 </MudChip>
                             </div>
 
-                            <div class="d-flex mb-4 pa-1 w-100" style="gap: 1rem;">
+                            <div class="apbs-list-pair">
                                 <!-- Assigned -->
-                                <div style="flex:1 1 0; display:flex; flex-direction:column;">
+                                <div class="apbs-list-column">
                                     <div class="d-flex align-center mb-1" style="height:32px;">
                                         <MudText Typo="Typo.caption" Style="color:#9ca3af;">Assigned</MudText>
                                     </div>
-                                    <div class="rounded flex-grow-1"
-                                         style="height:260px; overflow-y:auto; background-color:#0a0c0e;">
+                                    <div class="apbs-item-list">
                                         @foreach (var item in _botTypes[botType].Where(i => i.Category.Equals(category, StringComparison.OrdinalIgnoreCase)))
                                         {
-                                            <div class="d-flex align-center px-2 py-1 apbs-row"
-                                                 style="gap:0.6rem; border-bottom:1px solid #1f2328;">
+                                            <div class="apbs-row">
                                                 <MudNumericField T="double"
                                                                  Min="0.0"
                                                                  Value="item.Weight"
@@ -87,7 +84,7 @@ else
                                                                  HideSpinButtons="true"
                                                                  Margin="Margin.None"
                                                                  FullWidth="false"
-                                                                 Style="width:68px; height:28px; font-size:0.8rem; padding:0 4px;"/>
+                                                                 Class="apbs-item-weight" aria-label="Weight"/>
 
                                                 <MudText Typo="Typo.body2" Class="flex-grow-1"
                                                          Style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
@@ -97,14 +94,14 @@ else
                                                 <MudIconButton Icon="@Icons.Material.Filled.Close" Size="Size.Small"
                                                                Color="Color.Default"
                                                                OnClick="@(() => MoveToAvailable(botType, category, item))"
-                                                               Style="height:28px;"/>
+                                                               aria-label="@($"Remove {item.DisplayName}")" Class="apbs-item-action"/>
                                             </div>
                                         }
                                     </div>
                                 </div>
 
                                 <!-- Available -->
-                                <div style="flex:1 1 0; display:flex; flex-direction:column;">
+                                <div class="apbs-list-column">
                                     <div class="d-flex align-center mb-1" style="height:32px; gap:0.5rem;">
                                         <MudText Typo="Typo.caption" Style="color:#9ca3af;">Available</MudText>
                                         <MudSpacer/>
@@ -117,19 +114,17 @@ else
                                                       Immediate="true"
                                                       Margin="Margin.Dense"
                                                       FullWidth="false"
-                                                      Style="width:180px;"/>
+                                                      Class="apbs-item-search"/>
                                     </div>
 
-                                    <div class="rounded flex-grow-1"
-                                         style="height:260px; overflow-y:auto; background-color:#0a0c0e;">
+                                    <div class="apbs-item-list">
                                         @foreach (var item in GetAvailableItems(botType, category, _searchTextPerCategory.GetValueOrDefault(category, "")))
                                         {
-                                            <div class="d-flex align-center px-2 py-1 apbs-row"
-                                                 style="gap:0.6rem; border-bottom:1px solid #1f2328;">
+                                            <div class="apbs-row">
                                                 <MudIconButton Icon="@Icons.Material.Filled.Add" Size="Size.Small"
                                                                Color="Color.Primary"
                                                                OnClick="@(() => MoveToUsed(botType, category, item))"
-                                                               Style="height:28px;"/>
+                                                               aria-label="@($"Add {item.DisplayName}")" Class="apbs-item-action"/>
                                                 <MudText Typo="Typo.body2"
                                                          Style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
                                                     @item.DisplayName

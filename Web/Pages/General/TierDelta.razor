@@ -7,147 +7,153 @@
 @layout MainLayout
 @inject PresetStateService PresetStateService
 @attribute [Authorize(Policy = "Administrator")]
+
 <MudMainContent>
     <MudContainer Class="mb-20">
+        <MudPaper Elevation="0" Class="apbs-panel mb-4">
+            <MudGrid>
+                <MudSelectUndoDefaultTT Label="Level Picking Mode" Nested="false"
+                                        TooltipText="Delta uses a range around the player's level. Weighted Selection rolls a bot tier using the configured weights."
+                                        Value="@LevelPickingMode" ValueChanged="@(x => LevelPickingMode = x)"
+                                        Items="@_levelPickingModes"
+                                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(LevelPickingMode)))"
+                                        IsNonDefault="@(LevelPickingMode != "Weighted Selection")"
+                                        OnUndo="UndoLevelPickingMode" OnDefault="DefaultLevelPickingMode"/>
+            </MudGrid>
+        </MudPaper>
 
-        <MudExpansionPanels MultiExpansion="true">
-
-            <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Text="AI Level Picking Mode" Expanded="true">
-                <MudText Align="Align.Center" Class="mt-4">
-                    <b>Level Picking Mode</b> determines how APBS selects the level range for bots.
-                </MudText>
-
-                <MudText Align="Align.Center" Class="mt-2">
-                    <b>Delta</b> mode selects a level range relative to your current level.
-                </MudText>
-
-                <MudText Align="Align.Center" Class="mt-2">
-                    <b>Weighted</b> mode rolls for a tier using the configured weights, then uses that tier's level range.
-                </MudText>
-
-                <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Class="mt-4">
-                    <b>Tip:</b> You only need to change the values below if you want to customize the default level ranges,
-                    variances, or weighted chances. The default values are shown below.
-                </MudAlert>
-
-                <MudDivider Class="my-4"/>
-
-                <MudGrid>
-                    <MudSelectUndoDefaultTT
-                        Label="Level Picking Mode"
-                        TooltipText="Delta = bots spawn within a level range above/below you. Weighted = bots roll which tier's level range to spawn from, by weighted chance."
-                        Value="@LevelPickingMode"
-                        ValueChanged="@(x => LevelPickingMode = x)"
-                        Items="@_levelPickingModes"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(LevelPickingMode)))"
-                        IsNonDefault="@(LevelPickingMode != "Weighted Selection")"
-                        OnUndo="UndoLevelPickingMode"
-                        OnDefault="DefaultLevelPickingMode"/>
-                </MudGrid>
-            </MudExpansionPanel>
-
-            @if (LevelPickingMode == "Delta")
-            {
-                <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Text="Level Deltas" Expanded="true">
-                    <MudGrid>
-                        <MudSwitchTT
-                            Label="Custom Level Deltas"
-                            TooltipText="Configure your own level deltas. These are the levels that bots can spawn while YOU are in the specific tier."
-                            @bind-Value="TierDeltaCustomEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("TierDeltaCustomEnabled"))"
-                            IsNonDefault="@(TierDeltaCustomEnabled)"
-                            OnUndo="UndoTierDeltaCustomEnabled"
-                            OnDefault="DefaultTierDeltaCustomEnabled"/>
-
-                        @foreach (var (tier, playerMin, playerMax) in TierDefaults.Ranges)
-                        {
-                            <DeltaTierRow Tier="tier" PlayerMin="playerMin" PlayerMax="playerMax"
-                                          Enabled="TierDeltaCustomEnabled"
-                                          Current="ModConfig.Config.CustomLevelDeltas[tier]"
-                                          Original="ModConfig.OriginalConfig.CustomLevelDeltas[tier]"
-                                          DefaultValue="TierDefaults.PmcDeltaDefaults[tier - 1]"
-                                          PendingKeyPrefix="@($"TierDeltaCustomTier{tier}")"/>
-                        }
-                    </MudGrid>
-                </MudExpansionPanel>
-
-                <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Text="Scav Level Deltas" Expanded="true">
-                    <MudGrid>
-                        <MudSwitchTT
-                            Label="Custom Scav Level Deltas"
-                            TooltipText="Configure your own level deltas specifically for Scavs. Overrides above level deltas for Scavs ONLY."
-                            @bind-Value="TierDeltaCustomScavEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("TierDeltaCustomScavEnabled"))"
-                            IsNonDefault="@(TierDeltaCustomScavEnabled)"
-                            OnUndo="UndoTierDeltaCustomScavEnabled"
-                            OnDefault="DefaultTierDeltaCustomScavEnabled"/>
-
-                        @foreach (var (tier, playerMin, playerMax) in TierDefaults.Ranges)
-                        {
-                            <DeltaTierRow Tier="tier" PlayerMin="playerMin" PlayerMax="playerMax"
-                                          Enabled="TierDeltaCustomScavEnabled"
-                                          Current="ModConfig.Config.CustomScavLevelDeltas[tier]"
-                                          Original="ModConfig.OriginalConfig.CustomScavLevelDeltas[tier]"
-                                          DefaultValue="TierDefaults.ScavDeltaDefaults[tier - 1]"
-                                          PendingKeyPrefix="@($"TierDeltaCustomScavTier{tier}")"
-                                          MinAllowedMax="-79"/>
-                        }
-                    </MudGrid>
-                </MudExpansionPanel>
-            }
-            else
-            {
-                <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Text="Level Weights" Expanded="true">
-                    <MudGrid>
-                        <MudSwitchTT
-                            Label="Custom Level Weights"
-                            TooltipText="Configure your own weighted chances. Determines which tier's level range bots pull from while YOU are in the specific tier."
-                            @bind-Value="TierWeightCustomEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("TierWeightCustomEnabled"))"
-                            IsNonDefault="@(TierWeightCustomEnabled)"
-                            OnUndo="UndoTierWeightCustomEnabled"
-                            OnDefault="DefaultTierWeightCustomEnabled"/>
-                    </MudGrid>
-
-                    @foreach (var tier in Enumerable.Range(1, 7))
+        <MudTabs Class="apbs-tabs apbs-section-tabs"
+                 TabHeaderClass="apbs-section-tab-header" MinimumTabWidth="auto" KeepPanelsAlive="true" LazyLoadPanels="true">
+            <MudTabPanel Text="Bot Levels" PanelClass="apbs-section-panel">
+                <MudPaper Elevation="0" Class="apbs-panel">
+                    @if (LevelPickingMode == "Delta")
                     {
-                        <MudExpansionPanel Class="mud-expansion-panels-borders ma-2 pa-3" Text="@($"Tier {tier}")">
-                            <WeightTierPanel Tier="tier"
-                                             Enabled="TierWeightCustomEnabled"
-                                             Entries="ModConfig.Config.CustomLevelWeights[tier]"
-                                             Original="ModConfig.OriginalConfig.CustomLevelWeights[tier]"
-                                             DefaultWeights="TierDefaults.WeightDefaults[tier - 1]"
-                                             PendingKeyPrefix="@($"TierWeightCustomTier{tier}_")"/>
-                        </MudExpansionPanel>
+                        <MudGrid>
+                            <MudSwitchTT Label="Custom Level Deltas"
+                                         TooltipText="Set how far below or above the player's level the bot can spawn."
+                                         @bind-Value="TierDeltaCustomEnabled"
+                                         HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(TierDeltaCustomEnabled)))"
+                                         IsNonDefault="@TierDeltaCustomEnabled" OnUndo="UndoTierDeltaCustomEnabled"
+                                         OnDefault="DefaultTierDeltaCustomEnabled"/>
+                        </MudGrid>
+
+                        @if (TierDeltaCustomEnabled)
+                        {
+                            <MudGrid Class="apbs-level-rows">
+                                @foreach (var (tier, playerMin, playerMax) in TierDefaults.Ranges)
+                                {
+                                    <DeltaTierRow Tier="tier" PlayerMin="playerMin" PlayerMax="playerMax"
+                                                  Enabled="TierDeltaCustomEnabled"
+                                                  Current="ModConfig.Config.CustomLevelDeltas[tier]"
+                                                  Original="ModConfig.OriginalConfig.CustomLevelDeltas[tier]"
+                                                  DefaultValue="TierDefaults.PmcDeltaDefaults[tier - 1]"
+                                                  PendingKeyPrefix="@($"TierDeltaCustomTier{tier}")"/>
+                                }
+                            </MudGrid>
+                        }
                     }
-                </MudExpansionPanel>
-
-                <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Text="Scav Level Weights" Expanded="true">
-                    <MudGrid>
-                        <MudSwitchTT
-                            Label="Custom Scav Level Weights"
-                            TooltipText="Configure your own weighted chances specifically for Scavs. Overrides above level weights for Scavs ONLY."
-                            @bind-Value="TierWeightCustomScavEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("TierWeightCustomScavEnabled"))"
-                            IsNonDefault="@(TierWeightCustomScavEnabled)"
-                            OnUndo="UndoTierWeightCustomScavEnabled"
-                            OnDefault="DefaultTierWeightCustomScavEnabled"/>
-                    </MudGrid>
-
-                    @foreach (var tier in Enumerable.Range(1, 7))
+                    else
                     {
-                        <MudExpansionPanel Class="mud-expansion-panels-borders ma-2 pa-3" Text="@($"Tier {tier}")">
-                            <WeightTierPanel Tier="tier"
-                                             Enabled="TierWeightCustomScavEnabled"
-                                             Entries="ModConfig.Config.CustomScavLevelWeights[tier]"
-                                             Original="ModConfig.OriginalConfig.CustomScavLevelWeights[tier]"
-                                             DefaultWeights="TierDefaults.WeightDefaults[tier - 1]"
-                                             PendingKeyPrefix="@($"TierWeightCustomScavTier{tier}_")"/>
-                        </MudExpansionPanel>
+                        <MudGrid>
+                            <MudSwitchTT Label="Custom Level Weights"
+                                         TooltipText="Set how likely each bot tier is for a given player tier."
+                                         @bind-Value="TierWeightCustomEnabled"
+                                         HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(TierWeightCustomEnabled)))"
+                                         IsNonDefault="@TierWeightCustomEnabled" OnUndo="UndoTierWeightCustomEnabled"
+                                         OnDefault="DefaultTierWeightCustomEnabled"/>
+                            @if (TierWeightCustomEnabled)
+                            {
+                                <SettingRow Label="Player Tier" Description="Choose which player tier these weights apply to."
+                                            Nested="true">
+                                    <MudSelect T="int" @bind-Value="_weightSourceTier" Label="Player level range"
+                                               Variant="Variant.Outlined" Margin="Margin.Dense">
+                                        @foreach (var (tier, playerMin, playerMax) in TierDefaults.Ranges)
+                                        {
+                                            <MudSelectItem T="int"
+                                                           Value="@tier">@($"Tier {tier} · Levels {playerMin}–{playerMax}")</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                </SettingRow>
+                            }
+                        </MudGrid>
+
+                        @if (TierWeightCustomEnabled)
+                        {
+                            <WeightTierPanel @key="_weightSourceTier"
+                                             Entries="ModConfig.Config.CustomLevelWeights[_weightSourceTier]"
+                                             Original="ModConfig.OriginalConfig.CustomLevelWeights[_weightSourceTier]"
+                                             DefaultWeights="TierDefaults.WeightDefaults[_weightSourceTier - 1]"
+                                             PendingKeyPrefix="@($"TierWeightCustomTier{_weightSourceTier}_")"/>
+                        }
                     }
-                </MudExpansionPanel>
-            }
-        </MudExpansionPanels>
+                </MudPaper>
+            </MudTabPanel>
+
+            <MudTabPanel Text="Scav Levels" PanelClass="apbs-section-panel">
+                <MudPaper Elevation="0" Class="apbs-panel">
+                    @if (LevelPickingMode == "Delta")
+                    {
+                        <MudGrid>
+                            <MudSwitchTT Label="Custom Scav Level Deltas"
+                                         TooltipText="Set how far below or above the player's level the bot can spawn."
+                                         @bind-Value="TierDeltaCustomScavEnabled"
+                                         HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(TierDeltaCustomScavEnabled)))"
+                                         IsNonDefault="@TierDeltaCustomScavEnabled" OnUndo="UndoTierDeltaCustomScavEnabled"
+                                         OnDefault="DefaultTierDeltaCustomScavEnabled"/>
+                        </MudGrid>
+
+                        @if (TierDeltaCustomScavEnabled)
+                        {
+                            <MudGrid Class="apbs-level-rows">
+                                @foreach (var (tier, playerMin, playerMax) in TierDefaults.Ranges)
+                                {
+                                    <DeltaTierRow Tier="tier" PlayerMin="playerMin" PlayerMax="playerMax"
+                                                  Enabled="TierDeltaCustomScavEnabled"
+                                                  Current="ModConfig.Config.CustomScavLevelDeltas[tier]"
+                                                  Original="ModConfig.OriginalConfig.CustomScavLevelDeltas[tier]"
+                                                  DefaultValue="TierDefaults.ScavDeltaDefaults[tier - 1]"
+                                                  PendingKeyPrefix="@($"TierDeltaCustomScavTier{tier}")" MinAllowedMax="-79"/>
+                                }
+                            </MudGrid>
+                        }
+                    }
+                    else
+                    {
+                        <MudGrid>
+                            <MudSwitchTT Label="Custom Scav Level Weights"
+                                         TooltipText="Set how likely each bot tier is for a given player tier."
+                                         @bind-Value="TierWeightCustomScavEnabled"
+                                         HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(TierWeightCustomScavEnabled)))"
+                                         IsNonDefault="@TierWeightCustomScavEnabled" OnUndo="UndoTierWeightCustomScavEnabled"
+                                         OnDefault="DefaultTierWeightCustomScavEnabled"/>
+                            @if (TierWeightCustomScavEnabled)
+                            {
+                                <SettingRow Label="Player Tier" Description="Choose which player tier these weights apply to."
+                                            Nested="true">
+                                    <MudSelect T="int" @bind-Value="_weightSourceTier" Label="Player level range"
+                                               Variant="Variant.Outlined" Margin="Margin.Dense">
+                                        @foreach (var (tier, playerMin, playerMax) in TierDefaults.Ranges)
+                                        {
+                                            <MudSelectItem T="int"
+                                                           Value="@tier">@($"Tier {tier} · Levels {playerMin}–{playerMax}")</MudSelectItem>
+                                        }
+                                    </MudSelect>
+                                </SettingRow>
+                            }
+                        </MudGrid>
+
+                        @if (TierWeightCustomScavEnabled)
+                        {
+                            <WeightTierPanel @key="_weightSourceTier"
+                                             Entries="ModConfig.Config.CustomScavLevelWeights[_weightSourceTier]"
+                                             Original="ModConfig.OriginalConfig.CustomScavLevelWeights[_weightSourceTier]"
+                                             DefaultWeights="TierDefaults.WeightDefaults[_weightSourceTier - 1]"
+                                             PendingKeyPrefix="@($"TierWeightCustomScavTier{_weightSourceTier}_")"/>
+                        }
+                    }
+                </MudPaper>
+            </MudTabPanel>
+        </MudTabs>
     </MudContainer>
 </MudMainContent>
 
@@ -155,6 +161,7 @@
 {
     #region LEVEL PICKING MODE
     private readonly string[] _levelPickingModes = ["Delta", "Weighted Selection"];
+    private int _weightSourceTier = 1;
 
     private string LevelPickingMode
     {
@@ -168,7 +175,7 @@
         }
     }
     private void UndoLevelPickingMode() => LevelPickingMode = ModConfig.OriginalConfig.LevelPickingMode == BotLevelPickingMode.Weighted ? "Weighted Selection" : "Delta";
-    private void DefaultLevelPickingMode() => LevelPickingMode = "Delta";
+    private void DefaultLevelPickingMode() => LevelPickingMode = "Weighted Selection";
     #endregion
 
     #region CUSTOM LEVEL DELTA ENABLE

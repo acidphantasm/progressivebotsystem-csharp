@@ -8,132 +8,134 @@
 @inject PresetStateService PresetStateService
 @attribute [Authorize(Policy = "Administrator")]
 
-
 <MudMainContent>
     <MudContainer Class="mb-20">
-        <MudExpansionPanels MultiExpansion="true">
+        <MudTabs Class="apbs-tabs apbs-section-tabs"
+                 TabHeaderClass="apbs-section-tab-header" MinimumTabWidth="auto" KeepPanelsAlive="true" LazyLoadPanels="true">
 
-            <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Text="Normalization of AI"
-                               Expanded="true">
-                <MudGrid>
+            <MudTabPanel Text="Bot Health & Skills" PanelClass="apbs-section-panel">
+                <MudPaper Elevation="0" Class="apbs-panel">
+                    <MudGrid>
 
-                    <MudSwitchTTWarning
-                        Label="Normalize Bot Health"
-                        TooltipText="Normalizes bot health. Applies to all bots unless excluded below."
-                        WarningTooltip1="This applies to all bots, including bots disabled in APBS unless excluded."
-                        WarningTooltip2=""
-                        @bind-Value="AllNormalizeHealthEnable"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllNormalizeHealthEnable"))"
-                        IsNonDefault="@(AllNormalizeHealthEnable)"
-                        OnUndo="UndoNormalizeHealthEnable"
-                        OnDefault="DefaultNormalizeHealthEnable"/>
+                        <MudSwitchTTWarning
+                            Label="Normalize Bot Health"
+                            TooltipText="Normalizes bot health. Applies to all bots unless excluded below."
+                            WarningTooltip1="This applies to all bots, including bots disabled in APBS unless excluded."
+                            WarningTooltip2=""
+                            @bind-Value="AllNormalizeHealthEnable"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllNormalizeHealthEnable"))"
+                            IsNonDefault="@(AllNormalizeHealthEnable)"
+                            OnUndo="UndoNormalizeHealthEnable"
+                            OnDefault="DefaultNormalizeHealthEnable"/>
 
-                    <MudSwitchSliderTT
-                        Label="Chest Head"
-                        TooltipText="Health of Head. Your head is attached to your chest. So it's your chest head."
-                        @bind-ValueBool="AllNormalizeHealthHeadEnable"
-                        DisabledSwitch="@(!AllNormalizeHealthEnable)"
-                        @bind-ValueInt="AllNormalizeHealthHead"
-                        Min="1"
-                        Max="250"
-                        DisabledSlider="@(!AllNormalizeHealthHeadEnable || !AllNormalizeHealthEnable)"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllNormalizeHealthHeadEnable") || PresetStateService.PendingChanges.Contains("AllNormalizeHealthHead"))"
-                        IsNonDefault="@(AllNormalizeHealthHead != 35 || !AllNormalizeHealthHeadEnable)"
-                        OnUndo="UndoNormalizeHealthHead"
-                        OnDefault="DefaultNormalizeHealthHead"/>
+                        <MudSwitchSliderTT
+                            Label="Chest Head"
+                            TooltipText="Health of Head. Your head is attached to your chest. So it's your chest head."
+                            @bind-ValueBool="AllNormalizeHealthHeadEnable"
+                            DisabledSwitch="@(!AllNormalizeHealthEnable)"
+                            @bind-ValueInt="AllNormalizeHealthHead"
+                            Min="1"
+                            Max="250"
+                            DisabledSlider="@(!AllNormalizeHealthHeadEnable || !AllNormalizeHealthEnable)"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllNormalizeHealthHeadEnable") || PresetStateService.PendingChanges.Contains("AllNormalizeHealthHead"))"
+                            IsNonDefault="@(AllNormalizeHealthHead != 35 || !AllNormalizeHealthHeadEnable)"
+                            OnUndo="UndoNormalizeHealthHead"
+                            OnDefault="DefaultNormalizeHealthHead"/>
 
-                    <MudSwitchSliderTT
-                        Label="Chest Health"
-                        TooltipText="Health of Chest. Toggle switch to enable or disable this body part."
-                        @bind-ValueBool="AllNormalizeHealthChestEnable"
-                        DisabledSwitch="@(!AllNormalizeHealthEnable)"
-                        @bind-ValueInt="AllNormalizeHealthChest"
-                        Min="1"
-                        Max="250"
-                        DisabledSlider="@(!AllNormalizeHealthChestEnable || !AllNormalizeHealthEnable)"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllNormalizeHealthChestEnable") || PresetStateService.PendingChanges.Contains("AllNormalizeHealthChest"))"
-                        IsNonDefault="@(AllNormalizeHealthChest != 85 || !AllNormalizeHealthChestEnable)"
-                        OnUndo="UndoNormalizeHealthChest"
-                        OnDefault="DefaultNormalizeHealthChest"/>
+                        <MudSwitchSliderTT
+                            Label="Chest Health"
+                            TooltipText="Health of Chest. Toggle switch to enable or disable this body part."
+                            @bind-ValueBool="AllNormalizeHealthChestEnable"
+                            DisabledSwitch="@(!AllNormalizeHealthEnable)"
+                            @bind-ValueInt="AllNormalizeHealthChest"
+                            Min="1"
+                            Max="250"
+                            DisabledSlider="@(!AllNormalizeHealthChestEnable || !AllNormalizeHealthEnable)"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllNormalizeHealthChestEnable") || PresetStateService.PendingChanges.Contains("AllNormalizeHealthChest"))"
+                            IsNonDefault="@(AllNormalizeHealthChest != 85 || !AllNormalizeHealthChestEnable)"
+                            OnUndo="UndoNormalizeHealthChest"
+                            OnDefault="DefaultNormalizeHealthChest"/>
 
-                    <MudSwitchSliderTT
-                        Label="Stomach Health"
-                        TooltipText="Health of Stomach. Toggle switch to enable or disable this body part."
-                        @bind-ValueBool="AllNormalizeHealthStomachEnable"
-                        DisabledSwitch="@(!AllNormalizeHealthEnable)"
-                        @bind-ValueInt="AllNormalizeHealthStomach"
-                        Min="1"
-                        Max="250"
-                        DisabledSlider="@(!AllNormalizeHealthStomachEnable || !AllNormalizeHealthEnable)"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllNormalizeHealthStomach") || PresetStateService.PendingChanges.Contains("AllNormalizeHealthStomachEnable"))"
-                        IsNonDefault="@(AllNormalizeHealthStomach != 70 || !AllNormalizeHealthStomachEnable)"
-                        OnUndo="UndoNormalizeHealthStomach"
-                        OnDefault="DefaultNormalizeHealthStomach"/>
+                        <MudSwitchSliderTT
+                            Label="Stomach Health"
+                            TooltipText="Health of Stomach. Toggle switch to enable or disable this body part."
+                            @bind-ValueBool="AllNormalizeHealthStomachEnable"
+                            DisabledSwitch="@(!AllNormalizeHealthEnable)"
+                            @bind-ValueInt="AllNormalizeHealthStomach"
+                            Min="1"
+                            Max="250"
+                            DisabledSlider="@(!AllNormalizeHealthStomachEnable || !AllNormalizeHealthEnable)"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllNormalizeHealthStomach") || PresetStateService.PendingChanges.Contains("AllNormalizeHealthStomachEnable"))"
+                            IsNonDefault="@(AllNormalizeHealthStomach != 70 || !AllNormalizeHealthStomachEnable)"
+                            OnUndo="UndoNormalizeHealthStomach"
+                            OnDefault="DefaultNormalizeHealthStomach"/>
 
-                    <MudSwitchSliderTT
-                        Label="Left Arm Health"
-                        TooltipText="Health of Left Arm. Toggle switch to enable or disable this body part."
-                        @bind-ValueBool="AllNormalizeHealthLeftArmEnable"
-                        DisabledSwitch="@(!AllNormalizeHealthEnable)"
-                        @bind-ValueInt="AllNormalizeHealthLeftArm"
-                        Min="1"
-                        Max="250"
-                        DisabledSlider="@(!AllNormalizeHealthLeftArmEnable || !AllNormalizeHealthEnable)"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllNormalizeHealthLeftArm") || PresetStateService.PendingChanges.Contains("AllNormalizeHealthLeftArmEnable"))"
-                        IsNonDefault="@(AllNormalizeHealthLeftArm != 60 || !AllNormalizeHealthLeftArmEnable)"
-                        OnUndo="UndoNormalizeHealthLeftArm"
-                        OnDefault="DefaultNormalizeHealthLeftArm"/>
+                        <MudSwitchSliderTT
+                            Label="Left Arm Health"
+                            TooltipText="Health of Left Arm. Toggle switch to enable or disable this body part."
+                            @bind-ValueBool="AllNormalizeHealthLeftArmEnable"
+                            DisabledSwitch="@(!AllNormalizeHealthEnable)"
+                            @bind-ValueInt="AllNormalizeHealthLeftArm"
+                            Min="1"
+                            Max="250"
+                            DisabledSlider="@(!AllNormalizeHealthLeftArmEnable || !AllNormalizeHealthEnable)"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllNormalizeHealthLeftArm") || PresetStateService.PendingChanges.Contains("AllNormalizeHealthLeftArmEnable"))"
+                            IsNonDefault="@(AllNormalizeHealthLeftArm != 60 || !AllNormalizeHealthLeftArmEnable)"
+                            OnUndo="UndoNormalizeHealthLeftArm"
+                            OnDefault="DefaultNormalizeHealthLeftArm"/>
 
-                    <MudSwitchSliderTT
-                        Label="Right Arm Health"
-                        TooltipText="Health of Right Arm. Toggle switch to enable or disable this body part."
-                        @bind-ValueBool="AllNormalizeHealthRightArmEnable"
-                        DisabledSwitch="@(!AllNormalizeHealthEnable)"
-                        @bind-ValueInt="AllNormalizeHealthRightArm"
-                        Min="1"
-                        Max="250"
-                        DisabledSlider="@(!AllNormalizeHealthRightArmEnable || !AllNormalizeHealthEnable)"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllNormalizeHealthRightArm") || PresetStateService.PendingChanges.Contains("AllNormalizeHealthRightArmEnable"))"
-                        IsNonDefault="@(AllNormalizeHealthRightArm != 60 || !AllNormalizeHealthRightArmEnable)"
-                        OnUndo="UndoNormalizeHealthRightArm"
-                        OnDefault="DefaultNormalizeHealthRightArm"/>
+                        <MudSwitchSliderTT
+                            Label="Right Arm Health"
+                            TooltipText="Health of Right Arm. Toggle switch to enable or disable this body part."
+                            @bind-ValueBool="AllNormalizeHealthRightArmEnable"
+                            DisabledSwitch="@(!AllNormalizeHealthEnable)"
+                            @bind-ValueInt="AllNormalizeHealthRightArm"
+                            Min="1"
+                            Max="250"
+                            DisabledSlider="@(!AllNormalizeHealthRightArmEnable || !AllNormalizeHealthEnable)"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllNormalizeHealthRightArm") || PresetStateService.PendingChanges.Contains("AllNormalizeHealthRightArmEnable"))"
+                            IsNonDefault="@(AllNormalizeHealthRightArm != 60 || !AllNormalizeHealthRightArmEnable)"
+                            OnUndo="UndoNormalizeHealthRightArm"
+                            OnDefault="DefaultNormalizeHealthRightArm"/>
 
-                    <MudSwitchSliderTT
-                        Label="Left Leg Health"
-                        TooltipText="Health of Left Leg. Toggle switch to enable or disable this body part."
-                        @bind-ValueBool="AllNormalizeHealthLeftLegEnable"
-                        DisabledSwitch="@(!AllNormalizeHealthEnable)"
-                        @bind-ValueInt="AllNormalizeHealthLeftLeg"
-                        Min="1"
-                        Max="250"
-                        DisabledSlider="@(!AllNormalizeHealthLeftLegEnable || !AllNormalizeHealthEnable)"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllNormalizeHealthLeftLeg") || PresetStateService.PendingChanges.Contains("AllNormalizeHealthLeftLegEnable"))"
-                        IsNonDefault="@(AllNormalizeHealthLeftLeg != 65 || !AllNormalizeHealthLeftLegEnable)"
-                        OnUndo="UndoNormalizeHealthLeftLeg"
-                        OnDefault="DefaultNormalizeHealthLeftLeg"/>
+                        <MudSwitchSliderTT
+                            Label="Left Leg Health"
+                            TooltipText="Health of Left Leg. Toggle switch to enable or disable this body part."
+                            @bind-ValueBool="AllNormalizeHealthLeftLegEnable"
+                            DisabledSwitch="@(!AllNormalizeHealthEnable)"
+                            @bind-ValueInt="AllNormalizeHealthLeftLeg"
+                            Min="1"
+                            Max="250"
+                            DisabledSlider="@(!AllNormalizeHealthLeftLegEnable || !AllNormalizeHealthEnable)"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllNormalizeHealthLeftLeg") || PresetStateService.PendingChanges.Contains("AllNormalizeHealthLeftLegEnable"))"
+                            IsNonDefault="@(AllNormalizeHealthLeftLeg != 65 || !AllNormalizeHealthLeftLegEnable)"
+                            OnUndo="UndoNormalizeHealthLeftLeg"
+                            OnDefault="DefaultNormalizeHealthLeftLeg"/>
 
-                    <MudSwitchSliderTT
-                        Label="Right Leg Health"
-                        TooltipText="Health of Right Leg. Toggle switch to enable or disable this body part."
-                        @bind-ValueBool="AllNormalizeHealthRightLegEnable"
-                        DisabledSwitch="@(!AllNormalizeHealthEnable)"
-                        @bind-ValueInt="AllNormalizeHealthRightLeg"
-                        Min="1"
-                        Max="250"
-                        DisabledSlider="@(!AllNormalizeHealthRightLegEnable || !AllNormalizeHealthEnable)"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllNormalizeHealthRightLeg") || PresetStateService.PendingChanges.Contains("AllNormalizeHealthRightLegEnable"))"
-                        IsNonDefault="@(AllNormalizeHealthRightLeg != 65 || !AllNormalizeHealthRightLegEnable)"
-                        OnUndo="UndoNormalizeHealthRightLeg"
-                        OnDefault="DefaultNormalizeHealthRightLeg"/>
+                        <MudSwitchSliderTT
+                            Label="Right Leg Health"
+                            TooltipText="Health of Right Leg. Toggle switch to enable or disable this body part."
+                            @bind-ValueBool="AllNormalizeHealthRightLegEnable"
+                            DisabledSwitch="@(!AllNormalizeHealthEnable)"
+                            @bind-ValueInt="AllNormalizeHealthRightLeg"
+                            Min="1"
+                            Max="250"
+                            DisabledSlider="@(!AllNormalizeHealthRightLegEnable || !AllNormalizeHealthEnable)"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllNormalizeHealthRightLeg") || PresetStateService.PendingChanges.Contains("AllNormalizeHealthRightLegEnable"))"
+                            IsNonDefault="@(AllNormalizeHealthRightLeg != 65 || !AllNormalizeHealthRightLegEnable)"
+                            OnUndo="UndoNormalizeHealthRightLeg"
+                            OnDefault="DefaultNormalizeHealthRightLeg"/>
 
-                    <MudItem xs="2"/>
-                    <MudItem xs="9">
-                        <MudPaper Class="d-flex align-center mud-width-full ma-1" Elevation="0">
+                        <SettingRow Label="Excluded Bots" Description="Choose the bot roles that keep their original health values."
+                                    Nested="true" Visible="@AllNormalizeHealthEnable"
+                                    HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllNormalizeHealthExcludedBots"))"
+                                    IsNonDefault="@(AllNormalizeHealthExcludedBots.Count > 0)" OnUndo="UndoNormalizeHealthExcludedBots"
+                                    OnDefault="DefaultNormalizeHealthExcludedBots">
                             <MudSelect T="string" Label="Excluded Bots"
                                        MultiSelection="true"
                                        SelectedValues="AllNormalizeHealthExcludedBots"
                                        SelectedValuesChanged="OnExcludedBotsValueChanged"
-                                       Variant="Variant.Filled"
+                                       Variant="Variant.Outlined"
                                        AnchorOrigin="Origin.CenterLeft"
                                        Dense Clearable
                                        Disabled="!AllNormalizeHealthEnable">
@@ -142,110 +144,105 @@
                                     <MudSelectItem T="string" Value="@name">@name</MudSelectItem>
                                 }
                             </MudSelect>
-                        </MudPaper>
-                    </MudItem>
-                    <MudItem xs="1">
-                        @if (PresetStateService.PendingChanges.Contains("AllNormalizeHealthExcludedBots") && MainLayout.AppUndoButtonToggle)
-                        {
-                            <MudButton @onclick="UndoNormalizeHealthExcludedBots" Variant="Variant.Filled"
-                                       Color="Color.Inherit" Size="Size.Small">Undo
-                            </MudButton>
-                        }
-                        else if (AllNormalizeHealthExcludedBots.Count > 0 && MainLayout.AppDefaultButtonToggle)
-                        {
-                            <MudButton @onclick="DefaultNormalizeHealthExcludedBots" Variant="Variant.Filled"
-                                       Color="Color.Dark" Size="Size.Small">Default
-                            </MudButton>
-                        }
-                    </MudItem>
+                        </SettingRow>
 
-                    <MudSwitchTTWarning
-                        Label="Normalize Bot Skills"
-                        TooltipText="Normalizes bot skills. Applies to all non-PMC bots. Will set most skills to level 1. Primarily used to get rid of instant reload/silent footsteps."
-                        WarningTooltip1="This applies to all bots, including bots disabled in APBS."
-                        WarningTooltip2=""
-                        @bind-Value="AllNormalizeSkillsEnable"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllNormalizeSkillsEnable"))"
-                        IsNonDefault="@(AllNormalizeSkillsEnable)"
-                        OnUndo="UndoNormalizeSkillsEnable"
-                        OnDefault="DefaultNormalizeSkillsEnable"/>
+                        <MudSwitchTTWarning
+                            Label="Normalize Bot Skills"
+                            TooltipText="Normalizes bot skills. Applies to all non-PMC bots. Will set most skills to level 1. Primarily used to get rid of instant reload/silent footsteps."
+                            WarningTooltip1="This applies to all bots, including bots disabled in APBS."
+                            WarningTooltip2=""
+                            @bind-Value="AllNormalizeSkillsEnable"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllNormalizeSkillsEnable"))"
+                            IsNonDefault="@(AllNormalizeSkillsEnable)"
+                            OnUndo="UndoNormalizeSkillsEnable"
+                            OnDefault="DefaultNormalizeSkillsEnable"/>
 
-                </MudGrid>
-            </MudExpansionPanel>
+                    </MudGrid>
+                </MudPaper>
+            </MudTabPanel>
 
-            <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Text="Player Scav Settings"
-                               Expanded="true">
-                <MudGrid>
+            <MudTabPanel Text="Player Scav" PanelClass="apbs-section-panel">
+                <MudPaper Elevation="0" Class="apbs-panel">
+                    <MudGrid>
 
-                    <MudSwitchTTWarning
-                        Label="Player Scav Options"
-                        TooltipText="Enabling allows you to adjust player scav configs."
-                        WarningTooltip1="These settings drastically change progression by altering your player scav."
-                        WarningTooltip2=""
-                        @bind-Value="PscavEnable"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PscavEnable"))"
-                        IsNonDefault="@(PscavEnable)"
-                        OnUndo="UndoPlayerScavEnable"
-                        OnDefault="DefaultPlayerScavEnable"/>
+                        <MudSwitchTTWarning
+                            Label="Player Scav Options"
+                            TooltipText="Enabling allows you to adjust player scav configs."
+                            WarningTooltip1="These settings drastically change progression by altering your player scav."
+                            WarningTooltip2=""
+                            @bind-Value="PscavEnable"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PscavEnable"))"
+                            IsNonDefault="@(PscavEnable)"
+                            OnUndo="UndoPlayerScavEnable"
+                            OnDefault="DefaultPlayerScavEnable"/>
 
-                    <MudSwitchTT
-                        Label="Use Pmc Skills"
-                        TooltipText="Enabling will generate your scav with your Pmc skill values."
-                        @bind-Value="PscavEnablePmcSkills"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PscavEnablePmcSkills"))"
-                        IsNonDefault="@(PscavEnablePmcSkills)"
-                        OnUndo="UndoPlayerScavPmcSkills"
-                        OnDefault="DefaultPlayerScavPmcSkills"/>
+                        <MudSwitchTT
+                            Label="Use Pmc Skills"
+                            TooltipText="Enabling will generate your scav with your Pmc skill values."
+                            @bind-Value="PscavEnablePmcSkills"
+                            ParentEnabled="@PscavEnable"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PscavEnablePmcSkills"))"
+                            IsNonDefault="@(PscavEnablePmcSkills)"
+                            OnUndo="UndoPlayerScavPmcSkills"
+                            OnDefault="DefaultPlayerScavPmcSkills"/>
 
-                    <MudSwitchTT
-                        Label="Pmc Skill Writeback"
-                        TooltipText="Enabling will write back your skill gains during a Scav raid back to your Pmc."
-                        @bind-Value="PscavEnablePmcSkillWriteback"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PscavEnablePmcSkillWriteback"))"
-                        IsNonDefault="@(PscavEnablePmcSkillWriteback)"
-                        OnUndo="UndoPlayerScavPmcSkillWriteback"
-                        OnDefault="DefaultPlayerScavPmcSkillWriteback"/>
+                        <MudSwitchTT
+                            Label="Pmc Skill Writeback"
+                            TooltipText="Enabling will write back your skill gains during a Scav raid back to your Pmc."
+                            @bind-Value="PscavEnablePmcSkillWriteback"
+                            ParentEnabled="@PscavEnable"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PscavEnablePmcSkillWriteback"))"
+                            IsNonDefault="@(PscavEnablePmcSkillWriteback)"
+                            OnUndo="UndoPlayerScavPmcSkillWriteback"
+                            OnDefault="DefaultPlayerScavPmcSkillWriteback"/>
 
-                    <MudSwitchTTWarning
-                        Label="Scav as Boss"
-                        TooltipText="Enabling allows your player scav to regenerate as a boss based on configured chance, does not use boss skills."
-                        WarningTooltip1="Yes, this is super strong as you'll always have good ammo and gear."
-                        WarningTooltip2=""
-                        @bind-Value="PscavEnableBossRegeneration"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PscavEnableBossRegeneration"))"
-                        IsNonDefault="@(PscavEnableBossRegeneration)"
-                        OnUndo="UndoPlayerScavBossEnable"
-                        OnDefault="DefaultPlayerScavBossEnable"/>
+                        <MudSwitchTTWarning
+                            Label="Scav as Boss"
+                            TooltipText="Enabling allows your player scav to regenerate as a boss based on configured chance, does not use boss skills."
+                            WarningTooltip1="Yes, this is super strong as you'll always have good ammo and gear."
+                            WarningTooltip2=""
+                            @bind-Value="PscavEnableBossRegeneration"
+                            ParentEnabled="@PscavEnable"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PscavEnableBossRegeneration"))"
+                            IsNonDefault="@(PscavEnableBossRegeneration)"
+                            OnUndo="UndoPlayerScavBossEnable"
+                            OnDefault="DefaultPlayerScavBossEnable"/>
 
-                    <MudSliderChildUndoDefaultTT
-                        Label="Chance"
-                        TooltipText="Chance of your player scav generating as a boss."
-                        @bind-Value="PscavBossRegenerationChance"
-                        Min="1"
-                        Max="100"
-                        Disabled="@(!PscavEnableBossRegeneration)"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PscavBossRegenerationChance"))"
-                        IsNonDefault="@(PscavBossRegenerationChance != 5)"
-                        OnUndo="UndoPlayerScavBossChance"
-                        OnDefault="DefaultPlayerScavBossChance"/>
+                        <MudSliderChildUndoDefaultTT
+                            Label="Chance"
+                            TooltipText="Chance of your player scav generating as a boss."
+                            @bind-Value="PscavBossRegenerationChance"
+                            NestingDepth="2"
+                            Min="1"
+                            Max="100"
+                            Disabled="@(!PscavEnable || !PscavEnableBossRegeneration)"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PscavBossRegenerationChance"))"
+                            IsNonDefault="@(PscavBossRegenerationChance != 5)"
+                            OnUndo="UndoPlayerScavBossChance"
+                            OnDefault="DefaultPlayerScavBossChance"/>
 
-                    <MudSwitchTT
-                        Label="Use Boss Health Values"
-                        TooltipText="Enabling will use the bosses limb health values, if disabled will use your Pmcs limb health values."
-                        @bind-Value="PscavEnableBossHealthValues"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PscavEnableBossHealthValues"))"
-                        IsNonDefault="@(PscavEnableBossHealthValues)"
-                        OnUndo="UndoPlayerScavBossHealthValues"
-                        OnDefault="DefaultPlayerScavBossHealthValues"/>
+                        <MudSwitchTT
+                            Label="Use Boss Health Values"
+                            TooltipText="Enabling will use the bosses limb health values, if disabled will use your Pmcs limb health values."
+                            @bind-Value="PscavEnableBossHealthValues"
+                            NestingDepth="2"
+                            ParentEnabled="@(PscavEnable && PscavEnableBossRegeneration)"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PscavEnableBossHealthValues"))"
+                            IsNonDefault="@(PscavEnableBossHealthValues)"
+                            OnUndo="UndoPlayerScavBossHealthValues"
+                            OnDefault="DefaultPlayerScavBossHealthValues"/>
 
-                    <MudItem xs="2"/>
-                    <MudItem xs="9">
-                        <MudPaper Class="d-flex align-center mud-width-full ma-1" Elevation="0">
+                        <SettingRow Label="Allowed Bosses"
+                                    Description="Choose which bosses can be selected when regenerating your player Scav." Nested="true"
+                                    NestingDepth="2" Visible="@(PscavEnable && PscavEnableBossRegeneration)"
+                                    HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PscavBossRegenerationAllowedBosses"))"
+                                    IsNonDefault="@(PscavBossRegenerationAllowedBosses.Count > 0)" OnUndo="UndoPlayerScavBossAllowedBosses"
+                                    OnDefault="DefaultPlayerScavBossAllowedBosses">
                             <MudSelect T="string" Label="Allowed Bosses"
                                        MultiSelection="true"
                                        SelectedValues="PscavBossRegenerationAllowedBosses"
                                        SelectedValuesChanged="OnAllowedBossValueChanged"
-                                       Variant="Variant.Filled"
+                                       Variant="Variant.Outlined"
                                        AnchorOrigin="Origin.CenterLeft"
                                        Dense Clearable
                                        Disabled="!PscavEnableBossRegeneration">
@@ -254,495 +251,400 @@
                                     <MudSelectItem T="string" Value="@name">@name</MudSelectItem>
                                 }
                             </MudSelect>
-                        </MudPaper>
-                    </MudItem>
-                    <MudItem xs="1">
-                        @if (PresetStateService.PendingChanges.Contains("PscavBossRegenerationAllowedBosses") && MainLayout.AppUndoButtonToggle)
-                        {
-                            <MudButton @onclick="UndoPlayerScavBossAllowedBosses" Variant="Variant.Filled"
-                                       Color="Color.Inherit" Size="Size.Small">Undo
-                            </MudButton>
-                        }
-                        else if (PscavBossRegenerationAllowedBosses.Count > 0 && MainLayout.AppDefaultButtonToggle)
-                        {
-                            <MudButton @onclick="DefaultPlayerScavBossAllowedBosses" Variant="Variant.Filled"
-                                       Color="Color.Dark" Size="Size.Small">Default
-                            </MudButton>
-                        }
-                    </MudItem>
+                        </SettingRow>
 
-                </MudGrid>
-            </MudExpansionPanel>
+                    </MudGrid>
+                </MudPaper>
+            </MudTabPanel>
 
-            <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Text="Weapon & Armour Configurations"
-                               Expanded="true">
-                <MudGrid>
+            <MudTabPanel Text="Weapons & Armour" PanelClass="apbs-section-panel">
+                <MudPaper Elevation="0" Class="apbs-panel">
+                    <MudGrid>
 
-                    <MudSwitchTT
-                        Label="Per Weapon Category Attachment Chances"
-                        TooltipText="Allows bots to use different chances for each slot, depending on the category of weapon they have selected."
-                        @bind-Value="AllPerWeaponAttachmentRolls"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllPerWeaponAttachmentRolls"))"
-                        IsNonDefault="@(!AllPerWeaponAttachmentRolls)"
-                        OnUndo="UndoPerWeaponAttachmentRolls"
-                        OnDefault="DefaultPerWeaponAttachmentRolls"/>
+                        <MudSwitchTT
+                            Label="Per Weapon Category Attachment Chances"
+                            TooltipText="Allows bots to use different chances for each slot, depending on the category of weapon they have selected."
+                            @bind-Value="AllPerWeaponAttachmentRolls"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllPerWeaponAttachmentRolls"))"
+                            IsNonDefault="@(!AllPerWeaponAttachmentRolls)"
+                            OnUndo="UndoPerWeaponAttachmentRolls"
+                            OnDefault="DefaultPerWeaponAttachmentRolls"/>
 
-                    <MudSwitchTT
-                        Label="Loose Ammo On Bots"
-                        TooltipText="Allows bots to have loose ammo in their pockets or rig."
-                        @bind-Value="AllLooseAmmoEnable"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllLooseAmmoEnable"))"
-                        IsNonDefault="@(!AllLooseAmmoEnable)"
-                        OnUndo="UndoAllLooseAmmoEnable"
-                        OnDefault="DefaultAllLooseAmmoEnable"/>
+                        <MudSwitchTT
+                            Label="Loose Ammo On Bots"
+                            TooltipText="Allows bots to have loose ammo in their pockets or rig."
+                            @bind-Value="AllLooseAmmoEnable"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllLooseAmmoEnable"))"
+                            IsNonDefault="@(!AllLooseAmmoEnable)"
+                            OnUndo="UndoAllLooseAmmoEnable"
+                            OnDefault="DefaultAllLooseAmmoEnable"/>
 
-                    <MudSliderChildUndoDefaultTT
-                        Label="Chance"
-                        TooltipText="The chance that a bot may have loose ammo in pockets or rig."
-                        @bind-Value="AllLooseAmmoChance"
-                        Min="1"
-                        Max="100"
-                        Disabled="@(!AllLooseAmmoEnable)"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllLooseAmmoChance"))"
-                        IsNonDefault="@(AllLooseAmmoChance != 33)"
-                        OnUndo="UndoAllLooseAmmoChance"
-                        OnDefault="DefaultAllLooseAmmoChance"/>
+                        <MudSliderChildUndoDefaultTT
+                            Label="Chance"
+                            TooltipText="The chance that a bot may have loose ammo in pockets or rig."
+                            @bind-Value="AllLooseAmmoChance"
+                            Min="1"
+                            Max="100"
+                            Disabled="@(!AllLooseAmmoEnable)"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllLooseAmmoChance"))"
+                            IsNonDefault="@(AllLooseAmmoChance != 33)"
+                            OnUndo="UndoAllLooseAmmoChance"
+                            OnDefault="DefaultAllLooseAmmoChance"/>
 
-                    <MudSliderChildUndoDefaultTT
-                        Label="Stack Limit"
-                        TooltipText="The maximum loose ammo stack size that can be found on a bot."
-                        @bind-Value="AllLooseAmmoStackLimit"
-                        Min="1"
-                        Max="100"
-                        Disabled="@(!AllLooseAmmoEnable)"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllLooseAmmoStackLimit"))"
-                        IsNonDefault="@(AllLooseAmmoStackLimit != 60)"
-                        OnUndo="UndoAllLooseAmmoStackLimit"
-                        OnDefault="DefaultAllLooseAmmoStackLimit"/>
+                        <MudSliderChildUndoDefaultTT
+                            Label="Stack Limit"
+                            TooltipText="The maximum loose ammo stack size that can be found on a bot."
+                            @bind-Value="AllLooseAmmoStackLimit"
+                            Min="1"
+                            Max="100"
+                            Disabled="@(!AllLooseAmmoEnable)"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllLooseAmmoStackLimit"))"
+                            IsNonDefault="@(AllLooseAmmoStackLimit != 60)"
+                            OnUndo="UndoAllLooseAmmoStackLimit"
+                            OnDefault="DefaultAllLooseAmmoStackLimit"/>
 
-                    <MudSwitchTT
-                        Label="Large Capacity Magazine Limiter"
-                        TooltipText="Limits the amount of large capacity (36 rounds or higher) magazines a bot can spawn with (per weapon)."
-                        @bind-Value="AllWeaponLargeCapacityMagazineLimitEnabled"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllWeaponLargeCapacityMagazineLimitEnabled") ||
-                                           PresetStateService.PendingChanges.Contains("AllWeaponLargeCapacityMagazineCount"))"
-                        IsNonDefault="@(!AllWeaponLargeCapacityMagazineLimitEnabled || AllWeaponLargeCapacityMagazineCount != 2)"
-                        OnUndo="UndoLargeCapacityMagazineLimit"
-                        OnDefault="DefaultLargeCapacityMagazineLimit"/>
+                        <MudSwitchTT
+                            Label="Large Capacity Magazine Limiter"
+                            TooltipText="Limits the amount of large capacity (36 rounds or higher) magazines a bot can spawn with (per weapon)."
+                            @bind-Value="AllWeaponLargeCapacityMagazineLimitEnabled"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllWeaponLargeCapacityMagazineLimitEnabled") ||
+                                               PresetStateService.PendingChanges.Contains("AllWeaponLargeCapacityMagazineCount"))"
+                            IsNonDefault="@(!AllWeaponLargeCapacityMagazineLimitEnabled || AllWeaponLargeCapacityMagazineCount != 2)"
+                            OnUndo="UndoLargeCapacityMagazineLimit"
+                            OnDefault="DefaultLargeCapacityMagazineLimit"/>
 
-                    <MudSliderChildTT
-                        Label="Large Magazine Limit"
-                        TooltipText="This is the count for the limit on the number of large capacity magazines a bot can have, individually, for each weapon."
-                        @bind-Value="AllWeaponLargeCapacityMagazineCount"
-                        Min="1"
-                        Max="4"
-                        Disabled="@(!AllWeaponLargeCapacityMagazineLimitEnabled)"/>
+                        <MudSliderChildTT
+                            Label="Large Magazine Limit"
+                            TooltipText="This is the count for the limit on the number of large capacity magazines a bot can have, individually, for each weapon."
+                            @bind-Value="AllWeaponLargeCapacityMagazineCount"
+                            Min="1"
+                            Max="4"
+                            Disabled="@(!AllWeaponLargeCapacityMagazineLimitEnabled)"/>
 
-                    <MudSliderTT
-                        Label="Buttpad Chance"
-                        TooltipText="This is the chance that bot weapons, that have a stock with an available buttpad have one."
-                        @bind-Value="AllWeaponButtpadChance"
-                        Min="1"
-                        Max="100"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllWeaponButtpadChance"))"
-                        IsNonDefault="@(AllWeaponButtpadChance != 50)"
-                        OnUndo="UndoWeaponButtpadChance"
-                        OnDefault="DefaultWeaponButtpadChance"/>
+                        <MudSliderTT
+                            Label="Buttpad Chance"
+                            TooltipText="This is the chance that bot weapons, that have a stock with an available buttpad have one."
+                            @bind-Value="AllWeaponButtpadChance"
+                            Min="1"
+                            Max="100"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllWeaponButtpadChance"))"
+                            IsNonDefault="@(AllWeaponButtpadChance != 50)"
+                            OnUndo="UndoWeaponButtpadChance"
+                            OnDefault="DefaultWeaponButtpadChance"/>
 
-                    <MudSwitchTT
-                        Label="Force Stock"
-                        TooltipText="Forces bots to use a stock if their weapon allows it."
-                        @bind-Value="AllWeaponForceStock"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllWeaponForceStock"))"
-                        IsNonDefault="@(AllWeaponForceStock)"
-                        OnUndo="UndoWeaponForceStock"
-                        OnDefault="DefaultWeaponForceStock"/>
+                        <MudSwitchTT
+                            Label="Force Stock"
+                            TooltipText="Forces bots to use a stock if their weapon allows it."
+                            @bind-Value="AllWeaponForceStock"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllWeaponForceStock"))"
+                            IsNonDefault="@(AllWeaponForceStock)"
+                            OnUndo="UndoWeaponForceStock"
+                            OnDefault="DefaultWeaponForceStock"/>
 
-                    <MudSwitchTT
-                        Label="Force Dust Cover"
-                        TooltipText="Forces bots to use a dust cover if their weapon allows it."
-                        @bind-Value="AllWeaponForceDustcover"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllWeaponForceDustcover"))"
-                        IsNonDefault="@(AllWeaponForceDustcover)"
-                        OnUndo="UndoWeaponForceDustcover"
-                        OnDefault="DefaultWeaponForceDustcover"/>
+                        <MudSwitchTT
+                            Label="Force Dust Cover"
+                            TooltipText="Forces bots to use a dust cover if their weapon allows it."
+                            @bind-Value="AllWeaponForceDustcover"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllWeaponForceDustcover"))"
+                            IsNonDefault="@(AllWeaponForceDustcover)"
+                            OnUndo="UndoWeaponForceDustcover"
+                            OnDefault="DefaultWeaponForceDustcover"/>
 
-                    <MudSwitchTTWarning
-                        Label="Force Optical Devices"
-                        TooltipText="Forces bots to use an optic if their weapon allows it."
-                        WarningTooltip1="Due to BSG - this may also caused unwanted tactical attachments."
-                        WarningTooltip2=""
-                        @bind-Value="AllWeaponForceOpticalDevice"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllWeaponForceOpticalDevice"))"
-                        IsNonDefault="@(AllWeaponForceOpticalDevice)"
-                        OnUndo="UndoWeaponForceOpticalDevice"
-                        OnDefault="DefaultWeaponForceOpticalDevice"/>
+                        <MudSwitchTTWarning
+                            Label="Force Optical Devices"
+                            TooltipText="Forces bots to use an optic if their weapon allows it."
+                            WarningTooltip1="Due to BSG - this may also caused unwanted tactical attachments."
+                            WarningTooltip2=""
+                            @bind-Value="AllWeaponForceOpticalDevice"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllWeaponForceOpticalDevice"))"
+                            IsNonDefault="@(AllWeaponForceOpticalDevice)"
+                            OnUndo="UndoWeaponForceOpticalDevice"
+                            OnDefault="DefaultWeaponForceOpticalDevice"/>
 
-                    <MudSwitchTT
-                        Label="Force Muzzle Children Attachments"
-                        TooltipText="If a muzzle is selected for their weapon, this will force it to have it's children attachments (muzzle device -> suppressor)."
-                        @bind-Value="AllWeaponForceMuzzleChildren"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllWeaponForceMuzzleChildren"))"
-                        IsNonDefault="@(AllWeaponForceMuzzleChildren)"
-                        OnUndo="UndoWeaponForceMuzzleChildren"
-                        OnDefault="DefaultWeaponForceMuzzleChildren"/>
+                        <MudSwitchTT
+                            Label="Force Muzzle Children Attachments"
+                            TooltipText="If a muzzle is selected for their weapon, this will force it to have it's children attachments (muzzle device -> suppressor)."
+                            @bind-Value="AllWeaponForceMuzzleChildren"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllWeaponForceMuzzleChildren"))"
+                            IsNonDefault="@(AllWeaponForceMuzzleChildren)"
+                            OnUndo="UndoWeaponForceMuzzleChildren"
+                            OnDefault="DefaultWeaponForceMuzzleChildren"/>
 
-                    <MudSwitchTT
-                        Label="Override Muzzle Chances"
-                        TooltipText="Override default database and preset chances of having a muzzle, if their weapon allows it."
-                        @bind-Value="AllWeaponOverrideMuzzleChanceEnabled"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllWeaponOverrideMuzzleChanceEnabled") ||
-                                           PresetStateService.PendingChanges.Contains("AllWeaponOverrideMuzzleChanceValueTier1") ||
-                                           PresetStateService.PendingChanges.Contains("AllWeaponOverrideMuzzleChanceValueTier2") ||
-                                           PresetStateService.PendingChanges.Contains("AllWeaponOverrideMuzzleChanceValueTier3") ||
-                                           PresetStateService.PendingChanges.Contains("AllWeaponOverrideMuzzleChanceValueTier4") ||
-                                           PresetStateService.PendingChanges.Contains("AllWeaponOverrideMuzzleChanceValueTier5") ||
-                                           PresetStateService.PendingChanges.Contains("AllWeaponOverrideMuzzleChanceValueTier6") ||
-                                           PresetStateService.PendingChanges.Contains("AllWeaponOverrideMuzzleChanceValueTier7"))"
-                        IsNonDefault="@(AllWeaponOverrideMuzzleChanceEnabled ||
-                                      !AllWeaponOverrideMuzzleChanceValues.SequenceEqual(ModConfig.OriginalConfig.GeneralConfig.MuzzleChance))"
-                        OnUndo="UndoWeaponOverrideMuzzleChances"
-                        OnDefault="DefaultWeaponOverrideMuzzleChances"/>
+                        <MudSwitchTT
+                            Label="Override Muzzle Chances"
+                            TooltipText="Override default database and preset chances of having a muzzle, if their weapon allows it."
+                            @bind-Value="AllWeaponOverrideMuzzleChanceEnabled"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllWeaponOverrideMuzzleChanceEnabled") ||
+                                               PresetStateService.PendingChanges.Contains("AllWeaponOverrideMuzzleChanceValueTier1") ||
+                                               PresetStateService.PendingChanges.Contains("AllWeaponOverrideMuzzleChanceValueTier2") ||
+                                               PresetStateService.PendingChanges.Contains("AllWeaponOverrideMuzzleChanceValueTier3") ||
+                                               PresetStateService.PendingChanges.Contains("AllWeaponOverrideMuzzleChanceValueTier4") ||
+                                               PresetStateService.PendingChanges.Contains("AllWeaponOverrideMuzzleChanceValueTier5") ||
+                                               PresetStateService.PendingChanges.Contains("AllWeaponOverrideMuzzleChanceValueTier6") ||
+                                               PresetStateService.PendingChanges.Contains("AllWeaponOverrideMuzzleChanceValueTier7"))"
+                            IsNonDefault="@(AllWeaponOverrideMuzzleChanceEnabled ||
+                                          !AllWeaponOverrideMuzzleChanceValues.SequenceEqual(ModConfig.OriginalConfig.GeneralConfig.MuzzleChance))"
+                            OnUndo="UndoWeaponOverrideMuzzleChances"
+                            OnDefault="DefaultWeaponOverrideMuzzleChances"/>
 
-                    <MudItem xs="2"/>
-                    <MudItem xs="3">
-                        <MudTooltip
-                            Text="Chance of weapon having a muzzle device, configurable per tier, if their weapon allows it."
-                            Color="Color.Primary" Placement="Placement.Right" Arrow="true">
-                            <MudText>Muzzle Chance</MudText>
-                        </MudTooltip>
-                    </MudItem>
-                    <MudItem xs="7">
-                        <MudPaper Class="d-flex align-start mud-width-full" Style="margin-top: -20px;" Elevation="0">
-                            <MudNumericField Margin="Margin.Dense" HideSpinButtons
-                                             @bind-Value="AllWeaponOverrideMuzzleChanceValueTier1" Label="Weight"
-                                             HelperText="Tier 1" Variant="Variant.Filled" Min="1" Max="100"
-                                             Disabled="!AllWeaponOverrideMuzzleChanceEnabled"/>
-                            <MudNumericField Margin="Margin.Dense" HideSpinButtons
-                                             @bind-Value="AllWeaponOverrideMuzzleChanceValueTier2" Label="Weight"
-                                             HelperText="Tier 2" Variant="Variant.Filled" Min="1" Max="100"
-                                             Disabled="!AllWeaponOverrideMuzzleChanceEnabled"/>
-                            <MudNumericField Margin="Margin.Dense" HideSpinButtons
-                                             @bind-Value="AllWeaponOverrideMuzzleChanceValueTier3" Label="Weight"
-                                             HelperText="Tier 3" Variant="Variant.Filled" Min="1" Max="100"
-                                             Disabled="!AllWeaponOverrideMuzzleChanceEnabled"/>
-                            <MudNumericField Margin="Margin.Dense" HideSpinButtons
-                                             @bind-Value="AllWeaponOverrideMuzzleChanceValueTier4" Label="Weight"
-                                             HelperText="Tier 4" Variant="Variant.Filled" Min="1" Max="100"
-                                             Disabled="!AllWeaponOverrideMuzzleChanceEnabled"/>
-                            <MudNumericField Margin="Margin.Dense" HideSpinButtons
-                                             @bind-Value="AllWeaponOverrideMuzzleChanceValueTier5" Label="Weight"
-                                             HelperText="Tier 5" Variant="Variant.Filled" Min="1" Max="100"
-                                             Disabled="!AllWeaponOverrideMuzzleChanceEnabled"/>
-                            <MudNumericField Margin="Margin.Dense" HideSpinButtons
-                                             @bind-Value="AllWeaponOverrideMuzzleChanceValueTier6" Label="Weight"
-                                             HelperText="Tier 6" Variant="Variant.Filled" Min="1" Max="100"
-                                             Disabled="!AllWeaponOverrideMuzzleChanceEnabled"/>
-                            <MudNumericField Margin="Margin.Dense" HideSpinButtons
-                                             @bind-Value="AllWeaponOverrideMuzzleChanceValueTier7" Label="Weight"
-                                             HelperText="Tier 7" Variant="Variant.Filled" Min="1" Max="100"
-                                             Disabled="!AllWeaponOverrideMuzzleChanceEnabled"/>
-                        </MudPaper>
-                    </MudItem>
+                        <SettingRow Label="Muzzle Chance" Description="Chance of a compatible weapon having a muzzle device." Nested="true"
+                                    Visible="@AllWeaponOverrideMuzzleChanceEnabled">
+                            <div class="apbs-number-grid">
+                                <MudNumericField Margin="Margin.Dense" HideSpinButtons
+                                                 @bind-Value="AllWeaponOverrideMuzzleChanceValueTier1" Label="Tier 1"
+                                                 Variant="Variant.Outlined" Min="1" Max="100"
+                                                 Disabled="!AllWeaponOverrideMuzzleChanceEnabled"/>
+                                <MudNumericField Margin="Margin.Dense" HideSpinButtons
+                                                 @bind-Value="AllWeaponOverrideMuzzleChanceValueTier2" Label="Tier 2"
+                                                 Variant="Variant.Outlined" Min="1" Max="100"
+                                                 Disabled="!AllWeaponOverrideMuzzleChanceEnabled"/>
+                                <MudNumericField Margin="Margin.Dense" HideSpinButtons
+                                                 @bind-Value="AllWeaponOverrideMuzzleChanceValueTier3" Label="Tier 3"
+                                                 Variant="Variant.Outlined" Min="1" Max="100"
+                                                 Disabled="!AllWeaponOverrideMuzzleChanceEnabled"/>
+                                <MudNumericField Margin="Margin.Dense" HideSpinButtons
+                                                 @bind-Value="AllWeaponOverrideMuzzleChanceValueTier4" Label="Tier 4"
+                                                 Variant="Variant.Outlined" Min="1" Max="100"
+                                                 Disabled="!AllWeaponOverrideMuzzleChanceEnabled"/>
+                                <MudNumericField Margin="Margin.Dense" HideSpinButtons
+                                                 @bind-Value="AllWeaponOverrideMuzzleChanceValueTier5" Label="Tier 5"
+                                                 Variant="Variant.Outlined" Min="1" Max="100"
+                                                 Disabled="!AllWeaponOverrideMuzzleChanceEnabled"/>
+                                <MudNumericField Margin="Margin.Dense" HideSpinButtons
+                                                 @bind-Value="AllWeaponOverrideMuzzleChanceValueTier6" Label="Tier 6"
+                                                 Variant="Variant.Outlined" Min="1" Max="100"
+                                                 Disabled="!AllWeaponOverrideMuzzleChanceEnabled"/>
+                                <MudNumericField Margin="Margin.Dense" HideSpinButtons
+                                                 @bind-Value="AllWeaponOverrideMuzzleChanceValueTier7" Label="Tier 7"
+                                                 Variant="Variant.Outlined" Min="1" Max="100"
+                                                 Disabled="!AllWeaponOverrideMuzzleChanceEnabled"/>
+                            </div>
+                        </SettingRow>
 
-                    <MudSwitchTT
-                        Label="Enforce Weapon Attachment Limits"
-                        TooltipText="Limits weapons to specified number of optics & tactical devices listed below."
-                        @bind-Value="AllWeaponAttachmentLimitEnabled"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllWeaponAttachmentLimitEnabled") ||
-                                           PresetStateService.PendingChanges.Contains("AllWeaponAttachmentOpticalLimit") ||
-                                           PresetStateService.PendingChanges.Contains("AllWeaponAttachmentTacticalLimit"))"
-                        IsNonDefault="@(!AllWeaponAttachmentLimitEnabled ||
-                                      AllWeaponAttachmentOpticalLimit != 2 ||
-                                      AllWeaponAttachmentTacticalLimit != 1)"
-                        OnUndo="UndoWeaponAttachmentLimits"
-                        OnDefault="DefaultWeaponAttachmentLimits"/>
+                        <MudSwitchTT
+                            Label="Enforce Weapon Attachment Limits"
+                            TooltipText="Limits weapons to specified number of optics & tactical devices listed below."
+                            @bind-Value="AllWeaponAttachmentLimitEnabled"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllWeaponAttachmentLimitEnabled") ||
+                                               PresetStateService.PendingChanges.Contains("AllWeaponAttachmentOpticalLimit") ||
+                                               PresetStateService.PendingChanges.Contains("AllWeaponAttachmentTacticalLimit"))"
+                            IsNonDefault="@(!AllWeaponAttachmentLimitEnabled ||
+                                          AllWeaponAttachmentOpticalLimit != 2 ||
+                                          AllWeaponAttachmentTacticalLimit != 1)"
+                            OnUndo="UndoWeaponAttachmentLimits"
+                            OnDefault="DefaultWeaponAttachmentLimits"/>
 
-                    <MudSliderChildTT
-                        Label="Optical Device Limit"
-                        TooltipText="Limit to number of optics on weapons."
-                        @bind-Value="AllWeaponAttachmentOpticalLimit"
-                        Min="1"
-                        Max="5"
-                        Disabled="@(!AllWeaponAttachmentLimitEnabled)"/>
+                        <MudSliderChildTT
+                            Label="Optical Device Limit"
+                            TooltipText="Limit to number of optics on weapons."
+                            @bind-Value="AllWeaponAttachmentOpticalLimit"
+                            Min="1"
+                            Max="5"
+                            Disabled="@(!AllWeaponAttachmentLimitEnabled)"/>
 
-                    <MudSliderChildTT
-                        Label="Tactical Device Limit"
-                        TooltipText="Limit to number of tactical devices on weapons."
-                        @bind-Value="AllWeaponAttachmentTacticalLimit"
-                        Min="1"
-                        Max="5"
-                        Disabled="@(!AllWeaponAttachmentLimitEnabled)"/>
+                        <MudSliderChildTT
+                            Label="Tactical Device Limit"
+                            TooltipText="Limit to number of tactical devices on weapons."
+                            @bind-Value="AllWeaponAttachmentTacticalLimit"
+                            Min="1"
+                            Max="5"
+                            Disabled="@(!AllWeaponAttachmentLimitEnabled)"/>
 
-                </MudGrid>
-            </MudExpansionPanel>
+                    </MudGrid>
+                </MudPaper>
+            </MudTabPanel>
 
-            <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Text="Map Weapon Selection Weighting"
-                               Expanded="true">
-                <MudGrid>
+            <MudTabPanel Text="Map Weapon Ranges" PanelClass="apbs-section-panel">
+                <MudPaper Elevation="0" Class="apbs-panel">
+                    <MudGrid>
 
-                    <MapWeaponRangeWeighting
-                        Label="Customs"
-                        @bind-LongWeight="MapRangeWeightingCustomsLong"
-                        @bind-ShortWeight="MapRangeWeightingCustomsShort"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingCustomsLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingCustomsShort"))"
-                        IsNonDefault="@(Math.Abs(MapRangeWeightingCustomsLong - 20) > 0.001 || Math.Abs(MapRangeWeightingCustomsShort - 80) > 0.001)"
-                        OnUndo="UndoCustomsWeaponRangeWeights"
-                        OnDefault="DefaultCustomsWeaponRangeWeights"/>
+                        <MapWeaponRangeWeighting
+                            Label="Customs"
+                            @bind-LongWeight="MapRangeWeightingCustomsLong"
+                            @bind-ShortWeight="MapRangeWeightingCustomsShort"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingCustomsLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingCustomsShort"))"
+                            IsNonDefault="@(Math.Abs(MapRangeWeightingCustomsLong - 20) > 0.001 || Math.Abs(MapRangeWeightingCustomsShort - 80) > 0.001)"
+                            OnUndo="UndoCustomsWeaponRangeWeights"
+                            OnDefault="DefaultCustomsWeaponRangeWeights"/>
 
-                    <MapWeaponRangeWeighting
-                        Label="Reserve"
-                        @bind-LongWeight="MapRangeWeightingReserveLong"
-                        @bind-ShortWeight="MapRangeWeightingReserveShort"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingReserveLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingReserveShort"))"
-                        IsNonDefault="@(Math.Abs(MapRangeWeightingReserveLong - 20) > 0.001 || Math.Abs(MapRangeWeightingReserveShort - 80) > 0.001)"
-                        OnUndo="UndoReserveWeaponRangeWeights"
-                        OnDefault="DefaultReserveWeaponRangeWeights"/>
+                        <MapWeaponRangeWeighting
+                            Label="Reserve"
+                            @bind-LongWeight="MapRangeWeightingReserveLong"
+                            @bind-ShortWeight="MapRangeWeightingReserveShort"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingReserveLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingReserveShort"))"
+                            IsNonDefault="@(Math.Abs(MapRangeWeightingReserveLong - 20) > 0.001 || Math.Abs(MapRangeWeightingReserveShort - 80) > 0.001)"
+                            OnUndo="UndoReserveWeaponRangeWeights"
+                            OnDefault="DefaultReserveWeaponRangeWeights"/>
 
-                    <MapWeaponRangeWeighting
-                        Label="Labs"
-                        @bind-LongWeight="MapRangeWeightingLabsLong"
-                        @bind-ShortWeight="MapRangeWeightingLabsShort"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingLabsLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingLabsShort"))"
-                        IsNonDefault="@(Math.Abs(MapRangeWeightingLabsLong - 10) > 0.001 || Math.Abs(MapRangeWeightingLabsShort - 90) > 0.001)"
-                        OnUndo="UndoLabsWeaponRangeWeights"
-                        OnDefault="DefaultLabsWeaponRangeWeights"/>
+                        <MapWeaponRangeWeighting
+                            Label="Labs"
+                            @bind-LongWeight="MapRangeWeightingLabsLong"
+                            @bind-ShortWeight="MapRangeWeightingLabsShort"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingLabsLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingLabsShort"))"
+                            IsNonDefault="@(Math.Abs(MapRangeWeightingLabsLong - 10) > 0.001 || Math.Abs(MapRangeWeightingLabsShort - 90) > 0.001)"
+                            OnUndo="UndoLabsWeaponRangeWeights"
+                            OnDefault="DefaultLabsWeaponRangeWeights"/>
 
-                    <MapWeaponRangeWeighting
-                        Label="Factory Night"
-                        @bind-LongWeight="MapRangeWeightingFactoryNightLong"
-                        @bind-ShortWeight="MapRangeWeightingFactoryNightShort"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingFactoryNightLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingFactoryNightShort"))"
-                        IsNonDefault="@(Math.Abs(MapRangeWeightingFactoryNightLong - 5) > 0.001 || Math.Abs(MapRangeWeightingFactoryNightShort - 95) > 0.001)"
-                        OnUndo="UndoFactoryNightWeaponRangeWeights"
-                        OnDefault="DefaultFactoryNightWeaponRangeWeights"/>
+                        <MapWeaponRangeWeighting
+                            Label="Factory Night"
+                            @bind-LongWeight="MapRangeWeightingFactoryNightLong"
+                            @bind-ShortWeight="MapRangeWeightingFactoryNightShort"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingFactoryNightLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingFactoryNightShort"))"
+                            IsNonDefault="@(Math.Abs(MapRangeWeightingFactoryNightLong - 5) > 0.001 || Math.Abs(MapRangeWeightingFactoryNightShort - 95) > 0.001)"
+                            OnUndo="UndoFactoryNightWeaponRangeWeights"
+                            OnDefault="DefaultFactoryNightWeaponRangeWeights"/>
 
-                    <MapWeaponRangeWeighting
-                        Label="Factory Day"
-                        @bind-LongWeight="MapRangeWeightingFactoryDayLong"
-                        @bind-ShortWeight="MapRangeWeightingFactoryDayShort"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingFactoryDayLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingFactoryDayShort"))"
-                        IsNonDefault="@(Math.Abs(MapRangeWeightingFactoryDayLong - 5) > 0.001 || Math.Abs(MapRangeWeightingFactoryDayShort - 95) > 0.001)"
-                        OnUndo="UndoFactoryDayWeaponRangeWeights"
-                        OnDefault="DefaultFactoryDayWeaponRangeWeights"/>
+                        <MapWeaponRangeWeighting
+                            Label="Factory Day"
+                            @bind-LongWeight="MapRangeWeightingFactoryDayLong"
+                            @bind-ShortWeight="MapRangeWeightingFactoryDayShort"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingFactoryDayLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingFactoryDayShort"))"
+                            IsNonDefault="@(Math.Abs(MapRangeWeightingFactoryDayLong - 5) > 0.001 || Math.Abs(MapRangeWeightingFactoryDayShort - 95) > 0.001)"
+                            OnUndo="UndoFactoryDayWeaponRangeWeights"
+                            OnDefault="DefaultFactoryDayWeaponRangeWeights"/>
 
-                    <MapWeaponRangeWeighting
-                        Label="Interchange"
-                        @bind-LongWeight="MapRangeWeightingInterchangeLong"
-                        @bind-ShortWeight="MapRangeWeightingInterchangeShort"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingInterchangeLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingInterchangeShort"))"
-                        IsNonDefault="@(Math.Abs(MapRangeWeightingInterchangeLong - 20) > 0.001 || Math.Abs(MapRangeWeightingInterchangeShort - 80) > 0.001)"
-                        OnUndo="UndoInterchangeWeaponRangeWeights"
-                        OnDefault="DefaultInterchangeWeaponRangeWeights"/>
+                        <MapWeaponRangeWeighting
+                            Label="Interchange"
+                            @bind-LongWeight="MapRangeWeightingInterchangeLong"
+                            @bind-ShortWeight="MapRangeWeightingInterchangeShort"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingInterchangeLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingInterchangeShort"))"
+                            IsNonDefault="@(Math.Abs(MapRangeWeightingInterchangeLong - 20) > 0.001 || Math.Abs(MapRangeWeightingInterchangeShort - 80) > 0.001)"
+                            OnUndo="UndoInterchangeWeaponRangeWeights"
+                            OnDefault="DefaultInterchangeWeaponRangeWeights"/>
 
-                    <MapWeaponRangeWeighting
-                        Label="Ground Zero"
-                        @bind-LongWeight="MapRangeWeightingSandboxLong"
-                        @bind-ShortWeight="MapRangeWeightingSandboxShort"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingSandboxLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingSandboxShort"))"
-                        IsNonDefault="@(Math.Abs(MapRangeWeightingSandboxLong - 15) > 0.001 || Math.Abs(MapRangeWeightingSandboxShort - 85) > 0.001)"
-                        OnUndo="UndoSandboxWeaponRangeWeights"
-                        OnDefault="DefaultSandboxWeaponRangeWeights"/>
+                        <MapWeaponRangeWeighting
+                            Label="Ground Zero"
+                            @bind-LongWeight="MapRangeWeightingSandboxLong"
+                            @bind-ShortWeight="MapRangeWeightingSandboxShort"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingSandboxLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingSandboxShort"))"
+                            IsNonDefault="@(Math.Abs(MapRangeWeightingSandboxLong - 15) > 0.001 || Math.Abs(MapRangeWeightingSandboxShort - 85) > 0.001)"
+                            OnUndo="UndoSandboxWeaponRangeWeights"
+                            OnDefault="DefaultSandboxWeaponRangeWeights"/>
 
-                    <MapWeaponRangeWeighting
-                        Label="Ground Zero (21+)"
-                        @bind-LongWeight="MapRangeWeightingSandboxHighLong"
-                        @bind-ShortWeight="MapRangeWeightingSandboxHighShort"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingSandboxHighLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingSandboxHighShort"))"
-                        IsNonDefault="@(Math.Abs(MapRangeWeightingSandboxHighLong - 15) > 0.001 || Math.Abs(MapRangeWeightingSandboxHighShort - 85) > 0.001)"
-                        OnUndo="UndoSandboxHighWeaponRangeWeights"
-                        OnDefault="DefaultSandboxHighWeaponRangeWeights"/>
+                        <MapWeaponRangeWeighting
+                            Label="Ground Zero (21+)"
+                            @bind-LongWeight="MapRangeWeightingSandboxHighLong"
+                            @bind-ShortWeight="MapRangeWeightingSandboxHighShort"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingSandboxHighLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingSandboxHighShort"))"
+                            IsNonDefault="@(Math.Abs(MapRangeWeightingSandboxHighLong - 15) > 0.001 || Math.Abs(MapRangeWeightingSandboxHighShort - 85) > 0.001)"
+                            OnUndo="UndoSandboxHighWeaponRangeWeights"
+                            OnDefault="DefaultSandboxHighWeaponRangeWeights"/>
 
-                    <MapWeaponRangeWeighting
-                        Label="Woods"
-                        @bind-LongWeight="MapRangeWeightingWoodsLong"
-                        @bind-ShortWeight="MapRangeWeightingWoodsShort"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingWoodsLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingWoodsShort"))"
-                        IsNonDefault="@(Math.Abs(MapRangeWeightingWoodsLong - 60) > 0.001 || Math.Abs(MapRangeWeightingWoodsShort - 40) > 0.001)"
-                        OnUndo="UndoWoodsWeaponRangeWeights"
-                        OnDefault="DefaultWoodsWeaponRangeWeights"/>
+                        <MapWeaponRangeWeighting
+                            Label="Woods"
+                            @bind-LongWeight="MapRangeWeightingWoodsLong"
+                            @bind-ShortWeight="MapRangeWeightingWoodsShort"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingWoodsLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingWoodsShort"))"
+                            IsNonDefault="@(Math.Abs(MapRangeWeightingWoodsLong - 60) > 0.001 || Math.Abs(MapRangeWeightingWoodsShort - 40) > 0.001)"
+                            OnUndo="UndoWoodsWeaponRangeWeights"
+                            OnDefault="DefaultWoodsWeaponRangeWeights"/>
 
-                    <MapWeaponRangeWeighting
-                        Label="Shoreline"
-                        @bind-LongWeight="MapRangeWeightingShorelineLong"
-                        @bind-ShortWeight="MapRangeWeightingShorelineShort"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingShorelineLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingShorelineShort"))"
-                        IsNonDefault="@(Math.Abs(MapRangeWeightingShorelineLong - 50) > 0.001 || Math.Abs(MapRangeWeightingShorelineShort - 50) > 0.001)"
-                        OnUndo="UndoShorelineWeaponRangeWeights"
-                        OnDefault="DefaultShorelineWeaponRangeWeights"/>
+                        <MapWeaponRangeWeighting
+                            Label="Shoreline"
+                            @bind-LongWeight="MapRangeWeightingShorelineLong"
+                            @bind-ShortWeight="MapRangeWeightingShorelineShort"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingShorelineLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingShorelineShort"))"
+                            IsNonDefault="@(Math.Abs(MapRangeWeightingShorelineLong - 50) > 0.001 || Math.Abs(MapRangeWeightingShorelineShort - 50) > 0.001)"
+                            OnUndo="UndoShorelineWeaponRangeWeights"
+                            OnDefault="DefaultShorelineWeaponRangeWeights"/>
 
-                    <MapWeaponRangeWeighting
-                        Label="Lighthouse"
-                        @bind-LongWeight="MapRangeWeightingLighthouseLong"
-                        @bind-ShortWeight="MapRangeWeightingLighthouseShort"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingLighthouseLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingLighthouseShort"))"
-                        IsNonDefault="@(Math.Abs(MapRangeWeightingLighthouseLong - 30) > 0.001 || Math.Abs(MapRangeWeightingLighthouseShort - 70) > 0.001)"
-                        OnUndo="UndoLighthouseWeaponRangeWeights"
-                        OnDefault="DefaultLighthouseWeaponRangeWeights"/>
+                        <MapWeaponRangeWeighting
+                            Label="Lighthouse"
+                            @bind-LongWeight="MapRangeWeightingLighthouseLong"
+                            @bind-ShortWeight="MapRangeWeightingLighthouseShort"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingLighthouseLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingLighthouseShort"))"
+                            IsNonDefault="@(Math.Abs(MapRangeWeightingLighthouseLong - 30) > 0.001 || Math.Abs(MapRangeWeightingLighthouseShort - 70) > 0.001)"
+                            OnUndo="UndoLighthouseWeaponRangeWeights"
+                            OnDefault="DefaultLighthouseWeaponRangeWeights"/>
 
-                    <MapWeaponRangeWeighting
-                        Label="TarkovStreets"
-                        @bind-LongWeight="MapRangeWeightingTarkovStreetsLong"
-                        @bind-ShortWeight="MapRangeWeightingTarkovStreetsShort"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingTarkovStreetsLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingTarkovStreetsShort"))"
-                        IsNonDefault="@(Math.Abs(MapRangeWeightingTarkovStreetsLong - 20) > 0.001 || Math.Abs(MapRangeWeightingTarkovStreetsShort - 80) > 0.001)"
-                        OnUndo="UndoTarkovStreetsWeaponRangeWeights"
-                        OnDefault="DefaultTarkovStreetsWeaponRangeWeights"/>
+                        <MapWeaponRangeWeighting
+                            Label="TarkovStreets"
+                            @bind-LongWeight="MapRangeWeightingTarkovStreetsLong"
+                            @bind-ShortWeight="MapRangeWeightingTarkovStreetsShort"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingTarkovStreetsLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingTarkovStreetsShort"))"
+                            IsNonDefault="@(Math.Abs(MapRangeWeightingTarkovStreetsLong - 20) > 0.001 || Math.Abs(MapRangeWeightingTarkovStreetsShort - 80) > 0.001)"
+                            OnUndo="UndoTarkovStreetsWeaponRangeWeights"
+                            OnDefault="DefaultTarkovStreetsWeaponRangeWeights"/>
 
-                    <MapWeaponRangeWeighting
-                        Label="Labyrinth"
-                        @bind-LongWeight="MapRangeWeightingLabyrinthLong"
-                        @bind-ShortWeight="MapRangeWeightingLabyrinthShort"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingLabyrinthLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingLabyrinthShort"))"
-                        IsNonDefault="@(Math.Abs(MapRangeWeightingLabyrinthLong - 5) > 0.001 || Math.Abs(MapRangeWeightingLabyrinthShort - 95) > 0.001)"
-                        OnUndo="UndoLabyrinthWeaponRangeWeights"
-                        OnDefault="DefaultLabyrinthWeaponRangeWeights"/>
+                        <MapWeaponRangeWeighting
+                            Label="Labyrinth"
+                            @bind-LongWeight="MapRangeWeightingLabyrinthLong"
+                            @bind-ShortWeight="MapRangeWeightingLabyrinthShort"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("MapRangeWeightingLabyrinthLong") || PresetStateService.PendingChanges.Contains("MapRangeWeightingLabyrinthShort"))"
+                            IsNonDefault="@(Math.Abs(MapRangeWeightingLabyrinthLong - 5) > 0.001 || Math.Abs(MapRangeWeightingLabyrinthShort - 95) > 0.001)"
+                            OnUndo="UndoLabyrinthWeaponRangeWeights"
+                            OnDefault="DefaultLabyrinthWeaponRangeWeights"/>
 
-                </MudGrid>
-            </MudExpansionPanel>
+                    </MudGrid>
+                </MudPaper>
+            </MudTabPanel>
 
-            <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Text="Additional Options" Expanded="true">
-                <MudGrid>
+            <MudTabPanel Text="Game Modes" PanelClass="apbs-section-panel">
+                <MudPaper Elevation="0" Class="apbs-panel">
+                    <MudGrid>
+                        <MudSwitchTTWarning
+                            Label="Only Chads"
+                            TooltipText="All bots are chads."
+                            WarningTooltip1="If both Only Chads and Tarkov & Chill are enabled, bots will randomly choose anything from Tier1 to 7."
+                            WarningTooltip2=""
+                            @bind-Value="AllOnlyChadsEnabled"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllOnlyChadsEnabled"))"
+                            IsNonDefault="@(AllOnlyChadsEnabled)"
+                            OnUndo="undoOnlyChads"
+                            OnDefault="defaultOnlyChads"/>
 
-                    <MudSwitchTTWarning
-                        Label="Only Chads"
-                        TooltipText="All bots are chads."
-                        WarningTooltip1="If both Only Chads and Tarkov & Chill are enabled, bots will randomly choose anything from Tier1 to 7."
-                        WarningTooltip2=""
-                        @bind-Value="AllOnlyChadsEnabled"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllOnlyChadsEnabled"))"
-                        IsNonDefault="@(AllOnlyChadsEnabled)"
-                        OnUndo="undoOnlyChads"
-                        OnDefault="defaultOnlyChads"/>
+                        <MudSwitchTTWarning
+                            Label="Tarkov & Chill"
+                            TooltipText="All bots are broke and use low end weapons and equipment. (Bosses & Guards are still dangerzone)"
+                            WarningTooltip1="If both Only Chads and Tarkov & Chill are enabled, bots will randomly choose anything from Tier1 to 7."
+                            WarningTooltip2=""
+                            @bind-Value="AllTarkovAndChillEnabled"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllTarkovAndChillEnabled"))"
+                            IsNonDefault="@(AllTarkovAndChillEnabled)"
+                            OnUndo="UndoTarkovAndChill"
+                            OnDefault="DefaultTarkovAndChill"/>
 
-                    <MudSwitchTTWarning
-                        Label="Tarkov & Chill"
-                        TooltipText="All bots are broke and use low end weapons and equipment. (Bosses & Guards are still dangerzone)"
-                        WarningTooltip1="If both Only Chads and Tarkov & Chill are enabled, bots will randomly choose anything from Tier1 to 7."
-                        WarningTooltip2=""
-                        @bind-Value="AllTarkovAndChillEnabled"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllTarkovAndChillEnabled"))"
-                        IsNonDefault="@(AllTarkovAndChillEnabled)"
-                        OnUndo="UndoTarkovAndChill"
-                        OnDefault="DefaultTarkovAndChill"/>
+                        <MudSwitchTTWarning
+                            Label="Blicky Mode"
+                            TooltipText="All bots use Blicky's and wear specified faction specific gear. Blicky Gang Wars."
+                            WarningTooltip1="If either Only Chads and Tarkov & Chill are enabled, this does nothing."
+                            WarningTooltip2=""
+                            @bind-Value="AllBlickyModeEnabled"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllBlickyModeEnabled"))"
+                            IsNonDefault="@(AllBlickyModeEnabled)"
+                            OnUndo="UndoBlickyMode"
+                            OnDefault="DefaultBlickyMode"/>
+                    </MudGrid>
+                </MudPaper>
+            </MudTabPanel>
 
-                    <MudSwitchTTWarning
-                        Label="Blicky Mode"
-                        TooltipText="All bots use Blicky's and wear specified faction specific gear. Blicky Gang Wars."
-                        WarningTooltip1="If either Only Chads and Tarkov & Chill are enabled, this does nothing."
-                        WarningTooltip2=""
-                        @bind-Value="AllBlickyModeEnabled"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllBlickyModeEnabled"))"
-                        IsNonDefault="@(AllBlickyModeEnabled)"
-                        OnUndo="UndoBlickyMode"
-                        OnDefault="DefaultBlickyMode"/>
+            <MudTabPanel Text="Thermal Goggles" PanelClass="apbs-section-panel">
+                <MudPaper Elevation="0" Class="apbs-panel">
+                    <MudGrid>
+                        <MudSwitchTT
+                            Label="Allow T-7 Thermal Goggles"
+                            TooltipText="Allows bots to spawn with T-7 Thermal Goggles."
+                            @bind-Value="AllEquipmentT7ThermalEnabled"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllEquipmentT7ThermalEnabled") ||
+                                               PresetStateService.PendingChanges.Contains("AllEquipmentT7ThermalStartTier"))"
+                            IsNonDefault="@(AllBlickyModeEnabled || AllEquipmentT7ThermalStartTier != 6)"
+                            OnUndo="UndoT7Thermal"
+                            OnDefault="DefaultT7Thermal"/>
 
-                    <MudSwitchTT
-                        Label="Allow T-7 Thermal Goggles"
-                        TooltipText="Allows bots to spawn with T-7 Thermal Goggles."
-                        @bind-Value="AllEquipmentT7ThermalEnabled"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllEquipmentT7ThermalEnabled") ||
-                                           PresetStateService.PendingChanges.Contains("AllEquipmentT7ThermalStartTier"))"
-                        IsNonDefault="@(AllBlickyModeEnabled || AllEquipmentT7ThermalStartTier != 6)"
-                        OnUndo="UndoT7Thermal"
-                        OnDefault="DefaultT7Thermal"/>
+                        <MudSliderChildTT
+                            Label="Tier Appearance Level"
+                            TooltipText="Tier that T7 Thermal Goggles may start appearing on bots."
+                            @bind-Value="AllEquipmentT7ThermalStartTier"
+                            Min="1"
+                            Max="7"
+                            Disabled="@(!AllEquipmentT7ThermalEnabled)"/>
 
-                    <MudSliderChildTT
-                        Label="Tier Appearance Level"
-                        TooltipText="Tier that T7 Thermal Goggles may start appearing on bots."
-                        @bind-Value="AllEquipmentT7ThermalStartTier"
-                        Min="1"
-                        Max="7"
-                        Disabled="@(!AllEquipmentT7ThermalEnabled)"/>
+                        <MudDivider DividerType="DividerType.FullWidth" Class="my-3"/>
 
-                    <MudDivider DividerType="DividerType.FullWidth" Class="my-3"/>
-
-                    <MudItem xs="1"/>
-                    <MudItem xs="4">
-                        <MudPaper Class="d-flex align-center mud-width-full ma-1" Elevation="0">
-                            <MudTooltip
-                                Text="Override default database and preset chances of having a plates, if their armour allows it."
-                                Color="Color.Primary" Placement="Placement.Right" Arrow="true">
-                                <MudText>Override Plate Chances</MudText>
-                            </MudTooltip>
-                        </MudPaper>
-                    </MudItem>
-                    <MudItem xs="6">
-                        <MudPaper Class="d-flex align-center mud-width-full" Elevation="0">
-                            <MudSwitch T="bool" @bind-Value="AllPlateChanceEnabled" Color="Color.Tertiary"
-                                       UncheckedColor="Color.Default"
-                                       LabelPlacement="Placement.End">@AllPlateChanceEnabled</MudSwitch>
-                        </MudPaper>
-                    </MudItem>
-                    <MudItem xs="1">
-                        <MudButton @onclick="ResetCustomPlateChances" Variant="Variant.Filled" Color="Color.Dark"
-                                   Size="Size.Small">Default
-                        </MudButton>
-                    </MudItem>
-
-                    <PlateChanceRow
-                        Label="PMC Main Plate Chances"
-                        TooltipText="Sets PMC front/back plate chances per tier."
-                        Values="PmcMainPlateChance"
-                        Disabled="!AllPlateChanceEnabled"/>
-
-                    <PlateChanceRow
-                        Label="PMC Side Plate Chances"
-                        TooltipText="Sets PMC left/right plate chances per tier."
-                        Values="PmcSidePlateChance"
-                        Disabled="!AllPlateChanceEnabled"/>
-
-                    <PlateChanceRow
-                        Label="Scav Main Plate Chances"
-                        TooltipText="Sets Scav front/back plate chances per tier."
-                        Values="ScavMainPlateChance"
-                        Disabled="!AllPlateChanceEnabled"/>
-
-                    <PlateChanceRow
-                        Label="Scav Side Plate Chances"
-                        TooltipText="Sets Scav left/right plate chances per tier."
-                        Values="ScavSidePlateChance"
-                        Disabled="!AllPlateChanceEnabled"/>
-
-                    <PlateChanceRow
-                        Label="Boss Main Plate Chances"
-                        TooltipText="Sets Boss front/back plate chances per tier."
-                        Values="BossMainPlateChance"
-                        Disabled="!AllPlateChanceEnabled"/>
-
-                    <PlateChanceRow
-                        Label="Boss Side Plate Chances"
-                        TooltipText="Sets Boss left/right plate chances per tier."
-                        Values="BossSidePlateChance"
-                        Disabled="!AllPlateChanceEnabled"/>
-
-                    <PlateChanceRow
-                        Label="Guard Main Plate Chances"
-                        TooltipText="Sets Guard front/back plate chances per tier."
-                        Values="FollowerMainPlateChance"
-                        Disabled="!AllPlateChanceEnabled"/>
-
-                    <PlateChanceRow
-                        Label="Guard Side Plate Chances"
-                        TooltipText="Sets Guard left/right plate chances per tier."
-                        Values="FollowerSidePlateChance"
-                        Disabled="!AllPlateChanceEnabled"/>
-
-                    <PlateChanceRow
-                        Label="Special Main Plate Chances"
-                        TooltipText="Sets Raider, Rogue, Bloodhound, and Cultists front/back plate chances per tier."
-                        Values="SpecialMainPlateChance"
-                        Disabled="!AllPlateChanceEnabled"/>
-
-                    <PlateChanceRow
-                        Label="Special Side Plate Chances"
-                        TooltipText="Sets Raider, Rogue, Bloodhound, and Cultists left/right plate chances per tier."
-                        Values="SpecialSidePlateChance"
-                        Disabled="!AllPlateChanceEnabled"/>
-
-                </MudGrid>
-            </MudExpansionPanel>
-        </MudExpansionPanels>
+                    </MudGrid>
+                </MudPaper>
+            </MudTabPanel>
+        </MudTabs>
     </MudContainer>
 </MudMainContent>
 
@@ -1831,81 +1733,6 @@
     {
         MapRangeWeightingWoodsLong = 60;
         MapRangeWeightingWoodsShort = 40;
-    }
-    #endregion
-    #region PLATE CHANCES
-    private bool AllPlateChanceEnabled
-    {
-        get => ModConfig.Config.GeneralConfig.PlateChances.Enable;
-        set
-        {
-            Utils.UpdateView(value, ModConfig.OriginalConfig.GeneralConfig.PlateChances.Enable, nameof(AllPlateChanceEnabled));
-            ModConfig.Config.GeneralConfig.PlateChances.Enable = value;
-        }
-    }
-    private List<int> PmcMainPlateChance
-    {
-        get => ModConfig.Config.GeneralConfig.PlateChances.PmcMainPlateChance;
-        set => ModConfig.Config.GeneralConfig.PlateChances.PmcMainPlateChance = value;
-    }
-    private List<int> PmcSidePlateChance
-    {
-        get => ModConfig.Config.GeneralConfig.PlateChances.PmcSidePlateChance;
-        set => ModConfig.Config.GeneralConfig.PlateChances.PmcSidePlateChance = value;
-    }
-    private List<int> ScavMainPlateChance
-    {
-        get => ModConfig.Config.GeneralConfig.PlateChances.ScavMainPlateChance;
-        set => ModConfig.Config.GeneralConfig.PlateChances.ScavMainPlateChance = value;
-    }
-    private List<int> ScavSidePlateChance
-    {
-        get => ModConfig.Config.GeneralConfig.PlateChances.ScavSidePlateChance;
-        set => ModConfig.Config.GeneralConfig.PlateChances.ScavSidePlateChance = value;
-    }
-    private List<int> BossMainPlateChance
-    {
-        get => ModConfig.Config.GeneralConfig.PlateChances.BossMainPlateChance;
-        set => ModConfig.Config.GeneralConfig.PlateChances.BossMainPlateChance = value;
-    }
-    private List<int> BossSidePlateChance
-    {
-        get => ModConfig.Config.GeneralConfig.PlateChances.BossSidePlateChance;
-        set => ModConfig.Config.GeneralConfig.PlateChances.BossSidePlateChance = value;
-    }
-    private List<int> FollowerMainPlateChance
-    {
-        get => ModConfig.Config.GeneralConfig.PlateChances.FollowerMainPlateChance;
-        set => ModConfig.Config.GeneralConfig.PlateChances.FollowerMainPlateChance = value;
-    }
-    private List<int> FollowerSidePlateChance
-    {
-        get => ModConfig.Config.GeneralConfig.PlateChances.FollowerSidePlateChance;
-        set => ModConfig.Config.GeneralConfig.PlateChances.FollowerSidePlateChance = value;
-    }
-    private List<int> SpecialMainPlateChance
-    {
-        get => ModConfig.Config.GeneralConfig.PlateChances.SpecialMainPlateChance;
-        set => ModConfig.Config.GeneralConfig.PlateChances.SpecialMainPlateChance = value;
-    }
-    private List<int> SpecialSidePlateChance
-    {
-        get => ModConfig.Config.GeneralConfig.PlateChances.SpecialSidePlateChance;
-        set => ModConfig.Config.GeneralConfig.PlateChances.SpecialSidePlateChance = value;
-    }
-    private void ResetCustomPlateChances()
-    {
-        ModConfig.Config.GeneralConfig.PlateChances.Enable = false;
-        ModConfig.Config.GeneralConfig.PlateChances.PmcMainPlateChance = new List<int> { 65, 75, 90, 90, 95, 100, 100 };
-        ModConfig.Config.GeneralConfig.PlateChances.PmcSidePlateChance = new List<int> { 15, 25, 35, 55, 75, 95, 100 };
-        ModConfig.Config.GeneralConfig.PlateChances.ScavMainPlateChance = new List<int> { 25, 25, 25, 25, 25, 25, 25 };
-        ModConfig.Config.GeneralConfig.PlateChances.ScavSidePlateChance = new List<int> { 10, 10, 10, 10, 10, 10, 10 };
-        ModConfig.Config.GeneralConfig.PlateChances.BossMainPlateChance = new List<int> { 90, 90, 90, 90, 90, 90, 90 };
-        ModConfig.Config.GeneralConfig.PlateChances.BossSidePlateChance = new List<int> { 75, 75, 75, 75, 75, 75, 75 };
-        ModConfig.Config.GeneralConfig.PlateChances.FollowerMainPlateChance = new List<int> { 75, 75, 75, 75, 75, 75, 75 };
-        ModConfig.Config.GeneralConfig.PlateChances.FollowerSidePlateChance = new List<int> { 50, 50, 50, 50, 50, 50, 50 };
-        ModConfig.Config.GeneralConfig.PlateChances.SpecialMainPlateChance = new List<int> { 75, 75, 75, 75, 75, 75, 75 };
-        ModConfig.Config.GeneralConfig.PlateChances.SpecialSidePlateChance = new List<int> { 50, 50, 50, 50, 50, 50, 50 };
     }
     #endregion
     #region CASCADING PARAMETERS

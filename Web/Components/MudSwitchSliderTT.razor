@@ -1,36 +1,13 @@
-﻿<MudItem xs="2"/>
-<MudItem xs="3">
-    <MudPaper Class="d-flex align-center mud-width-full ma-1" Elevation="0">
-        <MudTooltip Text="@TooltipText" Color="Color.Dark" Placement="Placement.Right" Arrow="true">
-            <MudText>@Label</MudText>
-        </MudTooltip>
-    </MudPaper>
-</MudItem>
-<MudItem xs="1">
-    <MudPaper Class="d-flex align-center mud-width-full" Elevation="0">
-        <MudSwitch T="bool" Value="@ValueBool" ValueChanged="@ValueBoolChanged" Color="Color.Tertiary"
-                   UncheckedColor="Color.Default" Disabled="@DisabledSwitch"/>
-    </MudPaper>
-</MudItem>
-<MudItem xs="1">
-    <MudButton Variant="Variant.Outlined" Color="Color.Inherit" Size="Size.Small"
-               Disabled="@DisabledSlider">@ValueInt</MudButton>
-</MudItem>
-<MudItem xs="4">
-    <MudPaper Class="d-flex align-center mud-width-full" Elevation="0">
+﻿<SettingRow Label="@Label" Description="@TooltipText" Nested="true" Visible="@(!DisabledSwitch)"
+            HasPendingChanges="@HasPendingChanges" IsNonDefault="@IsNonDefault" OnUndo="@OnUndo" OnDefault="@OnDefault">
+    <MudSwitch T="bool" Value="@ValueBool" ValueChanged="@ValueBoolChanged" Color="Color.Tertiary"
+               UncheckedColor="Color.Default" Disabled="@DisabledSwitch" aria-label="@Label"/>
+    <div class="apbs-slider-control apbs-slider-dependent" hidden="@DisabledSlider">
+        <span class="apbs-slider-value">@ValueInt</span>
         <MudSlider T="int" Value="@ValueInt" ValueChanged="@ValueIntChanged" Min="@Min" Max="@Max"
-                   Color="Color.Tertiary" Variant="Variant.Outlined" Size="Size.Medium" Disabled="@DisabledSlider"/>
-    </MudPaper>
-</MudItem>
-<MudItem xs="1">
-    @if (HasPendingChanges && MainLayout.AppUndoButtonToggle){
-        <MudButton @onclick="OnUndo" Variant="Variant.Filled" Color="Color.Inherit" Size="Size.Small">Undo</MudButton>
-    }
-    else if (IsNonDefault && MainLayout.AppDefaultButtonToggle){
-        <MudButton @onclick="OnDefault" Variant="Variant.Filled" Color="Color.Dark" Size="Size.Small">Default
-        </MudButton>
-    }
-</MudItem>
+                   Color="Color.Tertiary" Variant="Variant.Outlined" Size="Size.Medium" Disabled="@DisabledSlider" aria-label="@Label"/>
+    </div>
+</SettingRow>
 
 @code {
     [Parameter] public string Label { get; set; } = "";

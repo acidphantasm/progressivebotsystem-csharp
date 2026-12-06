@@ -5,814 +5,747 @@
 @layout MainLayout
 @inject PresetStateService PresetStateService
 @attribute [Authorize(Policy = "Administrator")]
+ 
 <MudMainContent>
     <MudContainer Class="mb-20">
-        <MudExpansionPanels MultiExpansion="true">
-            <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Text="Custom Item Importing"
-                               Expanded="true">
-                <MudGrid>
+        <MudTabs Class="apbs-tabs apbs-section-tabs"
+                 TabHeaderClass="apbs-section-tab-header" MinimumTabWidth="auto" KeepPanelsAlive="true" LazyLoadPanels="true">
+            <MudTabPanel Text="Weapons" PanelClass="apbs-section-panel">
+                <MudPaper Elevation="0" Class="apbs-panel">
+                    <MudGrid>
 
-                    <MudSwitchTT
-                        Label="Modded Weapons"
-                        TooltipText="Allows bots to use custom modded weapons."
-                        @bind-Value="ModCustomWeaponsEnabled"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModCustomWeaponsEnabled"))"
-                        IsNonDefault="@(ModCustomWeaponsEnabled)"
-                        OnUndo="UndoCustomWeapons"
-                        OnDefault="DefaultCustomWeapons"/>
-
-                    <MudSwitchTTDisabledWarning
-                        Label="Dynamic Weapon Weighting"
-                        TooltipText="Automatically balances modded weapon weights against the vanilla pool. At 1.0 each modded weapon is equally likely as the average vanilla weapon, regardless of how many mods are installed."
-                        WarningTooltip1="This is completely dynamic based on the existing mod pool, so test the values and see how you like it."
-                        @bind-Value="UseDynamicWeaponWeights"
-                        Disabled="@(!ModCustomWeaponsEnabled)"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("UseDynamicWeaponWeights"))"
-                        IsNonDefault="@(!UseDynamicWeaponWeights)"
-                        OnUndo="UndoUseDynamicWeaponWeights"
-                        OnDefault="DefaultUseDynamicWeaponWeights"/>
-
-                    @if (UseDynamicWeaponWeights)
-                    {
-                        <MudSliderChildUndoDefaultTTDouble
-                            Label="Pmc Weapon Multiplier"
-                            TooltipText="Controls how likely modded weapons are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
-                            @bind-Value="DynamicPmcWeaponWeightMultiplier"
-                            Min="0.1"
-                            Max="3.0"
-                            Step="0.05"
-                            Disabled="@(!UseDynamicWeaponWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicPmcWeaponWeightMultiplier"))"
-                            IsNonDefault="@(Math.Abs(DynamicPmcWeaponWeightMultiplier - 1.0) > 0.001)"
-                            OnUndo="UndoPmcDynamicWeaponWeightMultiplier"
-                            OnDefault="DefaultPmcDynamicWeaponWeightMultiplier"/>
-
-                        <MudSliderChildUndoDefaultTTDouble
-                            Label="Scav Weapon Multiplier"
-                            TooltipText="Controls how likely modded weapons are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
-                            @bind-Value="DynamicScavWeaponWeightMultiplier"
-                            Min="0.1"
-                            Max="3.0"
-                            Step="0.05"
-                            Disabled="@(!UseDynamicWeaponWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicScavWeaponWeightMultiplier"))"
-                            IsNonDefault="@(Math.Abs(DynamicScavWeaponWeightMultiplier - 1.0) > 0.001)"
-                            OnUndo="UndoScavDynamicWeaponWeightMultiplier"
-                            OnDefault="DefaultScavDynamicWeaponWeightMultiplier"/>
-
-                        <MudSliderChildUndoDefaultTTDouble
-                            Label="Guard Weapon Multiplier"
-                            TooltipText="Controls how likely modded weapons are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
-                            @bind-Value="DynamicGuardWeaponWeightMultiplier"
-                            Min="0.1"
-                            Max="3.0"
-                            Step="0.05"
-                            Disabled="@(!UseDynamicWeaponWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicGuardWeaponWeightMultiplier"))"
-                            IsNonDefault="@(Math.Abs(DynamicGuardWeaponWeightMultiplier - 1.0) > 0.001)"
-                            OnUndo="UndoGuardDynamicWeaponWeightMultiplier"
-                            OnDefault="DefaultGuardDynamicWeaponWeightMultiplier"/>
-                    }
-                    else
-                    {
-                        <MudSliderChildUndoDefaultTT
-                            Label="Pmc Weapon Weights"
-                            TooltipText="Higher number is more common. If you import a lot of custom weapons, and see them often - try a lower number."
-                            @bind-Value="ModPmcWeaponWeights"
-                            Min="1"
-                            Max="25"
-                            Disabled="@(!ModCustomWeaponsEnabled || UseDynamicWeaponWeights)"
+                        <MudSwitchTT
+                            Label="Modded Weapons"
+                            TooltipText="Allows bots to use custom modded weapons."
+                            @bind-Value="ModCustomWeaponsEnabled"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModCustomWeaponsEnabled"))"
-                            IsNonDefault="@(ModPmcWeaponWeights != 8)"
-                            OnUndo="UndoPmcWeaponWeights"
-                            OnDefault="DefaultPmcWeaponWeights"/>
+                            IsNonDefault="@(ModCustomWeaponsEnabled)"
+                            OnUndo="UndoCustomWeapons"
+                            OnDefault="DefaultCustomWeapons"/>
 
-                        <MudSliderChildUndoDefaultTT
-                            Label="Scav Weapon Weights"
-                            TooltipText="Higher number is more common. If you import a lot of custom weapons, and see them often - try a lower number."
-                            @bind-Value="ModScavWeaponWeights"
-                            Min="1"
-                            Max="25"
-                            Disabled="@(!ModCustomWeaponsEnabled || UseDynamicWeaponWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModCustomWeaponsEnabled"))"
-                            IsNonDefault="@(ModScavWeaponWeights != 1)"
-                            OnUndo="UndoScavWeaponWeights"
-                            OnDefault="DefaultScavWeaponWeights"/>
+                        <MudSwitchTTDisabledWarning
+                            Label="Dynamic Weapon Weighting"
+                            TooltipText="Automatically balances modded weapon weights against the vanilla pool. At 1.0 each modded weapon is equally likely as the average vanilla weapon, regardless of how many mods are installed."
+                            WarningTooltip1="This is completely dynamic based on the existing mod pool, so test the values and see how you like it."
+                            @bind-Value="UseDynamicWeaponWeights"
+                            Disabled="@(!ModCustomWeaponsEnabled)"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("UseDynamicWeaponWeights"))"
+                            IsNonDefault="@(!UseDynamicWeaponWeights)"
+                            OnUndo="UndoUseDynamicWeaponWeights"
+                            OnDefault="DefaultUseDynamicWeaponWeights"/>
 
-                        <MudSliderChildUndoDefaultTT
-                            Label="Guard Weapon Weights"
-                            TooltipText="Higher number is more common. If you import a lot of custom weapons, and see them often - try a lower number."
-                            @bind-Value="ModFollowerWeaponWeights"
-                            Min="1"
-                            Max="25"
-                            Disabled="@(!ModCustomWeaponsEnabled || UseDynamicWeaponWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModFollowerWeaponWeights"))"
-                            IsNonDefault="@(ModFollowerWeaponWeights != 6)"
-                            OnUndo="UndoFollowerWeaponWeights"
-                            OnDefault="DefaultFollowerWeaponWeights"/>
-                    }
+                        @if (UseDynamicWeaponWeights)
+                        {
+                            <MudSliderChildUndoDefaultTTDouble
+                                Label="Pmc Weapon Multiplier"
+                                TooltipText="Controls how likely modded weapons are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                @bind-Value="DynamicPmcWeaponWeightMultiplier"
+                                Min="0.1"
+                                Max="3.0"
+                                Step="0.05"
+                                Disabled="@(!ModCustomWeaponsEnabled || !UseDynamicWeaponWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicPmcWeaponWeightMultiplier"))"
+                                IsNonDefault="@(Math.Abs(DynamicPmcWeaponWeightMultiplier - 1.0) > 0.001)"
+                                OnUndo="UndoPmcDynamicWeaponWeightMultiplier"
+                                OnDefault="DefaultPmcDynamicWeaponWeightMultiplier"/>
 
-                    <MudSwitchTT
-                        Label="Modded Ammo for Existing Calibers"
-                        TooltipText="Imports compatible modded rounds into existing calibers. Use Ammo Blacklists to exclude rounds by tier."
-                        @bind-Value="ModExistingCaliberAmmoEnabled"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(ModExistingCaliberAmmoEnabled)) ||
-                                           PresetStateService.PendingChanges.Contains(nameof(ModdedAmmoWeight)) ||
-                                           PresetStateService.PendingChanges.Contains(nameof(UseDynamicAmmoWeights)) ||
-                                           PresetStateService.PendingChanges.Contains(nameof(DynamicAmmoWeightMultiplier)))"
-                        IsNonDefault="@(ModExistingCaliberAmmoEnabled || ModdedAmmoWeight != 1 || UseDynamicAmmoWeights ||
-                                      Math.Abs(DynamicAmmoWeightMultiplier - 1.0) > 0.001)"
-                        OnUndo="UndoModdedAmmo"
-                        OnDefault="DefaultModdedAmmo"/>
+                            <MudSliderChildUndoDefaultTTDouble
+                                Label="Scav Weapon Multiplier"
+                                TooltipText="Controls how likely modded weapons are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                @bind-Value="DynamicScavWeaponWeightMultiplier"
+                                Min="0.1"
+                                Max="3.0"
+                                Step="0.05"
+                                Disabled="@(!ModCustomWeaponsEnabled || !UseDynamicWeaponWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicScavWeaponWeightMultiplier"))"
+                                IsNonDefault="@(Math.Abs(DynamicScavWeaponWeightMultiplier - 1.0) > 0.001)"
+                                OnUndo="UndoScavDynamicWeaponWeightMultiplier"
+                                OnDefault="DefaultScavDynamicWeaponWeightMultiplier"/>
 
-                    <MudSwitchTTDisabledWarning
-                        Label="Dynamic Ammo Weighting"
-                        TooltipText="Automatically balances modded round weights against the vanilla pool. At 1.0 each modded round is equally likely as the average vanilla round in that tier, regardless of how many mods are installed."
-                        @bind-Value="UseDynamicAmmoWeights"
-                        Disabled="@(!ModExistingCaliberAmmoEnabled)"
-                        WarningTooltip1="This is completely dynamic based on the existing mod pool, so test the values and see how you like it."
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(UseDynamicAmmoWeights)) ||
-                                           PresetStateService.PendingChanges.Contains(nameof(DynamicAmmoWeightMultiplier)))"
-                        IsNonDefault="@(UseDynamicAmmoWeights || Math.Abs(DynamicAmmoWeightMultiplier - 1.0) > 0.001)"
-                        OnUndo="UndoDynamicAmmoWeights"
-                        OnDefault="DefaultDynamicAmmoWeights"/>
+                            <MudSliderChildUndoDefaultTTDouble
+                                Label="Guard Weapon Multiplier"
+                                TooltipText="Controls how likely modded weapons are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                @bind-Value="DynamicGuardWeaponWeightMultiplier"
+                                Min="0.1"
+                                Max="3.0"
+                                Step="0.05"
+                                Disabled="@(!ModCustomWeaponsEnabled || !UseDynamicWeaponWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicGuardWeaponWeightMultiplier"))"
+                                IsNonDefault="@(Math.Abs(DynamicGuardWeaponWeightMultiplier - 1.0) > 0.001)"
+                                OnUndo="UndoGuardDynamicWeaponWeightMultiplier"
+                                OnDefault="DefaultGuardDynamicWeaponWeightMultiplier"/>
+                        }
+                        else
+                        {
+                            <MudSliderChildUndoDefaultTT
+                                Label="Pmc Weapon Weights"
+                                TooltipText="Higher number is more common. If you import a lot of custom weapons, and see them often - try a lower number."
+                                @bind-Value="ModPmcWeaponWeights"
+                                Min="1"
+                                Max="25"
+                                Disabled="@(!ModCustomWeaponsEnabled || UseDynamicWeaponWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModCustomWeaponsEnabled"))"
+                                IsNonDefault="@(ModPmcWeaponWeights != 8)"
+                                OnUndo="UndoPmcWeaponWeights"
+                                OnDefault="DefaultPmcWeaponWeights"/>
 
-                    @if (UseDynamicAmmoWeights)
-                    {
-                        <MudSliderChildUndoDefaultTTDouble
-                            Label="Dynamic Ammo Multiplier"
-                            TooltipText="Controls how likely modded rounds are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
-                            @bind-Value="DynamicAmmoWeightMultiplier"
-                            Min="0.1"
-                            Max="3.0"
-                            Step="0.05"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(DynamicAmmoWeightMultiplier)))"
-                            IsNonDefault="@(Math.Abs(DynamicAmmoWeightMultiplier - 1.0) > 0.001)"
-                            OnUndo="UndoDynamicAmmoMultiplier"
-                            OnDefault="DefaultDynamicAmmoMultiplier"/>
-                    }
-                    else
-                    {
-                        <MudSliderChildUndoDefaultTT
-                            Label="Modded Ammo Weight"
-                            TooltipText="Higher number is more common. If you import a lot of custom rounds, and see them often - try a lower number."
-                            @bind-Value="ModdedAmmoWeight"
+                            <MudSliderChildUndoDefaultTT
+                                Label="Scav Weapon Weights"
+                                TooltipText="Higher number is more common. If you import a lot of custom weapons, and see them often - try a lower number."
+                                @bind-Value="ModScavWeaponWeights"
+                                Min="1"
+                                Max="25"
+                                Disabled="@(!ModCustomWeaponsEnabled || UseDynamicWeaponWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModCustomWeaponsEnabled"))"
+                                IsNonDefault="@(ModScavWeaponWeights != 1)"
+                                OnUndo="UndoScavWeaponWeights"
+                                OnDefault="DefaultScavWeaponWeights"/>
+
+                            <MudSliderChildUndoDefaultTT
+                                Label="Guard Weapon Weights"
+                                TooltipText="Higher number is more common. If you import a lot of custom weapons, and see them often - try a lower number."
+                                @bind-Value="ModFollowerWeaponWeights"
+                                Min="1"
+                                Max="25"
+                                Disabled="@(!ModCustomWeaponsEnabled || UseDynamicWeaponWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModFollowerWeaponWeights"))"
+                                IsNonDefault="@(ModFollowerWeaponWeights != 6)"
+                                OnUndo="UndoFollowerWeaponWeights"
+                                OnDefault="DefaultFollowerWeaponWeights"/>
+                        }
+
+                    </MudGrid>
+                </MudPaper>
+            </MudTabPanel>
+
+            <MudTabPanel Text="Ammunition" PanelClass="apbs-section-panel">
+                <MudPaper Elevation="0" Class="apbs-panel">
+                    <MudGrid>
+                        <MudSwitchTT
+                            Label="Modded Ammo for Existing Calibers"
+                            TooltipText="Imports compatible modded rounds into existing calibers. Use Ammo Blacklists to exclude rounds by tier."
+                            @bind-Value="ModExistingCaliberAmmoEnabled"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(ModExistingCaliberAmmoEnabled)) ||
+                                               PresetStateService.PendingChanges.Contains(nameof(ModdedAmmoWeight)) ||
+                                               PresetStateService.PendingChanges.Contains(nameof(UseDynamicAmmoWeights)) ||
+                                               PresetStateService.PendingChanges.Contains(nameof(DynamicAmmoWeightMultiplier)))"
+                            IsNonDefault="@(ModExistingCaliberAmmoEnabled || ModdedAmmoWeight != 1 || UseDynamicAmmoWeights ||
+                                          Math.Abs(DynamicAmmoWeightMultiplier - 1.0) > 0.001)"
+                            OnUndo="UndoModdedAmmo"
+                            OnDefault="DefaultModdedAmmo"/>
+
+                        <MudSwitchTTDisabledWarning
+                            Label="Dynamic Ammo Weighting"
+                            TooltipText="Automatically balances modded round weights against the vanilla pool. At 1.0 each modded round is equally likely as the average vanilla round in that tier, regardless of how many mods are installed."
+                            @bind-Value="UseDynamicAmmoWeights"
                             Disabled="@(!ModExistingCaliberAmmoEnabled)"
-                            Min="1"
-                            Max="25"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(ModdedAmmoWeight)))"
-                            IsNonDefault="@(ModdedAmmoWeight != 1)"
-                            OnUndo="UndoModdedAmmoWeight"
-                            OnDefault="DefaultModdedAmmoWeight"/>
-                    }
+                            WarningTooltip1="This is completely dynamic based on the existing mod pool, so test the values and see how you like it."
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(UseDynamicAmmoWeights)) ||
+                                               PresetStateService.PendingChanges.Contains(nameof(DynamicAmmoWeightMultiplier)))"
+                            IsNonDefault="@(UseDynamicAmmoWeights || Math.Abs(DynamicAmmoWeightMultiplier - 1.0) > 0.001)"
+                            OnUndo="UndoDynamicAmmoWeights"
+                            OnDefault="DefaultDynamicAmmoWeights"/>
 
-                    <MudSwitchTT
-                        Label="Modded Equipment"
-                        TooltipText="Allows bots to use custom modded equipment."
-                        @bind-Value="ModCustomEquipmentEnabled"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModCustomEquipmentEnabled"))"
-                        IsNonDefault="@(ModCustomEquipmentEnabled)"
-                        OnUndo="UndoCustomEquipment"
-                        OnDefault="DefaultCustomEquipment"/>
-
-                    <MudSwitchTTDisabledWarning
-                        Label="Force Scav Equipment Weight"
-                        TooltipText="Whether or not you want to use the existing value for scav equipment weights or a force value."
-                        WarningTooltip1="If this is not enabled, scavs will get equipment at the defined slot values below."
-                        @bind-Value="ForceScavEquipmentWeight"
-                        Disabled="@(!ModCustomEquipmentEnabled)"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ForceScavEquipmentWeight"))"
-                        IsNonDefault="@(ForceScavEquipmentWeight)"
-                        OnUndo="UndoForceScavEquipmentWeights"
-                        OnDefault="DefaultForceScavEquipmentWeights"/>
-
-                    <MudSliderChildUndoDefaultTT
-                        Label="Force Scav Equipment Weight Value"
-                        TooltipText="Sets the equipment import weight to the specified value for scavs. Most people want this at 1."
-                        @bind-Value="ForceScavEquipmentWeightValue"
-                        Min="0"
-                        Max="25"
-                        Disabled="@(!ForceScavEquipmentWeight || !ModCustomEquipmentEnabled)"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ForceScavEquipmentWeightValue"))"
-                        IsNonDefault="@(ForceScavEquipmentWeightValue != 1)"
-                        OnUndo="UndoForceScavEquipmentWeightValue"
-                        OnDefault="DefaultForceScavEquipmentWeightValue"/>
-
-                    <MudSwitchTTDisabledWarning
-                        Label="Dynamic Equipment Weighting"
-                        TooltipText="Automatically balances modded equipment weights against the vanilla pool per slot. At 1.0 each modded item is equally likely as the average vanilla item in that slot."
-                        WarningTooltip1="This is completely dynamic based on the existing mod pool, so test the values and see how you like it."
-                        @bind-Value="UseDynamicEquipmentWeights"
-                        Disabled="@(!ModCustomEquipmentEnabled)"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("UseDynamicEquipmentWeights"))"
-                        IsNonDefault="@(!UseDynamicEquipmentWeights)"
-                        OnUndo="UndoUseDynamicEquipmentWeights"
-                        OnDefault="DefaultUseDynamicEquipmentWeights"/>
-
-                    @if (UseDynamicEquipmentWeights)
-                    {
-                        <MudSliderChildUndoDefaultTTDouble
-                            Label="Headwear Multiplier"
-                            TooltipText="Controls how likely modded headwear is relative to vanilla (no armour slots). 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
-                            @bind-Value="DynamicHeadwearValue"
-                            Min="0.1"
-                            Max="3.0"
-                            Step="0.05"
-                            Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicHeadwearValue"))"
-                            IsNonDefault="@(Math.Abs(DynamicHeadwearValue - 1.0) > 0.001)"
-                            OnUndo="UndoDynamicHeadwear"
-                            OnDefault="DefaultDynamicHeadwear"/>
-
-                        <MudSliderChildUndoDefaultTTDouble
-                            Label="Headwear (With Slots) Multiplier"
-                            TooltipText="Controls how likely modded headwear is relative to vanilla (armour slots). 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
-                            @bind-Value="DynamicHeadwearWithSlotsValue"
-                            Min="0.1"
-                            Max="3.0"
-                            Step="0.05"
-                            Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicHeadwearWithSlotsValue"))"
-                            IsNonDefault="@(Math.Abs(DynamicHeadwearWithSlotsValue - 1.0) > 0.001)"
-                            OnUndo="UndoDynamicHeadwearWithSlots"
-                            OnDefault="DefaultDynamicHeadwearWithSlots"/>
-
-                        <MudSliderChildUndoDefaultTTDouble
-                            Label="Armour Vest Multiplier"
-                            TooltipText="Controls how likely modded armour vests are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
-                            @bind-Value="DynamicArmourVestValue"
-                            Min="0.1"
-                            Max="3.0"
-                            Step="0.05"
-                            Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicArmourVest"))"
-                            IsNonDefault="@(Math.Abs(DynamicArmourVestValue - 1.0) > 0.001)"
-                            OnUndo="UndoDynamicArmourVest"
-                            OnDefault="DefaultDynamicArmourVest"/>
-
-                        <MudSliderChildUndoDefaultTTDouble
-                            Label="Armoured Rig Multiplier"
-                            TooltipText="Controls how likely modded armoured rigs are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
-                            @bind-Value="DynamicArmouredRigValue"
-                            Min="0.1"
-                            Max="3.0"
-                            Step="0.05"
-                            Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicArmouredRigValue"))"
-                            IsNonDefault="@(Math.Abs(DynamicArmouredRigValue - 1.0) > 0.001)"
-                            OnUndo="UndoDynamicArmouredRig"
-                            OnDefault="DefaultDynamicArmouredRig"/>
-
-                        <MudSliderChildUndoDefaultTTDouble
-                            Label="Tactical Vest Multiplier"
-                            TooltipText="Controls how likely modded tactical vests are relative to vanilla (small grids). 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
-                            @bind-Value="DynamicTacticalVestValue"
-                            Min="0.1"
-                            Max="3.0"
-                            Step="0.05"
-                            Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicTacticalVestValue"))"
-                            IsNonDefault="@(Math.Abs(DynamicTacticalVestValue - 1.0) > 0.001)"
-                            OnUndo="UndoDynamicTacticalVest"
-                            OnDefault="DefaultDynamicTacticalVest"/>
-
-                        <MudSliderChildUndoDefaultTTDouble
-                            Label="Tactical Vest (Large Grid) Multiplier"
-                            TooltipText="Controls how likely modded tactical vests are relative to vanilla (large grids). 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
-                            @bind-Value="DynamicTacticalVestLargeGridValue"
-                            Min="0.1"
-                            Max="3.0"
-                            Step="0.05"
-                            Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicTacticalVestLargeGridValue"))"
-                            IsNonDefault="@(Math.Abs(DynamicTacticalVestLargeGridValue - 1.0) > 0.001)"
-                            OnUndo="UndoDynamicTacticalVestLargeGrid"
-                            OnDefault="DefaultDynamicTacticalVestLargeGrid"/>
-
-                        <MudSliderChildUndoDefaultTTDouble
-                            Label="Backpack Multiplier"
-                            TooltipText="Controls how likely modded backpacks are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
-                            @bind-Value="DynamicBackpackValue"
-                            Min="0.1"
-                            Max="3.0"
-                            Step="0.05"
-                            Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicBackpackValue"))"
-                            IsNonDefault="@(Math.Abs(DynamicBackpackValue - 1.0) > 0.001)"
-                            OnUndo="UndoDynamicBackpack"
-                            OnDefault="DefaultDynamicBackpack"/>
-
-                        <MudSliderChildUndoDefaultTTDouble
-                            Label="Face Cover Multiplier"
-                            TooltipText="Controls how likely modded unarmoured face covers are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
-                            @bind-Value="DynamicFaceCoverValue"
-                            Min="0.1"
-                            Max="3.0"
-                            Step="0.05"
-                            Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicFaceCoverValue"))"
-                            IsNonDefault="@(Math.Abs(DynamicFaceCoverValue - 1.0) > 0.001)"
-                            OnUndo="UndoDynamicFaceCover"
-                            OnDefault="DefaultDynamicFaceCover"/>
-
-                        <MudSliderChildUndoDefaultTTDouble
-                            Label="Face Cover (AC 0-2) Multiplier"
-                            TooltipText="Controls how likely modded face covers are relative to vanilla (class 0, 1, 2). 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
-                            @bind-Value="DynamicFaceCoverAc0Value"
-                            Min="0.1"
-                            Max="3.0"
-                            Step="0.05"
-                            Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicFaceCoverAc0Value"))"
-                            IsNonDefault="@(Math.Abs(DynamicFaceCoverAc0Value - 1.0) > 0.001)"
-                            OnUndo="UndoDynamicFaceCoverAc0"
-                            OnDefault="DefaultDynamicFaceCoverAc0"/>
-
-                        <MudSliderChildUndoDefaultTTDouble
-                            Label="Face Cover (AC 3+) Multiplier"
-                            TooltipText="Controls how likely modded face covers are relative to vanilla (class 3+). 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
-                            @bind-Value="DynamicFaceCoverAc3Value"
-                            Min="0.1"
-                            Max="3.0"
-                            Step="0.05"
-                            Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicFaceCoverAc3Value"))"
-                            IsNonDefault="@(Math.Abs(DynamicFaceCoverAc3Value - 1.0) > 0.001)"
-                            OnUndo="UndoDynamicFaceCoverAc3"
-                            OnDefault="DefaultDynamicFaceCoverAc3"/>
-
-                        <MudSliderChildUndoDefaultTTDouble
-                            Label="Eyewear Multiplier"
-                            TooltipText="Controls how likely modded eyewear are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
-                            @bind-Value="DynamicEyewearValue"
-                            Min="0.1"
-                            Max="3.0"
-                            Step="0.05"
-                            Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicEyewearValue"))"
-                            IsNonDefault="@(Math.Abs(DynamicEyewearValue - 1.0) > 0.001)"
-                            OnUndo="UndoDynamicEyewear"
-                            OnDefault="DefaultDynamicEyewear"/>
-
-                        <MudSliderChildUndoDefaultTTDouble
-                            Label="Earpiece Multiplier"
-                            TooltipText="Controls how likely modded earpieces are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
-                            @bind-Value="DynamicEarpieceValue"
-                            Min="0.1"
-                            Max="3.0"
-                            Step="0.05"
-                            Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicEarpieceValue"))"
-                            IsNonDefault="@(Math.Abs(DynamicEarpieceValue - 1.0) > 0.001)"
-                            OnUndo="UndoDynamicEarpiece"
-                            OnDefault="DefaultDynamicEarpiece"/>
-
-                        <MudSliderChildUndoDefaultTTDouble
-                            Label="Armband Multiplier"
-                            TooltipText="Controls how likely modded armbands are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
-                            @bind-Value="DynamicArmbandValue"
-                            Min="0.1"
-                            Max="3.0"
-                            Step="0.05"
-                            Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicArmbandValue"))"
-                            IsNonDefault="@(Math.Abs(DynamicArmbandValue - 1.0) > 0.001)"
-                            OnUndo="UndoDynamicArmband"
-                            OnDefault="DefaultDynamicArmband"/>
-                    }
-                    else
-                    {
-                        <MudSliderChildUndoDefaultTT
-                            Label="Headwear Weights"
-                            TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number. Probably not armoured."
-                            @bind-Value="HeadwearWeight"
-                            Min="1"
-                            Max="25"
-                            Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("HeadwearWeight"))"
-                            IsNonDefault="@(HeadwearWeight != 1)"
-                            OnUndo="UndoHeadwearWeight"
-                            OnDefault="DefaultHeadwearWeight"/>
-
-                        <MudSliderChildUndoDefaultTT
-                            Label="Headwear (With Slots) Weights"
-                            TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number. With slots means they are probably armoured."
-                            @bind-Value="HeadwearESlotWeight"
-                            Min="1"
-                            Max="25"
-                            Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("HeadwearESlotWeight"))"
-                            IsNonDefault="@(HeadwearESlotWeight != 6)"
-                            OnUndo="UndoHeadwearESlotWeight"
-                            OnDefault="DefaultHeadwearESlotWeight"/>
-
-                        <MudSliderChildUndoDefaultTT
-                            Label="Armour Vest Weights"
-                            TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number."
-                            @bind-Value="ArmourVestWeight"
-                            Min="1"
-                            Max="25"
-                            Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ArmorVestWeight"))"
-                            IsNonDefault="@(ArmourVestWeight != 10)"
-                            OnUndo="UndoArmourVestWeight"
-                            OnDefault="DefaultArmourVestWeight"/>
-
-                        <MudSliderChildUndoDefaultTT
-                            Label="Armoured Rig Weights"
-                            TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number."
-                            @bind-Value="ArmouredRigWeight"
-                            Min="1"
-                            Max="25"
-                            Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ArmouredRigWeight"))"
-                            IsNonDefault="@(ArmouredRigWeight != 7)"
-                            OnUndo="UndoArmouredRigWeight"
-                            OnDefault="DefaultArmouredRigWeight"/>
-
-                        <MudSliderChildUndoDefaultTT
-                            Label="Tactical Vest Weights"
-                            TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number. Smaller than 10 grid slots."
-                            @bind-Value="TacticalVestWeight"
-                            Min="1"
-                            Max="25"
-                            Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("TacticalVestWeight"))"
-                            IsNonDefault="@(TacticalVestWeight != 1)"
-                            OnUndo="UndoTacticalVestWeight"
-                            OnDefault="DefaultTacticalVestWeight"/>
-
-                        <MudSliderChildUndoDefaultTT
-                            Label="Tactical Vest (Large Grid) Weights"
-                            TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number. Larger than 10 grid slots."
-                            @bind-Value="TacticalVestGLengthWeight"
-                            Min="1"
-                            Max="25"
-                            Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("TacticalVestGLengthWeight"))"
-                            IsNonDefault="@(TacticalVestGLengthWeight != 10)"
-                            OnUndo="UndoTacticalVestGLengthWeight"
-                            OnDefault="DefaultTacticalVestGLengthWeight"/>
-
-                        <MudSliderChildUndoDefaultTT
-                            Label="Backpack Weights"
-                            TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number."
-                            @bind-Value="BackpackWeight"
-                            Min="1"
-                            Max="25"
-                            Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("BackpackWeight"))"
-                            IsNonDefault="@(BackpackWeight != 5)"
-                            OnUndo="UndoBackpackWeight"
-                            OnDefault="DefaultBackpackWeight"/>
-
-                        <MudSliderChildUndoDefaultTT
-                            Label="Face Cover Weights"
-                            TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number. Not armoured."
-                            @bind-Value="FaceCoverWeight"
-                            Min="1"
-                            Max="25"
-                            Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FaceCoverWeight"))"
-                            IsNonDefault="@(FaceCoverWeight != 4)"
-                            OnUndo="UndoFaceCoverWeight"
-                            OnDefault="DefaultFaceCoverWeight"/>
-
-                        <MudSliderChildUndoDefaultTT
-                            Label="Face Cover (AC 0-2) Weights"
-                            TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number. Armour Class 0-2."
-                            @bind-Value="FaceCoverAc0Weight"
-                            Min="1"
-                            Max="25"
-                            Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FaceCoverAc0Weight"))"
-                            IsNonDefault="@(FaceCoverAc0Weight != 2)"
-                            OnUndo="UndoFaceCoverAc0Weight"
-                            OnDefault="DefaultFaceCoverAc0Weight"/>
-
-                        <MudSliderChildUndoDefaultTT
-                            Label="Face Cover (AC 3+) Weights"
-                            TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number. Armour Class 3+."
-                            @bind-Value="FaceCoverAc3Weight"
-                            Min="1"
-                            Max="25"
-                            Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FaceCoverAc3Weight"))"
-                            IsNonDefault="@(FaceCoverAc3Weight != 1)"
-                            OnUndo="UndoFaceCoverAc3Weight"
-                            OnDefault="DefaultFaceCoverAc3Weight"/>
-
-                        <MudSliderChildUndoDefaultTT
-                            Label="Eyewear Weights"
-                            TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number."
-                            @bind-Value="EyewearWeight"
-                            Min="1"
-                            Max="25"
-                            Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("EyewearWeight"))"
-                            IsNonDefault="@(EyewearWeight != 1)"
-                            OnUndo="UndoEyewearWeight"
-                            OnDefault="DefaultEyewearWeight"/>
-
-                        <MudSliderChildUndoDefaultTT
-                            Label="Earpiece Weights"
-                            TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number."
-                            @bind-Value="EarpieceWeight"
-                            Min="1"
-                            Max="25"
-                            Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("EarpieceWeight"))"
-                            IsNonDefault="@(EarpieceWeight != 5)"
-                            OnUndo="UndoEarpieceWeight"
-                            OnDefault="DefaultEarpieceWeight"/>
-
-                        <MudSliderChildUndoDefaultTT
-                            Label="Armband Weights"
-                            TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number."
-                            @bind-Value="ArmBandWeight"
-                            Min="1"
-                            Max="25"
-                            Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ArmBandWeight"))"
-                            IsNonDefault="@(ArmBandWeight != 4)"
-                            OnUndo="UndoArmBandWeight"
-                            OnDefault="DefaultArmBandWeight"/>
-                    }
-
-                    <MudSwitchTTDisabledWarning
-                        Label="Modded Clothing"
-                        TooltipText="Allows bots to use custom modded clothing."
-                        WarningTooltip1="Automatically disabled if PMC Seasonal Appearance is enabled."
-                        WarningTooltip2=""
-                        @bind-Value="ModCustomClothingEnabled"
-                        Disabled="@(EnableSeasonalPmcAppearance)"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModCustomClothingEnabled"))"
-                        IsNonDefault="@(ModCustomClothingEnabled)"
-                        OnUndo="UndoCustomClothing"
-                        OnDefault="DefaultCustomClothing"/>
-
-                    <MudSwitchTTWarning
-                        Label="Modded Attachments"
-                        TooltipText="Allows bots to use custom modded attachments."
-                        WarningTooltip1="This puts mod attachments on vanilla weapons. Expect additional RAM usage on the server and longer import times."
-                        WarningTooltip2=""
-                        @bind-Value="ModCustomAttachmentsEnabled"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModCustomAttachmentsEnabled"))"
-                        IsNonDefault="@(ModCustomAttachmentsEnabled)"
-                        OnUndo="UndoCustomAttachments"
-                        OnDefault="DefaultCustomAttachments"/>
-
-                    <MudSliderDisabledTT
-                        Label="Tier Appearance Level"
-                        TooltipText="Tier that custom weapons & equipment will start appearing on bots."
-                        @bind-Value="ModInitialTierAppearance"
-                        Min="1"
-                        Max="7"
-                        Disabled="@(!ModCustomWeaponsEnabled && !ModCustomEquipmentEnabled)"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModInitialTierAppearance"))"
-                        IsNonDefault="@(ModInitialTierAppearance != 3)"
-                        OnUndo="UndoInitialTierAppearance"
-                        OnDefault="DefaultInitialTierAppearance"/>
-
-                </MudGrid>
-            </MudExpansionPanel>
-
-            <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Text="Compatibility Options"
-                               Expanded="true">
-                <MudGrid>
-
-                    <MudSwitchTT
-                        Label="Vanilla Cursing Safeguard"
-                        TooltipText="Prevents vanilla mods being added to vanilla attachments due to custom item filters."
-                        @bind-Value="ModSafeGuardEnabled"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModSafeGuardEnabled"))"
-                        IsNonDefault="@(!ModSafeGuardEnabled)"
-                        OnUndo="UndoSafeGuard"
-                        OnDefault="DefaultSafeGuard"/>
-
-                    <MudSwitchTTWarning
-                        Label="MPR45 Canted Mount Safeguard"
-                        TooltipText="Enabling this means if a modded item has a NcSTAR MPR45 in a slot, only allow the MPR45 to be in that slot."
-                        WarningTooltip1="If you disable this, all Optical Devices will still be removed - but tactical devices will be allowed (they may block vision)."
-                        WarningTooltip2=""
-                        @bind-Value="ModMprSafeGuardEnabled"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModMprSafeGuardEnabled"))"
-                        IsNonDefault="@(!ModMprSafeGuardEnabled)"
-                        OnUndo="UndoMprSafeGuard"
-                        OnDefault="DefaultMprSafeGuard"/>
-
-                    <MudSwitchTTWarning
-                        Label="Unlootable Belts on PMCs"
-                        TooltipText="Makes belts on PMCs in ArmBand slot unlootable, you can still view contents."
-                        WarningTooltip1="Pack'N'Strap Only."
-                        WarningTooltip2=""
-                        @bind-Value="ModPackNStrapCompatibility"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModPackNStrapCompatibility"))"
-                        IsNonDefault="@(!ModPackNStrapCompatibility)"
-                        OnUndo="UndoPackNStrap"
-                        OnDefault="DefaultPackNStrap"/>
-
-                    <MudSwitchTTWarning
-                        Label="WTT Backport Dogtags"
-                        TooltipText="Allows PMCs to spawn with WTT Backport Dogtags."
-                        WarningTooltip1="WTT Backport Only."
-                        WarningTooltip2=""
-                        @bind-Value="ModWttBackportDogtags"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModWttBackportDogtags"))"
-                        IsNonDefault="@(!ModWttBackportDogtags)"
-                        OnUndo="UndoWttBackportDogtags"
-                        OnDefault="DefaultWttBackportDogtags"/>
-
-                    <MudSwitchTTWarning
-                        Label="WTT Armoury Bosses Have Variants"
-                        TooltipText="Allows Bosses to also get the weapons that WTT intends for them. If disabled, they will only go to Pmcs, scavs, and guards."
-                        WarningTooltip1="WTT Armoury Only."
-                        WarningTooltip2=""
-                        @bind-Value="ModWttArmouryBossVariantsOnBosses"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModWttArmouryBossVariantsOnBosses"))"
-                        IsNonDefault="@(!ModWttArmouryBossVariantsOnBosses)"
-                        OnUndo="UndoWttArmouryBosses"
-                        OnDefault="DefaultArmouryBosses"/>
-
-                    <MudSwitchTTWarning
-                        Label="WTT Armoury Others Have Variants"
-                        TooltipText="Enabling this will also allow other bots to get those weapons. If disabled then they will only go to the bosses WTT has dictated."
-                        WarningTooltip1="WTT Armoury Only."
-                        WarningTooltip2=""
-                        @bind-Value="ModWttArmouryBossVariantsOnOthers"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModWttArmouryBossVariantsOnOthers"))"
-                        IsNonDefault="@(!ModWttArmouryBossVariantsOnOthers)"
-                        OnUndo="UndoWttArmouryOthers"
-                        OnDefault="DefaultWttArmouryOthers"/>
-
-                    <MudSwitchTTWarning
-                        Label="Add Gas Masks to Bots"
-                        TooltipText="Allows bots to use gas masks - if you don't use Hazard Zones then you don't need this."
-                        WarningTooltip1="Realism Only."
-                        WarningTooltip2=""
-                        @bind-Value="ModRealismCompatibility"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModRealismCompatibility"))"
-                        IsNonDefault="@(ModRealismCompatibility)"
-                        OnUndo="UndoRealism"
-                        OnDefault="DefaultRealism"/>
-
-                    <MudItem xs="1">
-                        <MudPaper Class="d-flex justify-center mud-width-full ma-1" Elevation="0">
-                            <MudTooltip Color="Color.Dark" Placement="Placement.Right" Arrow="true">
-                                <ChildContent>
-                                    <MudIconButton Icon="@Icons.Material.Filled.Warning" Size="Size.Small"/>
-                                </ChildContent>
-                                <TooltipContent>
-                                    <MudText Typo="Typo.caption">If you have a mod that increases the max stack size of
-                                        ammo, you may need to adjust this.
-                                    </MudText>
-                                    <MudSpacer/>
-                                    <MudText Typo="Typo.caption">If the stack size of ammo is 10x higher than normal,
-                                        then set this to 10% of normal.
-                                    </MudText>
-                                    <MudSpacer/>
-                                    <MudText Typo="Typo.caption">Example: Mod changes ammo stacks to 600 - you need to
-                                        set this to 2, so they get 2 stacks of 600 instead of 20 stacks of 600.
-                                    </MudText>
-                                    <MudSpacer/>
-                                    <MudText Typo="Typo.caption">Do NOT mess with this unless you need it - it may cause
-                                        bots to run out of ammo.
-                                    </MudText>
-                                </TooltipContent>
-                            </MudTooltip>
-                        </MudPaper>
-                    </MudItem>
-                    <MudItem xs="4">
-                        <MudPaper Class="d-flex align-center mud-width-full ma-1" Elevation="0">
-                            <MudTooltip
-                                Text="Changes the amount of ammo stacks that get added to bot secure containers."
-                                Color="Color.Dark" Placement="Placement.Right" Arrow="true">
-                                <MudText>Bot Secure Container Ammo Stack Count</MudText>
-                            </MudTooltip>
-                        </MudPaper>
-                    </MudItem>
-                    <MudItem xs="1">
-                        <MudButton Variant="Variant.Outlined" Color="Color.Inherit"
-                                   Size="Size.Small">@ModAmmoStackCount</MudButton>
-                    </MudItem>
-                    <MudItem xs="5">
-                        <MudSlider @bind-Value="ModAmmoStackCount" ValueLabel="true" Min="1" Max="30"
-                                   Color="Color.Tertiary" Size="Size.Medium"/>
-                    </MudItem>
-                    <MudItem xs="1">
-                        @if (MainLayout.AppUndoButtonToggle && PresetStateService.PendingChanges.Contains("ModAmmoStackCount"))
+                        @if (UseDynamicAmmoWeights)
                         {
-                            <MudButton @onclick="UndoAmmoStackCount" Variant="Variant.Filled" Color="Color.Inherit"
-                                       Size="Size.Small">Undo
-                            </MudButton>
+                            <MudSliderChildUndoDefaultTTDouble
+                                Label="Dynamic Ammo Multiplier"
+                                TooltipText="Controls how likely modded rounds are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                @bind-Value="DynamicAmmoWeightMultiplier"
+                                Disabled="@(!ModExistingCaliberAmmoEnabled)"
+                                Min="0.1"
+                                Max="3.0"
+                                Step="0.05"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(DynamicAmmoWeightMultiplier)))"
+                                IsNonDefault="@(Math.Abs(DynamicAmmoWeightMultiplier - 1.0) > 0.001)"
+                                OnUndo="UndoDynamicAmmoMultiplier"
+                                OnDefault="DefaultDynamicAmmoMultiplier"/>
                         }
-                        else if (MainLayout.AppDefaultButtonToggle && ModAmmoStackCount != 20)
+                        else
                         {
-                            <MudButton @onclick="DefaultAmmoStackCount" Variant="Variant.Filled" Color="Color.Dark"
-                                       Size="Size.Small">Default
-                            </MudButton>
+                            <MudSliderChildUndoDefaultTT
+                                Label="Modded Ammo Weight"
+                                TooltipText="Higher number is more common. If you import a lot of custom rounds, and see them often - try a lower number."
+                                @bind-Value="ModdedAmmoWeight"
+                                Disabled="@(!ModExistingCaliberAmmoEnabled)"
+                                Min="1"
+                                Max="25"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(ModdedAmmoWeight)))"
+                                IsNonDefault="@(ModdedAmmoWeight != 1)"
+                                OnUndo="UndoModdedAmmoWeight"
+                                OnDefault="DefaultModdedAmmoWeight"/>
                         }
-                    </MudItem>
 
-                </MudGrid>
-            </MudExpansionPanel>
+                    </MudGrid>
+                </MudPaper>
+            </MudTabPanel>
 
-            <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Text="Debug" Expanded="false">
-                <MudGrid>
+            <MudTabPanel Text="Equipment" PanelClass="apbs-section-panel">
+                <MudPaper Elevation="0" Class="apbs-panel">
+                    <MudGrid>
+                        <MudSwitchTT
+                            Label="Modded Equipment"
+                            TooltipText="Allows bots to use custom modded equipment."
+                            @bind-Value="ModCustomEquipmentEnabled"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModCustomEquipmentEnabled"))"
+                            IsNonDefault="@(ModCustomEquipmentEnabled)"
+                            OnUndo="UndoCustomEquipment"
+                            OnDefault="DefaultCustomEquipment"/>
 
-                    <MudSwitchTTWarning
-                        Label="Debug Logging"
-                        TooltipText="Do you really need this? Maybe...you're an early release tester?"
-                        WarningTooltip1="Enables debug logs in \user\mods\acidphantasm-progressivebotsystem\logs\debug.log"
-                        WarningTooltip2=""
-                        @bind-Value="DebugLogging"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DebugLogging"))"
-                        IsNonDefault="@(DebugLogging)"
-                        OnUndo="UndoDebug"
-                        OnDefault="DefaultDebug"/>
+                        <MudSwitchTTDisabledWarning
+                            Label="Force Scav Equipment Weight"
+                            TooltipText="Whether or not you want to use the existing value for scav equipment weights or a force value."
+                            WarningTooltip1="If this is not enabled, scavs will get equipment at the defined slot values below."
+                            @bind-Value="ForceScavEquipmentWeight"
+                            Disabled="@(!ModCustomEquipmentEnabled)"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ForceScavEquipmentWeight"))"
+                            IsNonDefault="@(ForceScavEquipmentWeight)"
+                            OnUndo="UndoForceScavEquipmentWeights"
+                            OnDefault="DefaultForceScavEquipmentWeights"/>
 
-                    <MudSwitchTTWarning
-                        Label="Bot Equipment Logging"
-                        TooltipText="Enable or disable Bot Equipment logging for APBS. Very miniscule performance decrease when enabled."
-                        WarningTooltip1="Enables bot equipment logs in \user\mods\acidphantasm-progressivebotsystem\logs\*_generation.log"
-                        WarningTooltip2=""
-                        @bind-Value="BotEquipmentLogging"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("BotEquipmentLogging"))"
-                        IsNonDefault="@(!BotEquipmentLogging)"
-                        OnUndo="UndoBotLog"
-                        OnDefault="DefaultBotLog"/>
+                        <MudSliderChildUndoDefaultTT
+                            Label="Force Scav Equipment Weight Value"
+                            TooltipText="Sets the equipment import weight to the specified value for scavs. Most people want this at 1."
+                            @bind-Value="ForceScavEquipmentWeightValue"
+                            Min="0"
+                            Max="25"
+                            Disabled="@(!ForceScavEquipmentWeight || !ModCustomEquipmentEnabled)"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ForceScavEquipmentWeightValue"))"
+                            IsNonDefault="@(ForceScavEquipmentWeightValue != 1)"
+                            OnUndo="UndoForceScavEquipmentWeightValue"
+                            OnDefault="DefaultForceScavEquipmentWeightValue"/>
 
-                    <MudSwitchTTWarning
-                        Label="Mod Import Tuning Logging"
-                        TooltipText="Enable or disable mod import tuning for APBS. Tune your settings, save your config and read your server output."
-                        WarningTooltip1="Remember to turn this back off when you're done tuning."
-                        WarningTooltip2=""
-                        @bind-Value="ModImportTuningLog"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModImportTuningLog"))"
-                        IsNonDefault="@(ModImportTuningLog)"
-                        OnUndo="UndoModImportTuningLog"
-                        OnDefault="DefaultModImportTuningLog"/>
+                        <MudSwitchTTDisabledWarning
+                            Label="Dynamic Equipment Weighting"
+                            TooltipText="Automatically balances modded equipment weights against the vanilla pool per slot. At 1.0 each modded item is equally likely as the average vanilla item in that slot."
+                            WarningTooltip1="This is completely dynamic based on the existing mod pool, so test the values and see how you like it."
+                            @bind-Value="UseDynamicEquipmentWeights"
+                            Disabled="@(!ModCustomEquipmentEnabled)"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("UseDynamicEquipmentWeights"))"
+                            IsNonDefault="@(!UseDynamicEquipmentWeights)"
+                            OnUndo="UndoUseDynamicEquipmentWeights"
+                            OnDefault="DefaultUseDynamicEquipmentWeights"/>
 
-                    <MudSelectUndoDefaultTT
-                        Label="Mod Import Tuning Bot Type"
-                        TooltipText="Bot you want to test. Default means guards and followers."
-                        Value="@ModImportTuningBot"
-                        ValueChanged="@(x => ModImportTuningBot = x)"
-                        Items="@_modImportTuningBots"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(ModImportTuningBot)))"
-                        IsNonDefault="@(ModImportTuningBot != "pmc")"
-                        OnUndo="UndoModImportTuningBot"
-                        OnDefault="DefaultModImportTuningBot"/>
+                        @if (UseDynamicEquipmentWeights)
+                        {
+                            <MudSliderChildUndoDefaultTTDouble
+                                Label="Headwear Multiplier"
+                                TooltipText="Controls how likely modded headwear is relative to vanilla (no armour slots). 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                @bind-Value="DynamicHeadwearValue"
+                                Min="0.1"
+                                Max="3.0"
+                                Step="0.05"
+                                Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicHeadwearValue"))"
+                                IsNonDefault="@(Math.Abs(DynamicHeadwearValue - 1.0) > 0.001)"
+                                OnUndo="UndoDynamicHeadwear"
+                                OnDefault="DefaultDynamicHeadwear"/>
 
-                    <MudSliderDisabledTT
-                        Label="Mod Import Tuning Tier"
-                        TooltipText="Tier you want to test, this is the tier used for the output logging. Minimum value is the Initial Tier configured."
-                        @bind-Value="ModImportTuningTier"
-                        Min="ModInitialTierAppearance"
-                        Max="7"
-                        Disabled="@(!ModImportTuningLog)"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModImportTuningTier"))"
-                        IsNonDefault="@(ModImportTuningTier != 3)"
-                        OnUndo="UndoModImportTuningTier"
-                        OnDefault="DefaultModImportTuningTier"/>
+                            <MudSliderChildUndoDefaultTTDouble
+                                Label="Headwear (With Slots) Multiplier"
+                                TooltipText="Controls how likely modded headwear is relative to vanilla (armour slots). 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                @bind-Value="DynamicHeadwearWithSlotsValue"
+                                Min="0.1"
+                                Max="3.0"
+                                Step="0.05"
+                                Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicHeadwearWithSlotsValue"))"
+                                IsNonDefault="@(Math.Abs(DynamicHeadwearWithSlotsValue - 1.0) > 0.001)"
+                                OnUndo="UndoDynamicHeadwearWithSlots"
+                                OnDefault="DefaultDynamicHeadwearWithSlots"/>
 
-                </MudGrid>
-            </MudExpansionPanel>
+                            <MudSliderChildUndoDefaultTTDouble
+                                Label="Armour Vest Multiplier"
+                                TooltipText="Controls how likely modded armour vests are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                @bind-Value="DynamicArmourVestValue"
+                                Min="0.1"
+                                Max="3.0"
+                                Step="0.05"
+                                Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicArmourVest"))"
+                                IsNonDefault="@(Math.Abs(DynamicArmourVestValue - 1.0) > 0.001)"
+                                OnUndo="UndoDynamicArmourVest"
+                                OnDefault="DefaultDynamicArmourVest"/>
 
-            <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Style="padding-bottom:25px"
-                               Text="Nothing to see here..." Expanded="false">
-                <MudGrid>
+                            <MudSliderChildUndoDefaultTTDouble
+                                Label="Armoured Rig Multiplier"
+                                TooltipText="Controls how likely modded armoured rigs are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                @bind-Value="DynamicArmouredRigValue"
+                                Min="0.1"
+                                Max="3.0"
+                                Step="0.05"
+                                Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicArmouredRigValue"))"
+                                IsNonDefault="@(Math.Abs(DynamicArmouredRigValue - 1.0) > 0.001)"
+                                OnUndo="UndoDynamicArmouredRig"
+                                OnDefault="DefaultDynamicArmouredRig"/>
 
-                    <MudSwitchTT
-                        Label="April Fool's Event"
-                        TooltipText="Active: April 1. It inverts the tiering."
-                        @bind-Value="EventsAprilFools"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("EventsAprilFools"))"
-                        IsNonDefault="@(!EventsAprilFools)"
-                        OnUndo="UndoAprilFools"
-                        OnDefault="DefaultAprilFools"/>
+                            <MudSliderChildUndoDefaultTTDouble
+                                Label="Tactical Vest Multiplier"
+                                TooltipText="Controls how likely modded tactical vests are relative to vanilla (small grids). 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                @bind-Value="DynamicTacticalVestValue"
+                                Min="0.1"
+                                Max="3.0"
+                                Step="0.05"
+                                Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicTacticalVestValue"))"
+                                IsNonDefault="@(Math.Abs(DynamicTacticalVestValue - 1.0) > 0.001)"
+                                OnUndo="UndoDynamicTacticalVest"
+                                OnDefault="DefaultDynamicTacticalVest"/>
 
-                    <MudSwitchTT
-                        Label="Halloween Event"
-                        TooltipText="Active: October 31. All bots get pumpkin heads."
-                        @bind-Value="EventsHalloween"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("EventsHalloween"))"
-                        IsNonDefault="@(!EventsHalloween)"
-                        OnUndo="UndoHalloween"
-                        OnDefault="DefaultHalloween"/>
+                            <MudSliderChildUndoDefaultTTDouble
+                                Label="Tactical Vest (Large Grid) Multiplier"
+                                TooltipText="Controls how likely modded tactical vests are relative to vanilla (large grids). 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                @bind-Value="DynamicTacticalVestLargeGridValue"
+                                Min="0.1"
+                                Max="3.0"
+                                Step="0.05"
+                                Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicTacticalVestLargeGridValue"))"
+                                IsNonDefault="@(Math.Abs(DynamicTacticalVestLargeGridValue - 1.0) > 0.001)"
+                                OnUndo="UndoDynamicTacticalVestLargeGrid"
+                                OnDefault="DefaultDynamicTacticalVestLargeGrid"/>
 
-                    <MudSwitchTT
-                        Label="Christmas Event"
-                        TooltipText="Active: December 24-25. All bots get Killa's Christmas Helmet and Armour."
-                        @bind-Value="EventsChristmas"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("EventsChristmas"))"
-                        IsNonDefault="@(!EventsChristmas)"
-                        OnUndo="UndoChristmas"
-                        OnDefault="DefaultChristmas"/>
+                            <MudSliderChildUndoDefaultTTDouble
+                                Label="Backpack Multiplier"
+                                TooltipText="Controls how likely modded backpacks are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                @bind-Value="DynamicBackpackValue"
+                                Min="0.1"
+                                Max="3.0"
+                                Step="0.05"
+                                Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicBackpackValue"))"
+                                IsNonDefault="@(Math.Abs(DynamicBackpackValue - 1.0) > 0.001)"
+                                OnUndo="UndoDynamicBackpack"
+                                OnDefault="DefaultDynamicBackpack"/>
 
-                </MudGrid>
-            </MudExpansionPanel>
-        </MudExpansionPanels>
+                            <MudSliderChildUndoDefaultTTDouble
+                                Label="Face Cover Multiplier"
+                                TooltipText="Controls how likely modded unarmoured face covers are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                @bind-Value="DynamicFaceCoverValue"
+                                Min="0.1"
+                                Max="3.0"
+                                Step="0.05"
+                                Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicFaceCoverValue"))"
+                                IsNonDefault="@(Math.Abs(DynamicFaceCoverValue - 1.0) > 0.001)"
+                                OnUndo="UndoDynamicFaceCover"
+                                OnDefault="DefaultDynamicFaceCover"/>
+
+                            <MudSliderChildUndoDefaultTTDouble
+                                Label="Face Cover (AC 0-2) Multiplier"
+                                TooltipText="Controls how likely modded face covers are relative to vanilla (class 0, 1, 2). 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                @bind-Value="DynamicFaceCoverAc0Value"
+                                Min="0.1"
+                                Max="3.0"
+                                Step="0.05"
+                                Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicFaceCoverAc0Value"))"
+                                IsNonDefault="@(Math.Abs(DynamicFaceCoverAc0Value - 1.0) > 0.001)"
+                                OnUndo="UndoDynamicFaceCoverAc0"
+                                OnDefault="DefaultDynamicFaceCoverAc0"/>
+
+                            <MudSliderChildUndoDefaultTTDouble
+                                Label="Face Cover (AC 3+) Multiplier"
+                                TooltipText="Controls how likely modded face covers are relative to vanilla (class 3+). 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                @bind-Value="DynamicFaceCoverAc3Value"
+                                Min="0.1"
+                                Max="3.0"
+                                Step="0.05"
+                                Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicFaceCoverAc3Value"))"
+                                IsNonDefault="@(Math.Abs(DynamicFaceCoverAc3Value - 1.0) > 0.001)"
+                                OnUndo="UndoDynamicFaceCoverAc3"
+                                OnDefault="DefaultDynamicFaceCoverAc3"/>
+
+                            <MudSliderChildUndoDefaultTTDouble
+                                Label="Eyewear Multiplier"
+                                TooltipText="Controls how likely modded eyewear are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                @bind-Value="DynamicEyewearValue"
+                                Min="0.1"
+                                Max="3.0"
+                                Step="0.05"
+                                Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicEyewearValue"))"
+                                IsNonDefault="@(Math.Abs(DynamicEyewearValue - 1.0) > 0.001)"
+                                OnUndo="UndoDynamicEyewear"
+                                OnDefault="DefaultDynamicEyewear"/>
+
+                            <MudSliderChildUndoDefaultTTDouble
+                                Label="Earpiece Multiplier"
+                                TooltipText="Controls how likely modded earpieces are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                @bind-Value="DynamicEarpieceValue"
+                                Min="0.1"
+                                Max="3.0"
+                                Step="0.05"
+                                Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicEarpieceValue"))"
+                                IsNonDefault="@(Math.Abs(DynamicEarpieceValue - 1.0) > 0.001)"
+                                OnUndo="UndoDynamicEarpiece"
+                                OnDefault="DefaultDynamicEarpiece"/>
+
+                            <MudSliderChildUndoDefaultTTDouble
+                                Label="Armband Multiplier"
+                                TooltipText="Controls how likely modded armbands are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                @bind-Value="DynamicArmbandValue"
+                                Min="0.1"
+                                Max="3.0"
+                                Step="0.05"
+                                Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicArmbandValue"))"
+                                IsNonDefault="@(Math.Abs(DynamicArmbandValue - 1.0) > 0.001)"
+                                OnUndo="UndoDynamicArmband"
+                                OnDefault="DefaultDynamicArmband"/>
+                        }
+                        else
+                        {
+                            <MudSliderChildUndoDefaultTT
+                                Label="Headwear Weights"
+                                TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number. Probably not armoured."
+                                @bind-Value="HeadwearWeight"
+                                Min="1"
+                                Max="25"
+                                Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("HeadwearWeight"))"
+                                IsNonDefault="@(HeadwearWeight != 1)"
+                                OnUndo="UndoHeadwearWeight"
+                                OnDefault="DefaultHeadwearWeight"/>
+
+                            <MudSliderChildUndoDefaultTT
+                                Label="Headwear (With Slots) Weights"
+                                TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number. With slots means they are probably armoured."
+                                @bind-Value="HeadwearESlotWeight"
+                                Min="1"
+                                Max="25"
+                                Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("HeadwearESlotWeight"))"
+                                IsNonDefault="@(HeadwearESlotWeight != 6)"
+                                OnUndo="UndoHeadwearESlotWeight"
+                                OnDefault="DefaultHeadwearESlotWeight"/>
+
+                            <MudSliderChildUndoDefaultTT
+                                Label="Armour Vest Weights"
+                                TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number."
+                                @bind-Value="ArmourVestWeight"
+                                Min="1"
+                                Max="25"
+                                Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ArmorVestWeight"))"
+                                IsNonDefault="@(ArmourVestWeight != 10)"
+                                OnUndo="UndoArmourVestWeight"
+                                OnDefault="DefaultArmourVestWeight"/>
+
+                            <MudSliderChildUndoDefaultTT
+                                Label="Armoured Rig Weights"
+                                TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number."
+                                @bind-Value="ArmouredRigWeight"
+                                Min="1"
+                                Max="25"
+                                Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ArmouredRigWeight"))"
+                                IsNonDefault="@(ArmouredRigWeight != 7)"
+                                OnUndo="UndoArmouredRigWeight"
+                                OnDefault="DefaultArmouredRigWeight"/>
+
+                            <MudSliderChildUndoDefaultTT
+                                Label="Tactical Vest Weights"
+                                TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number. Smaller than 10 grid slots."
+                                @bind-Value="TacticalVestWeight"
+                                Min="1"
+                                Max="25"
+                                Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("TacticalVestWeight"))"
+                                IsNonDefault="@(TacticalVestWeight != 1)"
+                                OnUndo="UndoTacticalVestWeight"
+                                OnDefault="DefaultTacticalVestWeight"/>
+
+                            <MudSliderChildUndoDefaultTT
+                                Label="Tactical Vest (Large Grid) Weights"
+                                TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number. Larger than 10 grid slots."
+                                @bind-Value="TacticalVestGLengthWeight"
+                                Min="1"
+                                Max="25"
+                                Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("TacticalVestGLengthWeight"))"
+                                IsNonDefault="@(TacticalVestGLengthWeight != 10)"
+                                OnUndo="UndoTacticalVestGLengthWeight"
+                                OnDefault="DefaultTacticalVestGLengthWeight"/>
+
+                            <MudSliderChildUndoDefaultTT
+                                Label="Backpack Weights"
+                                TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number."
+                                @bind-Value="BackpackWeight"
+                                Min="1"
+                                Max="25"
+                                Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("BackpackWeight"))"
+                                IsNonDefault="@(BackpackWeight != 5)"
+                                OnUndo="UndoBackpackWeight"
+                                OnDefault="DefaultBackpackWeight"/>
+
+                            <MudSliderChildUndoDefaultTT
+                                Label="Face Cover Weights"
+                                TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number. Not armoured."
+                                @bind-Value="FaceCoverWeight"
+                                Min="1"
+                                Max="25"
+                                Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FaceCoverWeight"))"
+                                IsNonDefault="@(FaceCoverWeight != 4)"
+                                OnUndo="UndoFaceCoverWeight"
+                                OnDefault="DefaultFaceCoverWeight"/>
+
+                            <MudSliderChildUndoDefaultTT
+                                Label="Face Cover (AC 0-2) Weights"
+                                TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number. Armour Class 0-2."
+                                @bind-Value="FaceCoverAc0Weight"
+                                Min="1"
+                                Max="25"
+                                Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FaceCoverAc0Weight"))"
+                                IsNonDefault="@(FaceCoverAc0Weight != 2)"
+                                OnUndo="UndoFaceCoverAc0Weight"
+                                OnDefault="DefaultFaceCoverAc0Weight"/>
+
+                            <MudSliderChildUndoDefaultTT
+                                Label="Face Cover (AC 3+) Weights"
+                                TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number. Armour Class 3+."
+                                @bind-Value="FaceCoverAc3Weight"
+                                Min="1"
+                                Max="25"
+                                Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FaceCoverAc3Weight"))"
+                                IsNonDefault="@(FaceCoverAc3Weight != 1)"
+                                OnUndo="UndoFaceCoverAc3Weight"
+                                OnDefault="DefaultFaceCoverAc3Weight"/>
+
+                            <MudSliderChildUndoDefaultTT
+                                Label="Eyewear Weights"
+                                TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number."
+                                @bind-Value="EyewearWeight"
+                                Min="1"
+                                Max="25"
+                                Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("EyewearWeight"))"
+                                IsNonDefault="@(EyewearWeight != 1)"
+                                OnUndo="UndoEyewearWeight"
+                                OnDefault="DefaultEyewearWeight"/>
+
+                            <MudSliderChildUndoDefaultTT
+                                Label="Earpiece Weights"
+                                TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number."
+                                @bind-Value="EarpieceWeight"
+                                Min="1"
+                                Max="25"
+                                Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("EarpieceWeight"))"
+                                IsNonDefault="@(EarpieceWeight != 5)"
+                                OnUndo="UndoEarpieceWeight"
+                                OnDefault="DefaultEarpieceWeight"/>
+
+                            <MudSliderChildUndoDefaultTT
+                                Label="Armband Weights"
+                                TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number."
+                                @bind-Value="ArmBandWeight"
+                                Min="1"
+                                Max="25"
+                                Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ArmBandWeight"))"
+                                IsNonDefault="@(ArmBandWeight != 4)"
+                                OnUndo="UndoArmBandWeight"
+                                OnDefault="DefaultArmBandWeight"/>
+                        }
+
+                    </MudGrid>
+                </MudPaper>
+            </MudTabPanel>
+
+            <MudTabPanel Text="Clothing" PanelClass="apbs-section-panel">
+                <MudPaper Elevation="0" Class="apbs-panel">
+                    <MudGrid>
+                        <MudSwitchTTDisabledWarning
+                            Label="Modded Clothing"
+                            TooltipText="Allows bots to use custom modded clothing."
+                            WarningTooltip1="Automatically disabled if PMC Seasonal Appearance is enabled."
+                            WarningTooltip2=""
+                            @bind-Value="ModCustomClothingEnabled"
+                            Disabled="@(EnableSeasonalPmcAppearance)"
+                            ShowWhenDisabled="true"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModCustomClothingEnabled"))"
+                            IsNonDefault="@(ModCustomClothingEnabled)"
+                            OnUndo="UndoCustomClothing"
+                            OnDefault="DefaultCustomClothing"/>
+
+                    </MudGrid>
+                </MudPaper>
+            </MudTabPanel>
+
+            <MudTabPanel Text="Attachments" PanelClass="apbs-section-panel">
+                <MudPaper Elevation="0" Class="apbs-panel">
+                    <MudGrid>
+                        <MudSwitchTTWarning
+                            Label="Modded Attachments"
+                            TooltipText="Allows bots to use custom modded attachments."
+                            WarningTooltip1="This puts mod attachments on vanilla weapons. Expect additional RAM usage on the server and longer import times."
+                            WarningTooltip2=""
+                            @bind-Value="ModCustomAttachmentsEnabled"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModCustomAttachmentsEnabled"))"
+                            IsNonDefault="@(ModCustomAttachmentsEnabled)"
+                            OnUndo="UndoCustomAttachments"
+                            OnDefault="DefaultCustomAttachments"/>
+
+                    </MudGrid>
+                </MudPaper>
+            </MudTabPanel>
+
+            <MudTabPanel Text="Import Tiers" PanelClass="apbs-section-panel">
+                <MudPaper Elevation="0" Class="apbs-panel">
+                    <MudGrid>
+                        <MudSliderDisabledTT
+                            Label="Tier Appearance Level"
+                            TooltipText="Tier that custom weapons & equipment will start appearing on bots."
+                            @bind-Value="ModInitialTierAppearance"
+                            Min="1"
+                            Max="7"
+                            Disabled="@(!ModCustomWeaponsEnabled && !ModCustomEquipmentEnabled)"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModInitialTierAppearance"))"
+                            IsNonDefault="@(ModInitialTierAppearance != 3)"
+                            OnUndo="UndoInitialTierAppearance"
+                            OnDefault="DefaultInitialTierAppearance"/>
+
+                    </MudGrid>
+                </MudPaper>
+            </MudTabPanel>
+
+            <MudTabPanel Text="Compatibility" PanelClass="apbs-section-panel">
+                <MudPaper Elevation="0" Class="apbs-panel">
+                    <MudGrid>
+
+                        <MudSwitchTT
+                            Label="Vanilla Cursing Safeguard"
+                            TooltipText="Prevents vanilla mods being added to vanilla attachments due to custom item filters."
+                            @bind-Value="ModSafeGuardEnabled"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModSafeGuardEnabled"))"
+                            IsNonDefault="@(!ModSafeGuardEnabled)"
+                            OnUndo="UndoSafeGuard"
+                            OnDefault="DefaultSafeGuard"/>
+
+                        <MudSwitchTTWarning
+                            Label="MPR45 Canted Mount Safeguard"
+                            TooltipText="Enabling this means if a modded item has a NcSTAR MPR45 in a slot, only allow the MPR45 to be in that slot."
+                            WarningTooltip1="If you disable this, all Optical Devices will still be removed - but tactical devices will be allowed (they may block vision)."
+                            WarningTooltip2=""
+                            @bind-Value="ModMprSafeGuardEnabled"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModMprSafeGuardEnabled"))"
+                            IsNonDefault="@(!ModMprSafeGuardEnabled)"
+                            OnUndo="UndoMprSafeGuard"
+                            OnDefault="DefaultMprSafeGuard"/>
+
+                        <MudSwitchTTWarning
+                            Label="Unlootable Belts on PMCs"
+                            TooltipText="Makes belts on PMCs in ArmBand slot unlootable, you can still view contents."
+                            WarningTooltip1="Pack'N'Strap Only."
+                            WarningTooltip2=""
+                            @bind-Value="ModPackNStrapCompatibility"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModPackNStrapCompatibility"))"
+                            IsNonDefault="@(!ModPackNStrapCompatibility)"
+                            OnUndo="UndoPackNStrap"
+                            OnDefault="DefaultPackNStrap"/>
+
+                        <MudSwitchTTWarning
+                            Label="WTT Backport Dogtags"
+                            TooltipText="Allows PMCs to spawn with WTT Backport Dogtags."
+                            WarningTooltip1="WTT Backport Only."
+                            WarningTooltip2=""
+                            @bind-Value="ModWttBackportDogtags"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModWttBackportDogtags"))"
+                            IsNonDefault="@(!ModWttBackportDogtags)"
+                            OnUndo="UndoWttBackportDogtags"
+                            OnDefault="DefaultWttBackportDogtags"/>
+
+                        <MudSwitchTTWarning
+                            Label="WTT Armoury Bosses Have Variants"
+                            TooltipText="Allows Bosses to also get the weapons that WTT intends for them. If disabled, they will only go to Pmcs, scavs, and guards."
+                            WarningTooltip1="WTT Armoury Only."
+                            WarningTooltip2=""
+                            @bind-Value="ModWttArmouryBossVariantsOnBosses"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModWttArmouryBossVariantsOnBosses"))"
+                            IsNonDefault="@(!ModWttArmouryBossVariantsOnBosses)"
+                            OnUndo="UndoWttArmouryBosses"
+                            OnDefault="DefaultArmouryBosses"/>
+
+                        <MudSwitchTTWarning
+                            Label="WTT Armoury Others Have Variants"
+                            TooltipText="Enabling this will also allow other bots to get those weapons. If disabled then they will only go to the bosses WTT has dictated."
+                            WarningTooltip1="WTT Armoury Only."
+                            WarningTooltip2=""
+                            @bind-Value="ModWttArmouryBossVariantsOnOthers"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModWttArmouryBossVariantsOnOthers"))"
+                            IsNonDefault="@(!ModWttArmouryBossVariantsOnOthers)"
+                            OnUndo="UndoWttArmouryOthers"
+                            OnDefault="DefaultWttArmouryOthers"/>
+
+                        <MudSwitchTTWarning
+                            Label="Add Gas Masks to Bots"
+                            TooltipText="Allows bots to use gas masks - if you don't use Hazard Zones then you don't need this."
+                            WarningTooltip1="Realism Only."
+                            WarningTooltip2=""
+                            @bind-Value="ModRealismCompatibility"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModRealismCompatibility"))"
+                            IsNonDefault="@(ModRealismCompatibility)"
+                            OnUndo="UndoRealism"
+                            OnDefault="DefaultRealism"/>
+
+                        <SettingRow Label="Bot Secure Container Ammo Stack Count"
+                                    Description="Number of ammo stacks added to bot secure containers."
+                                    Details="If another mod increases the stack size tenfold, reduce the stack count to a tenth. For example, use 2 stacks of 600 instead of 20. Setting the count too low can leave bots without ammo."
+                                    HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModAmmoStackCount"))"
+                                    IsNonDefault="@(ModAmmoStackCount != 20)" OnUndo="UndoAmmoStackCount" OnDefault="DefaultAmmoStackCount">
+                            <div class="apbs-slider-control">
+                                <span class="apbs-slider-value">@ModAmmoStackCount</span>
+                                <MudSlider @bind-Value="ModAmmoStackCount" ValueLabel="true" Min="1" Max="30"
+                                           Color="Color.Tertiary" Size="Size.Medium"/>
+                            </div>
+                        </SettingRow>
+                    </MudGrid>
+                </MudPaper>
+            </MudTabPanel>
+
+            <MudTabPanel Text="Seasonal Events" PanelClass="apbs-section-panel">
+                <MudPaper Elevation="0" Class="apbs-panel">
+                    <MudGrid>
+
+                        <MudSwitchTT
+                            Label="April Fool's Event"
+                            TooltipText="Active: April 1. It inverts the tiering."
+                            @bind-Value="EventsAprilFools"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("EventsAprilFools"))"
+                            IsNonDefault="@(!EventsAprilFools)"
+                            OnUndo="UndoAprilFools"
+                            OnDefault="DefaultAprilFools"/>
+
+                        <MudSwitchTT
+                            Label="Halloween Event"
+                            TooltipText="Active: October 31. All bots get pumpkin heads."
+                            @bind-Value="EventsHalloween"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("EventsHalloween"))"
+                            IsNonDefault="@(!EventsHalloween)"
+                            OnUndo="UndoHalloween"
+                            OnDefault="DefaultHalloween"/>
+
+                        <MudSwitchTT
+                            Label="Christmas Event"
+                            TooltipText="Active: December 24-25. All bots get Killa's Christmas Helmet and Armour."
+                            @bind-Value="EventsChristmas"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("EventsChristmas"))"
+                            IsNonDefault="@(!EventsChristmas)"
+                            OnUndo="UndoChristmas"
+                            OnDefault="DefaultChristmas"/>
+
+                    </MudGrid>
+                </MudPaper>
+            </MudTabPanel>
+        </MudTabs>
     </MudContainer>
 </MudMainContent>
 
@@ -1487,73 +1420,6 @@
     }
     private void UndoAmmoStackCount() => ModAmmoStackCount = ModConfig.OriginalConfig.CompatibilityConfig.GeneralSecureContainerAmmoStacks;
     private void DefaultAmmoStackCount() => ModAmmoStackCount = 20;
-    #endregion
-
-    #region DEBUG
-    private bool DebugLogging
-    {
-        get => ModConfig.Config.Debug.EnableDebugLog;
-        set
-        {
-            Utils.UpdateView(value, ModConfig.OriginalConfig.Debug.EnableDebugLog, nameof(DebugLogging));
-            ModConfig.Config.Debug.EnableDebugLog = value;
-        }
-    }
-    private void UndoDebug() => DebugLogging = ModConfig.OriginalConfig.Debug.EnableDebugLog;
-    private void DefaultDebug() => DebugLogging = false;
-
-    private bool BotEquipmentLogging
-    {
-        get => ModConfig.Config.Debug.EnableBotEquipmentLog;
-        set
-        {
-            Utils.UpdateView(value, ModConfig.OriginalConfig.Debug.EnableBotEquipmentLog, nameof(BotEquipmentLogging));
-            ModConfig.Config.Debug.EnableBotEquipmentLog = value;
-        }
-    }
-    private void UndoBotLog() => BotEquipmentLogging = ModConfig.OriginalConfig.Debug.EnableBotEquipmentLog;
-    private void DefaultBotLog() => BotEquipmentLogging = true;
-
-    private bool ModImportTuningLog
-    {
-        get => ModConfig.Config.Debug.ModImportTuning.EnableModImportTuningSuccessLogs;
-        set
-        {
-            Utils.UpdateView(value, ModConfig.OriginalConfig.Debug.ModImportTuning.EnableModImportTuningSuccessLogs, nameof(ModImportTuningLog));
-            ModConfig.Config.Debug.ModImportTuning.EnableModImportTuningSuccessLogs = value;
-        }
-    }
-    private void UndoModImportTuningLog() => ModImportTuningLog = ModConfig.OriginalConfig.Debug.ModImportTuning.EnableModImportTuningSuccessLogs;
-    private void DefaultModImportTuningLog() => ModImportTuningLog = false;
-
-    private readonly string[] _modImportTuningBots =
-    {
-        "pmc", "scav", "default"
-    };
-
-    private string ModImportTuningBot
-    {
-        get => ModConfig.Config.Debug.ModImportTuning.BotTypeToCheck;
-        set
-        {
-            Utils.UpdateView(value, ModConfig.OriginalConfig.Debug.ModImportTuning.BotTypeToCheck, nameof(ModImportTuningBot));
-            ModConfig.Config.Debug.ModImportTuning.BotTypeToCheck = value;
-        }
-    }
-    private void UndoModImportTuningBot() => ModImportTuningBot = ModConfig.OriginalConfig.Debug.ModImportTuning.BotTypeToCheck;
-    private void DefaultModImportTuningBot() => ModImportTuningBot = "pmc";
-
-    private int ModImportTuningTier
-    {
-        get => ModConfig.Config.Debug.ModImportTuning.TierToCheck;
-        set
-        {
-            Utils.UpdateView(value, ModConfig.OriginalConfig.Debug.ModImportTuning.TierToCheck, nameof(ModImportTuningTier));
-            ModConfig.Config.Debug.ModImportTuning.TierToCheck = value;
-        }
-    }
-    private void UndoModImportTuningTier() => ModImportTuningTier = ModConfig.OriginalConfig.Debug.ModImportTuning.TierToCheck;
-    private void DefaultModImportTuningTier() => ModImportTuningTier = 3;
     #endregion
 
     #region SECRETS

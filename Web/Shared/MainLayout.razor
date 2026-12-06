@@ -1,16 +1,18 @@
-﻿@using ProgressiveBotSystem.Models.Enums
+﻿@using System.Security.Cryptography
+@using ProgressiveBotSystem.Models.Enums
 @using ProgressiveBotSystem.Services
 @using Color = MudBlazor.Color
 @inherits LayoutComponentBase
 
 @implements IAsyncDisposable
 @inject ISnackbar Snackbar
+@inject NavigationManager Navigation
 @inject IDialogService DialogService
 @inject PresetStateService PresetStateService
 @inject PresetApplicationService PresetApplicationService
 
 <HeadContent>
-    <link href="/acidphantasm-progressivebotsystem/css/app.css" rel="stylesheet"/>
+    <link href="@_editorStylesheet" rel="stylesheet"/>
     <meta name="robots" content="noindex, nofollow">
     <link
         href="https://fonts.googleapis.com/css2?family=Titillium+Web:wght@200;300;400;600;700&display=swap"
@@ -22,133 +24,64 @@
 <MudSnackbarProvider/>
 <MudDialogProvider/>
 
-<style>
-    html body .mud-button-outlined-warning:hover {
-        box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.35), 0 4px 12px rgba(251, 191, 36, 0.12) !important;
-        background-color: rgba(251, 191, 36, 0.06) !important;
-        font-family: "Titillium Web", sans-serif;
-    }
-
-    html body .mud-button-outlined-warning {
-        border-width: 1px !important;
-    }
-
-    html body .mud-slider-value-label {
-        color: #0c0e10 !important;
-        -webkit-text-fill-color: #0c0e10 !important;
-        font-weight: 600 !important;
-        font-size: 0.75rem !important;
-    }
-
-    html body .mud-expand-panel-text {
-        font-size: 0.9rem !important;
-        font-weight: 700 !important;
-        letter-spacing: 0.07em !important;
-        text-transform: uppercase !important;
-        color: #f59e0b !important;
-        -webkit-text-fill-color: #f59e0b !important;
-    }
-
-    html body .mud-expand-panel-header .mud-icon-button {
-        color: #9ca3af !important;
-    }
-
-    html body .mud-expand-panel-content {
-        padding: 8px 16px 16px 16px !important;
-    }
-
-    html body .mud-expand-panel.mud-expand-panel-expanded {
-        border-left: 2px solid #f59e0b !important;
-        transition: border-left 0.2s ease;
-    }
-
-    html body .mud-expand-panel:not(.mud-expand-panel-expanded) {
-        border-left: 2px solid transparent !important;
-        transition: border-left 0.2s ease;
-    }
-
-    html body .mud-expansion-panels-borders {
-        border: 1px solid rgba(255, 255, 255, 0.05) !important;
-    }
-
-    html body .mud-appbar {
-        border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
-        box-shadow: none !important;
-    }
-
-    html body .mud-appbar-bottom {
-        border-top: 1px solid rgba(255, 255, 255, 0.06) !important;
-        border-bottom: none !important;
-        box-shadow: none !important;
-    }
-
-    html body .mud-drawer {
-        border-right: 1px solid rgba(255, 255, 255, 0.06) !important;
-        box-shadow: none !important;
-    }
-
-    html body .mud-button-filled-primary:hover {
-        box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35), 0 4px 12px rgba(245, 158, 11, 0.15) !important;
-    }
-
-    html body .mud-nav-link.active {
-        border-left: 2px solid #f59e0b !important;
-        background-color: rgba(245, 158, 11, 0.08) !important;
-    }
-</style>
-
-<div class="no-highlight">
-    <MudLayout>
-        <MudAppBar Dense Elevation="1">
-            <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.MenuOpen" Color="Color.Primary"
-                       OnClick="@(_ => DrawerToggle())">Menu
+<div class="@(AppReduceAnimation ? "apbs-shell apbs-reduced-motion" : "apbs-shell")">
+    <header class="apbs-topbar">
+        <div class="apbs-brand">
+            <MudButton Class="apbs-menu-toggle" Variant="Variant.Outlined" Color="Color.Inherit"
+                       StartIcon="@Icons.Material.Filled.Menu" OnClick="@(_ => DrawerToggle())"
+                       aria-controls="apbs-navigation" aria-expanded="@_drawerOpen.ToString().ToLowerInvariant()">Menu
             </MudButton>
-            <MudSpacer/>
-            <div class="d-flex gap-2">
-                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Refresh"
-                           Color="Color.Primary" OnClick="@(_ => RefreshData())" Disabled="_isReloading">Reload
-                    Config
-                </MudButton>
-                <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Filled.Save" Color="Color.Primary"
-                           OnClick="@(_ => SaveData())" Disabled="_isSaving">Save Config
-                </MudButton>
-            </div>
-        </MudAppBar>
-        <MudDrawer @bind-Open="_drawerOpen" Elevation="2" ClipMode="DrawerClipMode.Always"
-                   Variant="@DrawerVariant.Temporary" Breakpoint="Breakpoint.None">
-            <MudDrawerHeader>
-                <MudText Typo="Typo.h5" Class="mt-1">SETTINGS</MudText>
-            </MudDrawerHeader>
-            <NavMenu/>
-        </MudDrawer>
-        <MudMainContent Class="pt-3">
-            <CascadingValue Value="this">
-                <div class="content">
+            <a href="/progressivebotsystem" class="apbs-brand-link" aria-label="APBS Overview">
+                <span class="apbs-brand-mark">APBS</span>
+                <span class="apbs-brand-title">Web Config</span>
+            </a>
+        </div>
+        <div class="apbs-topbar-actions" role="group" aria-label="Configuration actions">
+            <MudButton Class="apbs-reset-button" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Refresh"
+                       title="Restore the saved configuration"
+                       Color="Color.Inherit" OnClick="@(_ => RefreshData())" Disabled="@(_isReloading || _isSaving)">Reset
+            </MudButton>
+            <MudButton Class="apbs-save-button" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Save" Color="Color.Primary"
+                       OnClick="@(_ => SaveData())" Disabled="@(_isSaving || _isReloading)">Save
+            </MudButton>
+        </div>
+    </header>
+    <div class="apbs-workspace">
+        <aside id="apbs-navigation" class="@(_drawerOpen ? "apbs-sidebar apbs-sidebar-open" : "apbs-sidebar")">
+            <nav aria-label="APBS editor">
+                <NavMenu/>
+            </nav>
+        </aside>
+        <div class="apbs-editor">
+            <div class="apbs-content">
+                <h1 class="apbs-page-title" tabindex="-1">@PageHeading</h1>
+                <CascadingValue Value="this">
                     @Body
-                </div>
-            </CascadingValue>
-        </MudMainContent>
-        <MudAppBar Dense Elevation="1" Bottom>
-            <MudCheckBox @bind-Value="AppUndoButtonToggle" Label="Show Undo Button"/>
-            <MudCheckBox @bind-Value="AppDefaultButtonToggle" Label="Show Default Button"/>
-            <MudCheckBox @bind-Value="AppAllowUpdateChecks" Label="Enable Update Checks"/>
-            <MudSpacer/>
+                </CascadingValue>
+            </div>
+        </div>
+    </div>
+    <footer class="apbs-footer">
+        <fieldset class="apbs-preferences">
+            <legend>Preferences</legend>
+            <MudCheckBox @bind-Value="AppUndoButtonToggle" Label="Show Undo"/>
+            <MudCheckBox @bind-Value="AppDefaultButtonToggle" Label="Show Default"/>
+            <MudCheckBox @bind-Value="AppAllowUpdateChecks" Label="Enable update checks"/>
+            <MudCheckBox @bind-Value="AppReduceAnimation" Label="Reduce animation"/>
+        </fieldset>
+        <div class="apbs-save-status" aria-live="polite">
             @if (PresetStateService.PendingChanges.Count > 0)
             {
-                <MudButton Variant="Variant.Filled" Color="Color.Warning" OnClick="ShowPendingChanges"
-                           Style="color: #0c0e10 !important;">@PresetStateService.PendingChanges.Count.ToString() Unsaved
-                    changes
+                <MudButton Variant="Variant.Outlined" Color="Color.Warning" OnClick="ShowPendingChanges">
+                    @PresetStateService.PendingChanges.Count.ToString() unsaved @(PresetStateService.PendingChanges.Count == 1 ? "change" : "changes")
                 </MudButton>
             }
-            @if (PresetStateService.PendingChanges.Count == 0)
+            else
             {
-                <MudButton Variant="Variant.Outlined"
-                           Color="Color.Inherit">@PresetStateService.PendingChanges.Count.ToString() Unsaved
-                    Changes
-                </MudButton>
+                <span>No unsaved changes</span>
             }
-        </MudAppBar>
-    </MudLayout>
+        </div>
+    </footer>
 </div>
 
 @code {
@@ -244,12 +177,41 @@
         }
     }
 
+    public static bool AppReduceAnimation
+    {
+        get => ModConfig.Config.ConfigAppSettings.ReduceAnimation;
+        set
+        {
+            ModConfig.Config.ConfigAppSettings.ReduceAnimation = value;
+            Utils.UpdateView(value, ModConfig.OriginalConfig.ConfigAppSettings.ReduceAnimation, nameof(AppReduceAnimation));
+        }
+    }
+
+    private readonly string _editorStylesheet = GetEditorStylesheet();
     private Action? _pendingChangesHandler;
+
+    private static string GetEditorStylesheet()
+    {
+        const string stylesheetUrl = "/acidphantasm-progressivebotsystem/css/app.css";
+        var stylesheetPath = Path.Combine(ModConfig.ModPath, "wwwroot", "css", "app.css");
+
+        try
+        {
+            using var stylesheet = File.OpenRead(stylesheetPath);
+            var hash = Convert.ToHexString(SHA256.HashData(stylesheet));
+            return $"{stylesheetUrl}?v={hash}";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return stylesheetUrl;
+        }
+    }
 
     protected override void OnInitialized()
     {
         _pendingChangesHandler = () => InvokeAsync(StateHasChanged);
         PresetStateService.OnPendingChangesUpdated += _pendingChangesHandler;
+        Navigation.LocationChanged += OnLocationChanged;
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -262,6 +224,7 @@
 
     public async ValueTask DisposeAsync()
     {
+        Navigation.LocationChanged -= OnLocationChanged;
         if (_pendingChangesHandler != null)
         {
             PresetStateService.OnPendingChangesUpdated -= _pendingChangesHandler;
@@ -283,9 +246,58 @@
         _app?.StateHasChanged();
     }
 
-    void DrawerToggle()
+    private string PageHeading
+    {
+        get
+        {
+            var segments = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0]
+                .ToLowerInvariant().Split('/', StringSplitOptions.RemoveEmptyEntries);
+
+            if (segments.Length == 4 && segments[1] == "presets" && segments[2].StartsWith("tier", StringComparison.Ordinal))
+            {
+                var category = segments[3] switch
+                {
+                    "ammo" => "Ammunition",
+                    "appearance" => "Appearance",
+                    "chances" => "Chances",
+                    "equipment" => "Equipment",
+                    _ => "Preset"
+                };
+
+                return $"Tier {segments[2][4..]} · {category}";
+            }
+
+            return segments.LastOrDefault() switch
+            {
+                "botsettings" => "Bot Settings",
+                "modcompatibility" => "Mod Import & Compatibility",
+                "blacklisting" => "Blacklists",
+                "tierdelta" => "Tier Level Deltas",
+                "pmc" => "PMCs",
+                "scav" => "Scavs",
+                "boss" => "Bosses",
+                "follower" => "Followers",
+                "special" => "Special Bots",
+                "botgenerationlogs" => "Bot Generation Logs",
+                "debug" => "Debug Settings",
+                "presets" => "Presets",
+                _ => "Overview"
+            };
+        }
+    }
+
+    private void DrawerToggle()
     {
         _drawerOpen = !_drawerOpen;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(() =>
+        {
+            _drawerOpen = false;
+            StateHasChanged();
+        });
     }
 
     private async Task SaveData()
@@ -357,14 +369,15 @@
 
             var parameters = new DialogParameters<RefreshWarningDialog>
             {
+                { x => x.ContentText, "Reset restores the last saved configuration and discards the changes below." },
                 { x => x.ChangeHashSet, PresetStateService.PendingChanges },
-                { x => x.ButtonText, "Reload Anyway" },
+                { x => x.ButtonText, "Reset" },
                 { x => x.Color, Color.Primary }
             };
 
             var options = new DialogOptions { MaxWidth = MaxWidth.Medium, BackgroundClass = "custom-blur-background" };
 
-            var dialog = await DialogService.ShowAsync<RefreshWarningDialog>($"You have {changeCount}.", parameters, options);
+            var dialog = await DialogService.ShowAsync<RefreshWarningDialog>($"Discard {changeCount}?", parameters, options);
             var result = await dialog.Result;
 
             if (result is not null && !result.Canceled)
@@ -426,7 +439,7 @@
 
         var options = new DialogOptions { MaxWidth = MaxWidth.Medium, BackgroundClass = "custom-blur-background" };
 
-        await DialogService.ShowAsync<RefreshWarningDialog>($"You have {changeCount}.", parameters, options);
+        await DialogService.ShowAsync<RefreshWarningDialog>($"Pending changes ({changeCount})", parameters, options);
     }
 
     private async Task DiscardChangesAndReload()

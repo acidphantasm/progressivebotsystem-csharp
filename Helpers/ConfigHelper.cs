@@ -8,16 +8,16 @@ public static class ConfigHelper
     private static readonly Dictionary<string, int> _requiredArrayLengths = new()
     {
         ["generalConfig.muzzleChance"] = 7,
-        ["generalConfig.plateChances.pmcMainPlateChance"] = 7,
-        ["generalConfig.plateChances.pmcSidePlateChance"] = 7,
-        ["generalConfig.plateChances.scavMainPlateChance"] = 7,
-        ["generalConfig.plateChances.scavSidePlateChance"] = 7,
-        ["generalConfig.plateChances.bossMainPlateChance"] = 7,
-        ["generalConfig.plateChances.bossSidePlateChance"] = 7,
-        ["generalConfig.plateChances.followerMainPlateChance"] = 7,
-        ["generalConfig.plateChances.followerSidePlateChance"] = 7,
-        ["generalConfig.plateChances.specialMainPlateChance"] = 7,
-        ["generalConfig.plateChances.specialSidePlateChance"] = 7,
+        ["pmcBots.plateChances.mainPlateChance"] = 7,
+        ["pmcBots.plateChances.sidePlateChance"] = 7,
+        ["scavBots.plateChances.mainPlateChance"] = 7,
+        ["scavBots.plateChances.sidePlateChance"] = 7,
+        ["bossBots.plateChances.mainPlateChance"] = 7,
+        ["bossBots.plateChances.sidePlateChance"] = 7,
+        ["followerBots.plateChances.mainPlateChance"] = 7,
+        ["followerBots.plateChances.sidePlateChance"] = 7,
+        ["specialBots.plateChances.mainPlateChance"] = 7,
+        ["specialBots.plateChances.sidePlateChance"] = 7,
     };
 
     private static void RepairArrays(ApbsServerConfig config, Dictionary<string, int> diskArrayLengths)
@@ -26,26 +26,26 @@ public static class ConfigHelper
         var repairActions = new Dictionary<string, Action>
         {
             ["generalConfig.muzzleChance"] = () => config.GeneralConfig.MuzzleChance = defaults.GeneralConfig.MuzzleChance,
-            ["generalConfig.plateChances.pmcMainPlateChance"] = () =>
-                config.GeneralConfig.PlateChances.PmcMainPlateChance = defaults.GeneralConfig.PlateChances.PmcMainPlateChance,
-            ["generalConfig.plateChances.pmcSidePlateChance"] = () =>
-                config.GeneralConfig.PlateChances.PmcSidePlateChance = defaults.GeneralConfig.PlateChances.PmcSidePlateChance,
-            ["generalConfig.plateChances.scavMainPlateChance"] = () =>
-                config.GeneralConfig.PlateChances.ScavMainPlateChance = defaults.GeneralConfig.PlateChances.ScavMainPlateChance,
-            ["generalConfig.plateChances.scavSidePlateChance"] = () =>
-                config.GeneralConfig.PlateChances.ScavSidePlateChance = defaults.GeneralConfig.PlateChances.ScavSidePlateChance,
-            ["generalConfig.plateChances.bossMainPlateChance"] = () =>
-                config.GeneralConfig.PlateChances.BossMainPlateChance = defaults.GeneralConfig.PlateChances.BossMainPlateChance,
-            ["generalConfig.plateChances.bossSidePlateChance"] = () =>
-                config.GeneralConfig.PlateChances.BossSidePlateChance = defaults.GeneralConfig.PlateChances.BossSidePlateChance,
-            ["generalConfig.plateChances.followerMainPlateChance"] = () =>
-                config.GeneralConfig.PlateChances.FollowerMainPlateChance = defaults.GeneralConfig.PlateChances.FollowerMainPlateChance,
-            ["generalConfig.plateChances.followerSidePlateChance"] = () =>
-                config.GeneralConfig.PlateChances.FollowerSidePlateChance = defaults.GeneralConfig.PlateChances.FollowerSidePlateChance,
-            ["generalConfig.plateChances.specialMainPlateChance"] = () =>
-                config.GeneralConfig.PlateChances.SpecialMainPlateChance = defaults.GeneralConfig.PlateChances.SpecialMainPlateChance,
-            ["generalConfig.plateChances.specialSidePlateChance"] = () =>
-                config.GeneralConfig.PlateChances.SpecialSidePlateChance = defaults.GeneralConfig.PlateChances.SpecialSidePlateChance,
+            ["pmcBots.plateChances.mainPlateChance"] = () =>
+                config.PmcBots.PlateChances.MainPlateChance = defaults.PmcBots.PlateChances.MainPlateChance,
+            ["pmcBots.plateChances.sidePlateChance"] = () =>
+                config.PmcBots.PlateChances.SidePlateChance = defaults.PmcBots.PlateChances.SidePlateChance,
+            ["scavBots.plateChances.mainPlateChance"] = () =>
+                config.ScavBots.PlateChances.MainPlateChance = defaults.ScavBots.PlateChances.MainPlateChance,
+            ["scavBots.plateChances.sidePlateChance"] = () =>
+                config.ScavBots.PlateChances.SidePlateChance = defaults.ScavBots.PlateChances.SidePlateChance,
+            ["bossBots.plateChances.mainPlateChance"] = () =>
+                config.BossBots.PlateChances.MainPlateChance = defaults.BossBots.PlateChances.MainPlateChance,
+            ["bossBots.plateChances.sidePlateChance"] = () =>
+                config.BossBots.PlateChances.SidePlateChance = defaults.BossBots.PlateChances.SidePlateChance,
+            ["followerBots.plateChances.mainPlateChance"] = () =>
+                config.FollowerBots.PlateChances.MainPlateChance = defaults.FollowerBots.PlateChances.MainPlateChance,
+            ["followerBots.plateChances.sidePlateChance"] = () =>
+                config.FollowerBots.PlateChances.SidePlateChance = defaults.FollowerBots.PlateChances.SidePlateChance,
+            ["specialBots.plateChances.mainPlateChance"] = () =>
+                config.SpecialBots.PlateChances.MainPlateChance = defaults.SpecialBots.PlateChances.MainPlateChance,
+            ["specialBots.plateChances.sidePlateChance"] = () =>
+                config.SpecialBots.PlateChances.SidePlateChance = defaults.SpecialBots.PlateChances.SidePlateChance,
         };
 
         foreach (var kvp in _requiredArrayLengths)

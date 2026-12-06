@@ -1,35 +1,21 @@
-﻿<MudItem xs="2"/>
-<MudItem xs="3" Style="margin-top: 20px;">
-    <MudTooltip Text="@TooltipText" Color="Color.Dark" Placement="Placement.Right" Arrow="true">
-        <MudText>@Label</MudText>
-    </MudTooltip>
-</MudItem>
-<MudItem xs="6">
-    <MudPaper Class="d-flex align-start mud-width-full" Elevation="0">
+﻿<SettingRow Label="@Label" Description="@TooltipText" Nested="true"
+            HasPendingChanges="@HasPendingChanges" IsNonDefault="@IsNonDefault" OnUndo="@OnUndo" OnDefault="@OnDefault">
+    <div class="apbs-number-grid">
         @* ReSharper disable once RedundantLambdaParameterType *@
-        @for (var i = 2; i <= 6; i++){
+        @for (var i = 2; i <= 6; i++)
+        {
             var classNum = i.ToString();
             <MudNumericField Margin="Margin.Dense"
                              HideSpinButtons="true"
                              Value="@Values[classNum]"
                              ValueChanged="@((double v) => OnValueChanged(classNum, v))"
-                             Label="Weight"
-                             HelperText="@($"Class {classNum}")"
-                             Variant="Variant.Filled"
+                             Label="@($"Class {classNum}")"
+                             Variant="Variant.Outlined"
                              Min="0"
                              Max="100"/>
         }
-    </MudPaper>
-</MudItem>
-<MudItem xs="1">
-    @if (HasPendingChanges && MainLayout.AppUndoButtonToggle){
-        <MudButton @onclick="OnUndo" Variant="Variant.Filled" Color="Color.Inherit" Size="Size.Small">Undo</MudButton>
-    }
-    else if (IsNonDefault && MainLayout.AppDefaultButtonToggle){
-        <MudButton @onclick="OnDefault" Variant="Variant.Filled" Color="Color.Dark" Size="Size.Small">Default
-        </MudButton>
-    }
-</MudItem>
+    </div>
+</SettingRow>
 
 @code {
     [Parameter] public string Label { get; set; } = "";

@@ -1,17 +1,10 @@
 ﻿@inject ISnackbar Snackbar
 
-<MudItem xs="1">
-    <MudPaper Class="d-flex flex-column align-center justify-center mud-width-full py-2">
-        <MudTooltip Text="@TooltipText" Color="Color.Dark" Placement="Placement.Right" Arrow="true">
-            <MudIconButton Icon="@Icons.Material.Filled.Warning" Size="Size.Small"/>
-        </MudTooltip>
-    </MudPaper>
-</MudItem>
-<MudItem xs="4" Class="align-center">
+<SettingRow Label="Loot Blacklist" Description="@TooltipText" Nested="true" Visible="@(ParentEnabled ?? true)">
     <MudTextField T="string" @bind-Value="@_entryHolder"
                   Typo="Typo.body2" HelperText="Enter valid MongoID"
-                  Placeholder="ItemID"
-                  Variant="Variant.Text"
+                  Label="Item ID"
+                  Variant="Variant.Outlined" Margin="Margin.Dense"
                   OnKeyDown="@(e =>
                              {
                                  if (HandleKeyDown(e)) TryAddEntry();
@@ -21,15 +14,19 @@
                   Adornment="Adornment.End"
                   AdornmentIcon="@Icons.Material.Filled.ArrowRight"
                   OnAdornmentClick="TryAddEntry"/>
-</MudItem>
-<MudItem xs="6">
-    @foreach (var item in Blacklist)
+    @if (Blacklist.Count > 0)
     {
-        <MudChip Value="@item" T="string" Color="Color.Default" OnClose="@(() => RemoveEntry(item))">@item</MudChip>
+        <div class="apbs-blacklist-items">
+            @foreach (var item in Blacklist)
+            {
+                <MudChip Value="@item" T="string" Color="Color.Default" OnClose="@(() => RemoveEntry(item))">@item</MudChip>
+            }
+        </div>
     }
-</MudItem>
+</SettingRow>
 
 @code {
+    [Parameter] public bool? ParentEnabled { get; set; }
     [Parameter] public string TooltipText { get; set; } = "Only valid MongoIDs are accepted. Enter the ID you want blacklisted, then click the arrow (or press enter) to add it.";
     [Parameter] public List<string> Blacklist { get; set; } = new();
     [Parameter] public List<string> OriginalBlacklist { get; set; } = new();

@@ -1,0 +1,75 @@
+@using ProgressiveBotSystem.Models
+@using ProgressiveBotSystem.Services
+@inject PresetStateService PresetStateService
+
+<MudGrid>
+    <MudSwitchTT Label="Override Plate Chances"
+                 TooltipText="Set front, back and side plate spawn chances for this bot type."
+                 Value="@Enabled" ValueChanged="SetEnabled"
+                 HasPendingChanges="@PresetStateService.PendingChanges.Contains(ChangeKey)"
+                 IsNonDefault="@IsNonDefault" OnUndo="Undo" OnDefault="ResetToDefaults"/>
+    <PlateChanceRow Label="Front and Back Plates" TooltipText="Chance for each main plate slot."
+                    Values="@Current.MainPlateChance" Disabled="@(!Enabled)" ValuesChanged="@(_ => TrackChanges())"/>
+    <PlateChanceRow Label="Side Plates" TooltipText="Chance for each side plate slot."
+                    Values="@Current.SidePlateChance" Disabled="@(!Enabled)" ValuesChanged="@(_ => TrackChanges())"/>
+</MudGrid>
+
+@code {
+    [Parameter][EditorRequired] public PlateChanceGroup Group { get; set; }
+
+    private static readonly ApbsServerConfig Defaults = new();
+
+    private PlateChanceConfig Current
+    {
+        get => ModConfig.Config.GetPlateChances(Group);
+    }
+    private PlateChanceConfig Original
+    {
+        get => ModConfig.OriginalConfig.GetPlateChances(Group);
+    }
+    private bool Enabled
+    {
+        get => Current.Enable;
+    }
+    private string ChangeKey
+    {
+        get => $"{Group}PlateChances";
+    }
+    private bool IsNonDefault
+    {
+        get => DiffersFrom(Defaults.GetPlateChances(Group));
+    }
+
+    private bool DiffersFrom(PlateChanceConfig other) => Enabled != other.Enable
+                                                         || !Current.MainPlateChance.SequenceEqual(other.MainPlateChance)
+                                                         || !Current.SidePlateChance.SequenceEqual(other.SidePlateChance);
+
+    private void SetEnabled(bool value)
+    {
+        Current.Enable = value;
+        TrackChanges();
+    }
+
+    private void Undo()
+    {
+        ApplyChances(Original);
+    }
+
+    private void ResetToDefaults()
+    {
+        ApplyChances(Defaults.GetPlateChances(Group));
+    }
+
+    private void ApplyChances(PlateChanceConfig source)
+    {
+        Current.Enable = source.Enable;
+        Current.MainPlateChance = [..source.MainPlateChance];
+        Current.SidePlateChance = [..source.SidePlateChance];
+        TrackChanges();
+    }
+
+    private void TrackChanges()
+    {
+        Utils.UpdateView(DiffersFrom(Original), false, ChangeKey);
+    }
+}

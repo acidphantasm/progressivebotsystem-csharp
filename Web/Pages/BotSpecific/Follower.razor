@@ -1,211 +1,240 @@
 ﻿@page "/progressivebotsystem/follower"
 @using Microsoft.AspNetCore.Authorization
+@using ProgressiveBotSystem.Models
 @using ProgressiveBotSystem.Services
 @using ProgressiveBotSystem.Web.Components
 @layout MainLayout
 @inject PresetStateService PresetStateService
 @attribute [Authorize(Policy = "Administrator")]
+
 <MudMainContent>
     <MudContainer Class="mb-20">
-        <MudExpansionPanels MultiExpansion="true">
-            <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Text="Follower Specific Configuration"
-                               Expanded="true">
-                <MudGrid>
-
-                    <MudSwitchTTWarning
-                        Label="Follower Bot Generation"
-                        TooltipText="Grants APBS control over Boss Followers & Guards (excluding Goons). You will have vanilla versions of these bots if disabled."
-                        WarningTooltip1="All settings on this page, and any other setting that may impact these bots are controlled by this toggle."
-                        WarningTooltip2="EXCEPTION: Normalize Health is always applied if enabled but not excluded."
-                        @bind-Value="FollowerEnabled"
-                        HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FollowerEnabled"))"
-                        IsNonDefault="@(!FollowerEnabled)"
-                        OnUndo="UndoFollowerBots"
-                        OnDefault="DefaultFollowerBots"/>
-
-                </MudGrid>
-            </MudExpansionPanel>
-            @if (FollowerEnabled){
-                <MudExpansionPanel Class="mud-expansion-panels-borders ma-3 pa-5" Text="Follower Specific Options"
-                                   Expanded="true">
+        <MudTabs Class="apbs-tabs apbs-section-tabs"
+                 TabHeaderClass="apbs-section-tab-header" MinimumTabWidth="auto" KeepPanelsAlive="true" LazyLoadPanels="true"
+                 @key="FollowerEnabled">
+            <MudTabPanel Text="General" PanelClass="apbs-section-panel">
+                <MudPaper Elevation="0" Class="apbs-panel">
                     <MudGrid>
-
-                        <MudSwitchTT
-                            Label="Loot"
-                            TooltipText="Allows Follower Bots to spawn with additional loot."
-                            @bind-Value="FollowerLootEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FollowerLootEnabled") ||
-                                               PresetStateService.PendingChanges.Contains("FollowerLootBlacklist"))"
-                            IsNonDefault="@(!FollowerLootEnabled ||
-                                          FollowerLootBlacklist.Count > 0)"
-                            OnUndo="UndoLoot"
-                            OnDefault="DefaultLoot"/>
-
-                        <LootBlacklistValues
-                            Blacklist="FollowerLootBlacklist"
-                            OriginalBlacklist="ModConfig.OriginalConfig.FollowerBots.LootConfig.Blacklist"
-                            ChangeKey="FollowerLootBlacklist"/>
-
-                        <MudDivider DividerType="DividerType.FullWidth" Class="my-3"/>
-
-                        <MudSwitchTT
-                            Label="Roll Ammunition Selection Again"
-                            TooltipText="Allows Boss Followers & Guards (excluding Goons) to reroll their selected round from their weapons caliber, max one time per each magazine."
-                            @bind-Value="FollowerWeaponAmmunitionRollEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FollowerWeaponAmmunitionRollEnabled") ||
-                                               PresetStateService.PendingChanges.Contains("FollowerWeaponAmmunitionRollChance"))"
-                            IsNonDefault="@(!FollowerWeaponAmmunitionRollEnabled ||
-                                          FollowerWeaponAmmunitionRollChance != 50)"
-                            OnUndo="UndoRollAmmunitionEnabled"
-                            OnDefault="DefaultRollAmmunitionEnabled"/>
-
-                        <MudSliderChildTT
-                            Label="Roll Again Chance"
-                            TooltipText="This is the chance that Boss Followers & Guards (excluding Goons) will roll for a different round from the same caliber, max one time per each magazine."
-                            @bind-Value="FollowerWeaponAmmunitionRollChance"
-                            Min="1"
-                            Max="100"
-                            Disabled="@(!FollowerWeaponAmmunitionRollEnabled)"/>
-
-                        <MudSwitchTT
-                            Label="Toploading"
-                            TooltipText="Allows Boss Followers & Guards (excluding Goons) to top load their extra magazines."
-                            @bind-Value="FollowerWeaponToploadEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FollowerWeaponToploadEnabled") ||
-                                               PresetStateService.PendingChanges.Contains("FollowerWeaponToploadChance") ||
-                                               PresetStateService.PendingChanges.Contains("FollowerWeaponToploadPercent"))"
-                            IsNonDefault="@(FollowerWeaponToploadEnabled ||
-                                          FollowerWeaponToploadChance != 30 ||
-                                          FollowerWeaponToploadPercent != 30)"
-                            OnUndo="UndoToploadEnabled"
-                            OnDefault="DefaultToploadEnabled"/>
-
-                        <MudSliderChildTT
-                            Label="Topload Chance"
-                            TooltipText="This is the chance that Boss Followers & Guards (excluding Goons) will topload their extra magazines."
-                            @bind-Value="FollowerWeaponToploadChance"
-                            Min="1"
-                            Max="100"
-                            Disabled="@(!FollowerWeaponToploadEnabled)"/>
-
-                        <MudSliderChildTT
-                            Label="Topload Percent"
-                            TooltipText="This is the percentage of their extra magazine that Boss Followers & Guards (excluding Goons) will topload."
-                            @bind-Value="FollowerWeaponToploadPercent"
-                            Min="10"
-                            Max="50"
-                            Disabled="@(!FollowerWeaponToploadEnabled)"/>
-
-                        <MudSwitchTT
-                            Label="Skip Backplate When Missing Front Plate"
-                            TooltipText="Will skip backplates when the front plate is missing, if they had one it would be in the front right?"
-                            @bind-Value="SkipBackPlateIfMissingFrontPlate"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SkipBackPlateIfMissingFrontPlate"))"
-                            IsNonDefault="@(SkipBackPlateIfMissingFrontPlate)"
-                            OnUndo="UndoSkipBackPlateIfMissingFrontPlate"
-                            OnDefault="DefaultSkipBackPlateIfMissingFrontPlate"/>
-
-                        <MudSwitchTT
-                            Label="Limit Plate Class to Front Plate"
-                            TooltipText="Tries to limit the plate class of all plates to the class of the front plate, if possible."
-                            @bind-Value="LimitPlateClassToFrontPlateClass"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("LimitPlateClassToFrontPlateClass"))"
-                            IsNonDefault="@(LimitPlateClassToFrontPlateClass)"
-                            OnUndo="UndoLimitPlateClassToFrontPlateClass"
-                            OnDefault="DefaultLimitPlateClassToFrontPlateClass"/>
-
-                        <MudSwitchTT
-                            Label="Resource Randomization"
-                            TooltipText="Allows random resource consumption on Food/Drink/Medical Items."
-                            @bind-Value="FollowerResourceRandomizationEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FollowerResourceRandomizationEnabled") ||
-                                               PresetStateService.PendingChanges.Contains("FollowerMedRateMaxChance") ||
-                                               PresetStateService.PendingChanges.Contains("FollowerMedRateUsagePercent") ||
-                                               PresetStateService.PendingChanges.Contains("FollowerFoodRateMaxChance") ||
-                                               PresetStateService.PendingChanges.Contains("FollowerFoodRateUsagePercent"))"
-                            IsNonDefault="@(!FollowerResourceRandomizationEnabled ||
-                                          FollowerMedRateMaxChance != 25 ||
-                                          FollowerMedRateUsagePercent != 25 ||
-                                          FollowerFoodRateMaxChance != 25 ||
-                                          FollowerFoodRateUsagePercent != 25)"
-                            OnUndo="UndoResourceRandomization"
-                            OnDefault="DefaultResourceRandomization"/>
-
-                        <MedicalFoodValues
-                            @bind-MedMaxChance="FollowerMedRateMaxChance"
-                            @bind-MedUsagePercent="FollowerMedRateUsagePercent"
-                            @bind-FoodMaxChance="FollowerFoodRateMaxChance"
-                            @bind-FoodUsagePercent="FollowerFoodRateUsagePercent"
-                            Disabled="@(!FollowerResourceRandomizationEnabled)"/>
-
-                        <MudSwitchTT
-                            Label="Weapon Durability Changes"
-                            TooltipText="Allows configurable weapon durability."
-                            @bind-Value="FollowerWeaponDurabilityEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FollowerWeaponDurabilityEnabled") ||
-                                               PresetStateService.PendingChanges.Contains("FollowerWeaponDurabilityMin") ||
-                                               PresetStateService.PendingChanges.Contains("FollowerWeaponDurabilityMax") ||
-                                               PresetStateService.PendingChanges.Contains("FollowerWeaponDurabilityMinDelta") ||
-                                               PresetStateService.PendingChanges.Contains("FollowerWeaponDurabilityMaxDelta") ||
-                                               PresetStateService.PendingChanges.Contains("FollowerWeaponDurabilityEnhancementChance"))"
-                            IsNonDefault="@(!FollowerWeaponDurabilityEnabled ||
-                                          FollowerWeaponDurabilityMin != 90 ||
-                                          FollowerWeaponDurabilityMax != 100 ||
-                                          FollowerWeaponDurabilityMinDelta != 0 ||
-                                          FollowerWeaponDurabilityMaxDelta != 15 ||
-                                          FollowerWeaponDurabilityEnhancementChance != 0)"
-                            OnUndo="UndoWeaponDurability"
-                            OnDefault="DefaultWeaponDurability"/>
-
-                        <DurabilityValues
-                            Label="Weapon"
-                            @bind-Min="FollowerWeaponDurabilityMin"
-                            @bind-Max="FollowerWeaponDurabilityMax"
-                            @bind-MinDelta="FollowerWeaponDurabilityMinDelta"
-                            @bind-MaxDelta="FollowerWeaponDurabilityMaxDelta"
-                            MinLimitPercent="FollowerWeaponDurabilityMinLimitPercent"
-                            MaxLimitPercent="FollowerWeaponDurabilityMaxLimitPercent"
-                            Disabled="@(!FollowerWeaponDurabilityEnabled)"/>
-
-                        <MudSliderChildTT
-                            Label="Enhancement Chance"
-                            TooltipText="This is the chance that bot weapons have an enhancement applied to them."
-                            @bind-Value="FollowerWeaponDurabilityEnhancementChance"
-                            Min="0"
-                            Max="100"
-                            Disabled="@(!FollowerWeaponDurabilityEnabled)"/>
-
-                        <MudSwitchTT
-                            Label="Armour Durability Changes"
-                            TooltipText="Allows configurable armour durability."
-                            @bind-Value="FollowerArmourDurabilityEnabled"
-                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FollowerArmourDurabilityEnabled") ||
-                                               PresetStateService.PendingChanges.Contains("FollowerArmourDurabilityMin") ||
-                                               PresetStateService.PendingChanges.Contains("FollowerArmourDurabilityMax") ||
-                                               PresetStateService.PendingChanges.Contains("FollowerArmourDurabilityMinDelta") ||
-                                               PresetStateService.PendingChanges.Contains("FollowerArmourDurabilityMaxDelta"))"
-                            IsNonDefault="@(!FollowerArmourDurabilityEnabled ||
-                                          FollowerArmourDurabilityMin != 90 ||
-                                          FollowerArmourDurabilityMax != 100 ||
-                                          FollowerArmourDurabilityMinDelta != 0 ||
-                                          FollowerArmourDurabilityMaxDelta != 15)"
-                            OnUndo="UndoArmourDurability"
-                            OnDefault="DefaultArmourDurability"/>
-
-                        <DurabilityValues
-                            Label="Armour"
-                            @bind-Min="FollowerArmourDurabilityMin"
-                            @bind-Max="FollowerArmourDurabilityMax"
-                            @bind-MinDelta="FollowerArmourDurabilityMinDelta"
-                            @bind-MaxDelta="FollowerArmourDurabilityMaxDelta"
-                            MinLimitPercent="FollowerArmourDurabilityMinLimitPercent"
-                            MaxLimitPercent="FollowerArmourDurabilityMaxLimitPercent"
-                            Disabled="@(!FollowerArmourDurabilityEnabled)"/>
-
+                        <MudSwitchTTWarning
+                            Label="Follower Bot Generation"
+                            TooltipText="Grants APBS control over Boss Followers & Guards (excluding Goons). You will have vanilla versions of these bots if disabled."
+                            WarningTooltip1="All settings on this page, and any other setting that may impact these bots are controlled by this toggle."
+                            WarningTooltip2="EXCEPTION: Normalize Health is always applied if enabled but not excluded."
+                            @bind-Value="FollowerEnabled"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FollowerEnabled"))"
+                            IsNonDefault="@(!FollowerEnabled)"
+                            OnUndo="UndoFollowerBots"
+                            OnDefault="DefaultFollowerBots"/>
                     </MudGrid>
-                </MudExpansionPanel>
+                </MudPaper>
+            </MudTabPanel>
+
+            @if (FollowerEnabled)
+            {
+                <MudTabPanel Text="Loot" PanelClass="apbs-section-panel">
+                    <MudPaper Elevation="0" Class="apbs-panel">
+                        <MudGrid>
+                            <MudSwitchTT
+                                Label="Loot"
+                                TooltipText="Allows Follower Bots to spawn with additional loot."
+                                @bind-Value="FollowerLootEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FollowerLootEnabled") ||
+                                                   PresetStateService.PendingChanges.Contains("FollowerLootBlacklist"))"
+                                IsNonDefault="@(!FollowerLootEnabled ||
+                                              FollowerLootBlacklist.Count > 0)"
+                                OnUndo="UndoLoot"
+                                OnDefault="DefaultLoot"/>
+
+                            <LootBlacklistValues
+                                ParentEnabled="@FollowerLootEnabled"
+                                Blacklist="FollowerLootBlacklist"
+                                OriginalBlacklist="ModConfig.OriginalConfig.FollowerBots.LootConfig.Blacklist"
+                                ChangeKey="FollowerLootBlacklist"/>
+
+                            <MudDivider DividerType="DividerType.FullWidth" Class="my-3"/>
+                        </MudGrid>
+                    </MudPaper>
+                </MudTabPanel>
+
+                <MudTabPanel Text="Weapons & Ammo" PanelClass="apbs-section-panel">
+                    <MudPaper Elevation="0" Class="apbs-panel">
+                        <MudGrid>
+                            <MudSwitchTT
+                                Label="Roll Ammunition Selection Again"
+                                TooltipText="Allows Boss Followers & Guards (excluding Goons) to reroll their selected round from their weapons caliber, max one time per each magazine."
+                                @bind-Value="FollowerWeaponAmmunitionRollEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FollowerWeaponAmmunitionRollEnabled") ||
+                                                   PresetStateService.PendingChanges.Contains("FollowerWeaponAmmunitionRollChance"))"
+                                IsNonDefault="@(!FollowerWeaponAmmunitionRollEnabled ||
+                                              FollowerWeaponAmmunitionRollChance != 50)"
+                                OnUndo="UndoRollAmmunitionEnabled"
+                                OnDefault="DefaultRollAmmunitionEnabled"/>
+
+                            <MudSliderChildTT
+                                Label="Roll Again Chance"
+                                TooltipText="This is the chance that Boss Followers & Guards (excluding Goons) will roll for a different round from the same caliber, max one time per each magazine."
+                                @bind-Value="FollowerWeaponAmmunitionRollChance"
+                                Min="1"
+                                Max="100"
+                                Disabled="@(!FollowerWeaponAmmunitionRollEnabled)"/>
+
+                            <MudSwitchTT
+                                Label="Toploading"
+                                TooltipText="Allows Boss Followers & Guards (excluding Goons) to top load their extra magazines."
+                                @bind-Value="FollowerWeaponToploadEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FollowerWeaponToploadEnabled") ||
+                                                   PresetStateService.PendingChanges.Contains("FollowerWeaponToploadChance") ||
+                                                   PresetStateService.PendingChanges.Contains("FollowerWeaponToploadPercent"))"
+                                IsNonDefault="@(FollowerWeaponToploadEnabled ||
+                                              FollowerWeaponToploadChance != 30 ||
+                                              FollowerWeaponToploadPercent != 30)"
+                                OnUndo="UndoToploadEnabled"
+                                OnDefault="DefaultToploadEnabled"/>
+
+                            <MudSliderChildTT
+                                Label="Topload Chance"
+                                TooltipText="This is the chance that Boss Followers & Guards (excluding Goons) will topload their extra magazines."
+                                @bind-Value="FollowerWeaponToploadChance"
+                                Min="1"
+                                Max="100"
+                                Disabled="@(!FollowerWeaponToploadEnabled)"/>
+
+                            <MudSliderChildTT
+                                Label="Topload Percent"
+                                TooltipText="This is the percentage of their extra magazine that Boss Followers & Guards (excluding Goons) will topload."
+                                @bind-Value="FollowerWeaponToploadPercent"
+                                Min="10"
+                                Max="50"
+                                Disabled="@(!FollowerWeaponToploadEnabled)"/>
+                        </MudGrid>
+                    </MudPaper>
+                </MudTabPanel>
+
+                <MudTabPanel Text="Equipment" PanelClass="apbs-section-panel">
+                    <MudPaper Elevation="0" Class="apbs-panel">
+                        <MudGrid>
+                            <MudSwitchTT
+                                Label="Skip Backplate When Missing Front Plate"
+                                TooltipText="Will skip backplates when the front plate is missing, if they had one it would be in the front right?"
+                                @bind-Value="SkipBackPlateIfMissingFrontPlate"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SkipBackPlateIfMissingFrontPlate"))"
+                                IsNonDefault="@(SkipBackPlateIfMissingFrontPlate)"
+                                OnUndo="UndoSkipBackPlateIfMissingFrontPlate"
+                                OnDefault="DefaultSkipBackPlateIfMissingFrontPlate"/>
+
+                            <MudSwitchTT
+                                Label="Limit Plate Class to Front Plate"
+                                TooltipText="Tries to limit the plate class of all plates to the class of the front plate, if possible."
+                                @bind-Value="LimitPlateClassToFrontPlateClass"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("LimitPlateClassToFrontPlateClass"))"
+                                IsNonDefault="@(LimitPlateClassToFrontPlateClass)"
+                                OnUndo="UndoLimitPlateClassToFrontPlateClass"
+                                OnDefault="DefaultLimitPlateClassToFrontPlateClass"/>
+                        </MudGrid>
+                    </MudPaper>
+                </MudTabPanel>
+
+                <MudTabPanel Text="Plate Chances" PanelClass="apbs-section-panel">
+                    <MudPaper Elevation="0" Class="apbs-panel">
+                        <PlateChanceOverrideEditor Group="PlateChanceGroup.Follower"/>
+                    </MudPaper>
+                </MudTabPanel>
+
+                <MudTabPanel Text="Resources & Durability" PanelClass="apbs-section-panel">
+                    <MudPaper Elevation="0" Class="apbs-panel">
+                        <MudGrid>
+                            <MudSwitchTT
+                                Label="Resource Randomization"
+                                TooltipText="Allows random resource consumption on Food/Drink/Medical Items."
+                                @bind-Value="FollowerResourceRandomizationEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FollowerResourceRandomizationEnabled") ||
+                                                   PresetStateService.PendingChanges.Contains("FollowerMedRateMaxChance") ||
+                                                   PresetStateService.PendingChanges.Contains("FollowerMedRateUsagePercent") ||
+                                                   PresetStateService.PendingChanges.Contains("FollowerFoodRateMaxChance") ||
+                                                   PresetStateService.PendingChanges.Contains("FollowerFoodRateUsagePercent"))"
+                                IsNonDefault="@(!FollowerResourceRandomizationEnabled ||
+                                              FollowerMedRateMaxChance != 25 ||
+                                              FollowerMedRateUsagePercent != 25 ||
+                                              FollowerFoodRateMaxChance != 25 ||
+                                              FollowerFoodRateUsagePercent != 25)"
+                                OnUndo="UndoResourceRandomization"
+                                OnDefault="DefaultResourceRandomization"/>
+
+                            <MedicalFoodValues
+                                @bind-MedMaxChance="FollowerMedRateMaxChance"
+                                @bind-MedUsagePercent="FollowerMedRateUsagePercent"
+                                @bind-FoodMaxChance="FollowerFoodRateMaxChance"
+                                @bind-FoodUsagePercent="FollowerFoodRateUsagePercent"
+                                Disabled="@(!FollowerResourceRandomizationEnabled)"/>
+
+                            <MudSwitchTT
+                                Label="Weapon Durability Changes"
+                                TooltipText="Allows configurable weapon durability."
+                                @bind-Value="FollowerWeaponDurabilityEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FollowerWeaponDurabilityEnabled") ||
+                                                   PresetStateService.PendingChanges.Contains("FollowerWeaponDurabilityMin") ||
+                                                   PresetStateService.PendingChanges.Contains("FollowerWeaponDurabilityMax") ||
+                                                   PresetStateService.PendingChanges.Contains("FollowerWeaponDurabilityMinDelta") ||
+                                                   PresetStateService.PendingChanges.Contains("FollowerWeaponDurabilityMaxDelta") ||
+                                                   PresetStateService.PendingChanges.Contains("FollowerWeaponDurabilityEnhancementChance"))"
+                                IsNonDefault="@(!FollowerWeaponDurabilityEnabled ||
+                                              FollowerWeaponDurabilityMin != 90 ||
+                                              FollowerWeaponDurabilityMax != 100 ||
+                                              FollowerWeaponDurabilityMinDelta != 0 ||
+                                              FollowerWeaponDurabilityMaxDelta != 15 ||
+                                              FollowerWeaponDurabilityEnhancementChance != 0)"
+                                OnUndo="UndoWeaponDurability"
+                                OnDefault="DefaultWeaponDurability"/>
+
+                            <DurabilityValues
+                                Label="Weapon"
+                                @bind-Min="FollowerWeaponDurabilityMin"
+                                @bind-Max="FollowerWeaponDurabilityMax"
+                                @bind-MinDelta="FollowerWeaponDurabilityMinDelta"
+                                @bind-MaxDelta="FollowerWeaponDurabilityMaxDelta"
+                                MinLimitPercent="FollowerWeaponDurabilityMinLimitPercent"
+                                MaxLimitPercent="FollowerWeaponDurabilityMaxLimitPercent"
+                                Disabled="@(!FollowerWeaponDurabilityEnabled)"/>
+
+                            <MudSliderChildTT
+                                Label="Enhancement Chance"
+                                TooltipText="This is the chance that bot weapons have an enhancement applied to them."
+                                @bind-Value="FollowerWeaponDurabilityEnhancementChance"
+                                Min="0"
+                                Max="100"
+                                Disabled="@(!FollowerWeaponDurabilityEnabled)"/>
+
+                            <MudSwitchTT
+                                Label="Armour Durability Changes"
+                                TooltipText="Allows configurable armour durability."
+                                @bind-Value="FollowerArmourDurabilityEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FollowerArmourDurabilityEnabled") ||
+                                                   PresetStateService.PendingChanges.Contains("FollowerArmourDurabilityMin") ||
+                                                   PresetStateService.PendingChanges.Contains("FollowerArmourDurabilityMax") ||
+                                                   PresetStateService.PendingChanges.Contains("FollowerArmourDurabilityMinDelta") ||
+                                                   PresetStateService.PendingChanges.Contains("FollowerArmourDurabilityMaxDelta"))"
+                                IsNonDefault="@(!FollowerArmourDurabilityEnabled ||
+                                              FollowerArmourDurabilityMin != 90 ||
+                                              FollowerArmourDurabilityMax != 100 ||
+                                              FollowerArmourDurabilityMinDelta != 0 ||
+                                              FollowerArmourDurabilityMaxDelta != 15)"
+                                OnUndo="UndoArmourDurability"
+                                OnDefault="DefaultArmourDurability"/>
+
+                            <DurabilityValues
+                                Label="Armour"
+                                @bind-Min="FollowerArmourDurabilityMin"
+                                @bind-Max="FollowerArmourDurabilityMax"
+                                @bind-MinDelta="FollowerArmourDurabilityMinDelta"
+                                @bind-MaxDelta="FollowerArmourDurabilityMaxDelta"
+                                MinLimitPercent="FollowerArmourDurabilityMinLimitPercent"
+                                MaxLimitPercent="FollowerArmourDurabilityMaxLimitPercent"
+                                Disabled="@(!FollowerArmourDurabilityEnabled)"/>
+                        </MudGrid>
+                    </MudPaper>
+                </MudTabPanel>
             }
-        </MudExpansionPanels>
+        </MudTabs>
     </MudContainer>
 </MudMainContent>
 
@@ -241,7 +270,8 @@
     {
         FollowerLootEnabled = ModConfig.OriginalConfig.FollowerBots.LootConfig.Enable;
         FollowerLootBlacklist.Clear();
-        foreach (var item in ModConfig.OriginalConfig.FollowerBots.LootConfig.Blacklist){
+        foreach (var item in ModConfig.OriginalConfig.FollowerBots.LootConfig.Blacklist)
+        {
             FollowerLootBlacklist.Add(item);
         }
         PresetStateService.PendingChanges.Remove("FollowerLootBlacklist");
@@ -259,9 +289,13 @@
         get => ModConfig.Config.FollowerBots.RerollConfig.Enable;
         set
         {
-            Utils.UpdateView(value, ModConfig.OriginalConfig.FollowerBots.RerollConfig.Enable, nameof(FollowerWeaponAmmunitionRollEnabled));
+            if (value && FollowerWeaponToploadEnabled)
+            {
+                FollowerWeaponToploadEnabled = false;
+            }
+
             ModConfig.Config.FollowerBots.RerollConfig.Enable = value;
-            ModConfig.Config.FollowerBots.ToploadConfig.Enable = !value;
+            Utils.UpdateView(value, ModConfig.OriginalConfig.FollowerBots.RerollConfig.Enable, nameof(FollowerWeaponAmmunitionRollEnabled));
         }
     }
     private int FollowerWeaponAmmunitionRollChance
@@ -296,9 +330,13 @@
         get => ModConfig.Config.FollowerBots.ToploadConfig.Enable;
         set
         {
-            Utils.UpdateView(value, ModConfig.OriginalConfig.FollowerBots.ToploadConfig.Enable, nameof(FollowerWeaponToploadEnabled));
+            if (value && FollowerWeaponAmmunitionRollEnabled)
+            {
+                FollowerWeaponAmmunitionRollEnabled = false;
+            }
+
             ModConfig.Config.FollowerBots.ToploadConfig.Enable = value;
-            ModConfig.Config.FollowerBots.RerollConfig.Enable = !value;
+            Utils.UpdateView(value, ModConfig.OriginalConfig.FollowerBots.ToploadConfig.Enable, nameof(FollowerWeaponToploadEnabled));
         }
     }
     private int FollowerWeaponToploadChance

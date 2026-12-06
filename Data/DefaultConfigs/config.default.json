@@ -12,10 +12,10 @@
     "pmcWeaponWeights": 8,
     "scavWeaponWeights": 1,
     "followerWeaponWeights": 6,
-    "enableModdedAmmoForExistingCalibers": false,
-    "moddedAmmoWeight": 1,
-    "useDynamicAmmoWeights": false,
+    "enableModdedAmmoForExistingCalibers": true,
+    "useDynamicAmmoWeights": true,
     "dynamicAmmoWeightMultiplier": 1.0,
+    "moddedAmmoWeight": 1,
     "enableModdedEquipment": false,
     "forceScavEquipmentWeight": false,
     "forceScavEquipmentWeightValue": 1,
@@ -176,99 +176,6 @@
         "LongRange": 5,
         "ShortRange": 95
       }
-    },
-    "plateChances": {
-      "enable": false,
-      "pmcMainPlateChance": [
-        65,
-        75,
-        90,
-        90,
-        95,
-        100,
-        100
-      ],
-      "pmcSidePlateChance": [
-        15,
-        25,
-        35,
-        55,
-        75,
-        95,
-        100
-      ],
-      "scavMainPlateChance": [
-        25,
-        25,
-        25,
-        25,
-        25,
-        25,
-        25
-      ],
-      "scavSidePlateChance": [
-        10,
-        10,
-        10,
-        10,
-        10,
-        10,
-        10
-      ],
-      "bossMainPlateChance": [
-        90,
-        90,
-        90,
-        90,
-        90,
-        90,
-        90
-      ],
-      "bossSidePlateChance": [
-        75,
-        75,
-        75,
-        75,
-        75,
-        75,
-        75
-      ],
-      "followerMainPlateChance": [
-        75,
-        75,
-        75,
-        75,
-        75,
-        75,
-        75
-      ],
-      "followerSidePlateChance": [
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50
-      ],
-      "specialMainPlateChance": [
-        75,
-        75,
-        75,
-        75,
-        75,
-        75,
-        75
-      ],
-      "specialSidePlateChance": [
-        50,
-        50,
-        50,
-        50,
-        50,
-        50,
-        50
-      ]
     },
     "plateClasses": {
       "pmc": {
@@ -910,6 +817,27 @@
     }
   },
   "pmcBots": {
+    "plateChances": {
+      "enable": false,
+      "mainPlateChance": [
+        65,
+        75,
+        90,
+        90,
+        95,
+        100,
+        100
+      ],
+      "sidePlateChance": [
+        15,
+        25,
+        35,
+        55,
+        75,
+        95,
+        100
+      ]
+    },
     "enable": true,
     "resourceRandomization": {
       "enable": true,
@@ -1004,6 +932,27 @@
     }
   },
   "scavBots": {
+    "plateChances": {
+      "enable": false,
+      "mainPlateChance": [
+        25,
+        25,
+        25,
+        25,
+        25,
+        25,
+        25
+      ],
+      "sidePlateChance": [
+        10,
+        10,
+        10,
+        10,
+        10,
+        10,
+        10
+      ]
+    },
     "enable": true,
     "resourceRandomization": {
       "enable": true,
@@ -1059,6 +1008,27 @@
     }
   },
   "bossBots": {
+    "plateChances": {
+      "enable": false,
+      "mainPlateChance": [
+        90,
+        90,
+        90,
+        90,
+        90,
+        90,
+        90
+      ],
+      "sidePlateChance": [
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
+      ]
+    },
     "enable": true,
     "resourceRandomization": {
       "enable": true,
@@ -1101,6 +1071,27 @@
     "limitPlateClassToFrontPlateClass": false
   },
   "followerBots": {
+    "plateChances": {
+      "enable": false,
+      "mainPlateChance": [
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
+      ],
+      "sidePlateChance": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ]
+    },
     "enable": true,
     "resourceRandomization": {
       "enable": true,
@@ -1143,6 +1134,27 @@
     "limitPlateClassToFrontPlateClass": false
   },
   "specialBots": {
+    "plateChances": {
+      "enable": false,
+      "mainPlateChance": [
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
+      ],
+      "sidePlateChance": [
+        50,
+        50,
+        50,
+        50,
+        50,
+        50,
+        50
+      ]
+    },
     "enable": true,
     "resourceRandomization": {
       "enable": true,

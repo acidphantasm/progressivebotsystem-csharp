@@ -6,20 +6,21 @@
 
 <MudMainContent>
     <MudContainer Class="mb-20">
-        <MudTabs Centered="true" Elevation="2" Rounded="true" ApplyEffectsToContainer="true" PanelClass="pa-6 ma-2">
-            <MudTabPanel Text="Weapon Blacklists">
+        <MudTabs Class="apbs-tabs apbs-section-tabs"
+                 TabHeaderClass="apbs-section-tab-header" MinimumTabWidth="auto" KeepPanelsAlive="true" LazyLoadPanels="true">
+            <MudTabPanel Text="Weapon" PanelClass="apbs-section-panel">
                 <BlacklistCategoryPanel CategoryPropertyName="WeaponBlacklist" CategoryShortName="Weapon"/>
             </MudTabPanel>
-            <MudTabPanel Text="Equipment Blacklists">
+            <MudTabPanel Text="Equipment" PanelClass="apbs-section-panel">
                 <BlacklistCategoryPanel CategoryPropertyName="EquipmentBlacklist" CategoryShortName="Equipment"/>
             </MudTabPanel>
-            <MudTabPanel Text="Ammo Blacklists">
+            <MudTabPanel Text="Ammunition" PanelClass="apbs-section-panel">
                 <BlacklistCategoryPanel CategoryPropertyName="AmmoBlacklist" CategoryShortName="Ammo"/>
             </MudTabPanel>
-            <MudTabPanel Text="Attachment Blacklists">
+            <MudTabPanel Text="Attachment" PanelClass="apbs-section-panel">
                 <BlacklistCategoryPanel CategoryPropertyName="AttachmentBlacklist" CategoryShortName="Attachment"/>
             </MudTabPanel>
-            <MudTabPanel Text="Clothing Blacklists">
+            <MudTabPanel Text="Clothing" PanelClass="apbs-section-panel">
                 <BlacklistCategoryPanel CategoryPropertyName="ClothingBlacklist" CategoryShortName="Clothing"/>
             </MudTabPanel>
         </MudTabs>
