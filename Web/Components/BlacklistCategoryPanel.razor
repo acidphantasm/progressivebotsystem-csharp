@@ -65,7 +65,7 @@
 </MudPaper>
 
 @code {
-    [Parameter] [EditorRequired] public string CategoryPropertyName { get; set; } = string.Empty;
+    [Parameter] [EditorRequired] public Func<ApbsBlacklistConfig, TierBlacklistConfig> SelectCategory { get; set; } = null!;
     [Parameter] [EditorRequired] public string CategoryShortName { get; set; } = string.Empty;
 
     private readonly Dictionary<int, string> _entryPerTier = new();
@@ -94,14 +94,7 @@
     private List<string> GetCurrentList(int tier) => GetList(ModConfig.Blacklist, tier);
     private List<string> GetOriginalList(int tier) => GetList(ModConfig.OriginalBlacklist, tier);
 
-    private List<string> GetList(ApbsBlacklistConfig root, int tier)
-    {
-        var categoryObj = typeof(ApbsBlacklistConfig).GetProperty(CategoryPropertyName)?.GetValue(root);
-        if (categoryObj == null) return [];
-
-        var tierProp = categoryObj.GetType().GetProperty($"Tier{tier}Blacklist");
-        return tierProp?.GetValue(categoryObj) as List<string> ?? [];
-    }
+    private List<string> GetList(ApbsBlacklistConfig root, int tier) => SelectCategory(root)?.GetTier(tier) ?? [];
 
     private string PendingKey(int tier) => $"_blacklistTier{tier}{CategoryShortName}";
 

@@ -59,15 +59,15 @@ public class ApbsServerConfig
     [JsonPropertyName("configAppSettings")]
     public ConfigAppSettings ConfigAppSettings { get; set; } = new();
 
-    public PlateChanceConfig GetPlateChances(PlateChanceGroup group)
+    public PlateChanceConfig GetPlateChances(BotRoleGroup group)
     {
         return group switch
         {
-            PlateChanceGroup.Pmc => PmcBots.PlateChances,
-            PlateChanceGroup.Scav => ScavBots.PlateChances,
-            PlateChanceGroup.Boss => BossBots.PlateChances,
-            PlateChanceGroup.Follower => FollowerBots.PlateChances,
-            PlateChanceGroup.Special => SpecialBots.PlateChances,
+            BotRoleGroup.Pmc => PmcBots.PlateChances,
+            BotRoleGroup.Scav => ScavBots.PlateChances,
+            BotRoleGroup.Boss => BossBots.PlateChances,
+            BotRoleGroup.Follower => FollowerBots.PlateChances,
+            BotRoleGroup.Special => SpecialBots.PlateChances,
             _ => throw new ArgumentOutOfRangeException(nameof(group)),
         };
     }
@@ -639,7 +639,7 @@ public class LongShortRange
     }
 }
 
-public enum PlateChanceGroup
+public enum BotRoleGroup
 {
     Pmc,
     Scav,
@@ -945,25 +945,40 @@ public class NormalizeHealthConfig
 public class TierBlacklistConfig
 {
     [JsonPropertyName("tier1Blacklist")]
-    public List<string> Tier1Blacklist { get; set; } = [];
+    private List<string> Tier1Blacklist { get; set; } = [];
 
     [JsonPropertyName("tier2Blacklist")]
-    public List<string> Tier2Blacklist { get; set; } = [];
+    private List<string> Tier2Blacklist { get; set; } = [];
 
     [JsonPropertyName("tier3Blacklist")]
-    public List<string> Tier3Blacklist { get; set; } = [];
+    private List<string> Tier3Blacklist { get; set; } = [];
 
     [JsonPropertyName("tier4Blacklist")]
-    public List<string> Tier4Blacklist { get; set; } = [];
+    private List<string> Tier4Blacklist { get; set; } = [];
 
     [JsonPropertyName("tier5Blacklist")]
-    public List<string> Tier5Blacklist { get; set; } = [];
+    private List<string> Tier5Blacklist { get; set; } = [];
 
     [JsonPropertyName("tier6Blacklist")]
-    public List<string> Tier6Blacklist { get; set; } = [];
+    private List<string> Tier6Blacklist { get; set; } = [];
 
     [JsonPropertyName("tier7Blacklist")]
-    public List<string> Tier7Blacklist { get; set; } = [];
+    private List<string> Tier7Blacklist { get; set; } = [];
+
+    public List<string> GetTier(int tier, string? errorMessage = null)
+    {
+        return tier switch
+        {
+            1 => Tier1Blacklist,
+            2 => Tier2Blacklist,
+            3 => Tier3Blacklist,
+            4 => Tier4Blacklist,
+            5 => Tier5Blacklist,
+            6 => Tier6Blacklist,
+            7 => Tier7Blacklist,
+            _ => throw new ArgumentOutOfRangeException(nameof(tier), tier, errorMessage),
+        };
+    }
 }
 
 public class CustomLevelWeight

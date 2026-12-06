@@ -35,10 +35,9 @@ public class BotBlacklistService(ApbsLogger apbsLogger, BotBlacklistHelper botBl
             var currentTierBlacklist = botBlacklistHelper.GetWeaponBlacklistTierData(tier);
             var currentEquipmentTierData = itemImportTierHelper.GetEquipmentTierData(tier);
 
-            foreach (var botProp in typeof(EquipmentTierData).GetProperties())
+            foreach (var (name, data) in currentEquipmentTierData.GetNamedBots())
             {
-                var botType = botProp.Name.ToLowerInvariant();
-                var data = botProp.GetValue(currentEquipmentTierData) as ApbsEquipmentBot;
+                var botType = name.ToLowerInvariant();
                 if (data?.Equipment == null)
                 {
                     continue;
@@ -103,10 +102,9 @@ public class BotBlacklistService(ApbsLogger apbsLogger, BotBlacklistHelper botBl
             var currentTierBlacklist = botBlacklistHelper.GetEquipmentBlacklistTierData(tier);
             var currentEquipmentTierData = itemImportTierHelper.GetEquipmentTierData(tier);
 
-            foreach (var botProp in typeof(EquipmentTierData).GetProperties())
+            foreach (var (name, data) in currentEquipmentTierData.GetNamedBots())
             {
-                var botType = botProp.Name.ToLowerInvariant();
-                var data = botProp.GetValue(currentEquipmentTierData) as ApbsEquipmentBot;
+                var botType = name.ToLowerInvariant();
                 if (data?.Equipment == null)
                 {
                     continue;

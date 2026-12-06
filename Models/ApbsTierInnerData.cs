@@ -50,6 +50,42 @@ public class ApbsChances
 
     [JsonPropertyName("generation")]
     public ApbsGeneration Generation { get; set; }
+
+    public IEnumerable<(string Name, Dictionary<string, double> Data)> GetChanceGroups()
+    {
+        yield return (nameof(EquipmentChances), EquipmentChances);
+        yield return (nameof(EquipmentModsChances), EquipmentModsChances);
+
+        foreach (var group in GetWeaponChanceGroups())
+        {
+            yield return group;
+        }
+    }
+
+    public IEnumerable<Dictionary<string, double>> GetWeaponChances()
+    {
+        foreach (var (_, chances) in GetWeaponChanceGroups())
+        {
+            if (chances != null)
+            {
+                yield return chances;
+            }
+        }
+    }
+
+    private IEnumerable<(string Name, Dictionary<string, double> Data)> GetWeaponChanceGroups()
+    {
+        yield return (nameof(WeaponModsChances), WeaponModsChances);
+        yield return (nameof(AssaultCarbineChances), AssaultCarbineChances);
+        yield return (nameof(SniperRifleChances), SniperRifleChances);
+        yield return (nameof(MarksmanRifleChances), MarksmanRifleChances);
+        yield return (nameof(AssaultRifleChances), AssaultRifleChances);
+        yield return (nameof(MachineGunChances), MachineGunChances);
+        yield return (nameof(SubmachineGunChances), SubmachineGunChances);
+        yield return (nameof(HandgunChances), HandgunChances);
+        yield return (nameof(RevolverChances), RevolverChances);
+        yield return (nameof(ShotgunChances), ShotgunChances);
+    }
 }
 
 public class ApbsGeneration
@@ -95,6 +131,22 @@ public record ApbsGenerationWeightingItems
 
     [JsonPropertyName("specialItems")]
     public ApbsGenerationData SpecialItems { get; set; }
+
+    public IEnumerable<(string Name, ApbsGenerationData Data)> GetGenerationGroups()
+    {
+        yield return (nameof(Grenades), Grenades);
+        yield return (nameof(Healing), Healing);
+        yield return (nameof(Drugs), Drugs);
+        yield return (nameof(Food), Food);
+        yield return (nameof(Drink), Drink);
+        yield return (nameof(Currency), Currency);
+        yield return (nameof(Stims), Stims);
+        yield return (nameof(BackpackLoot), BackpackLoot);
+        yield return (nameof(PocketLoot), PocketLoot);
+        yield return (nameof(VestLoot), VestLoot);
+        yield return (nameof(Magazines), Magazines);
+        yield return (nameof(SpecialItems), SpecialItems);
+    }
 }
 
 public record ApbsGenerationData

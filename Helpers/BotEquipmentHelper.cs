@@ -51,19 +51,16 @@ public class BotEquipmentHelper(RandomUtil randomUtil, DataLoader dataLoader, Ap
             ?? throw new InvalidOperationException(); // fallback to tier 1
     }
 
-    private ChancesTierData GetTierChances(int tierNumber, bool ignoreCheck = false)
+    private ChancesTierData GetTierChances(int tierNumber, out int resolvedTier)
     {
-        if (!ignoreCheck)
-        {
-            tierNumber = CheckChadOrChill(tierNumber);
-        }
-
-        if (dataLoader.AllTierDataDirty.Tiers.TryGetValue(tierNumber, out var tierData))
+        resolvedTier = CheckChadOrChill(tierNumber);
+        if (dataLoader.AllTierDataDirty.Tiers.TryGetValue(resolvedTier, out var tierData))
         {
             return tierData.ChancesData ?? throw new InvalidOperationException();
         }
 
-        apbsLogger.Error("Chances Unknown tier number: " + tierNumber);
+        apbsLogger.Error("Chances Unknown tier number: " + resolvedTier);
+        resolvedTier = 1;
         return dataLoader.AllTierDataDirty.Tiers[1].ChancesData ?? throw new InvalidOperationException(); // fallback to tier 1
     }
 
@@ -266,7 +263,12 @@ public class BotEquipmentHelper(RandomUtil randomUtil, DataLoader dataLoader, Ap
 
     public ApbsChances GetChancesByBotRole(string botRole, int tierNumber)
     {
-        var tieredChancesData = GetTierChances(tierNumber);
+        return GetChancesByBotRole(botRole, tierNumber, out _);
+    }
+
+    public ApbsChances GetChancesByBotRole(string botRole, int tierNumber, out int resolvedTier)
+    {
+        var tieredChancesData = GetTierChances(tierNumber, out resolvedTier);
         return botRole switch
         {
             "pmcusec" => tieredChancesData.PmcUsec.Chances,

@@ -94,30 +94,40 @@ public class EquipmentTierData
 
     public IEnumerable<ApbsEquipmentBot> GetAllBots()
     {
-        yield return PmcUsec;
-        yield return PmcBear;
-        yield return Scav;
-        yield return BossBoar;
-        yield return BossBoarSniper;
-        yield return BossBully;
-        yield return BossGluhar;
-        yield return BossKilla;
-        yield return BossKillaAgro;
-        yield return BossKnight;
-        yield return BossKojaniy;
-        yield return BossKolontay;
-        yield return BossSanitar;
-        yield return BossTagilla;
-        yield return BossTagillaAgro;
-        yield return BossPartisan;
-        yield return BossZryachiy;
-        yield return FollowerBigPipe;
-        yield return FollowerBirdeye;
-        yield return SectantPriest;
-        yield return SectantWarrior;
-        yield return ExUsec;
-        yield return PmcBot;
-        yield return Default;
+        return GetNamedBots().Select(bot => bot.Data);
+    }
+
+    public ApbsEquipmentBot? GetBot(string name)
+    {
+        return GetNamedBots().FirstOrDefault(bot => bot.Name == name).Data;
+    }
+
+    public IEnumerable<(string Name, ApbsEquipmentBot Data)> GetNamedBots()
+    {
+        yield return (nameof(PmcUsec), PmcUsec);
+        yield return (nameof(PmcBear), PmcBear);
+        yield return (nameof(Scav), Scav);
+        yield return (nameof(BossBoar), BossBoar);
+        yield return (nameof(BossBoarSniper), BossBoarSniper);
+        yield return (nameof(BossBully), BossBully);
+        yield return (nameof(BossGluhar), BossGluhar);
+        yield return (nameof(BossKilla), BossKilla);
+        yield return (nameof(BossKillaAgro), BossKillaAgro);
+        yield return (nameof(BossKnight), BossKnight);
+        yield return (nameof(BossKojaniy), BossKojaniy);
+        yield return (nameof(BossKolontay), BossKolontay);
+        yield return (nameof(BossSanitar), BossSanitar);
+        yield return (nameof(BossTagilla), BossTagilla);
+        yield return (nameof(BossTagillaAgro), BossTagillaAgro);
+        yield return (nameof(BossPartisan), BossPartisan);
+        yield return (nameof(BossZryachiy), BossZryachiy);
+        yield return (nameof(FollowerBigPipe), FollowerBigPipe);
+        yield return (nameof(FollowerBirdeye), FollowerBirdeye);
+        yield return (nameof(SectantPriest), SectantPriest);
+        yield return (nameof(SectantWarrior), SectantWarrior);
+        yield return (nameof(ExUsec), ExUsec);
+        yield return (nameof(PmcBot), PmcBot);
+        yield return (nameof(Default), Default);
     }
 }
 
@@ -197,30 +207,40 @@ public class ChancesTierData
 
     public IEnumerable<BotChancesData> GetAllBots()
     {
-        yield return PmcUsec;
-        yield return PmcBear;
-        yield return Scav;
-        yield return BossBoar;
-        yield return BossBoarSniper;
-        yield return BossBully;
-        yield return BossGluhar;
-        yield return BossKilla;
-        yield return BossKillaAgro;
-        yield return BossKnight;
-        yield return BossKojaniy;
-        yield return BossKolontay;
-        yield return BossSanitar;
-        yield return BossTagilla;
-        yield return BossTagillaAgro;
-        yield return BossPartisan;
-        yield return BossZryachiy;
-        yield return FollowerBigPipe;
-        yield return FollowerBirdeye;
-        yield return SectantPriest;
-        yield return SectantWarrior;
-        yield return ExUsec;
-        yield return PmcBot;
-        yield return Default;
+        return GetNamedBots().Select(bot => bot.Data);
+    }
+
+    public BotChancesData? GetBot(string name)
+    {
+        return GetNamedBots().FirstOrDefault(bot => bot.Name == name).Data;
+    }
+
+    public IEnumerable<(string Name, BotChancesData Data)> GetNamedBots()
+    {
+        yield return (nameof(PmcUsec), PmcUsec);
+        yield return (nameof(PmcBear), PmcBear);
+        yield return (nameof(Scav), Scav);
+        yield return (nameof(BossBoar), BossBoar);
+        yield return (nameof(BossBoarSniper), BossBoarSniper);
+        yield return (nameof(BossBully), BossBully);
+        yield return (nameof(BossGluhar), BossGluhar);
+        yield return (nameof(BossKilla), BossKilla);
+        yield return (nameof(BossKillaAgro), BossKillaAgro);
+        yield return (nameof(BossKnight), BossKnight);
+        yield return (nameof(BossKojaniy), BossKojaniy);
+        yield return (nameof(BossKolontay), BossKolontay);
+        yield return (nameof(BossSanitar), BossSanitar);
+        yield return (nameof(BossTagilla), BossTagilla);
+        yield return (nameof(BossTagillaAgro), BossTagillaAgro);
+        yield return (nameof(BossPartisan), BossPartisan);
+        yield return (nameof(BossZryachiy), BossZryachiy);
+        yield return (nameof(FollowerBigPipe), FollowerBigPipe);
+        yield return (nameof(FollowerBirdeye), FollowerBirdeye);
+        yield return (nameof(SectantPriest), SectantPriest);
+        yield return (nameof(SectantWarrior), SectantWarrior);
+        yield return (nameof(ExUsec), ExUsec);
+        yield return (nameof(PmcBot), PmcBot);
+        yield return (nameof(Default), Default);
     }
 }
 
@@ -234,6 +254,18 @@ public class AmmoTierData
 
     [JsonPropertyName("bossAmmo")]
     public Dictionary<string, Dictionary<MongoId, double>> BossAmmo { get; set; }
+
+    public Dictionary<string, Dictionary<MongoId, double>>? GetAmmo(string name)
+    {
+        return GetAmmoGroups().FirstOrDefault(group => group.Name == name).Data;
+    }
+
+    public IEnumerable<(string Name, Dictionary<string, Dictionary<MongoId, double>> Data)> GetAmmoGroups()
+    {
+        yield return (nameof(ScavAmmo), ScavAmmo);
+        yield return (nameof(PmcAmmo), PmcAmmo);
+        yield return (nameof(BossAmmo), BossAmmo);
+    }
 }
 
 public class AppearanceTierData
@@ -258,6 +290,36 @@ public class AppearanceTierData
 
     [JsonPropertyName("winter")]
     public SeasonAppearance Winter { get; set; }
+
+    public IEnumerable<(string Name, Dictionary<string, Appearance> Data)> GetAppearances()
+    {
+        yield return (nameof(PmcUsec), PmcUsec);
+        yield return (nameof(PmcBear), PmcBear);
+
+        foreach (var (name, season) in GetSeasons())
+        {
+            yield return ($"{name}-{nameof(SeasonAppearance.PmcUsec)}", season.PmcUsec);
+            yield return ($"{name}-{nameof(SeasonAppearance.PmcBear)}", season.PmcBear);
+        }
+    }
+
+    private IEnumerable<(string Name, SeasonAppearance Data)> GetSeasons()
+    {
+        yield return (nameof(SpringEarly), SpringEarly);
+        yield return (nameof(Spring), Spring);
+        yield return (nameof(Summer), Summer);
+        yield return (nameof(Autumn), Autumn);
+        yield return (nameof(Winter), Winter);
+    }
+
+    public static IEnumerable<(string Name, Dictionary<MongoId, double> Weights)> GetSlots(Appearance appearance)
+    {
+        yield return ("body", appearance.Body);
+        yield return ("feet", appearance.Feet);
+        yield return ("hands", appearance.Hands);
+        yield return ("head", appearance.Head);
+        yield return ("voice", appearance.Voice);
+    }
 }
 
 public class SeasonAppearance

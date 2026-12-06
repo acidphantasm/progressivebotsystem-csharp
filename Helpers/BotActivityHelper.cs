@@ -2,6 +2,7 @@
 
 using Constants;
 using Globals;
+using Models;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.DI;
 using Utils;

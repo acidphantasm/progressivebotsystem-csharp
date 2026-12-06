@@ -1,5 +1,4 @@
-﻿using System.Collections;
-using ProgressiveBotSystem.Helpers;
+﻿using ProgressiveBotSystem.Helpers;
 using ProgressiveBotSystem.Models;
 using ProgressiveBotSystem.Models.Enums;
 using SPTarkov.DI.Annotations;
@@ -18,16 +17,7 @@ public class PresetCopyService(DataLoader dataLoader, PresetStateService presetS
 
     public int CopyAmmoBotType(int sourceTier, string sourceBotType, int targetTier, string targetBotType)
     {
-        var targetProp = typeof(AmmoTierData).GetProperty(targetBotType);
-        if (targetProp == null)
-        {
-            return 0;
-        }
-
-        if (
-            targetProp.GetValue(dataLoader.AllTierDataClean.Tiers[targetTier].AmmoData)
-            is not Dictionary<string, Dictionary<MongoId, double>> cleanTargetData
-        )
+        if (dataLoader.AllTierDataClean.Tiers[targetTier].AmmoData.GetAmmo(targetBotType) is not { } cleanTargetData)
         {
             return 0;
         }
@@ -72,12 +62,7 @@ public class PresetCopyService(DataLoader dataLoader, PresetStateService presetS
 
     private Dictionary<string, Dictionary<MongoId, double>> BuildEffectiveAmmoData(int tier, string botType)
     {
-        var prop = typeof(AmmoTierData).GetProperty(botType);
-        if (
-            prop == null
-            || prop.GetValue(dataLoader.AllTierDataClean.Tiers[tier].AmmoData)
-                is not Dictionary<string, Dictionary<MongoId, double>> cleanData
-        )
+        if (dataLoader.AllTierDataClean.Tiers[tier].AmmoData.GetAmmo(botType) is not { } cleanData)
         {
             return new Dictionary<string, Dictionary<MongoId, double>>();
         }
@@ -257,13 +242,7 @@ public class PresetCopyService(DataLoader dataLoader, PresetStateService presetS
 
     public int CopyEquipmentBotType(int sourceTier, string sourceBotType, int targetTier, string targetBotType)
     {
-        var targetProp = typeof(EquipmentTierData).GetProperty(targetBotType);
-        if (targetProp == null)
-        {
-            return 0;
-        }
-
-        if (targetProp.GetValue(dataLoader.AllTierDataClean.Tiers[targetTier].EquipmentData) is not ApbsEquipmentBot cleanTargetBot)
+        if (dataLoader.AllTierDataClean.Tiers[targetTier].EquipmentData.GetBot(targetBotType) is not { } cleanTargetBot)
         {
             return 0;
         }
@@ -327,8 +306,7 @@ public class PresetCopyService(DataLoader dataLoader, PresetStateService presetS
 
     private Dictionary<string, Dictionary<MongoId, double>> BuildEffectiveEquipmentData(int tier, string botType)
     {
-        var prop = typeof(EquipmentTierData).GetProperty(botType);
-        if (prop == null || prop.GetValue(dataLoader.AllTierDataClean.Tiers[tier].EquipmentData) is not ApbsEquipmentBot cleanBot)
+        if (dataLoader.AllTierDataClean.Tiers[tier].EquipmentData.GetBot(botType) is not { } cleanBot)
         {
             return new Dictionary<string, Dictionary<MongoId, double>>();
         }
@@ -427,16 +405,9 @@ public class PresetCopyService(DataLoader dataLoader, PresetStateService presetS
 
     private BotChancesData? GetBotChancesData(int tier, string botType)
     {
-        var prop = typeof(ChancesTierData).GetProperty(botType);
-        if (prop == null)
-        {
-            return null;
-        }
-
-        return prop.GetValue(dataLoader.AllTierDataClean.Tiers[tier].ChancesData) as BotChancesData;
+        return dataLoader.AllTierDataClean.Tiers[tier].ChancesData.GetBot(botType);
     }
 
-    // lol gross
     private static (
         Dictionary<string, Dictionary<string, double>> chancesWeights,
         Dictionary<string, Dictionary<MongoId, double>> generationWhitelist,
@@ -454,38 +425,19 @@ public class PresetCopyService(DataLoader dataLoader, PresetStateService presetS
 
         var chances = botData.Chances;
 
-        foreach (
-            var dictProp in typeof(ApbsChances).GetProperties().Where(p => !p.Name.Equals("Generation", StringComparison.OrdinalIgnoreCase))
-        )
+        foreach (var (category, weights) in chances.GetChanceGroups())
         {
-            if (dictProp.GetValue(chances) is not IDictionary dict)
-            {
-                continue;
-            }
-
-            var items = new Dictionary<string, double>();
-            foreach (DictionaryEntry entry in dict)
-            {
-                if (entry.Value == null)
-                {
-                    continue;
-                }
-                items[entry.Key.ToString()!] = Convert.ToDouble(entry.Value);
-            }
-
-            chancesWeights[dictProp.Name] = items;
+            chancesWeights[category] = new Dictionary<string, double>(weights);
         }
 
         var genItems = chances.Generation.Items;
 
-        foreach (var genProp in typeof(ApbsGenerationWeightingItems).GetProperties())
+        foreach (var (genCategory, genData) in genItems.GetGenerationGroups())
         {
-            if (genProp.GetValue(genItems) is not ApbsGenerationData genData)
+            if (genData == null)
             {
                 continue;
             }
-
-            var genCategory = genProp.Name;
 
             if (genData.Whitelist != null)
             {

@@ -180,7 +180,6 @@ public class BotConfigHelper(
     {
         apbsLogger.Debug("--Configuring Settings that require special handling");
         RemoveTatm();
-        SetPlateChances();
         ForceStock();
         ForceDustCover();
         ForceScopes();
@@ -1440,49 +1439,26 @@ public class BotConfigHelper(
         }
     }
 
-    private void SetPlateChances()
+    public void ApplyPlateChances(BotRoleGroup group, int tier, Dictionary<string, double> chances)
     {
-        var config = ModConfig.Config;
-        apbsLogger.Debug("Setting Bot Plate Chances");
-        for (var tier = 1; tier <= 7; tier++)
+        if (dateHelper.IsChristmasEnabled())
         {
-            var chancesData = GetTierChancesData(tier);
-            var index = tier - 1;
-
-            foreach (var botProp in typeof(ChancesTierData).GetProperties())
-            {
-                PlateChanceGroup? group = botProp.Name.ToLowerInvariant() switch
-                {
-                    "pmcusec" or "pmcbear" => PlateChanceGroup.Pmc,
-                    "scav" => PlateChanceGroup.Scav,
-                    "followerbirdeye" or "followerbigpipe" => PlateChanceGroup.Boss,
-                    var role when role.Contains("boss") => PlateChanceGroup.Boss,
-                    "exusec" or "pmcbot" => PlateChanceGroup.Special,
-                    var role when role.Contains("sectant") => PlateChanceGroup.Special,
-                    "default" => PlateChanceGroup.Follower,
-                    _ => null,
-                };
-
-                if (group is not { } botGroup)
-                {
-                    continue;
-                }
-
-                var plateChances = config.GetPlateChances(botGroup);
-                if (!plateChances.Enable)
-                {
-                    continue;
-                }
-
-                if (botProp.GetValue(chancesData) is not BotChancesData { Chances.EquipmentModsChances: { } chances })
-                {
-                    continue;
-                }
-
-                SetModChance(chances, plateChances.MainPlateChance[index], ["back_plate", "front_plate"]);
-                SetModChance(chances, plateChances.SidePlateChance[index], ["left_side_plate", "right_side_plate"]);
-            }
+            return;
         }
+
+        var plateChances = ModConfig.Config.GetPlateChances(group);
+        if (!plateChances.Enable)
+        {
+            return;
+        }
+
+        var index = tier - 1;
+        var mainChance = plateChances.MainPlateChance[index];
+        var sideChance = plateChances.SidePlateChance[index];
+        chances["back_plate"] = mainChance;
+        chances["front_plate"] = mainChance;
+        chances["left_side_plate"] = sideChance;
+        chances["right_side_plate"] = sideChance;
     }
 
     private void ForceStock()
@@ -1496,28 +1472,15 @@ public class BotConfigHelper(
         {
             var chancesData = GetTierChancesData(i);
 
-            foreach (var botProp in typeof(ChancesTierData).GetProperties())
+            foreach (var data in chancesData.GetAllBots())
             {
-                var data = botProp.GetValue(chancesData) as BotChancesData;
                 if (data?.Chances == null)
                 {
                     continue;
                 }
 
-                foreach (var chanceProp in typeof(ApbsChances).GetProperties())
+                foreach (var chancesDict in data.Chances.GetWeaponChances())
                 {
-                    var keyName = chanceProp.Name;
-                    if (keyName.Contains("Equipment", StringComparison.OrdinalIgnoreCase) || keyName == "Generation")
-                    {
-                        continue;
-                    }
-
-                    var chancesDict = chanceProp.GetValue(data.Chances) as Dictionary<string, double>;
-                    if (chancesDict == null)
-                    {
-                        continue;
-                    }
-
                     SetModChance(chancesDict, 100, ["mod_stock", "mod_stock_000", "mod_stock_001", "mod_stock_akms", "mod_stock_axis"]);
                 }
             }
@@ -1535,28 +1498,15 @@ public class BotConfigHelper(
         {
             var chancesData = GetTierChancesData(i);
 
-            foreach (var botProp in typeof(ChancesTierData).GetProperties())
+            foreach (var data in chancesData.GetAllBots())
             {
-                var data = botProp.GetValue(chancesData) as BotChancesData;
                 if (data?.Chances == null)
                 {
                     continue;
                 }
 
-                foreach (var chanceProp in typeof(ApbsChances).GetProperties())
+                foreach (var chancesDict in data.Chances.GetWeaponChances())
                 {
-                    var keyName = chanceProp.Name;
-                    if (keyName.Contains("Equipment", StringComparison.OrdinalIgnoreCase) || keyName == "Generation")
-                    {
-                        continue;
-                    }
-
-                    var chancesDict = chanceProp.GetValue(data.Chances) as Dictionary<string, double>;
-                    if (chancesDict == null)
-                    {
-                        continue;
-                    }
-
                     SetModChance(chancesDict, 100, ["mod_reciever"]);
                 }
             }
@@ -1574,28 +1524,15 @@ public class BotConfigHelper(
         {
             var chancesData = GetTierChancesData(i);
 
-            foreach (var botProp in typeof(ChancesTierData).GetProperties())
+            foreach (var data in chancesData.GetAllBots())
             {
-                var data = botProp.GetValue(chancesData) as BotChancesData;
                 if (data?.Chances == null)
                 {
                     continue;
                 }
 
-                foreach (var chanceProp in typeof(ApbsChances).GetProperties())
+                foreach (var chancesDict in data.Chances.GetWeaponChances())
                 {
-                    var keyName = chanceProp.Name;
-                    if (keyName.Contains("Equipment", StringComparison.OrdinalIgnoreCase) || keyName == "Generation")
-                    {
-                        continue;
-                    }
-
-                    var chancesDict = chanceProp.GetValue(data.Chances) as Dictionary<string, double>;
-                    if (chancesDict == null)
-                    {
-                        continue;
-                    }
-
                     SetModChance(chancesDict, 100, ["mod_scope"]);
                 }
             }
@@ -1614,28 +1551,15 @@ public class BotConfigHelper(
             var chancesData = GetTierChancesData(i);
 
             var indexPosition = i - 1;
-            foreach (var botProp in typeof(ChancesTierData).GetProperties())
+            foreach (var data in chancesData.GetAllBots())
             {
-                var data = botProp.GetValue(chancesData) as BotChancesData;
                 if (data?.Chances == null)
                 {
                     continue;
                 }
 
-                foreach (var chanceProp in typeof(ApbsChances).GetProperties())
+                foreach (var chancesDict in data.Chances.GetWeaponChances())
                 {
-                    var keyName = chanceProp.Name;
-                    if (keyName.Contains("Equipment", StringComparison.OrdinalIgnoreCase) || keyName == "Generation")
-                    {
-                        continue;
-                    }
-
-                    var chancesDict = chanceProp.GetValue(data.Chances) as Dictionary<string, double>;
-                    if (chancesDict == null)
-                    {
-                        continue;
-                    }
-
                     var muzzleChance = ModConfig.Config.GeneralConfig.MuzzleChance[indexPosition];
                     SetModChance(chancesDict, muzzleChance, ["mod_muzzle", "mod_muzzle_000", "mod_muzzle_001"]);
                 }

@@ -12,17 +12,7 @@ public class BotBlacklistHelper
     /// </summary>
     public List<string> GetWeaponBlacklistTierData(int tier)
     {
-        return tier switch
-        {
-            1 => ModConfig.Blacklist.WeaponBlacklist.Tier1Blacklist,
-            2 => ModConfig.Blacklist.WeaponBlacklist.Tier2Blacklist,
-            3 => ModConfig.Blacklist.WeaponBlacklist.Tier3Blacklist,
-            4 => ModConfig.Blacklist.WeaponBlacklist.Tier4Blacklist,
-            5 => ModConfig.Blacklist.WeaponBlacklist.Tier5Blacklist,
-            6 => ModConfig.Blacklist.WeaponBlacklist.Tier6Blacklist,
-            7 => ModConfig.Blacklist.WeaponBlacklist.Tier7Blacklist,
-            _ => throw new ArgumentOutOfRangeException(nameof(tier), tier, "ModConfig - Weapon Blacklist doesn't exist. Report this."),
-        };
+        return ModConfig.Blacklist.WeaponBlacklist.GetTier(tier, "ModConfig - Weapon Blacklist doesn't exist. Report this.");
     }
 
     /// <summary>
@@ -31,17 +21,7 @@ public class BotBlacklistHelper
     /// </summary>
     public List<string> GetEquipmentBlacklistTierData(int tier)
     {
-        return tier switch
-        {
-            1 => ModConfig.Blacklist.EquipmentBlacklist.Tier1Blacklist,
-            2 => ModConfig.Blacklist.EquipmentBlacklist.Tier2Blacklist,
-            3 => ModConfig.Blacklist.EquipmentBlacklist.Tier3Blacklist,
-            4 => ModConfig.Blacklist.EquipmentBlacklist.Tier4Blacklist,
-            5 => ModConfig.Blacklist.EquipmentBlacklist.Tier5Blacklist,
-            6 => ModConfig.Blacklist.EquipmentBlacklist.Tier6Blacklist,
-            7 => ModConfig.Blacklist.EquipmentBlacklist.Tier7Blacklist,
-            _ => throw new ArgumentOutOfRangeException(nameof(tier), tier, "ModConfig - Equipment Blacklist doesn't exist. Report this."),
-        };
+        return ModConfig.Blacklist.EquipmentBlacklist.GetTier(tier, "ModConfig - Equipment Blacklist doesn't exist. Report this.");
     }
 
     /// <summary>
@@ -50,17 +30,7 @@ public class BotBlacklistHelper
     /// </summary>
     public List<string> GetAmmoBlacklistTierData(int tier)
     {
-        return tier switch
-        {
-            1 => ModConfig.Blacklist.AmmoBlacklist.Tier1Blacklist,
-            2 => ModConfig.Blacklist.AmmoBlacklist.Tier2Blacklist,
-            3 => ModConfig.Blacklist.AmmoBlacklist.Tier3Blacklist,
-            4 => ModConfig.Blacklist.AmmoBlacklist.Tier4Blacklist,
-            5 => ModConfig.Blacklist.AmmoBlacklist.Tier5Blacklist,
-            6 => ModConfig.Blacklist.AmmoBlacklist.Tier6Blacklist,
-            7 => ModConfig.Blacklist.AmmoBlacklist.Tier7Blacklist,
-            _ => throw new ArgumentOutOfRangeException(nameof(tier), tier, "ModConfig - Ammo Blacklist doesn't exist. Report this."),
-        };
+        return ModConfig.Blacklist.AmmoBlacklist.GetTier(tier, "ModConfig - Ammo Blacklist doesn't exist. Report this.");
     }
 
     /// <summary>
@@ -69,17 +39,7 @@ public class BotBlacklistHelper
     /// </summary>
     public List<string> GetAttachmentBlacklistTierData(int tier)
     {
-        return tier switch
-        {
-            1 => ModConfig.Blacklist.AttachmentBlacklist.Tier1Blacklist,
-            2 => ModConfig.Blacklist.AttachmentBlacklist.Tier2Blacklist,
-            3 => ModConfig.Blacklist.AttachmentBlacklist.Tier3Blacklist,
-            4 => ModConfig.Blacklist.AttachmentBlacklist.Tier4Blacklist,
-            5 => ModConfig.Blacklist.AttachmentBlacklist.Tier5Blacklist,
-            6 => ModConfig.Blacklist.AttachmentBlacklist.Tier6Blacklist,
-            7 => ModConfig.Blacklist.AttachmentBlacklist.Tier7Blacklist,
-            _ => throw new ArgumentOutOfRangeException(nameof(tier), tier, "ModConfig - Attachment Blacklist doesn't exist. Report this."),
-        };
+        return ModConfig.Blacklist.AttachmentBlacklist.GetTier(tier, "ModConfig - Attachment Blacklist doesn't exist. Report this.");
     }
 
     /// <summary>
@@ -88,16 +48,6 @@ public class BotBlacklistHelper
     /// </summary>
     public List<string> GetClothingBlacklistTierData(int tier)
     {
-        return tier switch
-        {
-            1 => ModConfig.Blacklist.ClothingBlacklist.Tier1Blacklist,
-            2 => ModConfig.Blacklist.ClothingBlacklist.Tier2Blacklist,
-            3 => ModConfig.Blacklist.ClothingBlacklist.Tier3Blacklist,
-            4 => ModConfig.Blacklist.ClothingBlacklist.Tier4Blacklist,
-            5 => ModConfig.Blacklist.ClothingBlacklist.Tier5Blacklist,
-            6 => ModConfig.Blacklist.ClothingBlacklist.Tier6Blacklist,
-            7 => ModConfig.Blacklist.ClothingBlacklist.Tier7Blacklist,
-            _ => throw new ArgumentOutOfRangeException(nameof(tier), tier, "ModConfig - Clothing Blacklist doesn't exist. Report this."),
-        };
+        return ModConfig.Blacklist.ClothingBlacklist.GetTier(tier, "ModConfig - Clothing Blacklist doesn't exist. Report this.");
     }
 }

@@ -40,7 +40,8 @@ else
                                 }
                             </MudSelect>
                             <MudSelect T="string" @bind-Value="_copyTargetBotType[botType]" Dense="true"
-                                       Margin="Margin.Dense" FullWidth="false" Label="Destination bot type" Variant="Variant.Outlined" Class="apbs-copy-type">
+                                       Margin="Margin.Dense" FullWidth="false" Label="Destination bot type" Variant="Variant.Outlined"
+                                       Class="apbs-copy-type">
                                 @foreach (var target in _botTypes.Keys)
                                 {
                                     <MudSelectItem Value="@target">@target</MudSelectItem>
@@ -218,10 +219,8 @@ else
 
         try
         {
-            foreach (var prop in typeof(EquipmentTierData).GetProperties())
+            foreach (var (botTypeName, botData) in EquipmentData.GetNamedBots())
             {
-                var botTypeName = prop.Name;
-                var botData = prop.GetValue(EquipmentData) as ApbsEquipmentBot;
                 if (botData == null) continue;
 
                 var usedItems = new List<PresetItemView>();
@@ -289,9 +288,9 @@ else
     private void ApplyPendingOverlay(string botType)
     {
         var changes = PresetState.GetPendingItemChanges(
-        Tier, botType,
-        PresetState.EquipmentAddedItems, PresetState.EquipmentRemovedItems, PresetState.EquipmentWeightChanges,
-        "_weight");
+            Tier, botType,
+            PresetState.EquipmentAddedItems, PresetState.EquipmentRemovedItems, PresetState.EquipmentWeightChanges,
+            "_weight");
 
         foreach (var change in changes)
         {
@@ -344,9 +343,9 @@ else
         }
 
         var confirmed = await DialogService.ShowMessageBoxAsync(
-        "Copy Equipment",
-        $"This replaces ALL of {targetBotType}'s equipment (Tier {targetTier}) with {sourceBotType}'s equipment (Tier {sourceTier}). This can't be undone except by discarding unsaved changes. Continue?",
-        "Copy", cancelText: "Cancel");
+            "Copy Equipment",
+            $"This replaces ALL of {targetBotType}'s equipment (Tier {targetTier}) with {sourceBotType}'s equipment (Tier {sourceTier}). This can't be undone except by discarding unsaved changes. Continue?",
+            "Copy", cancelText: "Cancel");
 
         if (confirmed != true) return;
 
@@ -363,11 +362,11 @@ else
     private async Task CopyToAllTiers(string sourceBotType, int sourceTier, string targetBotType)
     {
         var confirmed = await DialogService.ShowMessageBoxAsync(
-        "Copy Equipment to All Tiers",
-        $"This replaces ALL of {targetBotType}'s equipment across every tier (1–7) with {sourceBotType}'s equipment from Tier {sourceTier} " +
-        (targetBotType == sourceBotType ? $"(Tier {sourceTier} itself is left untouched). " : string.Empty) +
-        "This can't be undone except by discarding unsaved changes. Continue?",
-        "Copy", cancelText: "Cancel");
+            "Copy Equipment to All Tiers",
+            $"This replaces ALL of {targetBotType}'s equipment across every tier (1–7) with {sourceBotType}'s equipment from Tier {sourceTier} " +
+            (targetBotType == sourceBotType ? $"(Tier {sourceTier} itself is left untouched). " : string.Empty) +
+            "This can't be undone except by discarding unsaved changes. Continue?",
+            "Copy", cancelText: "Cancel");
 
         if (confirmed != true) return;
 
@@ -456,8 +455,8 @@ else
             );
 
         PresetState.SyncItemChange(
-        key, added, removed, weightChanged, currentItem?.Weight ?? 0,
-        PresetState.EquipmentAddedItems, PresetState.EquipmentRemovedItems, PresetState.EquipmentWeightChanges);
+            key, added, removed, weightChanged, currentItem?.Weight ?? 0,
+            PresetState.EquipmentAddedItems, PresetState.EquipmentRemovedItems, PresetState.EquipmentWeightChanges);
     }
 
     private List<string> GetAvailableItemsForCategory(string category) => category switch

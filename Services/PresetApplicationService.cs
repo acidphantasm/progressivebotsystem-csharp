@@ -1,5 +1,4 @@
-﻿using System.Collections;
-using ProgressiveBotSystem.Helpers;
+﻿using ProgressiveBotSystem.Helpers;
 using ProgressiveBotSystem.Models;
 using ProgressiveBotSystem.Models.Enums;
 using SPTarkov.DI.Annotations;
@@ -49,11 +48,8 @@ public class PresetApplicationService(DataLoader dataLoader, PresetStateService 
 
     private void ApplyEquipmentChangesToTier(EquipmentTierData tier, string tierIndex)
     {
-        foreach (var prop in typeof(EquipmentTierData).GetProperties())
+        foreach (var (botName, botData) in tier.GetNamedBots())
         {
-            var botName = prop.Name;
-            var botData = (ApbsEquipmentBot)prop.GetValue(tier)!;
-
             void ApplyToEquipment(string key, Action<Dictionary<MongoId, double>, MongoId> action)
             {
                 var parts = key.Split('_');
@@ -129,11 +125,8 @@ public class PresetApplicationService(DataLoader dataLoader, PresetStateService 
 
     private void ApplyAmmoChangesToTier(AmmoTierData tier, string tierIndex)
     {
-        foreach (var prop in typeof(AmmoTierData).GetProperties())
+        foreach (var (botName, botData) in tier.GetAmmoGroups())
         {
-            var botName = prop.Name;
-            var botData = (Dictionary<string, Dictionary<MongoId, double>>)prop.GetValue(tier)!;
-
             void ApplyToAmmo(string key, Action<Dictionary<MongoId, double>, MongoId> action)
             {
                 var parts = key.Split('_');
@@ -204,10 +197,8 @@ public class PresetApplicationService(DataLoader dataLoader, PresetStateService 
 
     private void ApplyChancesChangesToTier(ChancesTierData tierData, string tier)
     {
-        foreach (var botProp in typeof(ChancesTierData).GetProperties())
+        foreach (var (botType, botData) in tierData.GetNamedBots())
         {
-            var botType = botProp.Name;
-            var botData = botProp.GetValue(tierData) as BotChancesData;
             if (botData?.Chances == null)
             {
                 continue;
@@ -215,12 +206,14 @@ public class PresetApplicationService(DataLoader dataLoader, PresetStateService 
 
             var chances = botData.Chances;
 
-            void ApplyWeightChanges(
-                IDictionary dict,
+            void ApplyWeightChanges<TKey>(
+                Dictionary<TKey, double> dict,
                 string dictName,
                 IEnumerable<KeyValuePair<string, double>> changes,
-                string suffix = ""
+                string suffix,
+                Func<string, TKey> parseId
             )
+                where TKey : notnull
             {
                 foreach (var kvp in changes)
                 {
@@ -248,41 +241,19 @@ public class PresetApplicationService(DataLoader dataLoader, PresetStateService 
                         continue;
                     }
 
-                    if (dict is Dictionary<MongoId, double>)
-                    {
-                        dict[new MongoId(id)] = kvp.Value;
-                    }
-                    else
-                    {
-                        dict[id] = kvp.Value;
-                    }
+                    dict[parseId(id)] = kvp.Value;
                 }
             }
 
-            foreach (
-                var dictProp in typeof(ApbsChances)
-                    .GetProperties()
-                    .Where(p => !p.Name.Equals("Generation", StringComparison.OrdinalIgnoreCase))
-            )
+            foreach (var (category, weights) in chances.GetChanceGroups())
             {
-                if (dictProp.GetValue(chances) is not IDictionary dict)
-                {
-                    continue;
-                }
-                ApplyWeightChanges(dict, dictProp.Name, presetState.ChancesWeightChanges, "_chancesWeight");
+                ApplyWeightChanges(weights, category, presetState.ChancesWeightChanges, "_chancesWeight", id => id);
             }
 
             var genItems = chances.Generation.Items;
 
-            foreach (var genProp in typeof(ApbsGenerationWeightingItems).GetProperties())
+            foreach (var (genCategory, genData) in genItems.GetGenerationGroups())
             {
-                if (genProp.GetValue(genItems) is not ApbsGenerationData genData)
-                {
-                    continue;
-                }
-
-                var genCategory = genProp.Name;
-
                 foreach (var key in presetState.GenerationWhitelistAddedItems.Concat(presetState.GenerationWhitelistRemovedItems))
                 {
                     var parts = key.Split('_', 4);
@@ -311,7 +282,13 @@ public class PresetApplicationService(DataLoader dataLoader, PresetStateService 
                     }
                 }
 
-                ApplyWeightChanges(genData.Whitelist, genCategory, presetState.GenerationWhitelistWeightChanges, "_generationWeight");
+                ApplyWeightChanges(
+                    genData.Whitelist,
+                    genCategory,
+                    presetState.GenerationWhitelistWeightChanges,
+                    "_generationWeight",
+                    id => new MongoId(id)
+                );
 
                 for (var slotIndex = 0; slotIndex < 8; slotIndex++)
                 {

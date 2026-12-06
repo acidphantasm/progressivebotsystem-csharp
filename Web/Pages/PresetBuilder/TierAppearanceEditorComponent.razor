@@ -1,7 +1,6 @@
 ﻿@using ProgressiveBotSystem.Models
 @using ProgressiveBotSystem.Models.Enums
 @using ProgressiveBotSystem.Services
-@using SPTarkov.Server.Core.Models.Common
 @using SPTarkov.Server.Core.Utils
 @inject ISnackbar Snackbar
 @inject JsonUtil JsonUtil
@@ -40,7 +39,8 @@ else
                                 }
                             </MudSelect>
                             <MudSelect T="string" @bind-Value="_copyTargetBotType[botType]" Dense="true"
-                                       Margin="Margin.Dense" FullWidth="false" Label="Destination bot type" Variant="Variant.Outlined" Class="apbs-copy-type">
+                                       Margin="Margin.Dense" FullWidth="false" Label="Destination bot type" Variant="Variant.Outlined"
+                                       Class="apbs-copy-type">
                                 @foreach (var target in GetSameFactionBotTypes(botType))
                                 {
                                     <MudSelectItem Value="@target">@target</MudSelectItem>
@@ -213,32 +213,11 @@ else
 
         try
         {
-            foreach (var prop in typeof(AppearanceTierData).GetProperties())
+            foreach (var (botType, appearances) in AppearanceData.GetAppearances())
             {
-                var botType = prop.Name;
-                var botTypeDictionary = prop.GetValue(AppearanceData);
+                if (appearances == null) continue;
 
-                if (botTypeDictionary == null)
-                    continue;
-
-                if (botTypeDictionary is Dictionary<string, SPTarkov.Server.Core.Models.Eft.Common.Tables.Appearance> dict)
-                {
-                    AddAppearanceBotType(botType, dict);
-                }
-
-                else if (botTypeDictionary is SeasonAppearance season)
-                {
-                    foreach (var seasonProp in typeof(SeasonAppearance).GetProperties())
-                    {
-                        var botTypeSeasonal = seasonProp.Name;
-                        var botTypeSeasonalDictionary = seasonProp.GetValue(season) as Dictionary<string, SPTarkov.Server.Core.Models.Eft.Common.Tables.Appearance>;
-
-                        if (botTypeSeasonalDictionary == null) continue;
-
-                        var botTypeName = $"{botType}-{botTypeSeasonal}";
-                        AddAppearanceBotType(botTypeName, botTypeSeasonalDictionary);
-                    }
-                }
+                AddAppearanceBotType(botType, appearances);
             }
         }
         catch (Exception ex)
@@ -264,12 +243,9 @@ else
         {
             var appearance = appearanceKvp.Value;
 
-            foreach (var slotProp in typeof(SPTarkov.Server.Core.Models.Eft.Common.Tables.Appearance).GetProperties())
+            foreach (var (slot, dict) in AppearanceTierData.GetSlots(appearance))
             {
-                var slot = slotProp.Name.ToLowerInvariant();
-                var slotValue = slotProp.GetValue(appearance);
-
-                if (slotValue is IDictionary<MongoId, double> dict)
+                if (dict != null)
                 {
                     if (!_masterItemsPerCategory[botTypeName].ContainsKey(slot))
                     {
@@ -342,9 +318,9 @@ else
     private void ApplyPendingOverlay(string botType)
     {
         var changes = PresetState.GetPendingItemChanges(
-        Tier, botType,
-        PresetState.AppearanceAddedItems, PresetState.AppearanceRemovedItems, PresetState.AppearanceWeightChanges,
-        "_weight");
+            Tier, botType,
+            PresetState.AppearanceAddedItems, PresetState.AppearanceRemovedItems, PresetState.AppearanceWeightChanges,
+            "_weight");
 
         foreach (var change in changes)
         {
@@ -405,9 +381,9 @@ else
         }
 
         var confirmed = await DialogService.ShowMessageBoxAsync(
-        "Copy Appearance",
-        $"This replaces ALL of {targetBotType}'s appearance (Tier {targetTier}) with {sourceBotType}'s appearance (Tier {sourceTier}). This can't be undone except by discarding unsaved changes. Continue?",
-        "Copy", cancelText: "Cancel");
+            "Copy Appearance",
+            $"This replaces ALL of {targetBotType}'s appearance (Tier {targetTier}) with {sourceBotType}'s appearance (Tier {sourceTier}). This can't be undone except by discarding unsaved changes. Continue?",
+            "Copy", cancelText: "Cancel");
 
         if (confirmed != true) return;
 
@@ -430,11 +406,11 @@ else
     private async Task CopyToAllTiers(string sourceBotType, int sourceTier, string targetBotType)
     {
         var confirmed = await DialogService.ShowMessageBoxAsync(
-        "Copy Appearance to All Tiers",
-        $"This replaces ALL of {targetBotType}'s appearance across every tier (1–7) with {sourceBotType}'s appearance from Tier {sourceTier} " +
-        (targetBotType == sourceBotType ? $"(Tier {sourceTier} itself is left untouched). " : string.Empty) +
-        "This can't be undone except by discarding unsaved changes. Continue?",
-        "Copy", cancelText: "Cancel");
+            "Copy Appearance to All Tiers",
+            $"This replaces ALL of {targetBotType}'s appearance across every tier (1–7) with {sourceBotType}'s appearance from Tier {sourceTier} " +
+            (targetBotType == sourceBotType ? $"(Tier {sourceTier} itself is left untouched). " : string.Empty) +
+            "This can't be undone except by discarding unsaved changes. Continue?",
+            "Copy", cancelText: "Cancel");
 
         if (confirmed != true) return;
 
@@ -549,8 +525,8 @@ else
             );
 
         PresetState.SyncItemChange(
-        key, added, removed, weightChanged, currentItem?.Weight ?? 0,
-        PresetState.AppearanceAddedItems, PresetState.AppearanceRemovedItems, PresetState.AppearanceWeightChanges);
+            key, added, removed, weightChanged, currentItem?.Weight ?? 0,
+            PresetState.AppearanceAddedItems, PresetState.AppearanceRemovedItems, PresetState.AppearanceWeightChanges);
     }
 
     private List<string> GetAvailableItemsForCategory(string category) => category switch

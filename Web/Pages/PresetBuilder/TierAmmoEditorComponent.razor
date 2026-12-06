@@ -39,7 +39,8 @@ else
                                 }
                             </MudSelect>
                             <MudSelect T="string" @bind-Value="_copyTargetBotType[botType]" Dense="true"
-                                       Margin="Margin.Dense" FullWidth="false" Label="Destination bot type" Variant="Variant.Outlined" Class="apbs-copy-type">
+                                       Margin="Margin.Dense" FullWidth="false" Label="Destination bot type" Variant="Variant.Outlined"
+                                       Class="apbs-copy-type">
                                 @foreach (var target in _botTypes.Keys)
                                 {
                                     <MudSelectItem Value="@target">@target</MudSelectItem>
@@ -209,10 +210,8 @@ else
 
         try
         {
-            foreach (var prop in typeof(AmmoTierData).GetProperties())
+            foreach (var (botClass, caliberData) in AmmoData.GetAmmoGroups())
             {
-                var botClass = prop.Name;
-                var caliberData = prop.GetValue(AmmoData) as Dictionary<string, Dictionary<MongoId, double>>;
                 if (caliberData == null) continue;
 
                 foreach (var category in caliberData.Keys)
@@ -287,9 +286,9 @@ else
     private void ApplyPendingOverlay(string botType)
     {
         var changes = PresetState.GetPendingItemChanges(
-        Tier, botType,
-        PresetState.AmmoAddedItems, PresetState.AmmoRemovedItems, PresetState.AmmoWeightChanges,
-        "_weight");
+            Tier, botType,
+            PresetState.AmmoAddedItems, PresetState.AmmoRemovedItems, PresetState.AmmoWeightChanges,
+            "_weight");
 
         foreach (var change in changes)
         {
@@ -341,9 +340,9 @@ else
         }
 
         var confirmed = await DialogService.ShowMessageBoxAsync(
-        "Copy Ammo",
-        $"This replaces ALL of {targetBotType}'s ammo (Tier {targetTier}) with {sourceBotType}'s ammo (Tier {sourceTier}). This can't be undone except by discarding unsaved changes. Continue?",
-        "Copy", cancelText: "Cancel");
+            "Copy Ammo",
+            $"This replaces ALL of {targetBotType}'s ammo (Tier {targetTier}) with {sourceBotType}'s ammo (Tier {sourceTier}). This can't be undone except by discarding unsaved changes. Continue?",
+            "Copy", cancelText: "Cancel");
 
         if (confirmed != true) return;
 
@@ -360,11 +359,11 @@ else
     private async Task CopyToAllTiers(string sourceBotType, int sourceTier, string targetBotType)
     {
         var confirmed = await DialogService.ShowMessageBoxAsync(
-        "Copy Ammo to All Tiers",
-        $"This replaces ALL of {targetBotType}'s ammo across every tier (1–7) with {sourceBotType}'s ammo from Tier {sourceTier} " +
-        (targetBotType == sourceBotType ? $"(Tier {sourceTier} itself is left untouched). " : string.Empty) +
-        "This can't be undone except by discarding unsaved changes. Continue?",
-        "Copy", cancelText: "Cancel");
+            "Copy Ammo to All Tiers",
+            $"This replaces ALL of {targetBotType}'s ammo across every tier (1–7) with {sourceBotType}'s ammo from Tier {sourceTier} " +
+            (targetBotType == sourceBotType ? $"(Tier {sourceTier} itself is left untouched). " : string.Empty) +
+            "This can't be undone except by discarding unsaved changes. Continue?",
+            "Copy", cancelText: "Cancel");
 
         if (confirmed != true) return;
 
@@ -456,8 +455,8 @@ else
             );
 
         PresetState.SyncItemChange(
-        key, added, removed, weightChanged, currentItem?.Weight ?? 0,
-        PresetState.AmmoAddedItems, PresetState.AmmoRemovedItems, PresetState.AmmoWeightChanges);
+            key, added, removed, weightChanged, currentItem?.Weight ?? 0,
+            PresetState.AmmoAddedItems, PresetState.AmmoRemovedItems, PresetState.AmmoWeightChanges);
     }
 
     private List<string> GetAvailableItemsForCategory(string category) => LoadIdsForCategory(category);

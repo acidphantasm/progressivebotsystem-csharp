@@ -120,7 +120,7 @@ public class GenerateInventoryPatch : AbstractPatch
         }
 
         // Pull chances and generation by the tier number - this follows poverty to ensure you get the right data
-        var chancesData = _botEquipmentHelper.GetChancesByBotRole(botGenerationDetails.RoleLowercase, tierNumber);
+        var chancesData = _botEquipmentHelper.GetChancesByBotRole(botGenerationDetails.RoleLowercase, tierNumber, out var chancesTier);
         var chances = new ApbsChances
         {
             EquipmentChances = new Dictionary<string, double>(chancesData.EquipmentChances),
@@ -137,6 +137,7 @@ public class GenerateInventoryPatch : AbstractPatch
             ShotgunChances = new Dictionary<string, double>(chancesData.ShotgunChances),
             Generation = chancesData.Generation, // shared reference
         };
+        _botConfigHelper.ApplyPlateChances(botGroup, chancesTier, chances.EquipmentModsChances);
         var generation = chances.Generation;
 
         // Finally check if they are questing, and if that quest is Fishing Gear. That quest requires a second weapon.
