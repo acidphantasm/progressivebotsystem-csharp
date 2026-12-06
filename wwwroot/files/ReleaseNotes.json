@@ -2,12 +2,18 @@
   {
     "Version": "2.5.0",
     "ReleaseDate": "December 7, 2026",
-    "IsLatest": false,
+    "IsLatest": true,
     "NewFeatures": [
-      "Added Modded Ammo import for existing calibers - can use dynamic or static weights like the other mod imports"
+      "Added Modded Ammo import for existing calibers - can use dynamic or static weights like the other mod imports",
+      "Presets are now considered a delta of APBS provided data, instead of a full replacement",
+      "Existing presets will be automatically update to the new model on edit"
     ],
     "Changes": [
-      "Adjusted exclusive upper bound for large magazine limit to 36"
+      "Web Config redesigned",
+      "Preset builder and editor has been redesigned as well to hopefully make it easier",
+      "Adjusted exclusive upper bound for large magazine limit to 36",
+      "Adjusted order of applying APBS event changes",
+      "Removed a bunch of legacy reflection for APBS vs non APBS controlled bots"
     ],
     "BugFixes": [
       "Resolved Pmc Armour Durability not toggling off correctly",
@@ -24,7 +30,7 @@
   {
     "Version": "2.4.1",
     "ReleaseDate": "September 8, 2026",
-    "IsLatest": true,
+    "IsLatest": false,
     "NewFeatures": [],
     "Changes": [
       "Moved Loose Ammo chances and limits to the WebConfig for people who run massive ammo stack sizes",
