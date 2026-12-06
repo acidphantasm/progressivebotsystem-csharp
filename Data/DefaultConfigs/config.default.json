@@ -1685,6 +1685,7 @@
   "configAppSettings": {
     "showUndo": true,
     "showDefault": false,
-    "allowUpdateChecks": false
+    "allowUpdateChecks": false,
+    "reduceAnimation": false
   }
 }

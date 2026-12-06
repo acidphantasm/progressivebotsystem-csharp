@@ -1357,4 +1357,7 @@ public class ConfigAppSettings
 
     [JsonPropertyName("allowUpdateChecks")]
     public bool AllowUpdateChecks { get; set; } = false;
+
+    [JsonPropertyName("reduceAnimation")]
+    public bool ReduceAnimation { get; set; } = false;
 }
