@@ -1,9 +1,11 @@
 ﻿[
   {
-    "Version": "2.4.2",
-    "ReleaseDate": "September 8, 2026",
+    "Version": "2.5.0",
+    "ReleaseDate": "December 7, 2026",
     "IsLatest": false,
-    "NewFeatures": [],
+    "NewFeatures": [
+      "Added Modded Ammo import for existing calibers - can use dynamic or static weights like the other mod imports"
+    ],
     "Changes": [
       "Adjusted exclusive upper bound for large magazine limit to 36"
     ],
@@ -12,7 +14,10 @@
       "Resolved various config defaults not being matched between config and web config",
       "Resolved Import Modded Clothing requiring Dynamic Equipment Weights",
       "Resolved Quest assignment from not always correcting the chances for required items",
-      "Resolved various incompatible attachments in mods data"
+      "Resolved various incompatible attachments in mods data",
+      "Resolved various preset handling issues",
+      "Resolved various web config handling issues",
+      "Resolved Loot toggles on bots not enabling if disabled first"
     ],
     "KnownIssues": []
   },
