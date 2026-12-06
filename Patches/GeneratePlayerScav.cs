@@ -1,8 +1,6 @@
-﻿namespace ProgressiveBotSystem.Patches;
-
-using System.Reflection;
-using Globals;
+﻿using System.Reflection;
 using HarmonyLib;
+using ProgressiveBotSystem.Globals;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Reflection.Patching;
 using SPTarkov.Server.Core.Generators.Bot;
@@ -10,11 +8,13 @@ using SPTarkov.Server.Core.Models.Eft.Common;
 using SPTarkov.Server.Core.Models.Spt.Tables;
 using SPTarkov.Server.Core.Utils;
 
+namespace ProgressiveBotSystem.Patches;
+
 [Injectable]
 public class GeneratePlayerScavPatch : AbstractPatch
 {
-    private static BotTable _botTable = default!;
-    private static RandomUtil _randomUtil = default!;
+    private static BotTable _botTable = null!;
+    private static RandomUtil _randomUtil = null!;
 
     public GeneratePlayerScavPatch(BotTable botTable, RandomUtil randomUtil)
     {
@@ -22,7 +22,10 @@ public class GeneratePlayerScavPatch : AbstractPatch
         _randomUtil = randomUtil;
     }
 
-    protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(BotGenerator), "GeneratePlayerScav");
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(BotGenerator), "GeneratePlayerScav");
+    }
 
     [PatchPrefix]
     public static void Prefix(ref string role, out string __state)

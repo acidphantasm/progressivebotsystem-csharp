@@ -1,31 +1,24 @@
-﻿namespace ProgressiveBotSystem.Patches;
-
-using System.Reflection;
-using Globals;
+﻿using System.Reflection;
 using HarmonyLib;
+using ProgressiveBotSystem.Globals;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Reflection.Patching;
-using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Common;
 using SPTarkov.Server.Core.Models.Eft.Match;
 using SPTarkov.Server.Core.Services.InRaid;
 
+namespace ProgressiveBotSystem.Patches;
+
 [Injectable]
 public class HandlePostRaidPlayerScavPatch : AbstractPatch
 {
-    protected override MethodBase GetTargetMethod() =>
-        AccessTools.Method(typeof(LocationLifecycleService), "HandlePostRaidPlayerScavAsync");
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(LocationLifecycleService), "HandlePostRaidPlayerScavAsync");
+    }
 
     [PatchPrefix]
-    public static void Prefix(
-        MongoId sessionId,
-        PmcData pmcProfile,
-        PmcData scavProfile,
-        bool isDead,
-        bool isTransfer,
-        bool isSurvived,
-        EndLocalRaidRequestData request
-    )
+    public static void Prefix(PmcData pmcProfile, EndLocalRaidRequestData request)
     {
         if (!ModConfig.Config.PlayerScavConfig.Enable)
         {

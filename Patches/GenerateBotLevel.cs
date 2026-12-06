@@ -20,10 +20,10 @@ namespace ProgressiveBotSystem.Patches;
 [Injectable]
 public class GenerateBotLevel : AbstractPatch
 {
-    private static GlobalTable _globalTable = default!;
-    private static RandomUtil _randomUtil = default!;
-    private static ProfileHelper _profileHelper = default!;
-    private static TierHelper _tierHelper = default!;
+    private static GlobalTable _globalTable = null!;
+    private static RandomUtil _randomUtil = null!;
+    private static ProfileHelper _profileHelper = null!;
+    private static TierHelper _tierHelper = null!;
 
     public GenerateBotLevel(GlobalTable globalTable, RandomUtil randomUtil, ProfileHelper profileHelper, TierHelper tierHelper)
     {

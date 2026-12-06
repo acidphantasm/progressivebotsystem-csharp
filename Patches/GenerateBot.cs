@@ -1,6 +1,4 @@
-﻿namespace ProgressiveBotSystem.Patches;
-
-using System.Reflection;
+﻿using System.Reflection;
 using HarmonyLib;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Reflection.Patching;
@@ -8,10 +6,15 @@ using SPTarkov.Server.Core.Generators.Bot;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Spt.Bots;
 
+namespace ProgressiveBotSystem.Patches;
+
 [Injectable]
 public class GenerateBotPatch : AbstractPatch
 {
-    protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(BotGenerator), "GenerateBot");
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(BotGenerator), "GenerateBot");
+    }
 
     [PatchPostfix]
     public static void Postfix(BotBase bot, BotGenerationDetails botGenerationDetails)

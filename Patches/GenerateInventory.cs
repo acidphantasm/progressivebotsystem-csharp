@@ -1,11 +1,10 @@
-﻿namespace ProgressiveBotSystem.Patches;
-
-using System.Reflection;
-using Generators;
-using Globals;
+﻿using System.Reflection;
 using HarmonyLib;
-using Helpers;
-using Models;
+using ProgressiveBotSystem.Generators;
+using ProgressiveBotSystem.Globals;
+using ProgressiveBotSystem.Helpers;
+using ProgressiveBotSystem.Models;
+using ProgressiveBotSystem.Utils;
 using SPTarkov.Common.Extensions;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Reflection.Patching;
@@ -15,19 +14,20 @@ using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Spt.Bots;
 using SPTarkov.Server.Core.Services.Bot;
 using SPTarkov.Server.Core.Utils;
-using Utils;
+
+namespace ProgressiveBotSystem.Patches;
 
 [Injectable]
 public class GenerateInventoryPatch : AbstractPatch
 {
-    private static BotActivityHelper _botActivityHelper = default!;
-    private static CustomBotInventoryGenerator _customBotInventoryGenerator = default!;
-    private static BotInventoryContainerService _botInventoryContainerService = default!;
-    private static BotQuestHelper _botQuestHelper = default!;
-    private static BotEquipmentHelper _botEquipmentHelper = default!;
-    private static RandomUtil _randomUtil = default!;
-    private static ApbsLogger _apbsLogger = default!;
-    private static CustomBotLootGenerator _customBotLootGenerator = default!;
+    private static BotActivityHelper _botActivityHelper = null!;
+    private static CustomBotInventoryGenerator _customBotInventoryGenerator = null!;
+    private static BotInventoryContainerService _botInventoryContainerService = null!;
+    private static BotQuestHelper _botQuestHelper = null!;
+    private static BotEquipmentHelper _botEquipmentHelper = null!;
+    private static RandomUtil _randomUtil = null!;
+    private static ApbsLogger _apbsLogger = null!;
+    private static CustomBotLootGenerator _customBotLootGenerator = null!;
 
     public GenerateInventoryPatch(
         BotActivityHelper botActivityHelper,
@@ -50,8 +50,10 @@ public class GenerateInventoryPatch : AbstractPatch
         _customBotLootGenerator = customBotLootGenerator;
     }
 
-    protected override MethodBase GetTargetMethod() =>
-        AccessTools.Method(typeof(BotInventoryGenerator), nameof(BotInventoryGenerator.GenerateInventory));
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(BotInventoryGenerator), nameof(BotInventoryGenerator.GenerateInventory));
+    }
 
     [PatchPrefix]
     public static bool Prefix(

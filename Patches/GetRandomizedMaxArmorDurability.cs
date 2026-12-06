@@ -1,11 +1,9 @@
-﻿namespace ProgressiveBotSystem.Patches;
-
-using System.Reflection;
-using Constants;
-using Globals;
+﻿using System.Reflection;
 using HarmonyLib;
-using Helpers;
-using Models;
+using ProgressiveBotSystem.Constants;
+using ProgressiveBotSystem.Globals;
+using ProgressiveBotSystem.Helpers;
+using ProgressiveBotSystem.Models;
 using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Reflection.Patching;
@@ -15,13 +13,15 @@ using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Spt.Config;
 using SPTarkov.Server.Core.Utils;
 
+namespace ProgressiveBotSystem.Patches;
+
 [Injectable]
 public class GetRandomizedMaxArmorDurabilityPatch : AbstractPatch
 {
-    private static BotActivityHelper _botActivityHelper = default!;
-    private static RandomUtil _randomUtil = default!;
-    private static BotConfig _botConfig = default!;
-    private static ISptLogger<DurabilityLimitsHelper> _logger;
+    private static BotActivityHelper _botActivityHelper = null!;
+    private static RandomUtil _randomUtil = null!;
+    private static BotConfig _botConfig = null!;
+    private static ISptLogger<DurabilityLimitsHelper> _logger = null!;
 
     private static readonly HashSet<string> ScavRoles = typeof(ScavBots)
         .GetFields()
@@ -57,8 +57,10 @@ public class GetRandomizedMaxArmorDurabilityPatch : AbstractPatch
         _logger = logger;
     }
 
-    protected override MethodBase GetTargetMethod() =>
-        AccessTools.Method(typeof(DurabilityLimitsHelper), nameof(DurabilityLimitsHelper.GetRandomizedMaxArmorDurability));
+    protected override MethodBase GetTargetMethod()
+    {
+        return AccessTools.Method(typeof(DurabilityLimitsHelper), nameof(DurabilityLimitsHelper.GetRandomizedMaxArmorDurability));
+    }
 
     [PatchPrefix]
     public static bool Prefix(ref double __result, TemplateItem? itemTemplate, string? botRole = null)
