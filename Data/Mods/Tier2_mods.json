@@ -17368,6 +17368,45 @@
       "65731b60ff6dc44a7d068c4a"
     ]
   },
+  "68a97093431252e29a02dc06": {
+    "Back_plate": [
+      "657b22485f444d6dff0c6c2f",
+      "657b2797c3dbcb01d60c35ea",
+      "657b28d25f444d6dff0c6c77"
+    ],
+    "Collar": [
+      "65731b666e709cddd001ec43"
+    ],
+    "Front_plate": [
+      "656f664200d62bcd2e024077",
+      "654a4dea7c17dec2f50cc86a",
+      "656f66b5c6baea13cd07e108"
+    ],
+    "Groin": [
+      "65731b716e709cddd001ec47"
+    ],
+    "Groin_back": [
+      "65731b6b6042b0f210020ef6"
+    ],
+    "Left_side_plate": [
+      "654a4f8bc721968a4404ef18"
+    ],
+    "Right_side_plate": [
+      "654a4f8bc721968a4404ef18"
+    ],
+    "Soft_armor_back": [
+      "65731b4fcea9255e2102360e"
+    ],
+    "Soft_armor_front": [
+      "65731b46cea9255e2102360a"
+    ],
+    "Soft_armor_left": [
+      "65731b576e709cddd001ec3f"
+    ],
+    "soft_armor_right": [
+      "65731b60ff6dc44a7d068c4a"
+    ]
+  },
   "5f60b34a41e30a4ab12a6947": {
     "Helmet_back": [
       "657bbb31b30eca9763051183"
@@ -18647,6 +18686,74 @@
     ]
   },
   "609e8540d5c319764c2bc2e9": {
+    "Back_plate": [
+      "656f9d5900d62bcd2e02407c",
+      "656fa8d700d62bcd2e024084",
+      "656fa99800d62bcd2e024088",
+      "656fae5f7c2d57afe200c0d7",
+      "656faf0ca0dce000a2020f77",
+      "656fa0fb498d1b7e3e071d9c",
+      "656fafe3498d1b7e3e071da4",
+      "656fa76500d62bcd2e024080",
+      "656fa25e94b480b8a500c0e0",
+      "656fad8c498d1b7e3e071da0",
+      "656fa61e94b480b8a500c0e8",
+      "656fb21fa0dce000a2020f7c",
+      "656fac30c6baea13cd07e10c",
+      "656fb0bd7c2d57afe200c0dc",
+      "656f9fa0498d1b7e3e071d98",
+      "656fa53d94b480b8a500c0e4",
+      "655746010177119f4a097ff7",
+      "64afdcb83efdfea28601d041",
+      "65573fa5655447403702a816",
+      "64afc71497cf3a403c01ff38"
+    ],
+    "Front_plate": [
+      "656f9d5900d62bcd2e02407c",
+      "656fa8d700d62bcd2e024084",
+      "656fa99800d62bcd2e024088",
+      "656fae5f7c2d57afe200c0d7",
+      "656faf0ca0dce000a2020f77",
+      "656fa0fb498d1b7e3e071d9c",
+      "656fafe3498d1b7e3e071da4",
+      "656fa25e94b480b8a500c0e0",
+      "656fa76500d62bcd2e024080",
+      "656fad8c498d1b7e3e071da0",
+      "656fa61e94b480b8a500c0e8",
+      "656fb21fa0dce000a2020f7c",
+      "656fac30c6baea13cd07e10c",
+      "656fb0bd7c2d57afe200c0dc",
+      "656f9fa0498d1b7e3e071d98",
+      "656fa53d94b480b8a500c0e4",
+      "655746010177119f4a097ff7",
+      "64afdcb83efdfea28601d041",
+      "65573fa5655447403702a816",
+      "64afc71497cf3a403c01ff38"
+    ],
+    "Left_side_plate": [
+      "6557458f83942d705f0c4962",
+      "64afdb577bb3bfe8fe03fd1d",
+      "64afd81707e2cf40e903a316"
+    ],
+    "Right_side_plate": [
+      "6557458f83942d705f0c4962",
+      "64afdb577bb3bfe8fe03fd1d",
+      "64afd81707e2cf40e903a316"
+    ],
+    "Soft_armor_back": [
+      "6572e52f73c0eabb700109a0"
+    ],
+    "Soft_armor_front": [
+      "6572e5221b5bc1185508c24f"
+    ],
+    "Soft_armor_left": [
+      "6572e53c73c0eabb700109a4"
+    ],
+    "soft_armor_right": [
+      "6572e54873c0eabb700109a8"
+    ]
+  },
+  "68a89146212dbbeead0d5636": {
     "Back_plate": [
       "656f9d5900d62bcd2e02407c",
       "656fa8d700d62bcd2e024084",
@@ -22490,6 +22597,64 @@
       "6570f3bb0b4ae5847f060db2"
     ]
   },
+  "68a89942431252e29a02dbf6": {
+    "Back_plate": [
+      "656f9d5900d62bcd2e02407c",
+      "656fa8d700d62bcd2e024084",
+      "656fa99800d62bcd2e024088",
+      "656faf0ca0dce000a2020f77",
+      "656fae5f7c2d57afe200c0d7",
+      "656fafe3498d1b7e3e071da4",
+      "656fa0fb498d1b7e3e071d9c",
+      "656fa25e94b480b8a500c0e0",
+      "656fa76500d62bcd2e024080",
+      "656fad8c498d1b7e3e071da0",
+      "656fa61e94b480b8a500c0e8",
+      "656fb0bd7c2d57afe200c0dc",
+      "656f9fa0498d1b7e3e071d98",
+      "656fa53d94b480b8a500c0e4",
+      "656fac30c6baea13cd07e10c",
+      "656fb21fa0dce000a2020f7c",
+      "655746010177119f4a097ff7",
+      "64afdcb83efdfea28601d041",
+      "65573fa5655447403702a816",
+      "64afc71497cf3a403c01ff38"
+    ],
+    "Front_plate": [
+      "656f9d5900d62bcd2e02407c",
+      "656fa8d700d62bcd2e024084",
+      "656fa99800d62bcd2e024088",
+      "656fae5f7c2d57afe200c0d7",
+      "656faf0ca0dce000a2020f77",
+      "656fa0fb498d1b7e3e071d9c",
+      "656fafe3498d1b7e3e071da4",
+      "656fa76500d62bcd2e024080",
+      "656fa25e94b480b8a500c0e0",
+      "656fad8c498d1b7e3e071da0",
+      "656fa61e94b480b8a500c0e8",
+      "656fb21fa0dce000a2020f7c",
+      "656fac30c6baea13cd07e10c",
+      "656fb0bd7c2d57afe200c0dc",
+      "656f9fa0498d1b7e3e071d98",
+      "656fa53d94b480b8a500c0e4",
+      "655746010177119f4a097ff7",
+      "64afdcb83efdfea28601d041",
+      "65573fa5655447403702a816",
+      "64afc71497cf3a403c01ff38"
+    ],
+    "Soft_armor_back": [
+      "6570f35cd67d0309980a7acb"
+    ],
+    "Soft_armor_front": [
+      "6570f30b0921c914bf07964c"
+    ],
+    "Soft_armor_left": [
+      "6570f3890b4ae5847f060dad"
+    ],
+    "soft_armor_right": [
+      "6570f3bb0b4ae5847f060db2"
+    ]
+  },
   "64be79c487d1510151095552": {
     "Soft_armor_back": [
       "657049d23425b19bbc0502f0"
@@ -22748,6 +22913,11 @@
       "5c18b9192e2216398b5a8104",
       "5fc0fa957283c4046c58147e",
       "5894a81786f77427140b8347"
+    ]
+  },
+  "5dfa3cd1b33c0951220c079b": {
+    "mod_muzzle": [
+      "5dfa3d2b0dee1b22f862eade"
     ]
   }
 }
