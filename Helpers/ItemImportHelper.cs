@@ -164,6 +164,7 @@ public class ItemImportHelper(
     private readonly FrozenSet<MongoId> _bannedItems =
     [
         ItemTpl.ASSAULTRIFLE_MASTER_HAND,
+        ItemTpl.BACKPACK_MYSTERY_RANCH_TERRAPLANE,
         ItemTpl.MACHINEGUN_NSV_UTYOS_127X108_HEAVY_MACHINE_GUN,
         ItemTpl.SIGNALPISTOL_ZID_SP81_26X75_SIGNAL_PISTOL,
         ItemTpl.FLARE_RSP30_REACTIVE_SIGNAL_CARTRIDGE_BLUE,

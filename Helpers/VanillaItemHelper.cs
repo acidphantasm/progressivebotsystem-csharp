@@ -276,7 +276,10 @@ public class VanillaItemHelper(
             { (id, _) => itemHelper.IsOfBaseclass(id, BaseClasses.MOB_CONTAINER), _secureContainerMap },
             { (id, _) => itemHelper.IsOfBaseclass(id, BaseClasses.ARM_BAND), _armbandMap },
             { (id, _) => itemHelper.IsOfBaseclass(id, BaseClasses.ARMOR), _armorvestMap },
-            { (id, _) => itemHelper.IsOfBaseclass(id, BaseClasses.BACKPACK), _backpackMap },
+            {
+                (id, _) => itemHelper.IsOfBaseclass(id, BaseClasses.BACKPACK) && id != ItemTpl.BACKPACK_MYSTERY_RANCH_TERRAPLANE,
+                _backpackMap
+            },
             { (id, _) => itemHelper.IsOfBaseclass(id, BaseClasses.HEADPHONES), _earpieceMap },
             { (id, _) => itemHelper.IsOfBaseclass(id, BaseClasses.VISORS), _eyewearMap },
             { (id, _) => itemHelper.IsOfBaseclass(id, BaseClasses.FACE_COVER), _facecoverMap },
