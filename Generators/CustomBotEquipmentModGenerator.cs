@@ -582,12 +582,21 @@ public class CustomBotEquipmentModGenerator(
                     );
                 }
 
+                var plateSlot = GetModItemSlotFromDbTemplate(modSlot, armorItem);
+                var compatiblePlateTpls = (plateSlot?.Properties?.Filters ?? [])
+                    .SelectMany(filter => filter.Filter ?? [])
+                    .Where(tpl => !tpl.IsEmpty)
+                    .ToHashSet();
                 var defaultPlate = armorItem.GetDefaultPlateTpl(modSlot);
-                if (defaultPlate is not null)
+                if (
+                    defaultPlate is { IsEmpty: false } defaultPlateTpl
+                    && compatiblePlateTpls.Contains(defaultPlateTpl)
+                    && itemHelper.GetItem(defaultPlateTpl).Value?.Properties?.ArmorClass is > 0
+                )
                 {
                     // Return Default Plates cause couldn't get the lowest level available from original selection
                     result.Result = Result.SUCCESS;
-                    result.PlateModTemplates = [defaultPlate.Value];
+                    result.PlateModTemplates = [defaultPlateTpl];
 
                     return result;
                 }
@@ -596,16 +605,33 @@ public class CustomBotEquipmentModGenerator(
 
                 // Last attempt, get default preset and see if it has a plate default
                 var defaultPresetPlateSlot = GetDefaultPresetArmorSlot(armorItem.Id, modSlot);
-                if (defaultPresetPlateSlot is not null)
+                if (defaultPresetPlateSlot is not null && compatiblePlateTpls.Contains(defaultPresetPlateSlot.Template))
                 {
-                    // Found a plate, exit
-                    var plateItem = itemHelper.GetItem(defaultPresetPlateSlot.Template);
-                    platesOfDesiredLevel = [plateItem.Value];
+                    var plateItem = itemHelper.GetItem(defaultPresetPlateSlot.Template).Value;
+                    if (plateItem?.Properties?.ArmorClass is > 0)
+                    {
+                        platesOfDesiredLevel = [plateItem];
+                        break;
+                    }
+                }
 
+                platesOfDesiredLevel = platesFromDb
+                    .Where(plate => plate?.Properties?.ArmorClass is > 0 && compatiblePlateTpls.Contains(plate.Id))
+                    .ToList();
+                if (!platesOfDesiredLevel.Any())
+                {
+                    platesOfDesiredLevel = compatiblePlateTpls
+                        .Select(tpl => itemHelper.GetItem(tpl).Value)
+                        .Where(plate => plate?.Properties?.ArmorClass is > 0)
+                        .ToList();
+                }
+
+                if (platesOfDesiredLevel.Any())
+                {
                     break;
                 }
 
-                // Everything failed, no default plate or no default preset armor plate
+                // No valid plate fits this slot
                 result.Result = Result.NO_DEFAULT_FILTER;
 
                 return result;
