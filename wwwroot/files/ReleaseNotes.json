@@ -12,11 +12,12 @@
     "Changes": [
       "Web Config redesigned",
       "Preset builder and editor has been redesigned as well to hopefully make it easier",
-      "Adjusted Pmc scope, headwear, and some slot chances to be better",
+      "Adjusted Pmc scope, headwear, and some slot chances",
       "Adjusted NVG handling for Pmcs, they should more reliably use them at night if possible",
       "Adjusted exclusive upper bound for large magazine limit to 36",
       "Adjusted order of applying APBS event changes",
       "Added missing equipment to Pmcs and scavs",
+      "Added missing attachments",
       "Added some compatibility checks to headwear & earphones to help ensure if both roll to generate, a valid pairing is found",
       "Added more details to the bot generation logs, like what attachments they selected for their weapons",
       "Removed a bunch of legacy reflection for APBS vs non APBS controlled bots"
