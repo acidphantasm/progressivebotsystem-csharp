@@ -434,6 +434,17 @@
                             OnUndo="UndoWeaponAttachmentLimits"
                             OnDefault="DefaultWeaponAttachmentLimits"/>
 
+                        <MudSliderTT
+                            Label="Handguard Optic Chance"
+                            TooltipText="Chance to move a rolled primary optic to a compatible handguard. At 0, in-line optics stay off handguards."
+                            @bind-Value="HandguardOpticChance"
+                            Min="0"
+                            Max="100"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(HandguardOpticChance)))"
+                            IsNonDefault="@(HandguardOpticChance != 10)"
+                            OnUndo="UndoHandguardOpticChance"
+                            OnDefault="DefaultHandguardOpticChance"/>
+
                         <MudSliderChildTT
                             Label="Optical Device Limit"
                             TooltipText="Limit to number of optics on weapons."
@@ -1253,6 +1264,17 @@
             ModConfig.Config.GeneralConfig.ForceWeaponModLimits = value;
         }
     }
+    private int HandguardOpticChance
+    {
+        get => ModConfig.Config.GeneralConfig.HandguardOpticChance;
+        set
+        {
+            Utils.UpdateView(value, ModConfig.OriginalConfig.GeneralConfig.HandguardOpticChance, nameof(HandguardOpticChance));
+            ModConfig.Config.GeneralConfig.HandguardOpticChance = value;
+        }
+    }
+    private void UndoHandguardOpticChance() => HandguardOpticChance = ModConfig.OriginalConfig.GeneralConfig.HandguardOpticChance;
+    private void DefaultHandguardOpticChance() => HandguardOpticChance = 10;
     private int AllWeaponAttachmentOpticalLimit
     {
         get => ModConfig.Config.GeneralConfig.ScopeLimit;
