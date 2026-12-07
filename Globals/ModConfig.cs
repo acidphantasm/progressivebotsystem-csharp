@@ -33,7 +33,7 @@ public class ModConfig : IOnLoad
     public static bool PrestigeBackport;
     public static bool WttPackNStrap;
 
-    public static readonly int CurrentVanillaMappingManifestVersion = 2;
+    public static readonly int CurrentVanillaMappingManifestVersion = 3;
 
     public ModConfig(
         ModHelper modHelper,

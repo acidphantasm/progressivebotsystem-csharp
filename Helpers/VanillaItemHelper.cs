@@ -226,23 +226,32 @@ public class VanillaItemHelper(
         {
             // Fuck BSG for putting the MTS255 in the revolver base class, and the MP43 in the shotgun baseclass. That makes this look stupid. Along with all the other shit that's special.
             {
-                (id, _) =>
-                    itemHelper.IsOfBaseclasses(id, _primaryBaseClasses)
-                        && id != ItemTpl.GRENADELAUNCHER_FN40GL_02
-                        && id != ItemTpl.GRENADELAUNCHER_FN40GL_03
-                        && id != ItemTpl.SHOTGUN_MP43_12GA_SAWEDOFF_DOUBLEBARREL
-                        && !itemHelper.GetItemName(id).Contains("RSP-30")
-                        && !itemHelper.GetItemName(id).Contains("ROP-30")
-                        && !itemHelper.GetItemName(id).Contains("ZiD SP")
-                        && !itemHelper.GetItemName(id).Contains("NSV Utyos")
-                        && !itemHelper.GetItemName(id).Contains("Master Hand")
-                    || id == ItemTpl.REVOLVER_MTS25512_12GA_SHOTGUN,
+                (id, item) =>
+                    item.Properties?.IsStationaryWeapon != true
+                    && (
+                        itemHelper.IsOfBaseclasses(id, _primaryBaseClasses)
+                            && id != ItemTpl.GRENADELAUNCHER_FN40GL_02
+                            && id != ItemTpl.GRENADELAUNCHER_FN40GL_03
+                            && id != ItemTpl.SHOTGUN_MP43_12GA_SAWEDOFF_DOUBLEBARREL
+                            && !itemHelper.GetItemName(id).Contains("RSP-30")
+                            && !itemHelper.GetItemName(id).Contains("ROP-30")
+                            && !itemHelper.GetItemName(id).Contains("ZiD SP")
+                            && !itemHelper.GetItemName(id).Contains("NSV Utyos")
+                            && !itemHelper.GetItemName(id).Contains("Master Hand")
+                        || id == ItemTpl.REVOLVER_MTS25512_12GA_SHOTGUN
+                        || id == ItemTpl.REVOLVER_MILKOR_M32A1_MSGL_40MM_GRENADE_LAUNCHER
+                    ),
                 _primaryWeaponMap
             },
             {
-                (id, _) =>
-                    itemHelper.IsOfBaseclasses(id, _holsterBaseClasses) && id != ItemTpl.REVOLVER_MTS25512_12GA_SHOTGUN
-                    || id == ItemTpl.SHOTGUN_MP43_12GA_SAWEDOFF_DOUBLEBARREL,
+                (id, item) =>
+                    item.Properties?.IsStationaryWeapon != true
+                    && (
+                        itemHelper.IsOfBaseclasses(id, _holsterBaseClasses)
+                            && id != ItemTpl.REVOLVER_MTS25512_12GA_SHOTGUN
+                            && id != ItemTpl.REVOLVER_MILKOR_M32A1_MSGL_40MM_GRENADE_LAUNCHER
+                        || id == ItemTpl.SHOTGUN_MP43_12GA_SAWEDOFF_DOUBLEBARREL
+                    ),
                 _holsterMap
             },
             {
