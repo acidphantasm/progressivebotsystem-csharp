@@ -21,7 +21,8 @@
 }
 else
 {
-    <PresetBotTypeLayout BotTypes="@_botTypes.Keys" @bind-SelectedBotType="_selectedBotType" BodyKey="@ActiveCaliber">
+    <PresetBotTypeLayout BotTypes="@_botTypes.Keys" SelectedBotType="@SelectedBotType" SelectedBotTypeChanged="@SelectedBotTypeChanged"
+                         BodyKey="@ActiveCaliber">
         <HeaderContent Context="botType">
             <div class="apbs-copy-area">
                 <MudPaper Elevation="0" Class="apbs-copy-controls">
@@ -84,7 +85,8 @@ else
     [Parameter] public EventCallback<string> CaliberChanged { get; set; }
 
     private bool _loading = true;
-    private string _selectedBotType = string.Empty;
+    [Parameter] public string SelectedBotType { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string> SelectedBotTypeChanged { get; set; }
     private string[] _calibers = [];
 
     private string? ActiveCaliber

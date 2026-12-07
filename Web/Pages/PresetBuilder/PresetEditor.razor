@@ -47,18 +47,20 @@
         {
             case "equipment":
                 <TierEquipmentEditorComponent @key="editorKey" EquipmentData="@tierData.EquipmentData" Tier="@tier"
-                                              @bind-SelectedGroup="_equipmentGroup"/>
+                                              @bind-SelectedGroup="_equipmentGroup" @bind-SelectedBotType="_equipmentBotType"/>
                 break;
             case "ammo":
                 <TierAmmoEditorComponent @key="editorKey" AmmoData="@tierData.AmmoData" Tier="@tier"
-                                         @bind-Caliber="_ammoCaliber"/>
+                                         @bind-Caliber="_ammoCaliber" @bind-SelectedBotType="_ammoBotType"/>
                 break;
             case "appearance":
-                <TierAppearanceEditorComponent @key="editorKey" AppearanceData="@tierData.AppearanceData" Tier="@tier"/>
+                <TierAppearanceEditorComponent @key="editorKey" AppearanceData="@tierData.AppearanceData" Tier="@tier"
+                                               @bind-SelectedBotType="_appearanceBotType"/>
                 break;
             case "chances":
                 <TierChancesEditorComponent @key="editorKey" ChancesData="@tierData.ChancesData" Tier="@tier"
-                                            @bind-SelectedGroup="_chanceGroup" @bind-WeaponFamily="_weaponFamily"/>
+                                            @bind-SelectedGroup="_chanceGroup" @bind-SelectedBotType="_chancesBotType"
+                                            @bind-WeaponFamily="_weaponFamily"/>
                 break;
         }
     }
@@ -75,6 +77,10 @@
 
     private int _tierNumber = 1;
     private string _section = "equipment";
+    private string _equipmentBotType = string.Empty;
+    private string _ammoBotType = string.Empty;
+    private string _appearanceBotType = string.Empty;
+    private string _chancesBotType = string.Empty;
     private string _equipmentGroup = string.Empty;
     private string _ammoCaliber = string.Empty;
     private string _chanceGroup = string.Empty;

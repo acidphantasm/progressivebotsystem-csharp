@@ -19,7 +19,8 @@
 }
 else
 {
-    <PresetBotTypeLayout BotTypes="@_botTypes.Keys" @bind-SelectedBotType="_selectedBotType" BodyKey="@((ActiveChanceGroup, WeaponFamily))">
+    <PresetBotTypeLayout BotTypes="@_botTypes.Keys" SelectedBotType="@SelectedBotType" SelectedBotTypeChanged="@SelectedBotTypeChanged"
+                         BodyKey="@((ActiveChanceGroup, WeaponFamily))">
         <HeaderContent Context="botType">
             <div class="apbs-copy-area">
                 <MudPaper Elevation="0" Class="apbs-copy-controls">
@@ -221,7 +222,8 @@ else
     }
 
     private bool _loading = true;
-    private string _selectedBotType = string.Empty;
+    [Parameter] public string SelectedBotType { get; set; } = string.Empty;
+    [Parameter] public EventCallback<string> SelectedBotTypeChanged { get; set; }
     private readonly Dictionary<string, List<PresetItemView>> _masterItemsPerCategory = new();
     private readonly Dictionary<string, List<PresetItemView>> _originalBotTypes = new();
     private readonly Dictionary<string, List<PresetItemView>> _botTypes = new();
