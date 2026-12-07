@@ -16,9 +16,6 @@ public class BotLogData
     public string Role { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public int Level { get; set; }
-    public int? TestPlayerLevel { get; set; }
-    public string? TestMap { get; set; }
-    public bool? TestNightRaid { get; set; }
     public string Difficulty { get; set; } = string.Empty;
     public string? GameVersion { get; set; }
     public int PrestigeLevel { get; set; }
@@ -45,6 +42,14 @@ public class BotWeaponLog
 
     public string? CaliberId { get; set; }
     public string? Caliber { get; set; }
+    public List<BotWeaponAttachmentLog>? Attachments { get; set; }
+}
+
+public class BotWeaponAttachmentLog
+{
+    public string Name { get; set; } = string.Empty;
+    public string? Slot { get; set; }
+    public int Depth { get; set; }
 }
 
 public class BotEquipmentLog

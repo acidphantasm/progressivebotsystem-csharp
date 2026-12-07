@@ -1,5 +1,5 @@
 ﻿@using ProgressiveBotSystem.Models
-<MudDialog Class="apbs-dialog apbs-log-details" @bind-Visible="Visible" Options="_dialogOptions">
+<MudDialog Class="apbs-dialog apbs-log-details" Visible="@Visible" VisibleChanged="OnDialogVisibleChanged" Options="_dialogOptions">
     <TitleContent>
         @if (Bot is not null)
         {
@@ -94,6 +94,34 @@
                 </MudItem>
             </MudGrid>
 
+            <MudExpansionPanels MultiExpansion="true" @key="bot">
+                @foreach (var (label, weapon) in GetWeaponBuilds(bot))
+                {
+                    <MudExpansionPanel Text="@($"{label} assembly · {weapon.Name}")">
+                        @if (weapon.Attachments is null)
+                        {
+                            <MudText Typo="Typo.body2">This log predates weapon assembly capture.</MudText>
+                        }
+                        else if (weapon.Attachments.Count == 0)
+                        {
+                            <MudText Typo="Typo.body2">No attachments</MudText>
+                        }
+                        else
+                        {
+                            <ul class="apbs-weapon-assembly" aria-label="@($"{label} attachments")">
+                                @foreach (var attachment in weapon.Attachments)
+                                {
+                                    <li style="@($"padding-inline-start: {Math.Min(attachment.Depth, 8) * 12}px")">
+                                        <span>@attachment.Name</span>
+                                        <span class="apbs-weapon-assembly-slot">@attachment.Slot</span>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                    </MudExpansionPanel>
+                }
+            </MudExpansionPanels>
+
             <MudDivider Class="my-4"/>
 
             <h3 class="apbs-section-title">Equipment</h3>
@@ -147,6 +175,8 @@
         }
     </DialogContent>
     <DialogActions>
+        <MudButton OnClick="@(() => OnPrevious.InvokeAsync())" Disabled="@(!HasPrevious)" Variant="Variant.Text" Color="Color.Inherit">Previous bot</MudButton>
+        <MudButton OnClick="@(() => OnNext.InvokeAsync())" Disabled="@(!HasNext)" Variant="Variant.Text" Color="Color.Inherit">Next bot</MudButton>
         <MudButton OnClick="@Close" Variant="Variant.Outlined" Color="Color.Inherit">Close</MudButton>
     </DialogActions>
 </MudDialog>
@@ -155,14 +185,34 @@
     [Parameter] public bool Visible { get; set; }
     [Parameter] public EventCallback<bool> VisibleChanged { get; set; }
     [Parameter] public BotLogData? Bot { get; set; }
+    [Parameter] public bool HasPrevious { get; set; }
+    [Parameter] public bool HasNext { get; set; }
+    [Parameter] public EventCallback OnPrevious { get; set; }
+    [Parameter] public EventCallback OnNext { get; set; }
+
+    private static IEnumerable<(string Label, BotWeaponLog Weapon)> GetWeaponBuilds(BotLogData bot)
+    {
+        if (bot.Primary is { } primary)
+        {
+            yield return ("Primary", primary);
+        }
+
+        if (bot.Secondary is { } secondary)
+        {
+            yield return ("Secondary", secondary);
+        }
+
+        if (bot.Holster is { } holster)
+        {
+            yield return ("Holster", holster);
+        }
+    }
 
     private readonly DialogOptions _dialogOptions = new() { MaxWidth = MaxWidth.Medium, FullWidth = true, CloseOnEscapeKey = true };
 
-    private async Task Close()
-    {
-        Visible = false;
-        await VisibleChanged.InvokeAsync(false);
-    }
+    private Task OnDialogVisibleChanged(bool visible) => VisibleChanged.InvokeAsync(visible);
+
+    private Task Close() => OnDialogVisibleChanged(false);
 
     private static string FormatArmorClass(int? armorClass) =>
         armorClass.HasValue ? $"Class {armorClass.Value}" : "—";

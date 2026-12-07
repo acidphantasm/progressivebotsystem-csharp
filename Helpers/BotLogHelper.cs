@@ -90,10 +90,12 @@ public class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
 
     private void SetWeapons(BotLogData botLogData, IEnumerable<Item> botInventory)
     {
-        botLogData.Primary = GetWeapon(GetSlot(botInventory, "FirstPrimaryWeapon"), botInventory);
-        botLogData.Secondary = GetWeapon(GetSlot(botInventory, "SecondPrimaryWeapon"), botInventory);
-        botLogData.Holster = GetWeapon(GetSlot(botInventory, "Holster"), botInventory);
-        botLogData.Melee = GetWeapon(GetSlot(botInventory, "Scabbard"), botInventory);
+        var attachments = botInventory.ToLookup(item => item.ParentId);
+
+        botLogData.Primary = GetWeapon(GetSlot(botInventory, "FirstPrimaryWeapon"), attachments);
+        botLogData.Secondary = GetWeapon(GetSlot(botInventory, "SecondPrimaryWeapon"), attachments);
+        botLogData.Holster = GetWeapon(GetSlot(botInventory, "Holster"), attachments);
+        botLogData.Melee = GetWeapon(GetSlot(botInventory, "Scabbard"), attachments);
     }
 
     private void SetEquipment(BotLogData botLogData, IEnumerable<Item> botInventory)
@@ -161,14 +163,14 @@ public class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
         botLogData.Armor = armor;
     }
 
-    private BotWeaponLog? GetWeapon(Item? weapon, IEnumerable<Item> botInventory)
+    private BotWeaponLog? GetWeapon(Item? weapon, ILookup<string?, Item> attachments)
     {
-        if (weapon == null)
+        if (weapon is null)
         {
             return null;
         }
 
-        var caliber = GetCaliber(weapon, botInventory);
+        var caliber = attachments[weapon.Id].FirstOrDefault(item => item.SlotId == "patron_in_weapon");
 
         return new BotWeaponLog
         {
@@ -176,7 +178,31 @@ public class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
             Name = GetName(weapon) ?? "Unknown",
             CaliberId = GetId(caliber),
             Caliber = GetName(caliber),
+            Attachments = GetWeaponAttachments(weapon, attachments, 0).ToList(),
         };
+    }
+
+    private IEnumerable<BotWeaponAttachmentLog> GetWeaponAttachments(Item parent, ILookup<string?, Item> attachments, int depth)
+    {
+        foreach (var item in attachments[parent.Id])
+        {
+            if (itemHelper.IsOfBaseclass(item.Template, BaseClasses.AMMO))
+            {
+                continue;
+            }
+
+            yield return new BotWeaponAttachmentLog
+            {
+                Name = GetName(item) ?? "Unknown",
+                Slot = item.SlotId,
+                Depth = depth,
+            };
+
+            foreach (var child in GetWeaponAttachments(item, attachments, depth + 1))
+            {
+                yield return child;
+            }
+        }
     }
 
     private BotEquipmentLog? GetEquipment(Item? item)
@@ -187,11 +213,6 @@ public class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
     private Item? GetSlot(IEnumerable<Item> botInventory, string slotId)
     {
         return botInventory.FirstOrDefault(i => i.SlotId == slotId);
-    }
-
-    private Item? GetCaliber(Item weapon, IEnumerable<Item> botInventory)
-    {
-        return botInventory.FirstOrDefault(i => i.SlotId == "patron_in_weapon" && i.ParentId != null && i.ParentId == weapon.Id);
     }
 
     private Item? GetPlate(IEnumerable<Item> botInventory, string slotId, string parentId)

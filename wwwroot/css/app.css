@@ -249,7 +249,9 @@
 .apbs-save-status .mud-button,
 .apbs-preset-header .mud-button,
 .apbs-preset-library-toolbar .mud-button,
-.apbs-preset-list-row .mud-button {
+.apbs-preset-list-row .mud-button,
+.apbs-log-browser .mud-button,
+.apbs-log-details .mud-button {
     font-family: inherit;
     font-size: .9rem;
     font-weight: 600;
@@ -1340,6 +1342,18 @@ body:has(.apbs-reduced-motion) .apbs-dialog * {
 
 .apbs-blacklist-heading,
 .apbs-blacklist-copy,
+.apbs-log-browser,
+.apbs-log-details,
+.apbs-log-menu {
+    font-family: "Titillium Web", sans-serif;
+}
+
+.apbs-log-browser :is(.mud-typography, .mud-input-slot, .mud-input-label, .mud-tab, .mud-chart text),
+.apbs-log-details :is(.mud-typography, .mud-expand-panel-header),
+.apbs-log-menu :is(.mud-list-item, .mud-typography) {
+    font-family: inherit;
+}
+
 .apbs-log-overview,
 .apbs-log-actions,
 .apbs-log-pagination,
@@ -1461,6 +1475,7 @@ body:has(.apbs-reduced-motion) .apbs-dialog * {
     color: var(--apbs-text);
     background: var(--apbs-inset);
     text-align: start;
+    font-family: inherit;
     cursor: pointer;
 }
 
@@ -1568,4 +1583,24 @@ body:has(.apbs-reduced-motion) .apbs-dialog * {
         min-width: 0;
         padding-inline: .55rem;
     }
+}
+
+.apbs-weapon-assembly {
+    display: grid;
+    gap: 0.35rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.apbs-weapon-assembly li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.35rem 0.75rem;
+}
+
+.apbs-weapon-assembly-slot {
+    color: var(--mud-palette-text-secondary);
+    font-size: 0.75rem;
 }
