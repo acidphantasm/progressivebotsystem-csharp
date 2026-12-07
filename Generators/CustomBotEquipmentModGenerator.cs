@@ -174,7 +174,7 @@ public class CustomBotEquipmentModGenerator(
     /// <param name="parentTemplate">parentId of item to add mod to</param>
     /// <param name="settings">Template object of item to add mods to</param>
     /// <param name="specificBlacklist">The relevant blacklist from bot.json equipment dictionary</param>
-    /// <param name="shouldForceSpawn">should this mod be forced to spawn</param>
+    /// <param name="forceNightVision">Whether the parent NVG slot already passed its spawn roll</param>
     /// <returns>Item + compatible mods as an array</returns>
     public List<Item> GenerateModsForEquipment(
         List<Item> equipment,
@@ -182,10 +182,9 @@ public class CustomBotEquipmentModGenerator(
         TemplateItem parentTemplate,
         ApbsGenerateEquipmentProperties settings,
         EquipmentFilterDetails specificBlacklist,
-        bool shouldForceSpawn = false
+        bool forceNightVision = false
     )
     {
-        var forceSpawn = shouldForceSpawn;
         // Get mod pool for the desired item
         if (!settings.ModPool.TryGetValue(parentTemplate.Id, out var compatibleModsPool))
         {
@@ -248,30 +247,27 @@ public class CustomBotEquipmentModGenerator(
             var canMountHeadset = settings.AllowMountedHeadset && !equippedItems.Any(item => IsMountedHeadset(item.Template));
             var forceMountedHeadset = canMountHeadset && settings.ForceMountedHeadset && modPool.Any(IsMountedHeadset);
 
-            var modSpawnResult = ShouldModBeSpawned(
+            // Some helmets mount goggles directly in an equipment slot.
+            var isNightVisionSlot = modSlotName.Equals("mod_nvg", StringComparison.OrdinalIgnoreCase)
+                || modPool.Count > 0 && modPool.All(IsNightVisionDevice);
+            if (isNightVisionSlot)
+            {
+                if (
+                    !RaidInformation.NightTime
+                    || !forceNightVision && !randomUtil.RollChance(settings.SpawnChances.EquipmentModsChances.GetValueOrDefault("mod_nvg"))
+                )
+                {
+                    continue;
+                }
+            }
+            else if (!forceMountedHeadset && ShouldModBeSpawned(
                 itemSlotTemplate,
                 modSlotName,
                 settings.SpawnChances.EquipmentModsChances,
                 settings.BotEquipmentConfig
-            );
-
-            // Rolled to skip mod and it shouldn't be force-spawned
-            if (modSpawnResult == ModSpawn.SKIP && !forceSpawn && !forceMountedHeadset)
+            ) == ModSpawn.SKIP)
             {
                 continue;
-            }
-
-            // Ensure submods for nvgs all spawn together
-            if (modSlotName == "mod_nvg")
-            {
-                if (RaidInformation.NightTime)
-                {
-                    forceSpawn = true;
-                }
-                else
-                {
-                    continue;
-                }
             }
 
             // Get pool of items we can add for this slot
@@ -352,6 +348,11 @@ public class CustomBotEquipmentModGenerator(
                 }
             }
 
+            if (!RaidInformation.NightTime && modPoolToChooseFrom.Any(IsNightVisionDevice))
+            {
+                modPoolToChooseFrom = modPoolToChooseFrom.Where(id => !IsNightVisionDevice(id)).ToHashSet();
+            }
+
             // Choose random mod from pool and check its compatibility
             MongoId? modTpl = null;
             var found = false;
@@ -397,6 +398,11 @@ public class CustomBotEquipmentModGenerator(
                 continue;
             }
 
+            if (!RaidInformation.NightTime && modTpl is { } selectedTemplate && IsNightVisionDevice(selectedTemplate))
+            {
+                continue;
+            }
+
             var modTemplate = itemHelper.GetItem(modTpl.Value);
             if (!IsModValidForSlot(modTemplate, itemSlotTemplate, modSlotName, parentTemplate, settings.BotData.Role))
             {
@@ -416,11 +422,17 @@ public class CustomBotEquipmentModGenerator(
             if (settings.ModPool.ContainsKey(modTpl.Value))
             // Call self again with mod being added as item to add child mods to
             {
-                GenerateModsForEquipment(equipment, modId, modTemplate.Value, settings, specificBlacklist, forceSpawn);
+                GenerateModsForEquipment(equipment, modId, modTemplate.Value, settings, specificBlacklist, isNightVisionSlot);
             }
         }
 
         return equipment;
+    }
+
+    private bool IsNightVisionDevice(MongoId template)
+    {
+        return itemHelper.IsOfBaseclass(template, BaseClasses.NIGHT_VISION)
+            || itemHelper.IsOfBaseclass(template, BaseClasses.THERMAL_VISION);
     }
 
     private bool IsMountedHeadset(MongoId template)

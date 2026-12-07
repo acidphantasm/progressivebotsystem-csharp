@@ -101,12 +101,7 @@ public class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
         var helmet = GetSlot(botInventory, "Headwear");
         botLogData.Helmet = GetEquipment(helmet);
 
-        var nightVision = GetSlot(botInventory, "mod_nvg");
-
-        if (nightVision?.Upd != null)
-        {
-            botLogData.NightVision = GetEquipment(nightVision);
-        }
+        botLogData.NightVision = helmet is null ? null : GetEquipment(GetHelmetNightVision(botInventory, helmet));
 
         var earpiece = GetSlot(botInventory, "Earpiece");
         if (earpiece is null && helmet is not null)
@@ -117,6 +112,29 @@ public class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
         }
 
         botLogData.EarPiece = GetEquipment(earpiece);
+    }
+
+    private Item? GetHelmetNightVision(IEnumerable<Item> botInventory, Item helmet)
+    {
+        var attachments = botInventory.ToLookup(item => item.ParentId);
+        var pending = new Queue<Item>(attachments[helmet.Id]);
+        while (pending.TryDequeue(out var attachment))
+        {
+            if (
+                itemHelper.IsOfBaseclass(attachment.Template, BaseClasses.NIGHT_VISION)
+                || itemHelper.IsOfBaseclass(attachment.Template, BaseClasses.THERMAL_VISION)
+            )
+            {
+                return attachment;
+            }
+
+            foreach (var child in attachments[attachment.Id])
+            {
+                pending.Enqueue(child);
+            }
+        }
+
+        return null;
     }
 
     private void SetArmor(BotLogData botLogData, IEnumerable<Item> botInventory)
