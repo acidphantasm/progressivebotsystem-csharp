@@ -280,7 +280,10 @@ public class VanillaItemHelper(
                 (id, _) => itemHelper.IsOfBaseclass(id, BaseClasses.BACKPACK) && id != ItemTpl.BACKPACK_MYSTERY_RANCH_TERRAPLANE,
                 _backpackMap
             },
-            { (id, _) => itemHelper.IsOfBaseclass(id, BaseClasses.HEADPHONES), _earpieceMap },
+            {
+                (id, item) => itemHelper.IsOfBaseclass(id, BaseClasses.HEADPHONES) && item.Properties?.BlocksEarpiece != true,
+                _earpieceMap
+            },
             { (id, _) => itemHelper.IsOfBaseclass(id, BaseClasses.VISORS), _eyewearMap },
             { (id, _) => itemHelper.IsOfBaseclass(id, BaseClasses.FACE_COVER), _facecoverMap },
             { (id, _) => itemHelper.IsOfBaseclass(id, BaseClasses.HEADWEAR), _headwearMap },
