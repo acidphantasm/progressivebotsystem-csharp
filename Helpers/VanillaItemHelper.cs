@@ -365,7 +365,7 @@ public class VanillaItemHelper(
                 (id, item) =>
                     itemHelper.IsOfBaseclass(id, BaseClasses.AMMO)
                     && item.Properties?.Caliber == "Caliber9x18PM"
-                    && !itemHelper.GetItemName(id).Contains("shrapnel"),
+                    && !itemHelper.GetItemName(id).Contains("shrapnel", StringComparison.OrdinalIgnoreCase),
                 _caliber9X18PmMap
             },
             {
