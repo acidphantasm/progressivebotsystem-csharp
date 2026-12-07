@@ -604,7 +604,7 @@ public class MapRangeWeights
         }
     }
 
-    private Dictionary<string, LongShortRange> ToDictionary()
+    internal Dictionary<string, LongShortRange> ToDictionary()
     {
         return new Dictionary<string, LongShortRange>
         {

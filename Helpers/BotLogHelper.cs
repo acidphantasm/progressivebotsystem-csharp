@@ -6,6 +6,7 @@ using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.Helpers.Items;
 using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
+using SPTarkov.Server.Core.Models.Enums;
 
 namespace ProgressiveBotSystem.Helpers;
 
@@ -68,16 +69,22 @@ public class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
             return;
         }
 
-        if (
-            extensionData == null
-            || !extensionData.TryGetValue("Tier", out var tierElement)
-            || tierElement is not JsonElement { ValueKind: JsonValueKind.Number } jsonElement
-        )
+        if (extensionData == null || !extensionData.TryGetValue("Tier", out var tierValue))
         {
             return;
         }
 
-        botLogData.Tier = jsonElement.GetInt32();
+        switch (tierValue)
+        {
+            case int tier:
+                botLogData.Tier = tier;
+                break;
+            case JsonElement { ValueKind: JsonValueKind.Number } element when element.TryGetInt32(out var jsonTier):
+                botLogData.Tier = jsonTier;
+                break;
+            default:
+                return;
+        }
         botLogData.PovertyBot = tierHelper.GetTierByLevel(botLogData.Level) != botLogData.Tier;
     }
 
@@ -91,7 +98,8 @@ public class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
 
     private void SetEquipment(BotLogData botLogData, IEnumerable<Item> botInventory)
     {
-        botLogData.Helmet = GetEquipment(GetSlot(botInventory, "Headwear"));
+        var helmet = GetSlot(botInventory, "Headwear");
+        botLogData.Helmet = GetEquipment(helmet);
 
         var nightVision = GetSlot(botInventory, "mod_nvg");
 
@@ -100,7 +108,15 @@ public class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
             botLogData.NightVision = GetEquipment(nightVision);
         }
 
-        botLogData.EarPiece = GetEquipment(GetSlot(botInventory, "Earpiece"));
+        var earpiece = GetSlot(botInventory, "Earpiece");
+        if (earpiece is null && helmet is not null)
+        {
+            earpiece = botInventory.FirstOrDefault(item =>
+                item.ParentId == helmet.Id && itemHelper.IsOfBaseclass(item.Template, BaseClasses.HEADPHONES)
+            );
+        }
+
+        botLogData.EarPiece = GetEquipment(earpiece);
     }
 
     private void SetArmor(BotLogData botLogData, IEnumerable<Item> botInventory)

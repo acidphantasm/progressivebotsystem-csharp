@@ -1,9 +1,15 @@
 ﻿@page "/progressivebotsystem/botgenerationlogs"
+@using System.Globalization
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
 @using ProgressiveBotSystem.Models
 @using ProgressiveBotSystem.Models.Enums
 @using ProgressiveBotSystem.Services
 @layout MainLayout
 @inject BotLogReaderService BotLogReaderService
+@inject BotGenerationTestService BotGenerationTestService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IAuthorizationService AuthorizationService
 
 <MudMainContent>
     <MudContainer Class="apbs-log-browser">
@@ -27,14 +33,93 @@
                 </div>
             </dl>
             <div class="apbs-log-actions">
+                <AuthorizeView Policy="Administrator">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="ToggleTestPanel" Disabled="@_testRunning">
+                        Generate Test Bots
+                    </MudButton>
+                </AuthorizeView>
                 <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Refresh"
-                           OnClick="@LoadBots" Disabled="@_loading">Refresh
+                           OnClick="@LoadBots" Disabled="@(_loading || _testRunning)">Refresh
                 </MudButton>
                 <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.DeleteForever"
-                           OnClick="@ConfirmClearLogs" Disabled="@_loading">Clear Logs
+                           OnClick="@ConfirmClearLogs" Disabled="@(_loading || _testRunning || _selectedTestRun.Length > 0)">Clear Logs
                 </MudButton>
             </div>
         </div>
+
+        <AuthorizeView Policy="Administrator">
+            @if (_testPanelOpen)
+            {
+                <MudPaper Elevation="0" Class="apbs-panel mb-4">
+                    <h2 class="apbs-section-title">Generate Test Bots</h2>
+                    <MudGrid Spacing="2" Class="mb-3">
+                        <MudItem xs="12" md="3">
+                            <MudSelect T="string" Label="SPT profile" @bind-Value="_testProfile" Variant="Variant.Outlined" Disabled="@_testRunning">
+                                @foreach (var (id, name) in _testProfiles)
+                                {
+                                    <MudSelectItem T="string" Value="@id">@name</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" md="3">
+                            <MudTextField T="string" Label="Player levels" @bind-Value="_testLevels" Immediate="true" Variant="Variant.Outlined"
+                                          HelperText="Separate levels with commas, spaces, or new lines." Disabled="@_testRunning"/>
+                        </MudItem>
+                        <MudItem xs="6" md="2">
+                            <MudNumericField T="int" Label="Bots per role per level" @bind-Value="_testCount" Min="1" Max="500"
+                                             Variant="Variant.Outlined" Disabled="@_testRunning"/>
+                        </MudItem>
+                        <MudItem xs="12" md="4">
+                            <MudSelect T="string" Label="Bot roles" MultiSelection="true" SelectedValues="@_testRoles" SelectedValuesChanged="OnTestRolesChanged"
+                                       Variant="Variant.Outlined" Disabled="@_testRunning">
+                                @foreach (var role in _availableTestRoles)
+                                {
+                                    <MudSelectItem T="string" Value="@role">@role</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" md="3">
+                            <MudSelect T="string" Label="Map" @bind-Value="_testMap" Variant="Variant.Outlined" Disabled="@_testRunning">
+                                @foreach (var map in _testMaps)
+                                {
+                                    <MudSelectItem T="string" Value="@map">@TestMapLabel(map)</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" md="3">
+                            <MudSwitch T="bool" @bind-Value="_testNightRaid" Label="Night raid" Color="Color.Primary" Disabled="@_testRunning"/>
+                        </MudItem>
+                    </MudGrid>
+                    @if (_testRunning)
+                    {
+                        <MudProgressLinear Value="@_testPercent" Color="Color.Primary" aria-label="Bot test progress"/>
+                    }
+                    <p role="status" class="apbs-section-description">@(_testStatus ?? $"{RequestedTestBots:N0} bots requested")</p>
+                    @if (_testError is not null)
+                    {
+                        <MudAlert Severity="Severity.Error" Class="mb-2">@_testError</MudAlert>
+                    }
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" OnClick="StartTestRun"
+                               Disabled="@(_testRunning || _loading || RequestedTestBots == 0 || string.IsNullOrEmpty(_testProfile))">Start batch
+                    </MudButton>
+                    @if (_testRunning)
+                    {
+                        <MudButton Variant="Variant.Text" OnClick="CancelTestRun">Cancel batch</MudButton>
+                    }
+                </MudPaper>
+            }
+            @if (_testRuns.Count > 0)
+            {
+                <MudSelect T="string" Label="Log source" Value="@_selectedTestRun" ValueChanged="SelectTestRun"
+                           Variant="Variant.Outlined" Margin="Margin.Dense" Class="mb-3" Disabled="@(_loading || _testRunning)">
+                    <MudSelectItem T="string" Value="@string.Empty">Raid logs</MudSelectItem>
+                    @foreach (var run in _testRuns)
+                    {
+                        <MudSelectItem T="string" Value="@run">@TestRunLabel(run)</MudSelectItem>
+                    }
+                </MudSelect>
+            }
+        </AuthorizeView>
 
         <MudTabs Class="apbs-tabs apbs-section-tabs"
                  TabHeaderClass="apbs-section-tab-header" MinimumTabWidth="auto" KeepPanelsAlive="true" LazyLoadPanels="true">
@@ -61,6 +146,17 @@
                             <MudSelectItem T="bool?" Value="@(true)">APBS</MudSelectItem>
                             <MudSelectItem T="bool?" Value="@(false)">Vanilla</MudSelectItem>
                         </MudSelect>
+                        @if (_selectedTestRun.Length > 0)
+                        {
+                            <MudSelect T="int?" Label="Test player level" Value="@_testLevelFilter" ValueChanged="OnTestLevelChanged"
+                                       Variant="Variant.Outlined" Margin="Margin.Dense">
+                                <MudSelectItem T="int?" Value="@(null)">All levels</MudSelectItem>
+                                @foreach (var level in _bots.Select(bot => bot.TestPlayerLevel).OfType<int>().Distinct().Order())
+                                {
+                                    <MudSelectItem T="int?" Value="@((int?)level)">@level</MudSelectItem>
+                                }
+                            </MudSelect>
+                        }
                         <MudSelect T="BotSortField" Label="Sort By" Value="_sortField" ValueChanged="OnSortFieldChanged"
                                    Variant="Variant.Outlined" Margin="Margin.Dense">
                             <MudSelectItem T="BotSortField" Value="@BotSortField.Spawned">Spawned (newest first)</MudSelectItem>
@@ -92,7 +188,18 @@
                                 <li>
                                     <button type="button" class="apbs-log-row" style="@($"--apbs-log-tier: {TierColor(bot)}")"
                                             @onclick="@(() => OpenDetail(bot))" aria-label="@($"View details for {bot.Name}")">
-                                        <span class="apbs-log-identity"><strong>@bot.Name</strong><span>@bot.Role</span></span>
+                                        <span class="apbs-log-identity">
+                                            <strong>@bot.Name</strong>
+                                            <span>@bot.Role</span>
+                                            @if (bot.TestPlayerLevel is { } playerLevel)
+                                            {
+                                                <span>Test player level @playerLevel</span>
+                                                @if (bot.TestMap is { } testMap)
+                                                {
+                                                    <span>@TestMapLabel(testMap) · @(bot.TestNightRaid == true ? "Night" : "Day")</span>
+                                                }
+                                            }
+                                        </span>
                                         <span class="apbs-log-weapon">@(bot.Primary?.Name ?? "—")</span>
                                         <span class="apbs-log-level">
                                             <strong>Lv. @bot.Level</strong>
@@ -187,6 +294,27 @@
     private string _chartCaption = "";
     private List<ChartSeries<double>> _apbsTierSeries = [];
 
+    private bool _testPanelOpen;
+    private bool _testRunning;
+    private string _testProfile = string.Empty;
+    private IReadOnlyList<string> _testMaps = [];
+    private string _testMap = "factory4_day";
+    private bool _testNightRaid;
+    private string _testLevels = "5, 15, 35";
+    private int _testCount = 250;
+    private IReadOnlyCollection<string> _testRoles = Array.Empty<string>();
+    private IReadOnlyList<string> _availableTestRoles = [];
+    private IReadOnlyDictionary<string, string> _testProfiles = new Dictionary<string, string>();
+    private IReadOnlyList<string> _testRuns = [];
+    private string _selectedTestRun = string.Empty;
+    private int? _testLevelFilter;
+    private string? _testStatus;
+    private string? _testError;
+    private double _testPercent;
+    private CancellationTokenSource? _testCancellation;
+
+    private int RequestedTestBots => ParseTestLevels().Count * _testRoles.Count * _testCount;
+
     private List<BotLogData> _bots = [];
 
     private string _search = string.Empty;
@@ -208,6 +336,7 @@
             var query = _bots
                 .Where(bot => _typeFilter == BotLogType.Unknown || bot.BotType == _typeFilter)
                 .Where(bot => !_apbsFilter.HasValue || bot.IsApbsBot == _apbsFilter.Value)
+                .Where(bot => !_testLevelFilter.HasValue || bot.TestPlayerLevel == _testLevelFilter.Value)
                 .Where(MatchesSearch);
 
             return _sortField switch
@@ -251,6 +380,142 @@
         await LoadBots();
     }
 
+    private void ToggleTestPanel()
+    {
+        _testPanelOpen = !_testPanelOpen;
+        if (!_testPanelOpen)
+        {
+            return;
+        }
+
+        _testProfiles = BotGenerationTestService.GetProfiles();
+        _availableTestRoles = BotGenerationTestService.GetRoles();
+        _testMaps = BotGenerationTestService.GetMaps();
+        _testProfile = _testProfiles.ContainsKey(_testProfile) ? _testProfile : _testProfiles.Keys.FirstOrDefault() ?? string.Empty;
+        _testRoles = _testRoles.Count == 0 ? _availableTestRoles : _testRoles.Intersect(_availableTestRoles).ToArray();
+    }
+
+    private IReadOnlyList<int> ParseTestLevels()
+    {
+        var levels = new List<int>();
+        foreach (var token in (_testLevels ?? string.Empty).Split([',', ' ', '\r', '\n', '\t'], StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (!int.TryParse(token, out var level) || level is < 1 or > 100)
+            {
+                return [];
+            }
+
+            levels.Add(level);
+        }
+
+        return levels.Distinct().ToArray();
+    }
+
+    private void OnTestRolesChanged(IEnumerable<string> roles)
+    {
+        _testRoles = roles.ToArray();
+    }
+
+    private async Task StartTestRun()
+    {
+        if (_testRunning)
+        {
+            return;
+        }
+
+        var levels = ParseTestLevels();
+        if (levels.Count is < 1 or > 10)
+        {
+            _testError = "Enter 1–10 player levels from 1–100.";
+            return;
+        }
+
+        using var cancellation = new CancellationTokenSource();
+        _testCancellation = cancellation;
+        _testRunning = true;
+        _testPercent = 0;
+        _testError = null;
+        _testStatus = "Starting batch…";
+        var requested = RequestedTestBots;
+
+        try
+        {
+            var user = (await AuthenticationStateProvider.GetAuthenticationStateAsync()).User;
+            var result = await BotGenerationTestService.GenerateAsync(
+                user,
+                AuthorizationService,
+                _testProfile,
+                _testMap,
+                _testNightRaid,
+                levels,
+                _testRoles,
+                _testCount,
+                progress => InvokeAsync(() =>
+                {
+                    _testPercent = 100d * (progress.Attempted + progress.Skipped) / requested;
+                    _testStatus = $"{progress.Attempted + progress.Skipped:N0} / {requested:N0} processed · {progress.Generated:N0} generated · {progress.Skipped:N0} skipped · {progress.Role} at player level {progress.PlayerLevel}";
+                    StateHasChanged();
+                }),
+                cancellation.Token
+            );
+
+            var status = result.Cancelled ? "Batch cancelled" : "Batch finished";
+            _testStatus = $"{status} · {result.Generated:N0} generated · {result.Attempted - result.Generated:N0} failed · {result.Skipped:N0} skipped";
+            await SelectTestRun(result.Run);
+        }
+        catch (Exception ex)
+        {
+            _testError = ex.Message;
+            _testStatus = null;
+        }
+        finally
+        {
+            _testCancellation = null;
+            _testRunning = false;
+        }
+    }
+
+    private void CancelTestRun()
+    {
+        _testCancellation?.Cancel();
+    }
+
+    private void OnTestLevelChanged(int? level)
+    {
+        _testLevelFilter = level;
+        _page = 0;
+        BuildChartSeries();
+    }
+
+    private async Task SelectTestRun(string? run)
+    {
+        _selectedTestRun = run ?? string.Empty;
+        _testLevelFilter = null;
+        await LoadBots();
+    }
+
+    private static string TestMapLabel(string map)
+    {
+        return map switch
+        {
+            "bigmap" => "Customs",
+            "RezervBase" => "Reserve",
+            "laboratory" => "The Lab",
+            "factory4_day" or "factory4_night" => "Factory",
+            "Sandbox" => "Ground Zero",
+            "Sandbox_high" => "Ground Zero (high level)",
+            "TarkovStreets" => "Streets of Tarkov",
+            _ => map,
+        };
+    }
+
+    private static string TestRunLabel(string run)
+    {
+        return run.Length >= 15 && DateTime.TryParseExact(run[..15], "yyyyMMdd-HHmmss", CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var time)
+            ? time.ToString("MMM d, yyyy HH:mm:ss") + " UTC"
+            : run;
+    }
+
     private async Task LoadBots()
     {
         _loading = true;
@@ -258,7 +523,10 @@
 
         try
         {
-            _bots = await BotLogReaderService.GetAllBotsAsync();
+            _testRuns = BotGenerationTestService.GetRuns();
+            _bots = _selectedTestRun.Length == 0
+                ? await BotLogReaderService.GetAllBotsAsync()
+                : await BotGenerationTestService.ReadRunAsync(_selectedTestRun);
             BuildChartSeries();
         }
         finally

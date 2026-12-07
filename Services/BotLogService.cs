@@ -17,27 +17,30 @@ public class BotLogService(ApbsLogger apbsLogger, BotLogHelper botLogHelper, Bot
         {
             foreach (var bot in botData)
             {
-                var role = bot?.Info?.Settings?.Role ?? "Unknown";
-
-                if (role == "Unknown")
+                if (CreateBotLogData(bot) is { } botLogData)
                 {
-                    continue;
+                    WriteBotLog(botLogData);
                 }
-
-                var isApbsBot = botActivityHelper.IsBotEnabled(role);
-
-                var botLogData = botLogHelper.GetBotDetails(bot, isApbsBot);
-
-                botLogData.BotType = GetBotType(botLogData.Role);
-                botLogData.IsApbsBot = isApbsBot;
-
-                WriteBotLog(botLogData);
             }
         }
         catch (Exception ex)
         {
             apbsLogger.Warning($"[BotLogService] Failed logging due to an exception. This is non-critical. {ex.Message}");
         }
+    }
+
+    internal BotLogData? CreateBotLogData(BotBase? bot)
+    {
+        if (bot?.Info?.Settings?.Role is not { } role || role == "Unknown")
+        {
+            return null;
+        }
+
+        var isApbsBot = botActivityHelper.IsBotEnabled(role);
+        var botLogData = botLogHelper.GetBotDetails(bot, isApbsBot);
+        botLogData.BotType = GetBotType(botLogData.Role);
+        botLogData.IsApbsBot = isApbsBot;
+        return botLogData;
     }
 
     private BotLogType GetBotType(string role)

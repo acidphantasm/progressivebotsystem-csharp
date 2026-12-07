@@ -16,6 +16,9 @@ public class BotLogData
     public string Role { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public int Level { get; set; }
+    public int? TestPlayerLevel { get; set; }
+    public string? TestMap { get; set; }
+    public bool? TestNightRaid { get; set; }
     public string Difficulty { get; set; } = string.Empty;
     public string? GameVersion { get; set; }
     public int PrestigeLevel { get; set; }
