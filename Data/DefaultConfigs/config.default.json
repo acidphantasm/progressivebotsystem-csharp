@@ -116,6 +116,7 @@
     ],
     "forceChildrenMuzzle": false,
     "forceWeaponModLimits": true,
+    "handguardOpticChance": 10,
     "scopeLimit": 2,
     "tacticalLimit": 1,
     "onlyChads": false,

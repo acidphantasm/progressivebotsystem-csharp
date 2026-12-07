@@ -433,6 +433,16 @@ public class CustomBotWeaponGenerator(
             questData,
             weaponTpl
             );
+
+            customBotEquipmentModGenerator.RemoveEmptyOpticMounts(weaponWithModsArray);
+            if (
+                questData is null
+                && customBotEquipmentModGenerator.TryUseHandguardOptic(generateWeaponModsRequest) is { } handguardBuild
+                && IsWeaponValid(handguardBuild, botGenerationDetails.RoleLowercase)
+            )
+            {
+                weaponWithModsArray = handguardBuild;
+            }
         }
 
         // Use weapon preset from globals.json if weapon isn't valid
@@ -446,6 +456,7 @@ public class CustomBotWeaponGenerator(
             weaponItemTemplate,
             botGenerationDetails.RoleLowercase
             );
+            customBotEquipmentModGenerator.RemoveEmptyOpticMounts(weaponWithModsArray);
         }
 
         var tempList = cloner.Clone(weaponWithModsArray.Where(item => item.SlotId == modMagazineSlotId));
