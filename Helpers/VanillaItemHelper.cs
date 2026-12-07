@@ -228,6 +228,7 @@ public class VanillaItemHelper(
             {
                 (id, item) =>
                     item.Properties?.IsStationaryWeapon != true
+                    && id != ItemTpl.MACHINEGUN_KALASHNIKOV_PKTM_762X54R_MODERNIZED_TANK_MACHINE_GUN
                     && (
                         itemHelper.IsOfBaseclasses(id, _primaryBaseClasses)
                             && id != ItemTpl.GRENADELAUNCHER_FN40GL_02
