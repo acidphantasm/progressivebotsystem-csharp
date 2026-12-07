@@ -1,6 +1,7 @@
 ﻿using ProgressiveBotSystem.Helpers;
 using ProgressiveBotSystem.Models;
 using ProgressiveBotSystem.Models.Enums;
+using ProgressiveBotSystem.Utils;
 using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.DI;
@@ -26,6 +27,7 @@ namespace ProgressiveBotSystem.Generators;
 [Injectable(TypePriority = OnLoadOrder.PostLoad)]
 public class CustomBotInventoryGenerator
 {
+    private readonly ApbsLogger _apbsLogger;
     private readonly BotConfig _botConfig;
     private readonly BotEquipmentFilterService _botEquipmentFilterService;
 
@@ -78,6 +80,7 @@ public class CustomBotInventoryGenerator
 
     public CustomBotInventoryGenerator(
         ISptLogger<CustomBotInventoryGenerator> logger,
+        ApbsLogger apbsLogger,
         RandomUtil randomUtil,
         ProfileActivityService profileActivityService,
         BotLootGenerator botLootGenerator,
@@ -100,6 +103,7 @@ public class CustomBotInventoryGenerator
     )
     {
         _logger = logger;
+        _apbsLogger = apbsLogger;
         _randomUtil = randomUtil;
         _profileActivityService = profileActivityService;
         _botLootGenerator = botLootGenerator;
@@ -233,56 +237,46 @@ public class CustomBotInventoryGenerator
             questData
         );
 
-        GenerateEquipment(
-            new ApbsGenerateEquipmentProperties
-            {
-                BotId = botId,
-                RootEquipmentSlot = ApbsEquipmentSlots.FaceCover,
-                RootEquipmentPool = equipmentPool[ApbsEquipmentSlots.FaceCover],
-                ModPool = modPool,
-                SpawnChances = wornItemChances,
-                BotData = botData,
-                Inventory = botInventory,
-                BotEquipmentConfig = botEquipConfig,
-                RandomisationDetails = randomisationDetails,
-                GeneratingPlayerLevel = RaidInformation.CurrentRaidLevel,
-            },
-            questData
-        );
+        var faceCover = new ApbsGenerateEquipmentProperties
+        {
+            BotId = botId,
+            RootEquipmentSlot = ApbsEquipmentSlots.FaceCover,
+            RootEquipmentPool = equipmentPool[ApbsEquipmentSlots.FaceCover],
+            ModPool = modPool,
+            SpawnChances = wornItemChances,
+            BotData = botData,
+            Inventory = botInventory,
+            BotEquipmentConfig = botEquipConfig,
+            RandomisationDetails = randomisationDetails,
+            GeneratingPlayerLevel = RaidInformation.CurrentRaidLevel,
+        };
+        var headwear = faceCover with
+        {
+            RootEquipmentSlot = ApbsEquipmentSlots.Headwear,
+            RootEquipmentPool = equipmentPool[ApbsEquipmentSlots.Headwear],
+        };
+        var earpiece = faceCover with
+        {
+            RootEquipmentSlot = ApbsEquipmentSlots.Earpiece,
+            RootEquipmentPool = equipmentPool[ApbsEquipmentSlots.Earpiece],
+        };
 
-        GenerateEquipment(
-            new ApbsGenerateEquipmentProperties
-            {
-                BotId = botId,
-                RootEquipmentSlot = ApbsEquipmentSlots.Headwear,
-                RootEquipmentPool = equipmentPool[ApbsEquipmentSlots.Headwear],
-                ModPool = modPool,
-                SpawnChances = wornItemChances,
-                BotData = botData,
-                Inventory = botInventory,
-                BotEquipmentConfig = botEquipConfig,
-                RandomisationDetails = randomisationDetails,
-                GeneratingPlayerLevel = RaidInformation.CurrentRaidLevel,
-            },
-            questData
-        );
+        var questRequiresHeadgear =
+            botGenerationDetails.IsPmc
+            && questData is not null
+            && questData.RequiredEquipmentSlots.Any(slot => slot is "FaceCover" or "Headwear" or "Earpiece");
 
-        GenerateEquipment(
-            new ApbsGenerateEquipmentProperties
-            {
-                BotId = botId,
-                RootEquipmentSlot = ApbsEquipmentSlots.Earpiece,
-                RootEquipmentPool = equipmentPool[ApbsEquipmentSlots.Earpiece],
-                ModPool = modPool,
-                SpawnChances = wornItemChances,
-                BotData = botData,
-                Inventory = botInventory,
-                BotEquipmentConfig = botEquipConfig,
-                RandomisationDetails = randomisationDetails,
-                GeneratingPlayerLevel = RaidInformation.CurrentRaidLevel,
-            },
-            questData
-        );
+        if ((botGenerationDetails.IsPmc || botData.Role is "assault" or "cursedassault" or "marksman") && !questRequiresHeadgear)
+        {
+            GenerateHeadwearAndEarpiece(headwear, earpiece);
+            GenerateEquipment(faceCover with { CheckHeadgearModCompatibility = true }, questData);
+        }
+        else
+        {
+            GenerateEquipment(faceCover, questData);
+            GenerateEquipment(headwear, questData);
+            GenerateEquipment(earpiece, questData);
+        }
 
         if (questData is not null)
         {
@@ -386,7 +380,109 @@ public class CustomBotInventoryGenerator
             : equipmentPool;
     }
 
-    private bool GenerateEquipment(ApbsGenerateEquipmentProperties settings, QuestData? questData)
+    private void GenerateHeadwearAndEarpiece(ApbsGenerateEquipmentProperties headwear, ApbsGenerateEquipmentProperties earpiece)
+    {
+        var rollHeadwear = _randomUtil.GetChance100(headwear.SpawnChances.EquipmentChances.GetValueOrDefault("Headwear"));
+        var rollEarpiece = _randomUtil.GetChance100(earpiece.SpawnChances.EquipmentChances.GetValueOrDefault("Earpiece"));
+        var headwearWithoutHeadset = headwear with { CheckHeadgearModCompatibility = true };
+        var standalonePool = earpiece.RootEquipmentPool.Where(pair => pair.Value > 0 && !IsMountedHeadset(pair.Key)).ToDictionary();
+
+        if (rollHeadwear && rollEarpiece)
+        {
+            if (TryGenerateHeadsetPair(headwearWithoutHeadset, earpiece, standalonePool))
+            {
+                return;
+            }
+
+            var botData = headwear.BotData;
+            _apbsLogger.Debug(
+                $"[EQUIPMENT] Could not equip a compatible headwear and earpiece pair for {botData.Role}, level {botData.Level}, tier {botData.Tier}."
+            );
+        }
+
+        if (rollHeadwear)
+        {
+            GenerateEquipment(headwearWithoutHeadset, null, true);
+        }
+
+        if (rollEarpiece)
+        {
+            GenerateEquipment(earpiece with { RootEquipmentPool = standalonePool }, null, true);
+        }
+    }
+
+    private bool TryGenerateHeadsetPair(
+        ApbsGenerateEquipmentProperties headwear,
+        ApbsGenerateEquipmentProperties earpiece,
+        Dictionary<MongoId, double> standalonePool
+    )
+    {
+        var inventory = headwear.Inventory.Items;
+        var initialCount = inventory.Count;
+        var remainingHelmets = headwear.RootEquipmentPool.Where(pair => pair.Value > 0).ToDictionary();
+        while (remainingHelmets.Count > 0)
+        {
+            var helmet = _weightedRandomHelper.GetWeightedValue(remainingHelmets);
+            remainingHelmets.Remove(helmet, out var weight);
+            var candidate = headwear with { RootEquipmentPool = new Dictionary<MongoId, double> { [helmet] = weight } };
+
+            if (GenerateEquipment(candidate with { AllowMountedHeadset = true }, null, true))
+            {
+                if (
+                    inventory.Skip(initialCount).Any(item => IsMountedHeadset(item.Template))
+                    || GenerateEquipment(earpiece with { RootEquipmentPool = new Dictionary<MongoId, double>(standalonePool) }, null, true)
+                )
+                {
+                    return true;
+                }
+
+                inventory.RemoveRange(initialCount, inventory.Count - initialCount);
+            }
+
+            var compatibleHeadsets = standalonePool
+                .Where(pair => _botGeneratorHelper.IsItemIncompatibleWithCurrentItems(inventory, pair.Key, "Earpiece").Incompatible != true)
+                .ToDictionary();
+            while (compatibleHeadsets.Count > 0)
+            {
+                var headset = _weightedRandomHelper.GetWeightedValue(compatibleHeadsets);
+                compatibleHeadsets.Remove(headset, out var headsetWeight);
+                var headsetCandidate = earpiece with { RootEquipmentPool = new Dictionary<MongoId, double> { [headset] = headsetWeight } };
+                var helmetCandidate = candidate with { RootEquipmentPool = new Dictionary<MongoId, double> { [helmet] = weight } };
+                if (GenerateEquipment(headsetCandidate, null, true) && GenerateEquipment(helmetCandidate, null, true))
+                {
+                    return true;
+                }
+
+                inventory.RemoveRange(initialCount, inventory.Count - initialCount);
+            }
+
+            var mountedHeadsetCandidate = candidate with
+            {
+                RootEquipmentPool = new Dictionary<MongoId, double> { [helmet] = weight },
+                AllowMountedHeadset = true,
+                ForceMountedHeadset = true,
+            };
+            if (GenerateEquipment(mountedHeadsetCandidate, null, true))
+            {
+                if (inventory.Skip(initialCount).Any(item => IsMountedHeadset(item.Template)))
+                {
+                    return true;
+                }
+
+                inventory.RemoveRange(initialCount, inventory.Count - initialCount);
+            }
+        }
+
+        return false;
+    }
+
+    private bool IsMountedHeadset(MongoId template)
+    {
+        return _itemHelper.IsOfBaseclass(template, BaseClasses.HEADPHONES)
+            && (_itemHelper.GetItem(template).Value?.Properties?.BlocksEarpiece ?? false);
+    }
+
+    private bool GenerateEquipment(ApbsGenerateEquipmentProperties settings, QuestData? questData, bool? spawnOverride = null)
     {
         double? spawnChance = _slotsToCheck.Contains(settings.RootEquipmentSlot.ToString())
             ? 100
@@ -434,7 +530,7 @@ public class CustomBotInventoryGenerator
         }
 
         // Roll dice on equipment item
-        var shouldSpawn = _randomUtil.GetChance100(spawnChance.Value);
+        var shouldSpawn = spawnOverride ?? _randomUtil.GetChance100(spawnChance.Value);
         if (shouldSpawn && settings.RootEquipmentPool?.Count != 0)
         {
             TemplateItem? pickedItemDb = null;

@@ -244,6 +244,10 @@ public class CustomBotEquipmentModGenerator(
                 continue;
             }
 
+            var equippedItems = settings.CheckHeadgearModCompatibility ? equipment.Concat(settings.Inventory.Items) : equipment;
+            var canMountHeadset = settings.AllowMountedHeadset && !equippedItems.Any(item => IsMountedHeadset(item.Template));
+            var forceMountedHeadset = canMountHeadset && settings.ForceMountedHeadset && modPool.Any(IsMountedHeadset);
+
             var modSpawnResult = ShouldModBeSpawned(
                 itemSlotTemplate,
                 modSlotName,
@@ -252,7 +256,7 @@ public class CustomBotEquipmentModGenerator(
             );
 
             // Rolled to skip mod and it shouldn't be force-spawned
-            if (modSpawnResult == ModSpawn.SKIP && !forceSpawn)
+            if (modSpawnResult == ModSpawn.SKIP && !forceSpawn && !forceMountedHeadset)
             {
                 continue;
             }
@@ -331,6 +335,23 @@ public class CustomBotEquipmentModGenerator(
                 modPoolToChooseFrom = plateSlotFilteringOutcome.PlateModTemplates;
             }
 
+            if (forceMountedHeadset)
+            {
+                modPoolToChooseFrom = modPoolToChooseFrom.Where(IsMountedHeadset).ToHashSet();
+            }
+            else if (settings.CheckHeadgearModCompatibility && !canMountHeadset)
+            {
+                modPoolToChooseFrom = modPoolToChooseFrom.Where(id => !IsMountedHeadset(id)).ToHashSet();
+            }
+
+            if (settings.CheckHeadgearModCompatibility)
+            {
+                if (modPoolToChooseFrom.Count == 0 && !itemSlotTemplate.Required.GetValueOrDefault(false))
+                {
+                    continue;
+                }
+            }
+
             // Choose random mod from pool and check its compatibility
             MongoId? modTpl = null;
             var found = false;
@@ -341,7 +362,7 @@ public class CustomBotEquipmentModGenerator(
                 if (
                     !modTpl.Value.IsEmpty
                     && !botGeneratorHelper
-                        .IsItemIncompatibleWithCurrentItems(equipment, modTpl.Value, modSlotName)
+                        .IsItemIncompatibleWithCurrentItems(equippedItems, modTpl.Value, modSlotName)
                         .Incompatible.GetValueOrDefault(false)
                 )
                 {
@@ -353,7 +374,7 @@ public class CustomBotEquipmentModGenerator(
             // Compatible item not found but slot REQUIRES item, get random item from db
             if (!found && itemSlotTemplate.Required.GetValueOrDefault(false))
             {
-                modTpl = GetRandomModTplFromItemDb(modTpl.Value, itemSlotTemplate, modSlotName, equipment);
+                modTpl = GetRandomModTplFromItemDb(modTpl ?? MongoId.Empty(), itemSlotTemplate, modSlotName, equippedItems);
                 found = modTpl is not null;
             }
 
@@ -364,6 +385,18 @@ public class CustomBotEquipmentModGenerator(
             }
 
             // Get chosen mods db template and check it fits into slot
+            if (
+                settings.CheckHeadgearModCompatibility
+                && (
+                    !modTpl.HasValue
+                    || !canMountHeadset && IsMountedHeadset(modTpl.Value)
+                    || botGeneratorHelper.IsItemIncompatibleWithCurrentItems(equippedItems, modTpl.Value, modSlotName).Incompatible == true
+                )
+            )
+            {
+                continue;
+            }
+
             var modTemplate = itemHelper.GetItem(modTpl.Value);
             if (!IsModValidForSlot(modTemplate, itemSlotTemplate, modSlotName, parentTemplate, settings.BotData.Role))
             {
@@ -388,6 +421,12 @@ public class CustomBotEquipmentModGenerator(
         }
 
         return equipment;
+    }
+
+    private bool IsMountedHeadset(MongoId template)
+    {
+        return itemHelper.IsOfBaseclass(template, BaseClasses.HEADPHONES)
+            && (itemHelper.GetItem(template).Value?.Properties?.BlocksEarpiece ?? false);
     }
 
     private bool ShouldSkipBackPlate(string? role)

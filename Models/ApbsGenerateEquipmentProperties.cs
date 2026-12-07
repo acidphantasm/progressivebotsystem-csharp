@@ -1,10 +1,10 @@
-﻿namespace ProgressiveBotSystem.Models;
-
-using System.Text.Json.Serialization;
-using Enums;
+﻿using System.Text.Json.Serialization;
+using ProgressiveBotSystem.Models.Enums;
 using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Spt.Config;
+
+namespace ProgressiveBotSystem.Models;
 
 public record ApbsGenerateEquipmentProperties
 {
@@ -57,4 +57,8 @@ public record ApbsGenerateEquipmentProperties
 
     [JsonPropertyName("generatingPlayerLevel")]
     public double? GeneratingPlayerLevel { get; set; }
+
+    public bool CheckHeadgearModCompatibility { get; init; }
+    public bool AllowMountedHeadset { get; init; }
+    public bool ForceMountedHeadset { get; init; }
 }
