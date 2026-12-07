@@ -1251,6 +1251,7 @@ public class BotConfigHelper(
                 {
                     [ItemTpl.ARMOR_6B13_M_ASSAULT_ARMOR_CHRISTMAS_EDITION] = 1,
                 };
+                bot.Equipment[ApbsEquipmentSlots.Backpack] = new Dictionary<MongoId, double> { [ItemTpl.BACKPACK_SANTAS_BAG] = 1 };
             }
 
             var modsData = GetTierModsData(i);
@@ -1264,6 +1265,7 @@ public class BotConfigHelper(
             {
                 bot.Chances.EquipmentChances["Headwear"] = 100;
                 bot.Chances.EquipmentChances["ArmorVest"] = 100;
+                bot.Chances.EquipmentChances["Backpack"] = 100;
                 bot.Chances.EquipmentChances["FaceCover"] = 0;
                 bot.Chances.EquipmentChances["Eyewear"] = 0;
                 bot.Chances.EquipmentChances["Earpiece"] = 0;
