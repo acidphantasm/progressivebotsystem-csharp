@@ -152,24 +152,6 @@ public class CustomBotInventoryGenerator
         }
         var randomisationDetails = _botHelper.GetBotRandomizationDetails(botGenerationDetails.BotLevel, botEquipConfig);
 
-        // Is PMC + generating armband + armband forcing is enabled
-        if (_pmcConfig.ForceArmband.Enabled && botGenerationDetails.IsPmc)
-        {
-            // Replace armband pool with single tpl from config
-            if (templateInventory.Equipment.TryGetValue(EquipmentSlots.ArmBand, out var armbands))
-            {
-                // Get tpl based on pmc side
-                var armbandTpl =
-                    botGenerationDetails.RoleLowercase == "pmcusec" ? _pmcConfig.ForceArmband.Usec : _pmcConfig.ForceArmband.Bear;
-
-                armbands.Clear();
-                armbands.Add(armbandTpl, 1);
-
-                // Force armband spawn to 100%
-                wornItemChances.EquipmentChances["Armband"] = 100;
-            }
-        }
-
         // Get profile of player generating bots, we use their level later on
         var botEquipmentRole = _botGeneratorHelper.GetBotEquipmentRole(botGenerationDetails.RoleLowercase);
 
