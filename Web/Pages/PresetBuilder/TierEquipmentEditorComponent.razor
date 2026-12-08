@@ -1,9 +1,10 @@
-﻿@using ProgressiveBotSystem.Models
+﻿@using ProgressiveBotSystem.Helpers
+@using ProgressiveBotSystem.Models
 @using ProgressiveBotSystem.Models.Enums
 @using ProgressiveBotSystem.Services
 @using SPTarkov.Server.Core.Models.Common
 @using SPTarkov.Server.Core.Utils
-@inject ProgressiveBotSystem.Helpers.DataLoader DataLoader
+@inject DataLoader DataLoader
 @inject ISnackbar Snackbar
 @inject JsonUtil JsonUtil
 @inject IDialogService DialogService
@@ -420,7 +421,9 @@ else
     private void MoveToAvailable(string botType, string category, PresetItemView item)
     {
         var currentItemsInCategory = _botTypes[botType].Count(i => i.Category == category);
-        if (ProtectedCategories.Contains(category) && currentItemsInCategory <= 1)
+        var isLastUsablePrimary = IsPrimaryCategory(category) && !_botTypes[botType].Any(i => i.Category == category && i.Id != item.Id && double.IsFinite(i.Weight) && i.Weight > 0);
+
+        if (ProtectedCategories.Contains(category) && currentItemsInCategory <= 1 || isLastUsablePrimary)
         {
             Snackbar.Add($"You cannot remove all items from {category}.", Severity.Error, config => { config.ShowCloseIcon = false; });
             return;
@@ -432,8 +435,19 @@ else
         UpdatePendingChanges(botType, category, item);
     }
 
+    private static bool IsPrimaryCategory(string category) => category is nameof(ApbsEquipmentSlots.FirstPrimaryWeapon_LongRange) or nameof(ApbsEquipmentSlots.FirstPrimaryWeapon_ShortRange);
+
     private void OnWeightChanged(string botType, string category, PresetItemView item, double newValue)
     {
+        if (IsPrimaryCategory(category)
+            && (!double.IsFinite(newValue) || newValue <= 0)
+            && !_botTypes[botType].Any(i => i.Category == category && i.Id != item.Id && double.IsFinite(i.Weight) && i.Weight > 0)
+        )
+        {
+            Snackbar.Add($"You must keep at least one usable weapon in {category}.", Severity.Error, config => { config.ShowCloseIcon = false; });
+            return;
+        }
+
         item.Weight = newValue;
 
         UpdatePendingChanges(botType, category, item);
