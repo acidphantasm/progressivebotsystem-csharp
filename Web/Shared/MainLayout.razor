@@ -1,4 +1,6 @@
 ﻿@using System.Security.Cryptography
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
 @using ProgressiveBotSystem.Models.Enums
 @using ProgressiveBotSystem.Services
 @using Color = MudBlazor.Color
@@ -9,6 +11,8 @@
 @inject NavigationManager Navigation
 @inject IDialogService DialogService
 @inject PresetStateService PresetStateService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IAuthorizationService AuthorizationService
 
 <HeadContent>
     <link href="@_editorStylesheet" rel="stylesheet"/>
@@ -35,15 +39,17 @@
                 <span class="apbs-brand-title">Web Config</span>
             </a>
         </div>
-        <div class="apbs-topbar-actions" role="group" aria-label="Configuration actions">
-            <MudButton Class="apbs-reset-button" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Refresh"
-                       title="Restore the saved configuration"
-                       Color="Color.Inherit" OnClick="@(_ => RefreshData())" Disabled="@(_isReloading || _isSaving)">Reset
-            </MudButton>
-            <MudButton Class="apbs-save-button" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Save" Color="Color.Primary"
-                       OnClick="@(_ => SaveData())" Disabled="@(_isSaving || _isReloading)">Save
-            </MudButton>
-        </div>
+        <AuthorizeView Policy="Administrator">
+            <div class="apbs-topbar-actions" role="group" aria-label="Configuration actions">
+                <MudButton Class="apbs-reset-button" Variant="Variant.Text" StartIcon="@Icons.Material.Filled.Refresh"
+                           title="Restore the saved configuration"
+                           Color="Color.Inherit" OnClick="@(_ => RefreshData())" Disabled="@(_isReloading || _isSaving)">Reset
+                </MudButton>
+                <MudButton Class="apbs-save-button" Variant="Variant.Filled" StartIcon="@Icons.Material.Filled.Save" Color="Color.Primary"
+                           OnClick="@(_ => SaveData())" Disabled="@(_isSaving || _isReloading)">Save
+                </MudButton>
+            </div>
+        </AuthorizeView>
     </header>
     <div class="apbs-workspace">
         <aside id="apbs-navigation" class="@(_drawerOpen ? "apbs-sidebar apbs-sidebar-open" : "apbs-sidebar")">
@@ -64,13 +70,15 @@
         </div>
     </div>
     <footer class="apbs-footer">
-        <fieldset class="apbs-preferences">
-            <legend>Preferences</legend>
-            <MudCheckBox @bind-Value="AppUndoButtonToggle" Label="Show Undo"/>
-            <MudCheckBox @bind-Value="AppDefaultButtonToggle" Label="Show Default"/>
-            <MudCheckBox @bind-Value="AppAllowUpdateChecks" Label="Enable update checks"/>
-            <MudCheckBox @bind-Value="AppReduceAnimation" Label="Reduce animation"/>
-        </fieldset>
+        <AuthorizeView Policy="Administrator">
+            <fieldset class="apbs-preferences">
+                <legend>Preferences</legend>
+                <MudCheckBox T="bool" Value="AppUndoButtonToggle" ValueChanged="SetAppUndoButtonToggle" Label="Show Undo"/>
+                <MudCheckBox T="bool" Value="AppDefaultButtonToggle" ValueChanged="SetAppDefaultButtonToggle" Label="Show Default"/>
+                <MudCheckBox T="bool" Value="AppAllowUpdateChecks" ValueChanged="SetAppAllowUpdateChecks" Label="Enable update checks"/>
+                <MudCheckBox T="bool" Value="AppReduceAnimation" ValueChanged="SetAppReduceAnimation" Label="Reduce animation"/>
+            </fieldset>
+        </AuthorizeView>
         <div class="apbs-save-status" aria-live="polite">
             @if (PresetStateService.PendingChanges.Count > 0)
             {
@@ -145,7 +153,7 @@
 
     private static bool _isSaving;
     private static bool _isReloading;
-    public static bool AlreadyCheckedForUpdate = false;
+    public static DateTimeOffset? LastUpdateCheck;
     public static bool UpdateAvailable = false;
     public static string? LatestReleaseVersion;
     public static string? LatestReleaseNotesBody;
@@ -154,39 +162,63 @@
     public static bool AppUndoButtonToggle
     {
         get => ModConfig.Config.ConfigAppSettings.ShowUndo;
-        set
+    }
+
+    private async Task SetAppUndoButtonToggle(bool value)
+    {
+        if (!await IsAdministrator())
         {
-            ModConfig.Config.ConfigAppSettings.ShowUndo = value;
-            Utils.UpdateView(value, ModConfig.OriginalConfig.ConfigAppSettings.ShowUndo, nameof(AppUndoButtonToggle));
+            return;
         }
+
+        ModConfig.Config.ConfigAppSettings.ShowUndo = value;
+        Utils.UpdateView(value, ModConfig.OriginalConfig.ConfigAppSettings.ShowUndo, nameof(AppUndoButtonToggle));
     }
     public static bool AppDefaultButtonToggle
     {
         get => ModConfig.Config.ConfigAppSettings.ShowDefault;
-        set
+    }
+
+    private async Task SetAppDefaultButtonToggle(bool value)
+    {
+        if (!await IsAdministrator())
         {
-            ModConfig.Config.ConfigAppSettings.ShowDefault = value;
-            Utils.UpdateView(value, ModConfig.OriginalConfig.ConfigAppSettings.ShowDefault, nameof(AppDefaultButtonToggle));
+            return;
         }
+
+        ModConfig.Config.ConfigAppSettings.ShowDefault = value;
+        Utils.UpdateView(value, ModConfig.OriginalConfig.ConfigAppSettings.ShowDefault, nameof(AppDefaultButtonToggle));
     }
     public static bool AppAllowUpdateChecks
     {
         get => ModConfig.Config.ConfigAppSettings.AllowUpdateChecks;
-        set
+    }
+
+    private async Task SetAppAllowUpdateChecks(bool value)
+    {
+        if (!await IsAdministrator())
         {
-            ModConfig.Config.ConfigAppSettings.AllowUpdateChecks = value;
-            Utils.UpdateView(value, ModConfig.OriginalConfig.ConfigAppSettings.AllowUpdateChecks, nameof(AppAllowUpdateChecks));
+            return;
         }
+
+        ModConfig.Config.ConfigAppSettings.AllowUpdateChecks = value;
+        Utils.UpdateView(value, ModConfig.OriginalConfig.ConfigAppSettings.AllowUpdateChecks, nameof(AppAllowUpdateChecks));
     }
 
     public static bool AppReduceAnimation
     {
         get => ModConfig.Config.ConfigAppSettings.ReduceAnimation;
-        set
+    }
+
+    private async Task SetAppReduceAnimation(bool value)
+    {
+        if (!await IsAdministrator())
         {
-            ModConfig.Config.ConfigAppSettings.ReduceAnimation = value;
-            Utils.UpdateView(value, ModConfig.OriginalConfig.ConfigAppSettings.ReduceAnimation, nameof(AppReduceAnimation));
+            return;
         }
+
+        ModConfig.Config.ConfigAppSettings.ReduceAnimation = value;
+        Utils.UpdateView(value, ModConfig.OriginalConfig.ConfigAppSettings.ReduceAnimation, nameof(AppReduceAnimation));
     }
 
     private readonly string _editorStylesheet = GetEditorStylesheet();
@@ -296,8 +328,19 @@
         });
     }
 
+    private async Task<bool> IsAdministrator()
+    {
+        var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        return (await AuthorizationService.AuthorizeAsync(authenticationState.User, "Administrator")).Succeeded;
+    }
+
     private async Task SaveData()
     {
+        if (!await IsAdministrator())
+        {
+            return;
+        }
+
         try
         {
             _isSaving = true;
@@ -356,6 +399,11 @@
 
     private async Task RefreshData()
     {
+        if (!await IsAdministrator())
+        {
+            return;
+        }
+
         if (PresetStateService.PendingChanges.Count > 0)
         {
             var changeCount = PresetStateService.PendingChanges.Count switch
@@ -442,6 +490,11 @@
 
     private async Task DiscardChangesAndReload()
     {
+        if (!await IsAdministrator())
+        {
+            return;
+        }
+
         var changeCount = PresetStateService.PendingChanges.Count switch
         {
             > 1 => $"{PresetStateService.PendingChanges.Count} changes",
