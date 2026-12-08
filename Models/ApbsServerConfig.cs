@@ -796,9 +796,9 @@ public class PlateClasses
                 new Dictionary<string, double>
                 {
                     ["2"] = 0,
-                    ["3"] = 65,
-                    ["4"] = 33,
-                    ["5"] = 2,
+                    ["3"] = 55,
+                    ["4"] = 41,
+                    ["5"] = 1,
                     ["6"] = 0
                 }
             ),
@@ -806,20 +806,20 @@ public class PlateClasses
                 new Dictionary<string, double>
                 {
                     ["2"] = 0,
-                    ["3"] = 16,
-                    ["4"] = 75,
-                    ["5"] = 7,
-                    ["6"] = 2
+                    ["3"] = 5,
+                    ["4"] = 60,
+                    ["5"] = 34,
+                    ["6"] = 1
                 }
             ),
             Tier4 = DefaultPmcTier(
                 new Dictionary<string, double>
                 {
                     ["2"] = 0,
-                    ["3"] = 1,
-                    ["4"] = 50,
-                    ["5"] = 39,
-                    ["6"] = 10
+                    ["3"] = 0,
+                    ["4"] = 15,
+                    ["5"] = 80,
+                    ["6"] = 5
                 }
             ),
             Tier5 = DefaultPmcTier(
@@ -827,8 +827,8 @@ public class PlateClasses
                 {
                     ["2"] = 0,
                     ["3"] = 0,
-                    ["4"] = 20,
-                    ["5"] = 70,
+                    ["4"] = 0,
+                    ["5"] = 90,
                     ["6"] = 10
                 }
             ),
@@ -837,9 +837,9 @@ public class PlateClasses
                 {
                     ["2"] = 0,
                     ["3"] = 0,
-                    ["4"] = 10,
-                    ["5"] = 70,
-                    ["6"] = 20
+                    ["4"] = 0,
+                    ["5"] = 85,
+                    ["6"] = 15
                 }
             ),
             Tier7 = DefaultPmcTier(
@@ -847,8 +847,8 @@ public class PlateClasses
                 {
                     ["2"] = 0,
                     ["3"] = 0,
-                    ["4"] = 5,
-                    ["5"] = 75,
+                    ["4"] = 0,
+                    ["5"] = 80,
                     ["6"] = 20
                 }
             )
