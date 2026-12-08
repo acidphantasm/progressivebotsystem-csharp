@@ -213,7 +213,6 @@ public class CustomBotInventoryGenerator
                     RandomisationDetails = randomisationDetails,
                     GeneratingPlayerLevel = RaidInformation.CurrentRaidLevel
                 },
-                questData
                 questData,
                 equipmentSlot == ApbsEquipmentSlots.ArmBand && botGenerationDetails.IsPmc && _pmcConfig.ForceArmband.Enabled ? true : null
             );
