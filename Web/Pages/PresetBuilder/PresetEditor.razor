@@ -3,6 +3,7 @@
 @attribute [Authorize(Policy = "Administrator")]
 @using Microsoft.AspNetCore.Authorization
 @using ProgressiveBotSystem.Helpers
+@using ProgressiveBotSystem.Models
 @using ProgressiveBotSystem.Services
 @implements IDisposable
 @inject DataLoader DataLoader
@@ -10,7 +11,21 @@
 
 <MudMainContent Class="apbs-preset-page">
     <header class="apbs-preset-header">
-        <h1 class="apbs-page-title" tabindex="-1">@(DataLoader.EditorPreset?.Name ?? "Preset editor")</h1>
+        <div class="apbs-preset-title-group">
+            <h1 class="apbs-page-title" tabindex="-1">@(DataLoader.EditorPreset?.Name ?? "Preset editor")</h1>
+            @if (DataLoader.EditorPreset is {} headerPreset)
+            {
+                <div class="apbs-preset-type-control">
+                    <span class="apbs-preset-type-label">Preset Type</span>
+                    <MudSwitch T="bool" Value="@(headerPreset.PresetType == PresetType.Override)" ValueChanged="ChangeOverrideMode"
+                               Disabled="@(headerPreset.SavedType == PresetType.Override)" Color="Color.Primary"
+                               Label="@headerPreset.PresetType.ToString()" Class="apbs-preset-type-switch" aria-label="Override preset"/>
+                    <span class="apbs-preset-type-hint">@(headerPreset.SavedType == PresetType.Override
+                            ? "Override type is locked."
+                            : "Override becomes permanent on Save.")</span>
+                </div>
+            }
+        </div>
         <MudButton Href="/progressivebotsystem/presets" Variant="Variant.Outlined" Color="Color.Inherit"
                    StartIcon="@Icons.Material.Filled.ArrowBack">Preset library
         </MudButton>
@@ -96,6 +111,28 @@
     {
         PresetStateService.OnPresetChanged -= RefreshView;
         PresetStateService.OnDataReloaded -= RefreshView;
+    }
+
+    private void ChangeOverrideMode(bool useOverrides) => ChangePresetType(useOverrides ? PresetType.Override : PresetType.Replacement);
+
+    private void ChangePresetType(PresetType presetType)
+    {
+        var preset = DataLoader.EditorPreset;
+        if (preset == null || preset.SavedType == PresetType.Override)
+        {
+            return;
+        }
+
+        preset.PresetType = presetType;
+        if (presetType != preset.SavedType)
+        {
+            PresetStateService.PendingChanges.Add("PresetType");
+        }
+        else
+        {
+            PresetStateService.PendingChanges.Remove("PresetType");
+        }
+        PresetStateService.RaisePendingChangesUpdated();
     }
 
     private void RefreshView()

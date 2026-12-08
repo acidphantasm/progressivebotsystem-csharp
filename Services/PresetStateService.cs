@@ -67,20 +67,21 @@ public class PresetStateService
 
     public bool HasPendingPresetChanges()
     {
-        return EquipmentWeightChanges.Count > 0
-            || AmmoWeightChanges.Count > 0
-            || ChancesWeightChanges.Count > 0
-            || GenerationWeightChanges.Count > 0
-            || GenerationWhitelistWeightChanges.Count > 0
-            || EquipmentAddedItems.Count > 0
-            || EquipmentRemovedItems.Count > 0
-            || AmmoAddedItems.Count > 0
-            || AmmoRemovedItems.Count > 0
-            || GenerationWhitelistAddedItems.Count > 0
-            || GenerationWhitelistRemovedItems.Count > 0
-            || AppearanceWeightChanges.Count > 0
-            || AppearanceAddedItems.Count > 0
-            || AppearanceRemovedItems.Count > 0;
+        return PendingChanges.Contains("PresetType")
+               || EquipmentWeightChanges.Count > 0
+               || AmmoWeightChanges.Count > 0
+               || ChancesWeightChanges.Count > 0
+               || GenerationWeightChanges.Count > 0
+               || GenerationWhitelistWeightChanges.Count > 0
+               || EquipmentAddedItems.Count > 0
+               || EquipmentRemovedItems.Count > 0
+               || AmmoAddedItems.Count > 0
+               || AmmoRemovedItems.Count > 0
+               || GenerationWhitelistAddedItems.Count > 0
+               || GenerationWhitelistRemovedItems.Count > 0
+               || AppearanceWeightChanges.Count > 0
+               || AppearanceAddedItems.Count > 0
+               || AppearanceRemovedItems.Count > 0;
     }
 
     public bool HasAnyPendingChanges()
@@ -227,6 +228,11 @@ public class PresetStateService
         if (PendingChanges.Contains("PresetEnable"))
         {
             changeList.Add($"Preset Enablement Changed: {presetEnabled}");
+        }
+
+        if (PendingChanges.Contains("PresetType"))
+        {
+            changeList.Add("Preset type changed to Override.");
         }
 
         if (changeList.Count == 0)

@@ -2,6 +2,7 @@
 @layout MainLayout
 @using Microsoft.AspNetCore.Authorization
 @using ProgressiveBotSystem.Helpers
+@using ProgressiveBotSystem.Models
 @using ProgressiveBotSystem.Services
 @implements IDisposable
 @attribute [Authorize(Policy = "Administrator")]
@@ -133,12 +134,12 @@
 
         if (result is not null && !result.Canceled)
         {
-            var folderName = (string)result.Data!;
-            await StagePreset(true, folderName, true);
+            var request = (PresetCreationRequest)result.Data!;
+            await StagePreset(true, request.Name, true, request.PresetType);
         }
     }
 
-    private async Task StagePreset(bool enabled, string name, bool create = false)
+    private async Task StagePreset(bool enabled, string name, bool create = false, PresetType presetType = PresetType.Override)
     {
         if (_changingPreset)
         {
@@ -148,7 +149,7 @@
         _changingPreset = true;
         try
         {
-            if (!await ModConfig.StagePresetSelection(enabled, name, create))
+            if (!await ModConfig.StagePresetSelection(enabled, name, create, presetType))
             {
                 Snackbar.Add($"A preset named '{name}' already exists.", Severity.Error, cfg => { cfg.ShowCloseIcon = false; });
                 return;

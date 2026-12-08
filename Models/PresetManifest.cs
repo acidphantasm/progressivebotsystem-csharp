@@ -10,6 +10,15 @@ public class PresetManifest
 
     public string PresetName { get; set; } = string.Empty;
     public int Version { get; set; } = LegacyVersion;
+
+    [JsonConverter(typeof(JsonStringEnumConverter<PresetType>))]
+    public PresetType? PresetType { get; set; }
+}
+
+public enum PresetType
+{
+    Replacement,
+    Override
 }
 
 public class PresetChange
@@ -27,5 +36,5 @@ public enum PresetChangeOperation
     Set,
     Remove,
     AddItems,
-    RemoveItems,
+    RemoveItems
 }

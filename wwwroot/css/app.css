@@ -1604,3 +1604,120 @@ body:has(.apbs-reduced-motion) .apbs-dialog * {
     color: var(--mud-palette-text-secondary);
     font-size: 0.75rem;
 }
+
+.apbs-override-marker {
+    display: inline-block;
+    width: .4rem;
+    height: .4rem;
+    margin-left: .4rem;
+    border-radius: 50%;
+    background: #a98546;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+.apbs-preset-title-group {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem 2rem;
+    min-width: 0;
+}
+
+.apbs-preset-type-control {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: 0 .65rem;
+}
+
+.apbs-preset-type-label {
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--apbs-muted, #aab2bc);
+}
+
+.apbs-preset-type-switch {
+    margin: 0;
+}
+
+.apbs-preset-type-switch .mud-typography {
+    font: inherit;
+    font-size: .9rem;
+}
+
+.apbs-preset-type-hint {
+    grid-column: 1 / -1;
+    margin: .1rem 0 0;
+    font-size: .78rem;
+    line-height: 1.4;
+    color: var(--apbs-muted, #aab2bc);
+}
+
+.apbs-preset-create,
+.apbs-preset-create :is(.mud-typography, .mud-input, .mud-input-label, .mud-button, .mud-button-label) {
+    font-family: "Titillium Web", sans-serif;
+}
+
+.apbs-preset-create .mud-dialog-title .mud-typography {
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+
+.apbs-preset-create .mud-dialog-content {
+    display: grid;
+    gap: 1.1rem;
+    padding-top: 1.1rem;
+    padding-bottom: 1.1rem;
+}
+
+.apbs-preset-create-type {
+    padding: .8rem 1rem;
+    border: 1px solid #292e34;
+    border-radius: .4rem;
+    background: #14181b;
+}
+
+.apbs-preset-create-type-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.apbs-preset-type-description {
+    margin: .35rem 0;
+    color: #c1c8d0;
+    font-size: .9rem;
+    line-height: 1.45;
+}
+
+.apbs-preset-create .mud-dialog-actions {
+    padding: .8rem 1.5rem;
+    gap: .5rem;
+}
+
+.apbs-preset-create .mud-button {
+    font-size: .9rem;
+    font-weight: 600;
+    text-transform: none;
+}
+
+@media (max-width: 600px) {
+    .apbs-preset-title-group {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: .75rem;
+    }
+}
+
+.apbs-preset-count-field {
+    position: relative;
+    min-width: 0;
+}
+
+.apbs-weight-override .mud-input.mud-input-outlined > .mud-input-outlined-border,
+.apbs-weight-override .mud-input.mud-input-outlined:focus-within > .mud-input-outlined-border,
+.apbs-weight-override .mud-input.mud-input-outlined:not(.mud-disabled):not(:focus-within):hover > .mud-input-outlined-border {
+    border-color: #a98546;
+}

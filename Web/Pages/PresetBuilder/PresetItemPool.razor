@@ -48,7 +48,11 @@
 
                             <span class="apbs-preset-item-name">
                                 @item.DisplayName
-                                @if (ItemDetail?.Invoke(item.Id) is { } detail)
+                                @if (IsItemOverride?.Invoke(item, isAssigned) == true)
+                                {
+                                    <span class="apbs-override-marker" title="Override" role="img" aria-label="Override"></span>
+                                }
+                                @if (ItemDetail?.Invoke(item.Id) is {} detail)
                                 {
                                     <span class="apbs-preset-item-detail">@detail</span>
                                 }
@@ -59,7 +63,8 @@
                                 <MudNumericField T="double" Min="0.0" Value="item.Weight"
                                                  ValueChanged="@(weight => WeightChanged.InvokeAsync((item, weight)))"
                                                  Variant="Variant.Outlined" HideSpinButtons="true" Margin="Margin.None"
-                                                 FullWidth="false" Class="apbs-item-weight"
+                                                 FullWidth="false"
+                                                 Class="@(IsWeightOverride?.Invoke(item) == true ? "apbs-item-weight apbs-weight-override" : "apbs-item-weight")"
                                                  aria-label="@($"Weight for {item.DisplayName}")"/>
 
                                 <span class="apbs-preset-item-share" title="Share of total assigned weight">
@@ -87,6 +92,8 @@
     [Parameter] [EditorRequired] public EventCallback<(PresetItemView Item, double Weight)> WeightChanged { get; set; }
 
     [Parameter] public Func<string, string?>? ItemDetail { get; set; }
+    [Parameter] public Func<PresetItemView, bool, bool>? IsItemOverride { get; set; }
+    [Parameter] public Func<PresetItemView, bool>? IsWeightOverride { get; set; }
 
     private readonly List<PresetItemView> _assignedOrder = new();
 

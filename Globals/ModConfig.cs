@@ -171,7 +171,8 @@ public class ModConfig : IOnLoad
         }
     }
 
-    public static async Task<bool> StagePresetSelection(bool enabled, string presetName, bool create = false)
+    public static async Task<bool> StagePresetSelection(bool enabled, string presetName, bool create = false,
+        PresetType presetType = PresetType.Override)
     {
         if (Interlocked.CompareExchange(ref _isActivelyProcessingFlag, 1, 0) != 0)
         {
@@ -196,7 +197,7 @@ public class ModConfig : IOnLoad
             if (create || enabled && presetName.Length > 0)
             {
                 selection = create
-                    ? await _dataLoader.CreatePreset(ModPath, presetName)
+                    ? await _dataLoader.CreatePreset(ModPath, presetName, presetType)
                     : await _dataLoader.LoadPresetForEditing(ModPath, presetName);
                 if (selection == null)
                 {
@@ -242,7 +243,13 @@ public class ModConfig : IOnLoad
                 Config.UsePreset != OriginalConfig.UsePreset
                 || !string.Equals(Config.PresetName, OriginalConfig.PresetName, StringComparison.Ordinal);
             var preset = _dataLoader.EditorPreset;
-            if (savePresetToDisk || presetNameChange && Config.UsePreset)
+            savePresetToDisk = savePresetToDisk || PresetStateService.Instance.HasPendingPresetChanges();
+
+            var presetActivationNeeded = Config.UsePreset
+                                         && (savePresetToDisk || presetNameChange || !string.Equals(_dataLoader.ActivePresetName,
+                                             Config.PresetName, StringComparison.Ordinal));
+
+            if (savePresetToDisk || Config.UsePreset)
             {
                 if (!Config.UsePreset || preset == null || !string.Equals(preset.Name, Config.PresetName, StringComparison.Ordinal))
                 {
@@ -252,8 +259,10 @@ public class ModConfig : IOnLoad
                 if (savePresetToDisk)
                 {
                     var edited = _presetApplicationService.ApplyPresetChanges(preset.Data);
-                    var saved = await _dataLoader.SavePresetChangesToDisk(pathToMod, preset.Name, edited, cancellationToken);
-                    preset = preset with { Data = saved };
+                    await _dataLoader.SavePresetChangesToDisk(pathToMod, preset.Name, edited, cancellationToken,
+                        preset.PresetType);
+                    preset = await _dataLoader.LoadPresetForEditing(pathToMod, preset.Name);
+                    _dataLoader.EditorPreset = preset;
                 }
             }
 
@@ -271,7 +280,7 @@ public class ModConfig : IOnLoad
             {
                 await _dataLoader.AssignJsonData(ModPath);
             }
-            else if ((savePresetToDisk || presetNameChange) && preset != null)
+            else if (presetActivationNeeded && preset != null)
             {
                 _dataLoader.ActivatePreset(preset);
             }
@@ -289,6 +298,11 @@ public class ModConfig : IOnLoad
             // Update 'Original' config stuff since we've saved so the 'Undo' function works
             OriginalConfig = DeepClone(Config);
             OriginalBlacklist = DeepClone(Blacklist);
+
+            if (Config.UsePreset && presetActivationNeeded)
+            {
+                _apbsLogger.Success(savePresetToDisk ? $"Preset Saved & Loaded: {preset!.Name}" : $"Preset Loaded: {preset!.Name}");
+            }
 
             _apbsLogger.Success("ModConfig saved successfully.");
             return ConfigOperationResult.Success;

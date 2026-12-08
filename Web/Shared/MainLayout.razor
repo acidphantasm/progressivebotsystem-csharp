@@ -303,7 +303,7 @@
             _isSaving = true;
             StateHasChanged();
 
-            var presetNameChange = PresetStateService.HasPendingPresetNameOrFolderChange();
+            var presetNameChange = ModConfig.Config.UsePreset != ModConfig.OriginalConfig.UsePreset || !string.Equals(ModConfig.Config.PresetName, ModConfig.OriginalConfig.PresetName, StringComparison.Ordinal);
             var hadPendingPresetChanges = PresetStateService.HasPendingPresetChanges();
 
             var result = await ModConfig.SaveConfig(hadPendingPresetChanges);
@@ -312,13 +312,23 @@
             switch (result)
             {
                 case ConfigOperationResult.Success:
-                    Snackbar.Add("Config saved successfully.", Severity.Info, config => { config.ShowCloseIcon = false; });
+                    var saveMessage = ModConfig.Config.UsePreset && hadPendingPresetChanges
+                        ? $"Preset Saved & Loaded: {ModConfig.Config.PresetName}"
+                        : ModConfig.Config.UsePreset && presetNameChange
+                            ? $"Preset Loaded: {ModConfig.Config.PresetName}"
+                            : "Config saved successfully.";
+
+                    Snackbar.Add(saveMessage, Severity.Info, config => { config.ShowCloseIcon = false; });
+
                     if (hadPendingPresetChanges)
                     {
                         PresetStateService.RaisePresetSaved();
-                        PresetStateService.RaisePresetChanged();
                     }
                     PresetStateService.ClearPendingChanges();
+                    if (hadPendingPresetChanges)
+                    {
+                        PresetStateService.RaisePresetChanged();
+                    }
                     if (presetNameChange)
                     {
                         PresetStateService.RaiseDataReloaded();

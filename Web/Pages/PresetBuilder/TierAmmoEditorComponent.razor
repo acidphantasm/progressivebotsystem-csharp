@@ -4,6 +4,7 @@
 @using SPTarkov.Server.Core.Helpers.Items
 @using SPTarkov.Server.Core.Models.Common
 @using SPTarkov.Server.Core.Utils
+@inject ProgressiveBotSystem.Helpers.DataLoader DataLoader
 @inject ISnackbar Snackbar
 @inject JsonUtil JsonUtil
 @inject ItemHelper ItemHelper
@@ -63,7 +64,9 @@ else
             @if (ActiveCaliber is {} category)
             {
                 <h2 class="apbs-preset-pool-heading">@CaliberLabel(category)</h2>
-                <PresetItemPool @key="category" Category="@CaliberLabel(category)"
+                <PresetItemPool @key="(botType, category, _botTypes[botType])" Category="@CaliberLabel(category)"
+                                IsItemOverride="@((item, assigned) => IsItemOverride(botType, category, item, assigned))"
+                                IsWeightOverride="@(item => IsWeightOverride(botType, category, item))"
                                 AssignedItems="@(_botTypes[botType].Where(i => i.Category == category))"
                                 AvailableItems="@GetAvailableItems(botType, category)" ItemDetail="@GetAmmoStats"
                                 ItemAdded="@(item => MoveToUsed(botType, category, item))"
@@ -83,6 +86,29 @@ else
     [Parameter] [EditorRequired] public string Tier { get; set; }
     [Parameter] public string Caliber { get; set; } = string.Empty;
     [Parameter] public EventCallback<string> CaliberChanged { get; set; }
+
+    private Dictionary<MongoId, double>? GetBaselinePool(string botType, string category)
+    {
+        var baseline = DataLoader.EditorPreset?.GetOverrideBaseline(int.Parse(Tier));
+        if (baseline == null)
+        {
+            return null;
+        }
+
+        return baseline.AmmoData.GetAmmo(botType)?.GetValueOrDefault(category) ?? [];
+    }
+
+    private bool IsItemOverride(string botType, string category, PresetItemView item, bool assigned)
+    {
+        var pool = GetBaselinePool(botType, category);
+        return pool != null && pool.ContainsKey(new MongoId(item.Id)) != assigned;
+    }
+
+    private bool IsWeightOverride(string botType, string category, PresetItemView item)
+    {
+        var pool = GetBaselinePool(botType, category);
+        return pool != null && Math.Abs(pool.GetValueOrDefault(new MongoId(item.Id), 1) - item.Weight) > 0.001;
+    }
 
     private bool _loading = true;
     [Parameter] public string SelectedBotType { get; set; } = string.Empty;

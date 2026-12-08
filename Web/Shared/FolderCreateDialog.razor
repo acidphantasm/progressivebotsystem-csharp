@@ -1,8 +1,22 @@
-﻿<MudDialog Class="apbs-dialog">
+﻿@using ProgressiveBotSystem.Models
+<MudDialog Class="apbs-dialog apbs-preset-create">
     <DialogContent>
         <MudTextField @bind-Value="FolderName"
                       Label="Preset folder name"
                       Variant="Variant.Outlined" Margin="Margin.Dense"/>
+        <div class="apbs-preset-create-type">
+            <div class="apbs-preset-create-type-heading">
+                <span class="apbs-preset-type-label">Preset Type</span>
+                <MudSwitch T="bool" @bind-Value="UseOverrides" Color="Color.Primary" Label="@(UseOverrides ? "Override" : "Replacement")"
+                           Class="apbs-preset-type-switch" aria-label="Override preset"/>
+            </div>
+            <p class="apbs-preset-type-description">@(UseOverrides
+                    ? "Save all changes, inherits future APBS data updates."
+                    : "Saves all changes, ignores any future APBS data updates.")</p>
+            <p class="apbs-preset-type-hint">@(UseOverrides
+                    ? "Creating an Override locks its type."
+                    : "You can convert to Override later.")</p>
+        </div>
     </DialogContent>
 
     <DialogActions>
@@ -16,9 +30,10 @@
     private IMudDialogInstance? MudDialog { get; set; }
 
     public string FolderName { get; set; } = "";
+    private bool UseOverrides { get; set; } = true;
 
     private void Submit() =>
-        MudDialog?.Close(DialogResult.Ok(FolderName));
+        MudDialog?.Close(DialogResult.Ok(new PresetCreationRequest(FolderName, UseOverrides ? PresetType.Override : PresetType.Replacement)));
 
     private void Cancel() =>
         MudDialog?.Cancel();

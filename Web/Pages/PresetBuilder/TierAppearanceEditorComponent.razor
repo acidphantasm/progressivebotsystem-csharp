@@ -1,10 +1,12 @@
 ﻿@using ProgressiveBotSystem.Models
+@using SPTarkov.Server.Core.Models.Common
 @using ProgressiveBotSystem.Models.Enums
 @using ProgressiveBotSystem.Services
 @using SPTarkov.Server.Core.Models.Eft.Common.Tables
 @using SPTarkov.Server.Core.Utils
 @using Color=MudBlazor.Color
 @using Path=Path
+@inject ProgressiveBotSystem.Helpers.DataLoader DataLoader
 @inject ISnackbar Snackbar
 @inject JsonUtil JsonUtil
 @inject IDialogService DialogService
@@ -58,7 +60,9 @@ else
                 @foreach (var category in categories.Keys)
                 {
                     <h2 class="apbs-preset-pool-heading">@category</h2>
-                    <PresetItemPool @key="category" Category="@category"
+                    <PresetItemPool @key="(botType, category, _botTypes[botType])" Category="@category"
+                                    IsItemOverride="@((item, assigned) => IsItemOverride(botType, category, item, assigned))"
+                                    IsWeightOverride="@(item => IsWeightOverride(botType, category, item))"
                                     AssignedItems="@(_botTypes[botType].Where(i => i.Category.Equals(category, StringComparison.OrdinalIgnoreCase)))"
                                     AvailableItems="@GetAvailableItems(botType, category)"
                                     ItemAdded="@(item => MoveToUsed(botType, category, item))"
@@ -73,6 +77,32 @@ else
 @code {
     [Parameter] [EditorRequired] public AppearanceTierData AppearanceData { get; set; }
     [Parameter] [EditorRequired] public string Tier { get; set; }
+
+    private Dictionary<MongoId, double>? GetBaselinePool(string botType, string category)
+    {
+        var baseline = DataLoader.EditorPreset?.GetOverrideBaseline(int.Parse(Tier));
+        if (baseline == null)
+        {
+            return null;
+        }
+
+        var group = baseline.AppearanceData.GetAppearances().FirstOrDefault(group => group.Name == botType).Data;
+        return group?.Values.SelectMany(appearance => AppearanceTierData.GetSlots(appearance)
+                .Where(slot => slot.Name == category).SelectMany(slot => slot.Weights))
+            .GroupBy(item => item.Key).ToDictionary(items => items.Key, items => items.First().Value) ?? [];
+    }
+
+    private bool IsItemOverride(string botType, string category, PresetItemView item, bool assigned)
+    {
+        var pool = GetBaselinePool(botType, category);
+        return pool != null && pool.ContainsKey(new MongoId(item.Id)) != assigned;
+    }
+
+    private bool IsWeightOverride(string botType, string category, PresetItemView item)
+    {
+        var pool = GetBaselinePool(botType, category);
+        return pool != null && Math.Abs(pool.GetValueOrDefault(new MongoId(item.Id), 1) - item.Weight) > 0.001;
+    }
 
     private bool _loading = true;
     [Parameter] public string SelectedBotType { get; set; } = string.Empty;

@@ -3,6 +3,7 @@
 @using ProgressiveBotSystem.Services
 @using SPTarkov.Server.Core.Models.Common
 @using SPTarkov.Server.Core.Utils
+@inject ProgressiveBotSystem.Helpers.DataLoader DataLoader
 @inject ISnackbar Snackbar
 @inject JsonUtil JsonUtil
 @inject IDialogService DialogService
@@ -85,19 +86,22 @@ else
                                     var slotIndex = idx;
                                     var value = slotWeights.GetValueOrDefault(slotIndex, 0);
 
-                                    <MudNumericField T="double"
-                                                     Min="0.0"
-                                                     Label="@($"Count {slotIndex}")"
-                                                     Value="@value"
-                                                     ValueChanged="@(v =>
-                                                                   {
-                                                                       slotWeights[slotIndex] = v;
-                                                                       OnGenerationSlotWeightChanged(botType, category, slotIndex, v);
-                                                                   })"
-                                                     Variant="Variant.Outlined"
-                                                     HideSpinButtons="true"
-                                                     Margin="Margin.Dense"
-                                                     aria-label="@($"Weight for spawn count {slotIndex}")"/>
+                                    <div class="apbs-preset-count-field">
+                                        <MudNumericField T="double"
+                                                         Min="0.0"
+                                                         Label="@($"Count {slotIndex}")"
+                                                         Value="@value"
+                                                         ValueChanged="@(v =>
+                                                                       {
+                                                                           slotWeights[slotIndex] = v;
+                                                                           OnGenerationSlotWeightChanged(botType, category, slotIndex, v);
+                                                                       })"
+                                                         Variant="Variant.Outlined"
+                                                         HideSpinButtons="true"
+                                                         Margin="Margin.Dense"
+                                                         Class="@(IsGenerationCountOverride(botType, category, slotIndex, value) ? "apbs-weight-override" : null)"
+                                                         aria-label="@($"Weight for spawn count {slotIndex}")"/>
+                                    </div>
                                 }
                             </div>
                         </div>
@@ -105,7 +109,9 @@ else
 
                     if (!new[] { "BackpackLoot", "PocketLoot", "VestLoot", "Magazines", "SpecialItems" }.Contains(category))
                     {
-                        <PresetItemPool @key="category" Category="@category"
+                        <PresetItemPool @key="(botType, category, _botTypes[botType])" Category="@category"
+                                        IsItemOverride="@((item, assigned) => IsGenerationItemOverride(botType, category, item, assigned))"
+                                        IsWeightOverride="@(item => IsGenerationWeightOverride(botType, category, item))"
                                         AssignedItems="@(_botTypes[botType].Where(i => i.Category == category && i.IsGenerationItem))"
                                         AvailableItems="@GetAvailableItems(botType, category)"
                                         ItemAdded="@(item => MoveToUsed(botType, category, item))"
@@ -151,7 +157,7 @@ else
                                         <MudNumericField T="double" Min="0.0" Max="100.0" Value="item.Weight"
                                                          ValueChanged="@(v => OnChancesWeightChanged(botType, category, item, v))"
                                                          Variant="Variant.Outlined" HideSpinButtons="true" Margin="Margin.None"
-                                                         FullWidth="false" Class="apbs-item-weight" aria-label="@($"Chance for {label}")"/>
+                                                         FullWidth="false" Class="@(IsChanceWeightOverride(botType, item) ? "apbs-item-weight apbs-weight-override" : "apbs-item-weight")" aria-label="@($"Chance for {label}")"/>
                                     </div>
                                 }
                             </div>
@@ -219,6 +225,52 @@ else
             nameof(ApbsChances.ShotgunChances) => "Shotguns",
             _ => category
         };
+    }
+
+    private ApbsGenerationData? GetGenerationBaseline(string botType, string category)
+    {
+        var baseline = DataLoader.EditorPreset?.GetOverrideBaseline(int.Parse(Tier));
+        return baseline?.ChancesData.GetBot(botType)?.Chances.Generation.Items.GetGenerationGroups()
+            .FirstOrDefault(group => group.Name == category).Data;
+    }
+
+    private bool IsGenerationItemOverride(string botType, string category, PresetItemView item, bool assigned)
+    {
+        if (DataLoader.EditorPreset?.GetOverrideBaseline(int.Parse(Tier)) == null)
+        {
+            return false;
+        }
+        var pool = GetGenerationBaseline(botType, category)?.Whitelist;
+        return (pool?.ContainsKey(new MongoId(item.Id)) ?? false) != assigned;
+    }
+
+    private bool IsGenerationWeightOverride(string botType, string category, PresetItemView item)
+    {
+        var pool = GetGenerationBaseline(botType, category)?.Whitelist;
+        return pool != null && Math.Abs(pool.GetValueOrDefault(new MongoId(item.Id), 1) - item.Weight) > 0.001;
+    }
+
+    private bool IsGenerationCountOverride(string botType, string category, int count, double value)
+    {
+        if (DataLoader.EditorPreset?.GetOverrideBaseline(int.Parse(Tier)) == null)
+        {
+            return false;
+        }
+        var weight = GetGenerationBaseline(botType, category)?.Weights.GetValueOrDefault(count, 0) ?? 0;
+        return Math.Abs(weight - value) > 0.001;
+    }
+
+    private bool IsChanceWeightOverride(string botType, PresetItemView item)
+    {
+        var baseline = DataLoader.EditorPreset?.GetOverrideBaseline(int.Parse(Tier));
+        if (baseline == null)
+        {
+            return false;
+        }
+        var pool = baseline.ChancesData.GetBot(botType)?.Chances.GetChanceGroups()
+            .FirstOrDefault(group => group.Name == item.Category).Data;
+        var weight = pool?.GetValueOrDefault(item.Id, 0) ?? 0;
+        return Math.Abs(weight - item.Weight) > 0.001;
     }
 
     private bool _loading = true;
