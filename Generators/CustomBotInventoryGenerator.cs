@@ -49,7 +49,7 @@ public class CustomBotInventoryGenerator
         ApbsEquipmentSlots.TacticalVest,
         ApbsEquipmentSlots.Backpack,
         ApbsEquipmentSlots.SecuredContainer,
-        ApbsEquipmentSlots.ArmouredRig,
+        ApbsEquipmentSlots.ArmouredRig
     ];
 
     private readonly HashSet<ApbsEquipmentSlots> _excludedEquipmentSlots =
@@ -65,7 +65,7 @@ public class CustomBotInventoryGenerator
         ApbsEquipmentSlots.FaceCover,
         ApbsEquipmentSlots.Headwear,
         ApbsEquipmentSlots.Earpiece,
-        ApbsEquipmentSlots.ArmouredRig,
+        ApbsEquipmentSlots.ArmouredRig
     ];
     private readonly ItemHelper _itemHelper;
 
@@ -167,7 +167,7 @@ public class CustomBotInventoryGenerator
             Role = botGenerationDetails.RoleLowercase,
             Level = botGenerationDetails.BotLevel,
             EquipmentRole = botEquipmentRole,
-            Tier = tierNumber,
+            Tier = tierNumber
         };
 
         foreach (var (equipmentSlot, itemsWithWeightPool) in equipmentPool)
@@ -219,7 +219,7 @@ public class CustomBotInventoryGenerator
                 BotEquipmentConfig = botEquipConfig,
                 RandomisationDetails = randomisationDetails,
                 GenerateModsBlacklist = [ItemTpl.POCKETS_1X4_TUE, ItemTpl.POCKETS_LARGE],
-                GeneratingPlayerLevel = RaidInformation.CurrentRaidLevel,
+                GeneratingPlayerLevel = RaidInformation.CurrentRaidLevel
             },
             questData
         );
@@ -235,17 +235,17 @@ public class CustomBotInventoryGenerator
             Inventory = botInventory,
             BotEquipmentConfig = botEquipConfig,
             RandomisationDetails = randomisationDetails,
-            GeneratingPlayerLevel = RaidInformation.CurrentRaidLevel,
+            GeneratingPlayerLevel = RaidInformation.CurrentRaidLevel
         };
         var headwear = faceCover with
         {
             RootEquipmentSlot = ApbsEquipmentSlots.Headwear,
-            RootEquipmentPool = equipmentPool[ApbsEquipmentSlots.Headwear],
+            RootEquipmentPool = equipmentPool[ApbsEquipmentSlots.Headwear]
         };
         var earpiece = faceCover with
         {
             RootEquipmentSlot = ApbsEquipmentSlots.Earpiece,
-            RootEquipmentPool = equipmentPool[ApbsEquipmentSlots.Earpiece],
+            RootEquipmentPool = equipmentPool[ApbsEquipmentSlots.Earpiece]
         };
 
         var questRequiresHeadgear =
@@ -256,7 +256,10 @@ public class CustomBotInventoryGenerator
         if ((botGenerationDetails.IsPmc || botData.Role is "assault" or "cursedassault" or "marksman") && !questRequiresHeadgear)
         {
             GenerateHeadwearAndEarpiece(headwear, earpiece);
-            GenerateEquipment(faceCover with { CheckHeadgearModCompatibility = true }, questData);
+            GenerateEquipment(faceCover with
+            {
+                CheckHeadgearModCompatibility = true
+            }, questData);
         }
         else
         {
@@ -285,7 +288,7 @@ public class CustomBotInventoryGenerator
                 Inventory = botInventory,
                 BotEquipmentConfig = botEquipConfig,
                 RandomisationDetails = randomisationDetails,
-                GeneratingPlayerLevel = RaidInformation.CurrentRaidLevel,
+                GeneratingPlayerLevel = RaidInformation.CurrentRaidLevel
             },
             questData
         );
@@ -308,7 +311,7 @@ public class CustomBotInventoryGenerator
                 Inventory = botInventory,
                 BotEquipmentConfig = botEquipConfig,
                 RandomisationDetails = randomisationDetails,
-                GeneratingPlayerLevel = RaidInformation.CurrentRaidLevel,
+                GeneratingPlayerLevel = RaidInformation.CurrentRaidLevel
             },
             questData
         );
@@ -334,7 +337,7 @@ public class CustomBotInventoryGenerator
         var hasBothPrimary = hasPrimary && hasSecondary;
 
         foreach (var desiredWeapons in weaponSlotsToFillAsList)
-        // Add weapon to bot if true and bot json has something to put into the slot
+            // Add weapon to bot if true and bot json has something to put into the slot
         {
             if (desiredWeapons.ShouldSpawn && templateInventory.Equipment[desiredWeapons.Slot].Any())
             {
@@ -363,7 +366,10 @@ public class CustomBotInventoryGenerator
     )
     {
         return chosenGameVersion == GameEditions.UNHEARD && isPmc
-            ? new Dictionary<MongoId, double> { [ItemTpl.POCKETS_1X4_TUE] = 1 }
+            ? new Dictionary<MongoId, double>
+            {
+                [ItemTpl.POCKETS_1X4_TUE] = 1
+            }
             : equipmentPool;
     }
 
@@ -371,7 +377,11 @@ public class CustomBotInventoryGenerator
     {
         var rollHeadwear = _randomUtil.GetChance100(headwear.SpawnChances.EquipmentChances.GetValueOrDefault("Headwear"));
         var rollEarpiece = _randomUtil.GetChance100(earpiece.SpawnChances.EquipmentChances.GetValueOrDefault("Earpiece"));
-        var headwearWithoutHeadset = headwear with { CheckHeadgearModCompatibility = true };
+        var headwearWithoutHeadset = headwear with
+        {
+            CheckHeadgearModCompatibility = true
+        };
+
         var standalonePool = earpiece.RootEquipmentPool.Where(pair => pair.Value > 0 && !IsMountedHeadset(pair.Key)).ToDictionary();
 
         if (rollHeadwear && rollEarpiece)
@@ -394,7 +404,10 @@ public class CustomBotInventoryGenerator
 
         if (rollEarpiece)
         {
-            GenerateEquipment(earpiece with { RootEquipmentPool = standalonePool }, null, true);
+            GenerateEquipment(earpiece with
+            {
+                RootEquipmentPool = standalonePool
+            }, null, true);
         }
     }
 
@@ -411,13 +424,25 @@ public class CustomBotInventoryGenerator
         {
             var helmet = _weightedRandomHelper.GetWeightedValue(remainingHelmets);
             remainingHelmets.Remove(helmet, out var weight);
-            var candidate = headwear with { RootEquipmentPool = new Dictionary<MongoId, double> { [helmet] = weight } };
+            var candidate = headwear with
+            {
+                RootEquipmentPool = new Dictionary<MongoId, double>
+                {
+                    [helmet] = weight
+                }
+            };
 
-            if (GenerateEquipment(candidate with { AllowMountedHeadset = true }, null, true))
+            if (GenerateEquipment(candidate with
+            {
+                AllowMountedHeadset = true
+            }, null, true))
             {
                 if (
                     inventory.Skip(initialCount).Any(item => IsMountedHeadset(item.Template))
-                    || GenerateEquipment(earpiece with { RootEquipmentPool = new Dictionary<MongoId, double>(standalonePool) }, null, true)
+                    || GenerateEquipment(earpiece with
+                    {
+                        RootEquipmentPool = new Dictionary<MongoId, double>(standalonePool)
+                    }, null, true)
                 )
                 {
                     return true;
@@ -433,8 +458,20 @@ public class CustomBotInventoryGenerator
             {
                 var headset = _weightedRandomHelper.GetWeightedValue(compatibleHeadsets);
                 compatibleHeadsets.Remove(headset, out var headsetWeight);
-                var headsetCandidate = earpiece with { RootEquipmentPool = new Dictionary<MongoId, double> { [headset] = headsetWeight } };
-                var helmetCandidate = candidate with { RootEquipmentPool = new Dictionary<MongoId, double> { [helmet] = weight } };
+                var headsetCandidate = earpiece with
+                {
+                    RootEquipmentPool = new Dictionary<MongoId, double>
+                    {
+                        [headset] = headsetWeight
+                    }
+                };
+                var helmetCandidate = candidate with
+                {
+                    RootEquipmentPool = new Dictionary<MongoId, double>
+                    {
+                        [helmet] = weight
+                    }
+                };
                 if (GenerateEquipment(headsetCandidate, null, true) && GenerateEquipment(helmetCandidate, null, true))
                 {
                     return true;
@@ -445,10 +482,14 @@ public class CustomBotInventoryGenerator
 
             var mountedHeadsetCandidate = candidate with
             {
-                RootEquipmentPool = new Dictionary<MongoId, double> { [helmet] = weight },
+                RootEquipmentPool = new Dictionary<MongoId, double>
+                {
+                    [helmet] = weight
+                },
                 AllowMountedHeadset = true,
-                ForceMountedHeadset = true,
+                ForceMountedHeadset = true
             };
+
             if (GenerateEquipment(mountedHeadsetCandidate, null, true))
             {
                 if (inventory.Skip(initialCount).Any(item => IsMountedHeadset(item.Template)))
@@ -466,7 +507,7 @@ public class CustomBotInventoryGenerator
     private bool IsMountedHeadset(MongoId template)
     {
         return _itemHelper.IsOfBaseclass(template, BaseClasses.HEADPHONES)
-            && (_itemHelper.GetItem(template).Value?.Properties?.BlocksEarpiece ?? false);
+               && (_itemHelper.GetItem(template).Value?.Properties?.BlocksEarpiece ?? false);
     }
 
     private Dictionary<MongoId, double> GetPmcArmbandPool(
@@ -522,7 +563,7 @@ public class CustomBotInventoryGenerator
             if (questData.RequiredEquipmentSlots.Contains(rootEquipmentSlot))
             {
                 var newEquipmentPool = new Dictionary<MongoId, double>();
-                foreach (var itemTpl in (List<string>)questData[rootEquipmentSlot])
+                foreach (var itemTpl in (List<string>) questData[rootEquipmentSlot])
                 {
                     newEquipmentPool.TryAdd(itemTpl, 1);
                 }
@@ -628,7 +669,7 @@ public class CustomBotInventoryGenerator
                 Template = pickedItemDb.Id,
                 ParentId = settings.Inventory.Equipment,
                 SlotId = settings.RootEquipmentSlot.ToString(),
-                Upd = _botGeneratorHelper.GenerateExtraPropertiesForItem(pickedItemDb, settings.BotData.Role, true),
+                Upd = _botGeneratorHelper.GenerateExtraPropertiesForItem(pickedItemDb, settings.BotData.Role, true)
             };
 
             var botEquipBlacklist = _botEquipmentFilterService.GetBotEquipmentBlacklist(
@@ -638,11 +679,11 @@ public class CustomBotInventoryGenerator
 
             // Edge case: Filter the armor items mod pool if bot exists in config dict + config has armor slot
             if (
-                _botConfig.Equipment.ContainsKey(settings.BotData.EquipmentRole)
-                && settings.RandomisationDetails?.RandomisedArmorSlots != null
-                && settings.RandomisationDetails.RandomisedArmorSlots.Contains(settings.RootEquipmentSlot.ToString())
-            )
-            // Filter out mods from relevant blacklist
+                    _botConfig.Equipment.ContainsKey(settings.BotData.EquipmentRole)
+                    && settings.RandomisationDetails?.RandomisedArmorSlots != null
+                    && settings.RandomisationDetails.RandomisedArmorSlots.Contains(settings.RootEquipmentSlot.ToString())
+                )
+                // Filter out mods from relevant blacklist
             {
                 settings.ModPool[pickedItemDb.Id] = _botInventoryGenerator.GetFilteredDynamicModsForItem(
                     pickedItemDb.Id,
@@ -707,17 +748,23 @@ public class CustomBotInventoryGenerator
         var shouldSpawnPrimary = _randomUtil.GetChance100(equipmentChances.EquipmentChances["FirstPrimaryWeapon"]);
         return
         [
-            new DesiredWeapons { Slot = EquipmentSlots.FirstPrimaryWeapon, ShouldSpawn = shouldSpawnPrimary },
+            new DesiredWeapons
+            {
+                Slot = EquipmentSlots.FirstPrimaryWeapon,
+                ShouldSpawn = shouldSpawnPrimary
+            },
             new DesiredWeapons
             {
                 Slot = EquipmentSlots.SecondPrimaryWeapon,
-                ShouldSpawn = shouldSpawnPrimary && _randomUtil.GetChance100(equipmentChances.EquipmentChances["SecondPrimaryWeapon"]),
+                ShouldSpawn = shouldSpawnPrimary && _randomUtil.GetChance100(equipmentChances.EquipmentChances["SecondPrimaryWeapon"])
             },
             new DesiredWeapons
             {
                 Slot = EquipmentSlots.Holster,
-                ShouldSpawn = !shouldSpawnPrimary || _randomUtil.GetChance100(equipmentChances.EquipmentChances["Holster"]), // No primary = force pistol
-            },
+                ShouldSpawn =
+                    !shouldSpawnPrimary ||
+                    _randomUtil.GetChance100(equipmentChances.EquipmentChances["Holster"])// No primary = force pistol
+            }
         ];
     }
 
