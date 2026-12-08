@@ -1,7 +1,9 @@
-﻿using ProgressiveBotSystem.Helpers;
+﻿using ProgressiveBotSystem.Globals;
+using ProgressiveBotSystem.Helpers;
 using ProgressiveBotSystem.Models;
 using ProgressiveBotSystem.Models.Enums;
 using ProgressiveBotSystem.Utils;
+using SPTarkov.Common.Extensions;
 using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.DI;
@@ -200,16 +202,20 @@ public class CustomBotInventoryGenerator
                 {
                     BotId = botId,
                     RootEquipmentSlot = equipmentSlot,
-                    RootEquipmentPool = itemsWithWeightPool,
+                    RootEquipmentPool = equipmentSlot == ApbsEquipmentSlots.ArmBand && botGenerationDetails.IsPmc
+                        ? GetPmcArmbandPool(itemsWithWeightPool, botGenerationDetails)
+                        : itemsWithWeightPool,
                     ModPool = modPool,
                     SpawnChances = wornItemChances,
                     BotData = botData,
                     Inventory = botInventory,
                     BotEquipmentConfig = botEquipConfig,
                     RandomisationDetails = randomisationDetails,
-                    GeneratingPlayerLevel = RaidInformation.CurrentRaidLevel,
+                    GeneratingPlayerLevel = RaidInformation.CurrentRaidLevel
                 },
                 questData
+                questData,
+                equipmentSlot == ApbsEquipmentSlots.ArmBand && botGenerationDetails.IsPmc && _pmcConfig.ForceArmband.Enabled ? true : null
             );
         }
 
@@ -480,6 +486,47 @@ public class CustomBotInventoryGenerator
     {
         return _itemHelper.IsOfBaseclass(template, BaseClasses.HEADPHONES)
             && (_itemHelper.GetItem(template).Value?.Properties?.BlocksEarpiece ?? false);
+    }
+
+    private Dictionary<MongoId, double> GetPmcArmbandPool(
+        Dictionary<MongoId, double> armbandPool,
+        BotGenerationDetails botGenerationDetails
+    )
+    {
+        if (
+            !ModConfig.Config.PmcBots.AdditionalOptions.EnablePrestiging
+            || !botGenerationDetails.TryGetExtensionData(out var extensionData)
+            || !extensionData.TryGetValue("PrestigeLevelData", out var prestigeLevelData)
+        )
+        {
+            return armbandPool;
+        }
+
+        var prestigeLevel = Convert.ToInt32(prestigeLevelData);
+        var armband = prestigeLevel switch
+        {
+            1 => new MongoId("67614b542eb91250020f2b86"),
+            2 => new MongoId("67614b6b47c71ea3d40256d7"),
+            3 => new MongoId("6841b2506c1fcc41ed0db319"),
+            4 => new MongoId("6841b3463fcc417de40a6768"),
+            5 => new MongoId("6841b3ab322db20d190b4b9b"),
+            6 when ModConfig.WttBackport => new MongoId("68d65766916a108d7a023c98"),
+            _ => MongoId.Empty()
+        };
+
+        if (
+            armband.IsEmpty
+            || !_itemHelper.GetItem(armband).Key
+            || !_randomUtil.GetChance100(ModConfig.Config.PmcBots.AdditionalOptions.PrestigeArmbandChance)
+        )
+        {
+            return armbandPool;
+        }
+
+        return new Dictionary<MongoId, double>
+        {
+            [armband] = 1
+        };
     }
 
     private bool GenerateEquipment(ApbsGenerateEquipmentProperties settings, QuestData? questData, bool? spawnOverride = null)

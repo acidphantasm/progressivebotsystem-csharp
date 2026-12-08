@@ -52,7 +52,7 @@ public class BotConfigHelper(
         ["543be5cb4bdc2deb348b4568"] = 2,
         ["5485a8684bdc2da71d8b4567"] = 2,
         ["5d650c3e815116009f6201d2"] = 2,
-        ["543be6564bdc2df4348b4568"] = 4,
+        ["543be6564bdc2df4348b4568"] = 4
     };
 
     public Task OnLoadAsync(CancellationToken cancellationToken)
@@ -93,6 +93,7 @@ public class BotConfigHelper(
             return;
         }
         apbsLogger.Debug("--Configuring PMC Bots");
+        PmcForceArmband();
         PmcItemLimits();
         PmcLoot();
         PmcScopeWhitelist();
@@ -187,6 +188,11 @@ public class BotConfigHelper(
     }
 
     #region PmcConfigs
+    private void PmcForceArmband()
+    {
+        pmcConfig.ForceArmband.Enabled = ModConfig.Config.PmcBots.AdditionalOptions.ForceArmband;
+    }
+
     private void PmcItemLimits()
     {
         apbsLogger.Debug("Setting Pmc Item Limits");
@@ -217,7 +223,7 @@ public class BotConfigHelper(
             botConfig.DisableLootOnBotTypes.Add("pmcbear");
         }
 
-        foreach (var bot in (List<string>)["pmcbear", "pmcusec"])
+        foreach (var bot in (List<string>) ["pmcbear", "pmcusec"])
         {
             botTable.Types[bot]!.BotInventory.Items.Backpack.Clear();
             botTable.Types[bot]!.BotInventory.Items.Pockets.Clear();
@@ -248,7 +254,7 @@ public class BotConfigHelper(
                 "55818ae44bdc2dde698b456c",
                 "55818ac54bdc2d5b648b456e",
                 "55818add4bdc2d5b648b456f",
-                "55818aeb4bdc2ddc698b456a",
+                "55818aeb4bdc2ddc698b456a"
             ]
         );
         // Assault Rifle
@@ -260,7 +266,7 @@ public class BotConfigHelper(
                 "55818ae44bdc2dde698b456c",
                 "55818ac54bdc2d5b648b456e",
                 "55818add4bdc2d5b648b456f",
-                "55818aeb4bdc2ddc698b456a",
+                "55818aeb4bdc2ddc698b456a"
             ]
         );
         // Grenade Launcher
@@ -276,7 +282,7 @@ public class BotConfigHelper(
                 "55818acf4bdc2dde698b456b",
                 "55818ac54bdc2d5b648b456e",
                 "55818add4bdc2d5b648b456f",
-                "55818aeb4bdc2ddc698b456a",
+                "55818aeb4bdc2ddc698b456a"
             ]
         );
         // Marksman Rifle
@@ -287,7 +293,7 @@ public class BotConfigHelper(
                 "55818ae44bdc2dde698b456c",
                 "55818ac54bdc2d5b648b456e",
                 "55818aeb4bdc2ddc698b456a",
-                "55818add4bdc2d5b648b456f",
+                "55818add4bdc2d5b648b456f"
             ]
         );
         // Handgun
@@ -382,8 +388,12 @@ public class BotConfigHelper(
                 equipment.ArmorPlateWeighting.Add(
                     new ArmorPlateWeights
                     {
-                        LevelRange = new MinMax<int> { Min = min, Max = max },
-                        Values = values,
+                        LevelRange = new MinMax<int>
+                        {
+                            Min = min,
+                            Max = max
+                        },
+                        Values = values
                     }
                 );
             }
@@ -439,7 +449,7 @@ public class BotConfigHelper(
 
         var nonKeyWeight = assaultBot.BotInventory.Items.Backpack.Where(kvp => !filteredKeyIds.Contains(kvp.Key)).Sum(kvp => kvp.Value);
 
-        var totalKeyWeight = (int)Math.Ceiling(nonKeyWeight * keyProbability / (1 - keyProbability));
+        var totalKeyWeight = (int) Math.Ceiling(nonKeyWeight * keyProbability / (1 - keyProbability));
 
         var assaultBotCount = 0;
         var assaultBotTotalWeight = 0;
@@ -556,8 +566,12 @@ public class BotConfigHelper(
                 equipment.ArmorPlateWeighting.Add(
                     new ArmorPlateWeights
                     {
-                        LevelRange = new MinMax<int> { Min = min, Max = max },
-                        Values = values,
+                        LevelRange = new MinMax<int>
+                        {
+                            Min = min,
+                            Max = max
+                        },
+                        Values = values
                     }
                 );
             }
@@ -592,7 +606,7 @@ public class BotConfigHelper(
             ["25000"] = 8,
             ["30000"] = 3,
             ["350000"] = 1,
-            ["5000"] = 200,
+            ["5000"] = 200
         };
 
         if (!currencyStackSize.TryGetValue("assault", out var assaultDict))
@@ -682,8 +696,12 @@ public class BotConfigHelper(
                 equipment.ArmorPlateWeighting.Add(
                     new ArmorPlateWeights
                     {
-                        LevelRange = new MinMax<int> { Min = min, Max = max },
-                        Values = values,
+                        LevelRange = new MinMax<int>
+                        {
+                            Min = min,
+                            Max = max
+                        },
+                        Values = values
                     }
                 );
             }
@@ -762,8 +780,12 @@ public class BotConfigHelper(
                 equipment.ArmorPlateWeighting.Add(
                     new ArmorPlateWeights
                     {
-                        LevelRange = new MinMax<int> { Min = min, Max = max },
-                        Values = values,
+                        LevelRange = new MinMax<int>
+                        {
+                            Min = min,
+                            Max = max
+                        },
+                        Values = values
                     }
                 );
             }
@@ -842,8 +864,12 @@ public class BotConfigHelper(
                 equipment.ArmorPlateWeighting.Add(
                     new ArmorPlateWeights
                     {
-                        LevelRange = new MinMax<int> { Min = min, Max = max },
-                        Values = values,
+                        LevelRange = new MinMax<int>
+                        {
+                            Min = min,
+                            Max = max
+                        },
+                        Values = values
                     }
                 );
             }
@@ -1125,13 +1151,13 @@ public class BotConfigHelper(
                 Food = new RandomisedResourceValues
                 {
                     ChanceMaxResourcePercent = resourceRandomizationConfig.FoodRateMaxChance,
-                    ResourcePercent = resourceRandomizationConfig.FoodRateUsagePercent,
+                    ResourcePercent = resourceRandomizationConfig.FoodRateUsagePercent
                 },
                 Meds = new RandomisedResourceValues
                 {
                     ChanceMaxResourcePercent = resourceRandomizationConfig.MedRateMaxChance,
-                    ResourcePercent = resourceRandomizationConfig.MedRateUsagePercent,
-                },
+                    ResourcePercent = resourceRandomizationConfig.MedRateUsagePercent
+                }
             };
         }
     }
@@ -1186,7 +1212,11 @@ public class BotConfigHelper(
                 continue;
             }
 
-            data.WeaponModLimits ??= new ModLimits { ScopeLimit = 2, LightLaserLimit = 1 };
+            data.WeaponModLimits ??= new ModLimits
+            {
+                ScopeLimit = 2,
+                LightLaserLimit = 1
+            };
 
             data.WeaponModLimits.ScopeLimit = ModConfig.Config.GeneralConfig.ScopeLimit;
             data.WeaponModLimits.LightLaserLimit = ModConfig.Config.GeneralConfig.TacticalLimit;
@@ -1216,7 +1246,7 @@ public class BotConfigHelper(
             {
                 bot.Equipment[ApbsEquipmentSlots.Headwear] = new Dictionary<MongoId, double>
                 {
-                    [ItemTpl.HEADWEAR_JACKOLANTERN_TACTICAL_PUMPKIN_HELMET] = 1,
+                    [ItemTpl.HEADWEAR_JACKOLANTERN_TACTICAL_PUMPKIN_HELMET] = 1
                 };
             }
 
@@ -1245,13 +1275,16 @@ public class BotConfigHelper(
             {
                 bot.Equipment[ApbsEquipmentSlots.Headwear] = new Dictionary<MongoId, double>
                 {
-                    [ItemTpl.HEADWEAR_MASKA1SCH_BULLETPROOF_HELMET_CHRISTMAS_EDITION] = 1,
+                    [ItemTpl.HEADWEAR_MASKA1SCH_BULLETPROOF_HELMET_CHRISTMAS_EDITION] = 1
                 };
                 bot.Equipment[ApbsEquipmentSlots.ArmorVest] = new Dictionary<MongoId, double>
                 {
-                    [ItemTpl.ARMOR_6B13_M_ASSAULT_ARMOR_CHRISTMAS_EDITION] = 1,
+                    [ItemTpl.ARMOR_6B13_M_ASSAULT_ARMOR_CHRISTMAS_EDITION] = 1
                 };
-                bot.Equipment[ApbsEquipmentSlots.Backpack] = new Dictionary<MongoId, double> { [ItemTpl.BACKPACK_SANTAS_BAG] = 1 };
+                bot.Equipment[ApbsEquipmentSlots.Backpack] = new Dictionary<MongoId, double>
+                {
+                    [ItemTpl.BACKPACK_SANTAS_BAG] = 1
+                };
             }
 
             var modsData = GetTierModsData(i);

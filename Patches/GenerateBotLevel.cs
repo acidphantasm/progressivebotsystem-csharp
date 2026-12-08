@@ -72,6 +72,7 @@ public class GenerateBotLevel : AbstractPatch
         bot.Info.PrestigeLevel = SetBotPrestigeInfo(level, botGenerationDetails);
         bot.Info.AddToExtensionData("Tier", _tierHelper.GetTierByLevel(level));
         bot.Info.AddToExtensionData("PrestigeLevelData", bot.Info.PrestigeLevel);
+        botGenerationDetails.AddToExtensionData("PrestigeLevelData", bot.Info.PrestigeLevel);
         botGenerationDetails.AddToExtensionData("Tier", _tierHelper.GetTierByLevel(level));
 
         var baseExp = expTable.Take(level).Sum(entry => entry.Experience);

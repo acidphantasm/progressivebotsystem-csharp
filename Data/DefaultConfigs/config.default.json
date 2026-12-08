@@ -888,8 +888,10 @@
       "chance": 5
     },
     "additionalOptions": {
+      "forceArmband": false,
       "enablePrestiging": true,
       "enablePrestigeAnyLevel": true,
+      "prestigeArmbandChance": 25,
       "seasonalPmcAppearance": true,
       "ammoTierSliding": {
         "enable": false,

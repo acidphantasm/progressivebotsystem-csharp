@@ -352,11 +352,17 @@ public class ApbsBlacklistConfig
 
 public class PmcSpecificConfig
 {
+    [JsonPropertyName("forceArmband")]
+    public bool ForceArmband { get; set; } = false;
+
     [JsonPropertyName("enablePrestiging")]
     public bool EnablePrestiging { get; set; } = true;
 
     [JsonPropertyName("enablePrestigeAnyLevel")]
     public bool EnablePrestigeAnyLevel { get; set; } = true;
+
+    [JsonPropertyName("prestigeArmbandChance")]
+    public int PrestigeArmbandChance { get; set; } = 25;
 
     [JsonPropertyName("seasonalPmcAppearance")]
     public bool SeasonalPmcAppearance { get; set; } = true;

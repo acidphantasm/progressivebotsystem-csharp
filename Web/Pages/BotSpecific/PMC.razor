@@ -71,13 +71,30 @@
 
                             <MudSwitchTT
                                 Label="Bots Can Be Any Level if Prestiged"
-                                TooltipText="Allow bots to be any level if the player has prestiged. Required Prestiging enabled."
+                                TooltipText="Allow bots to be any level if the player has prestiged."
                                 @bind-Value="PmcPrestigeAnyLevel"
                                 ParentEnabled="@PmcPrestigeEnabled"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PmcPrestigeAnyLevel"))"
                                 IsNonDefault="@(!PmcPrestigeAnyLevel)"
                                 OnUndo="UndoPrestigeAnyLevel"
                                 OnDefault="DefaultPrestigeAnyLevel"/>
+
+                            <SettingRow
+                                Label="Prestige Armband Chance"
+                                Description="Chance of replacing a prestiged Pmc's normal armband with the band matching their prestige level if an armband is rolled."
+                                Nested="true"
+                                Visible="@PmcPrestigeEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PmcPrestigeArmbandChance"))"
+                                IsNonDefault="@(PmcPrestigeArmbandChance != 25)"
+                                OnUndo="UndoPrestigeArmbandChance"
+                                OnDefault="DefaultPrestigeArmbandChance">
+                                <div class="apbs-slider-control">
+                                    <span class="apbs-slider-value">@PmcPrestigeArmbandChance</span>
+                                    <MudSlider @bind-Value="PmcPrestigeArmbandChance" ValueLabel="true" Min="0" Max="100"
+                                               Color="Color.Tertiary" Variant="Variant.Outlined" Size="Size.Medium"/>
+                                </div>
+                            </SettingRow>
+
                         </MudGrid>
                     </MudPaper>
                 </MudTabPanel>
@@ -139,6 +156,15 @@
                 <MudTabPanel Text="Equipment" PanelClass="apbs-section-panel">
                     <MudPaper Elevation="0" Class="apbs-panel">
                         <MudGrid>
+                            <MudSwitchTT
+                                Label="Force Armbands"
+                                TooltipText="Always equip an armband on Pmcs."
+                                @bind-Value="PmcForceArmband"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PmcForceArmband"))"
+                                IsNonDefault="@PmcForceArmband"
+                                OnUndo="UndoPmcForceArmband"
+                                OnDefault="DefaultPmcForceArmband"/>
+
                             <MudSwitchTT
                                 Label="Skip Backplate When Missing Front Plate"
                                 TooltipText="Will skip backplates when the front plate is missing, if they had one it would be in the front right?"
@@ -938,6 +964,18 @@
     }
     #endregion
     #region PMC-SPECIFIC OPTIONS
+    private bool PmcForceArmband
+    {
+        get => ModConfig.Config.PmcBots.AdditionalOptions.ForceArmband;
+        set
+        {
+            ModConfig.Config.PmcBots.AdditionalOptions.ForceArmband = value;
+            Utils.UpdateView(value, ModConfig.OriginalConfig.PmcBots.AdditionalOptions.ForceArmband, nameof(PmcForceArmband));
+        }
+    }
+    private void UndoPmcForceArmband() => PmcForceArmband = ModConfig.OriginalConfig.PmcBots.AdditionalOptions.ForceArmband;
+    private void DefaultPmcForceArmband() => PmcForceArmband = false;
+
     private bool PmcPrestigeEnabled
     {
         get => ModConfig.Config.PmcBots.AdditionalOptions.EnablePrestiging;
@@ -961,6 +999,18 @@
     }
     private void UndoPrestigeAnyLevel() => PmcPrestigeAnyLevel = ModConfig.OriginalConfig.PmcBots.AdditionalOptions.EnablePrestigeAnyLevel;
     private void DefaultPrestigeAnyLevel() => PmcPrestigeAnyLevel = true;
+
+    private int PmcPrestigeArmbandChance
+    {
+        get => ModConfig.Config.PmcBots.AdditionalOptions.PrestigeArmbandChance;
+        set
+        {
+            ModConfig.Config.PmcBots.AdditionalOptions.PrestigeArmbandChance = value;
+            Utils.UpdateView(value, ModConfig.OriginalConfig.PmcBots.AdditionalOptions.PrestigeArmbandChance, nameof(PmcPrestigeArmbandChance));
+        }
+    }
+    private void UndoPrestigeArmbandChance() => PmcPrestigeArmbandChance = ModConfig.OriginalConfig.PmcBots.AdditionalOptions.PrestigeArmbandChance;
+    private void DefaultPrestigeArmbandChance() => PmcPrestigeArmbandChance = 25;
 
     private bool PmcSeasonalAppearanceEnabled
     {
