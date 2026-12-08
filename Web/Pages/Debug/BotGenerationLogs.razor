@@ -2,8 +2,12 @@
 @using ProgressiveBotSystem.Models
 @using ProgressiveBotSystem.Models.Enums
 @using ProgressiveBotSystem.Services
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
 @layout MainLayout
 @inject BotLogReaderService BotLogReaderService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject IAuthorizationService AuthorizationService
 
 <MudMainContent>
     <MudContainer Class="apbs-log-browser">
@@ -30,9 +34,11 @@
                 <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Refresh"
                            OnClick="@LoadBots" Disabled="@_loading">Refresh
                 </MudButton>
-                <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.DeleteForever"
-                           OnClick="@ConfirmClearLogs" Disabled="@_loading">Clear Logs
-                </MudButton>
+                <AuthorizeView Policy="Administrator">
+                    <MudButton Variant="Variant.Outlined" Color="Color.Error" StartIcon="@Icons.Material.Filled.DeleteForever"
+                               OnClick="@ConfirmClearLogs" Disabled="@_loading">Clear Logs
+                    </MudButton>
+                </AuthorizeView>
             </div>
         </div>
 
@@ -433,14 +439,25 @@
     private static string FormatArmorClass(int? armorClass) =>
         armorClass.HasValue ? $"Class {armorClass.Value}" : "—";
 
+    private async Task<bool> IsAdministrator()
+    {
+        var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        return (await AuthorizationService.AuthorizeAsync(authenticationState.User, "Administrator")).Succeeded;
+    }
+
     private async Task ConfirmClearLogs()
     {
+        if (!await IsAdministrator())
+        {
+            return;
+        }
+
         var confirmed = await DialogService.ShowMessageBoxAsync(
             "Clear Bot Logs",
             "This permanently deletes all bot generation logs on disk. This cannot be undone. Continue?",
             "Clear", cancelText: "Cancel");
 
-        if (confirmed == true)
+        if (confirmed == true && await IsAdministrator())
         {
             await BotLogReaderService.ClearLogsAsync();
             await LoadBots();
