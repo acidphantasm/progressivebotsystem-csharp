@@ -52,6 +52,8 @@ public class ItemImportHelper(
         BaseClasses.MACHINE_GUN,
         BaseClasses.ROCKET_LAUNCHER,
         BaseClasses.SHOTGUN,
+        BaseClasses.PISTOL,
+        BaseClasses.REVOLVER,
         BaseClasses.SMG,
         BaseClasses.KNIFE,
     ];
@@ -251,9 +253,6 @@ public class ItemImportHelper(
         "5894a81786f77427140b8347",
     ];
 
-    private readonly FrozenSet<MongoId> _holsterBaseClasses = [BaseClasses.PISTOL];
-    private readonly Lock _holsterLock = new();
-
     private readonly FrozenSet<MongoId> _longRangeBaseClasses =
     [
         BaseClasses.ASSAULT_CARBINE,
@@ -286,6 +285,8 @@ public class ItemImportHelper(
         BaseClasses.MACHINE_GUN,
         BaseClasses.ROCKET_LAUNCHER,
         BaseClasses.SHOTGUN,
+        BaseClasses.PISTOL,
+        BaseClasses.REVOLVER,
         BaseClasses.SMG,
     ];
 
@@ -317,9 +318,6 @@ public class ItemImportHelper(
 
     private Dictionary<int, HashSet<MongoId>> _fullModConfigBlacklist = new();
 
-    // Because we're looping the database, and holster is super special, we cache that slot once from default inventory instead of repeated lookups
-    private HashSet<MongoId>? _holsterAllowedItems;
-    private bool _holsterCacheInitialized;
     private Dictionary<string, HashSet<MongoId>> _vanillaAmmoDictionary = new();
     private HashSet<MongoId> _vanillaAmmoLookup = new();
     private HashSet<MongoId> _vanillaAttachmentLookup = new();
@@ -703,9 +701,10 @@ public class ItemImportHelper(
     {
         var itemId = templateItem.Id;
 
-        if (IsHolster(itemId))
+        var weaponSlots = GetWeaponSlots(itemId);
+        if (weaponSlots.Count > 0)
         {
-            return ApbsEquipmentSlots.Holster;
+            return weaponSlots[0];
         }
         if (IsScabbard(itemId))
         {
@@ -737,13 +736,6 @@ public class ItemImportHelper(
             return ApbsEquipmentSlots.ArmBand;
         }
 
-        if (IsPrimaryWeapon(itemId))
-        {
-            return IsLongRangePrimaryWeapon(itemId)
-                ? ApbsEquipmentSlots.FirstPrimaryWeapon_LongRange
-                : ApbsEquipmentSlots.FirstPrimaryWeapon_ShortRange;
-        }
-
         if (IsRigSlot(itemId))
         {
             return IsArmouredRig(templateItem) ? ApbsEquipmentSlots.ArmouredRig : ApbsEquipmentSlots.TacticalVest;
@@ -770,9 +762,21 @@ public class ItemImportHelper(
     /// </summary>
     private IReadOnlyList<ApbsEquipmentSlots> GetSlotsForPrimaryWeapon(MongoId itemId)
     {
-        return itemHelper.IsOfBaseclasses(itemId, _shortRangeBaseClasses) ? _shortRangeSlots
+        if (IsHolster(itemId))
+        {
+            return [];
+        }
+
+        var slots = itemHelper.IsOfBaseclasses(itemId, _shortRangeBaseClasses) ? _shortRangeSlots
             : itemHelper.IsOfBaseclasses(itemId, _longRangeBaseClasses) ? _longRangeSlots
             : [];
+
+        return slots.Where(slot => IsWeaponAllowedInSlot(
+            itemId,
+            slot is ApbsEquipmentSlots.FirstPrimaryWeapon_LongRange or ApbsEquipmentSlots.FirstPrimaryWeapon_ShortRange
+                ? "FirstPrimaryWeapon"
+                : "SecondPrimaryWeapon"
+        )).ToArray();
     }
 
     /// <summary>
@@ -957,50 +961,43 @@ public class ItemImportHelper(
     }
 
     /// <summary>
-    ///     Hydrate the holster cache
-    ///     This cache contains all the weapons that can go in the holster, including the Pistol baseclass
-    ///     We check it this way for Holster, specifically because there are some revolvers and some shotguns that go here and
-    ///     not in primary classes
+    ///     Return the weapon slots allowed by the loaded inventory filters, preferring Holster.
     /// </summary>
-    private void EnsureHolsterCacheExistsFirst()
+    public IReadOnlyList<ApbsEquipmentSlots> GetWeaponSlots(MongoId itemId)
     {
-        lock (_holsterLock)
+        if (!itemHelper.IsOfBaseclasses(itemId, _allImportableWeaponBaseClasses) || IsScabbard(itemId))
         {
-            if (_holsterCacheInitialized)
-            {
-                return;
-            }
-
-            var defaultInventory = itemHelper.GetItem(ItemTpl.INVENTORY_DEFAULT).Value;
-
-            _holsterAllowedItems = defaultInventory
-                ?.Properties?.Slots?.FirstOrDefault(x => x.Name == "Holster")
-                ?.Properties?.Filters?.FirstOrDefault(f => f.Filter?.Count > 0)
-                ?.Filter
-                is { } filter
-                ? [.. filter]
-                : null;
-
-            _holsterCacheInitialized = true;
+            return [];
         }
+
+        return IsHolster(itemId) ? [ApbsEquipmentSlots.Holster] : GetSlotsForPrimaryWeapon(itemId);
+    }
+
+    private bool IsWeaponAllowedInSlot(MongoId itemId, string slotName)
+    {
+        var defaultInventory = itemHelper.GetItem(ItemTpl.INVENTORY_DEFAULT).Value;
+        var allowedItems = defaultInventory?.Properties?.Slots?
+            .FirstOrDefault(slot => string.Equals(slot.Name, slotName, StringComparison.OrdinalIgnoreCase))
+            ?.Properties?.Filters?.SelectMany(filter => filter.Filter ?? [])
+            .ToHashSet() ?? [];
+
+        return allowedItems.Contains(itemId) || itemHelper.IsOfBaseclasses(itemId, allowedItems);
     }
 
     /// <summary>
-    ///     Is the item supposed to go in the Holster slot?
+    ///     Is the item or one of its parents allowed in the Holster slot?
     /// </summary>
     public bool IsHolster(MongoId itemId)
     {
-        EnsureHolsterCacheExistsFirst();
-
-        return _holsterAllowedItems?.Contains(itemId) == true || itemHelper.IsOfBaseclasses(itemId, _holsterBaseClasses);
+        return IsWeaponAllowedInSlot(itemId, "Holster");
     }
 
     /// <summary>
-    ///     Is the item supposed to go in the Primary slot?
+    ///     Is the item eligible for at least one primary slot instead of Holster?
     /// </summary>
     public bool IsPrimaryWeapon(MongoId itemId)
     {
-        return itemHelper.IsOfBaseclasses(itemId, _shortRangeBaseClasses) || itemHelper.IsOfBaseclasses(itemId, _longRangeBaseClasses);
+        return GetSlotsForPrimaryWeapon(itemId).Count > 0;
     }
 
     /// <summary>
@@ -1317,6 +1314,14 @@ public class ItemImportHelper(
     public bool AttachmentNeedsImporting(TemplateItem parentItem, TemplateItem itemToAdd, string slot)
     {
         if (_bannedAttachments.Contains(itemToAdd.Id))
+        {
+            return false;
+        }
+
+        if (
+            !ModConfig.Config.CompatibilityConfig.EnableModdedAttachments
+            && (IsVanillaAttachment(parentItem.Id) || WeaponOrEquipmentIsVanilla(parentItem.Id))
+        )
         {
             return false;
         }

@@ -189,6 +189,16 @@ public class ItemImportService(
                 continue;
             }
 
+            var weaponSlots = itemImportHelper.GetWeaponSlots(item.Id);
+            if (weaponSlots.Count > 0)
+            {
+                foreach (var weaponSlot in weaponSlots)
+                {
+                    _slotImportCounts.AddOrUpdate(weaponSlot, 1, (_, count) => count + 1);
+                }
+                continue;
+            }
+
             var slot = itemImportHelper.ClassifyEquipmentSlot(item, _mountedHeadphones);
             if (slot is null)
             {
@@ -442,28 +452,25 @@ public class ItemImportService(
     private void SortAndStartEquipmentImport(TemplateItem templateItem)
     {
         var itemId = templateItem.Id;
-        if (itemImportHelper.IsHolster(itemId))
+        var weaponSlots = itemImportHelper.GetWeaponSlots(itemId);
+        if (weaponSlots.Count > 0)
         {
-            AddWeaponToBotData(ApbsEquipmentSlots.Holster, templateItem);
-            return;
-        }
-
-        if (itemImportHelper.IsPrimaryWeapon(itemId))
-        {
-            if (itemImportHelper.IsLongRangePrimaryWeapon(itemId))
+            foreach (var slot in weaponSlots)
             {
-                AddWeaponToBotData(ApbsEquipmentSlots.FirstPrimaryWeapon_LongRange, templateItem);
-                AddWeaponToBotData(ApbsEquipmentSlots.SecondPrimaryWeapon_LongRange, templateItem);
-                return;
+                AddWeaponToBotData(slot, templateItem);
             }
-            AddWeaponToBotData(ApbsEquipmentSlots.FirstPrimaryWeapon_ShortRange, templateItem);
-            AddWeaponToBotData(ApbsEquipmentSlots.SecondPrimaryWeapon_ShortRange, templateItem);
             return;
         }
 
         if (itemImportHelper.IsScabbard(itemId))
         {
             AddWeaponToBotData(ApbsEquipmentSlots.Scabbard, templateItem);
+            return;
+        }
+
+        if (itemHelper.IsOfBaseclass(itemId, BaseClasses.WEAPON))
+        {
+            apbsLogger.Debug($"[IMPORT] Skipping weapon {itemId}: not allowed in Holster or either primary inventory slot.");
             return;
         }
 
