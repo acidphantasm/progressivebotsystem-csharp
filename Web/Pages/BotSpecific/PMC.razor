@@ -469,7 +469,7 @@
                                 ("Tier 7 (Lv61-79)", "Pmc_PlateClass_Tier7", ModConfig.Config.GeneralConfig.PlateClasses.Pmc.Tier7, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Pmc.Tier7)
                             })
                             {
-                                var tierTooltip = $"Adjust the plate class levels for {tier.Item1}. If a plate is selected that cannot fit in the armour, APBS will upgrade the plate level by 1 until it is valid.";
+                                var tierTooltip = $"Adjust the plate class levels for {tier.Item1}. APBS prefers the selected class, then the highest compatible class below it, or the lowest compatible class above it if needed.";
                                 var tierDefaults = PmcTierDefaults[tier.Item1];
 
                                 <PlateClassTier
@@ -483,7 +483,7 @@
                                     Defaults="@tierDefaults"
                                     ValuesChanged="@(e => HandlePlateChanged(tier.Item2, tier.Item3, tier.Item4, e))"
                                     OnUndo="@(pos => HandlePlateUndo(tier.Item2, tier.Item3, tier.Item4, pos))"
-                                    OnDefault="@(pos => HandlePlateDefault(tier.Item2, tier.Item3, pos, tierDefaults))"/>
+                                    OnDefault="@(pos => HandlePlateDefault(tier.Item2, tier.Item3, tier.Item4, pos, tierDefaults))"/>
                             }
                         </MudGrid>
                     </MudPaper>
@@ -1235,12 +1235,12 @@
     private static readonly Dictionary<string, Dictionary<string, double>> PmcTierDefaults = new()
     {
         ["Tier 1 (Lv1-10)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 90 }, { "4", 10 }, { "5", 0 }, { "6", 0 } },
-        ["Tier 2 (Lv11-20)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 65 }, { "4", 33 }, { "5", 2 }, { "6", 0 } },
-        ["Tier 3 (Lv21-30)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 16 }, { "4", 75 }, { "5", 7 }, { "6", 2 } },
-        ["Tier 4 (Lv31-40)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 1 }, { "4", 50 }, { "5", 39 }, { "6", 10 } },
-        ["Tier 5 (Lv41-50)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 0 }, { "4", 20 }, { "5", 70 }, { "6", 10 } },
-        ["Tier 6 (Lv51-60)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 0 }, { "4", 10 }, { "5", 70 }, { "6", 20 } },
-        ["Tier 7 (Lv61-79)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 0 }, { "4", 5 }, { "5", 75 }, { "6", 20 } }
+        ["Tier 2 (Lv11-20)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 55 }, { "4", 44 }, { "5", 1 }, { "6", 0 } },
+        ["Tier 3 (Lv21-30)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 5 }, { "4", 60 }, { "5", 34 }, { "6", 1 } },
+        ["Tier 4 (Lv31-40)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 0 }, { "4", 15 }, { "5", 80 }, { "6", 5 } },
+        ["Tier 5 (Lv41-50)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 0 }, { "4", 0 }, { "5", 90 }, { "6", 10 } },
+        ["Tier 6 (Lv51-60)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 0 }, { "4", 0 }, { "5", 85 }, { "6", 15 } },
+        ["Tier 7 (Lv61-79)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 0 }, { "4", 0 }, { "5", 80 }, { "6", 20 } }
     };
 
     private Dictionary<string, double> ToDict(Dictionary<string, double> source) => new(source);
@@ -1255,20 +1255,16 @@
     {
         foreach (var classNum in new[] { "2", "3", "4", "5", "6" })
         {
-            config[position][classNum] = original[position][classNum];
-            PresetStateService.PendingChanges.Remove($"{keyPrefix}_{position}_Class{classNum}");
+            HandlePlateChanged(keyPrefix, config, original, (position, classNum, original[position][classNum]));
         }
-        MainLayout.TriggerUiRefresh();
     }
 
-    private void HandlePlateDefault(string keyPrefix, Dictionary<string, Dictionary<string, double>> config, string position, Dictionary<string, double> defaults)
+    private void HandlePlateDefault(string keyPrefix, Dictionary<string, Dictionary<string, double>> config, Dictionary<string, Dictionary<string, double>> original, string position, Dictionary<string, double> defaults)
     {
         foreach (var (classNum, value) in defaults)
         {
-            config[position][classNum] = value;
-            Utils.UpdateView(value, value, $"{keyPrefix}_{position}_Class{classNum}");
+            HandlePlateChanged(keyPrefix, config, original, (position, classNum, value));
         }
-        MainLayout.TriggerUiRefresh();
     }
     #endregion
     #region SECRET

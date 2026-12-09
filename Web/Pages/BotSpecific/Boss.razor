@@ -248,7 +248,7 @@
                                 ("Tier 7 (Lv61-79)", "Boss_PlateClass_Tier7", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier7, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier7)
                             })
                             {
-                                var tierTooltip = $"Adjust the plate class levels for {tier.Item1}. If a plate is selected that cannot fit in the armour, APBS will upgrade the plate level by 1 until it is valid.";
+                                var tierTooltip = $"Adjust the plate class levels for {tier.Item1}. APBS prefers the selected class, then the highest compatible class below it, or the lowest compatible class above it if needed.";
                                 var tierDefaults = BossTierDefaults[tier.Item1];
 
                                 <PlateClassTier
@@ -262,7 +262,7 @@
                                     Defaults="@tierDefaults"
                                     ValuesChanged="@(e => HandlePlateChanged(tier.Item2, tier.Item3, tier.Item4, e))"
                                     OnUndo="@(pos => HandlePlateUndo(tier.Item2, tier.Item3, tier.Item4, pos))"
-                                    OnDefault="@(pos => HandlePlateDefault(tier.Item2, tier.Item3, pos, tierDefaults))"/>
+                                    OnDefault="@(pos => HandlePlateDefault(tier.Item2, tier.Item3, tier.Item4, pos, tierDefaults))"/>
                             }
                         </MudGrid>
                     </MudPaper>
@@ -676,20 +676,16 @@
     {
         foreach (var classNum in new[] { "2", "3", "4", "5", "6" })
         {
-            config[position][classNum] = original[position][classNum];
-            PresetStateService.PendingChanges.Remove($"{keyPrefix}_{position}_Class{classNum}");
+            HandlePlateChanged(keyPrefix, config, original, (position, classNum, original[position][classNum]));
         }
-        MainLayout.TriggerUiRefresh();
     }
 
-    private void HandlePlateDefault(string keyPrefix, Dictionary<string, Dictionary<string, double>> config, string position, Dictionary<string, double> defaults)
+    private void HandlePlateDefault(string keyPrefix, Dictionary<string, Dictionary<string, double>> config, Dictionary<string, Dictionary<string, double>> original, string position, Dictionary<string, double> defaults)
     {
         foreach (var (classNum, value) in defaults)
         {
-            config[position][classNum] = value;
-            Utils.UpdateView(value, value, $"{keyPrefix}_{position}_Class{classNum}");
+            HandlePlateChanged(keyPrefix, config, original, (position, classNum, value));
         }
-        MainLayout.TriggerUiRefresh();
     }
     #endregion
 
