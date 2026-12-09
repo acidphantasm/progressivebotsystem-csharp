@@ -1,59 +1,63 @@
-﻿<SettingRow Label="@($"{Label} Durability Values")" Description="Ranges for maximum and current durability." Nested="true"
+﻿<SettingRow Label="@($"{Label} Durability Values")"
+            Description="Maximum durability reflects permanent wear. Current durability is the remaining usable condition." Nested="true"
             Visible="@(!Disabled)">
     <div class="apbs-durability-grid">
         <fieldset class="apbs-durability-group">
-            <legend>Max Durability</legend>
+            <legend>Max Durability@(IsArmour ? " (%)" : "")</legend>
             <MudTooltip Text="@($"Lowest a {Label}'s 'non-repairable' durability can be.")" Color="Color.Dark"
                         Placement="Placement.Bottom" Arrow="true">
                 <MudNumericField Margin="Margin.Dense" HideSpinButtons="true" Value="@Min"
                                  ValueChanged="@(EventCallback.Factory.Create<int>(this, OnMinChanged))"
                                  Label="Min" Variant="Variant.Outlined"
-                                 Min="0" Max="@(Max - MinDelta + MaxDelta - 1)" Disabled="@Disabled"/>
+                                 Min="@MaxDelta" Max="@Max" Disabled="@Disabled"/>
             </MudTooltip>
             <MudTooltip Text="@($"Highest a {Label}'s 'non-repairable' durability can be.")" Color="Color.Dark"
                         Placement="Placement.Bottom" Arrow="true">
                 <MudNumericField Margin="Margin.Dense" HideSpinButtons="true" Value="@Max"
                                  ValueChanged="@(EventCallback.Factory.Create<int>(this, OnMaxChanged))"
                                  Label="Max" Variant="Variant.Outlined"
-                                 Min="@(Min - MaxDelta + MinDelta + 1)" Max="100" Disabled="@Disabled"/>
+                                 Min="@Min" Max="100" Disabled="@Disabled"/>
             </MudTooltip>
         </fieldset>
         <fieldset class="apbs-durability-group">
-            <legend>Wear Delta</legend>
+            <legend>Current Durability Loss</legend>
             <MudTooltip
-                Text="Lowest possible difference from the rolled 'non-repairable' durability to the 'current' durability."
+                Text="Minimum durability points subtracted from the rolled maximum. This loss is repairable."
                 Color="Color.Dark" Placement="Placement.Bottom" Arrow="true">
                 <MudNumericField Margin="Margin.Dense" HideSpinButtons="true" Value="@MinDelta"
                                  ValueChanged="@(EventCallback.Factory.Create<int>(this, OnMinDeltaChanged))"
                                  Label="Min" Variant="Variant.Outlined"
-                                 Min="0" Max="@(Max - Min + MaxDelta - 1)" Disabled="@Disabled"/>
+                                 Min="0" Max="@MaxDelta" Disabled="@Disabled"/>
             </MudTooltip>
             <MudTooltip
-                Text="Highest possible difference from the rolled 'non-repairable' durability to the 'current' durability."
+                Text="Maximum durability points subtracted from the rolled maximum. This loss is repairable."
                 Color="Color.Dark" Placement="Placement.Bottom" Arrow="true">
                 <MudNumericField Margin="Margin.Dense" HideSpinButtons="true" Value="@MaxDelta"
                                  ValueChanged="@(EventCallback.Factory.Create<int>(this, OnMaxDeltaChanged))"
                                  Label="Max" Variant="Variant.Outlined"
-                                 Min="@(Math.Max(0, Min - Max + MinDelta + 1))" Max="@Min" Disabled="@Disabled"/>
+                                 Min="@MinDelta" Max="@Min" Disabled="@Disabled"/>
             </MudTooltip>
         </fieldset>
         <fieldset class="apbs-durability-group">
-            <legend>Current Durability</legend>
-            <MudTooltip Text="Lowest Possible Current Durability Roll." Color="Color.Dark" Placement="Placement.Bottom"
+            <legend>Current Durability@(IsArmour ? " (100-point example)" : "")</legend>
+            <MudTooltip Text="Lowest current durability. Armour preview uses a 100-point item; actual points vary by item."
+                        Color="Color.Dark" Placement="Placement.Bottom"
                         Arrow="true">
-                <MudNumericField Disabled Margin="Margin.Dense" HideSpinButtons="true" Value="@MinLimitPercent"
-                                 Label="Min" Variant="Variant.Outlined" Min="0" Max="100"/>
+                <MudNumericField Disabled Margin="Margin.Dense" HideSpinButtons="true" Value="@CurrentMinimum"
+                                 Label="Min" Variant="Variant.Outlined" Min="0"/>
             </MudTooltip>
-            <MudTooltip Text="Highest Possible Current Durability Roll." Color="Color.Dark" Placement="Placement.Bottom"
+            <MudTooltip Text="Highest current durability. Armour preview uses a 100-point item; actual points vary by item."
+                        Color="Color.Dark" Placement="Placement.Bottom"
                         Arrow="true">
-                <MudNumericField Disabled Margin="Margin.Dense" HideSpinButtons="true" Value="@MaxLimitPercent"
-                                 Label="Max" Variant="Variant.Outlined" Min="0" Max="100"/>
+                <MudNumericField Disabled Margin="Margin.Dense" HideSpinButtons="true" Value="@CurrentMaximum"
+                                 Label="Max" Variant="Variant.Outlined" Min="0"/>
             </MudTooltip>
         </fieldset>
     </div>
 </SettingRow>
 
 @code {
+    [Parameter] public bool IsArmour { get; set; }
     [Parameter] public string Label { get; set; } = "";
     [Parameter] public int Min { get; set; }
     [Parameter] public EventCallback<int> MinChanged { get; set; }
@@ -67,32 +71,42 @@
     [Parameter] public int MaxLimitPercent { get; set; }
     [Parameter] public bool Disabled { get; set; }
 
+    private double CurrentMinimum
+    {
+        get => GetCurrentDurability(Min, MaxDelta);
+    }
+    private double CurrentMaximum
+    {
+        get => GetCurrentDurability(Max, MinDelta);
+    }
+
+    private double GetCurrentDurability(double maximum, int delta)
+    {
+        var minimum = Math.Round(MinLimitPercent / 100.0 * maximum);
+        return Math.Round(Math.Max(maximum - delta, minimum), 5);
+    }
+
     private async Task OnMinChanged(int value)
     {
-        var maxAllowed = Max - MinDelta + MaxDelta - 1;
-        value = Math.Min(value, maxAllowed);
+        value = Math.Clamp(value, MaxDelta, Max);
         await MinChanged.InvokeAsync(value);
     }
 
     private async Task OnMaxChanged(int value)
     {
-        var minAllowed = Min - MaxDelta + MinDelta + 1;
-        value = Math.Max(value, minAllowed);
+        value = Math.Clamp(value, Min, 100);
         await MaxChanged.InvokeAsync(value);
     }
 
     private async Task OnMinDeltaChanged(int value)
     {
-        var maxAllowed = Max - Min + MaxDelta - 1;
-        value = Math.Min(value, maxAllowed);
+        value = Math.Clamp(value, 0, MaxDelta);
         await MinDeltaChanged.InvokeAsync(value);
     }
 
     private async Task OnMaxDeltaChanged(int value)
     {
-        var floor = Min - Max + MinDelta + 1;
-        var ceiling = Min;
-        value = Math.Clamp(value, Math.Max(0, floor), ceiling);
+        value = Math.Clamp(value, MinDelta, Min);
         await MaxDeltaChanged.InvokeAsync(value);
     }
 }
