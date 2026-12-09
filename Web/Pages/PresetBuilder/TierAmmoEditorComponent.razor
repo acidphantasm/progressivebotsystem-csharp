@@ -1,10 +1,12 @@
-﻿@using ProgressiveBotSystem.Models
+﻿@using ProgressiveBotSystem.Helpers
+@using ProgressiveBotSystem.Models
 @using ProgressiveBotSystem.Models.Enums
 @using ProgressiveBotSystem.Services
 @using SPTarkov.Server.Core.Helpers.Items
 @using SPTarkov.Server.Core.Models.Common
 @using SPTarkov.Server.Core.Utils
-@inject ProgressiveBotSystem.Helpers.DataLoader DataLoader
+@implements IDisposable
+@inject DataLoader DataLoader
 @inject ISnackbar Snackbar
 @inject JsonUtil JsonUtil
 @inject ItemHelper ItemHelper

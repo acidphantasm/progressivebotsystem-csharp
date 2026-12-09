@@ -1,12 +1,14 @@
-﻿@using ProgressiveBotSystem.Models
-@using SPTarkov.Server.Core.Models.Common
+﻿@implements IDisposable
+@using ProgressiveBotSystem.Helpers
+@using ProgressiveBotSystem.Models
 @using ProgressiveBotSystem.Models.Enums
 @using ProgressiveBotSystem.Services
+@using SPTarkov.Server.Core.Models.Common
 @using SPTarkov.Server.Core.Models.Eft.Common.Tables
 @using SPTarkov.Server.Core.Utils
 @using Color=MudBlazor.Color
 @using Path=Path
-@inject ProgressiveBotSystem.Helpers.DataLoader DataLoader
+@inject DataLoader DataLoader
 @inject ISnackbar Snackbar
 @inject JsonUtil JsonUtil
 @inject IDialogService DialogService

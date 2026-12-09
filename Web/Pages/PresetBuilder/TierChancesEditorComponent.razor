@@ -1,9 +1,11 @@
-﻿@using ProgressiveBotSystem.Models
+﻿@using ProgressiveBotSystem.Helpers
+@using ProgressiveBotSystem.Models
 @using ProgressiveBotSystem.Models.Enums
 @using ProgressiveBotSystem.Services
 @using SPTarkov.Server.Core.Models.Common
 @using SPTarkov.Server.Core.Utils
-@inject ProgressiveBotSystem.Helpers.DataLoader DataLoader
+@implements IDisposable
+@inject DataLoader DataLoader
 @inject ISnackbar Snackbar
 @inject JsonUtil JsonUtil
 @inject IDialogService DialogService
@@ -157,7 +159,9 @@ else
                                         <MudNumericField T="double" Min="0.0" Max="100.0" Value="item.Weight"
                                                          ValueChanged="@(v => OnChancesWeightChanged(botType, category, item, v))"
                                                          Variant="Variant.Outlined" HideSpinButtons="true" Margin="Margin.None"
-                                                         FullWidth="false" Class="@(IsChanceWeightOverride(botType, item) ? "apbs-item-weight apbs-weight-override" : "apbs-item-weight")" aria-label="@($"Chance for {label}")"/>
+                                                         FullWidth="false"
+                                                         Class="@(IsChanceWeightOverride(botType, item) ? "apbs-item-weight apbs-weight-override" : "apbs-item-weight")"
+                                                         aria-label="@($"Chance for {label}")"/>
                                     </div>
                                 }
                             </div>
