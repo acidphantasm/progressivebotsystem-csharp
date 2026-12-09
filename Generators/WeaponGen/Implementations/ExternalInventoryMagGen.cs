@@ -123,7 +123,7 @@ public class ApbsExternalInventoryMagGen(
             {
                 magazineWithAmmo = botWeaponGeneratorHelper.CreateMagazineWithAmmo(
                     magazineTpl,
-                    inventoryMagGen.GetAmmoTemplate().Id,
+                    selectedAmmoForMag,
                     magTemplate
                 );
             }
