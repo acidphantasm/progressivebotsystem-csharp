@@ -267,6 +267,12 @@ public class ItemImportHelper(
         ApbsEquipmentSlots.SecondPrimaryWeapon_LongRange,
     ];
 
+    private readonly FrozenSet<MongoId> _primaryModScope000Parents =
+    [
+        "696e43e31a038d893a04a424", // MSBS Grot receiver
+        "696fe281cf7469bf3805173d", // MSBS Grot receiver (FDE)
+    ];
+
     private readonly FrozenSet<MongoId> _modScope000Whitelist =
     [
         "5b2388675acfc4771e1be0be",
@@ -1365,7 +1371,7 @@ public class ItemImportHelper(
             return false;
         }
 
-        if (IsBannedModScope000(itemToAdd, slot))
+        if (IsBannedModScope000(parentItem, itemToAdd, slot))
         {
             return false;
         }
@@ -1407,9 +1413,11 @@ public class ItemImportHelper(
         return slot.StartsWith("mod_sight_") && _vanillaAttachmentLookup.Contains(parentItem.Id);
     }
 
-    private bool IsBannedModScope000(TemplateItem itemToAdd, string slot)
+    private bool IsBannedModScope000(TemplateItem parentItem, TemplateItem itemToAdd, string slot)
     {
-        return slot == "mod_scope_000" && !_modScope000Whitelist.Contains(itemToAdd.Id);
+        return slot == "mod_scope_000"
+            && !_primaryModScope000Parents.Contains(parentItem.Id)
+            && !_modScope000Whitelist.Contains(itemToAdd.Id);
     }
 
     private bool IsFrontOrRearSightAndDoesntFold(TemplateItem parentItem, TemplateItem itemToAdd, string slot)
@@ -1618,7 +1626,7 @@ public class ItemImportHelper(
                 continue;
             }
 
-            if (IsBannedModScope000(itemData, slot))
+            if (IsBannedModScope000(parentItem, itemData, slot))
             {
                 continue;
             }
