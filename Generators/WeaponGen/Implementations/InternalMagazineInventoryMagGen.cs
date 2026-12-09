@@ -35,11 +35,16 @@ public class ApbsInternalMagazineInventoryMagGen(
         {
             var weapon = inventoryMagGen.GetWeaponTemplate();
             var ammoTable = botEquipmentHelper.GetAmmoByBotRole(inventoryMagGen.GetBotRole(), inventoryMagGen.GetTier());
-            var rerolledAmmoTpl = inventoryMagGenHelper.GetWeightedCompatibleAmmo(ammoTable, weapon);
+            var rerolledAmmoTpl = inventoryMagGenHelper.GetWeightedCompatibleAmmo(
+                ammoTable,
+                weapon,
+                inventoryMagGen.GetMagazineTemplate(),
+                originalAmmo.Id
+            );
             var isShotgun = itemHelper.IsOfBaseclass(weapon.Id, BaseClasses.SHOTGUN);
 
             AddSpareAmmo(inventoryMagGen, originalAmmo, isShotgun);
-            if (rerolledAmmoTpl != originalAmmo.Id)
+            if (!rerolledAmmoTpl.IsEmpty && rerolledAmmoTpl != originalAmmo.Id)
             {
                 var rerolledAmmo = itemHelper.GetItem(rerolledAmmoTpl).Value;
                 AddSpareAmmo(inventoryMagGen, rerolledAmmo, isShotgun);

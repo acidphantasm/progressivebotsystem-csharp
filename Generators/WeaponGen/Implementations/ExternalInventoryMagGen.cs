@@ -102,9 +102,14 @@ public class ApbsExternalInventoryMagGen(
             }
 
             var selectedAmmoForMag = selectedAmmoId;
-            if (shouldBotRerollAmmo)
+            if (shouldBotRerollAmmo || !inventoryMagGenHelper.GetCompatibleAmmo(weapon, magTemplate).Contains(selectedAmmoForMag))
             {
-                selectedAmmoForMag = inventoryMagGenHelper.GetWeightedCompatibleAmmo(ammoTable, weapon);
+                selectedAmmoForMag = inventoryMagGenHelper.GetWeightedCompatibleAmmo(ammoTable, weapon, magTemplate, selectedAmmoId);
+            }
+
+            if (selectedAmmoForMag.IsEmpty)
+            {
+                break;
             }
 
             var magazineWithAmmo = new List<Item>();
@@ -116,16 +121,13 @@ public class ApbsExternalInventoryMagGen(
                     ammoTable,
                     ammoCaliber,
                     magTemplate,
+                    weapon,
                     toploadConfig.Percent
                 );
             }
             else
             {
-                magazineWithAmmo = botWeaponGeneratorHelper.CreateMagazineWithAmmo(
-                    magazineTpl,
-                    selectedAmmoForMag,
-                    magTemplate
-                );
+                magazineWithAmmo = botWeaponGeneratorHelper.CreateMagazineWithAmmo(magazineTpl, selectedAmmoForMag, magTemplate);
             }
 
             HashSet<EquipmentSlots> inventorySlots = ModConfig.WttPackNStrap

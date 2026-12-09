@@ -37,7 +37,17 @@ public class ApbsUbglExternalMagGen(
         {
             var weapon = inventoryMagGen.GetWeaponTemplate();
             var ammoTable = botEquipmentHelper.GetAmmoByBotRole(inventoryMagGen.GetBotRole(), inventoryMagGen.GetTier());
-            selectedAmmoTpl = inventoryMagGenHelper.GetWeightedCompatibleAmmo(ammoTable, weapon);
+            selectedAmmoTpl = inventoryMagGenHelper.GetWeightedCompatibleAmmo(
+                ammoTable,
+                weapon,
+                weapon,
+                inventoryMagGen.GetAmmoTemplate().Id
+            );
+        }
+
+        if (selectedAmmoTpl.IsEmpty)
+        {
+            return;
         }
 
         botWeaponGeneratorHelper.AddAmmoIntoEquipmentSlots(

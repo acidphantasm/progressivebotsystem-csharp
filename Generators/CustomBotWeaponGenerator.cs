@@ -42,7 +42,8 @@ public class CustomBotWeaponGenerator(
     RepairConfig repairConfig,
     IEnumerable<IApbsInventoryMagGen> inventoryMagGenComponents,
     BotEquipmentHelper botEquipmentHelper,
-    CustomBotEquipmentModGenerator customBotEquipmentModGenerator
+    CustomBotEquipmentModGenerator customBotEquipmentModGenerator,
+    InventoryMagGenHelper inventoryMagGenHelper
 )
 {
     private const string modMagazineSlotId = "mod_magazine";
@@ -447,6 +448,10 @@ public class CustomBotWeaponGenerator(
 
         var ammoTable = botEquipmentHelper.GetAmmoByBotRole(botGenerationDetails.RoleLowercase, tierNumber);
         var ammoTpl = GetWeightedCompatibleAmmo(ammoTable, weaponItemTemplate);
+        if (ammoTpl.IsEmpty)
+        {
+            return null;
+        }
 
         // Create with just base weapon item
         var weaponWithModsArray = ConstructWeaponBaseList(
@@ -536,6 +541,25 @@ public class CustomBotWeaponGenerator(
             return null;
         }
 
+        var magazineItem = weaponWithModsArray.FirstOrDefault(item => item.SlotId == modMagazineSlotId);
+        if (magazineItem is not null)
+        {
+            var magazineTemplate = itemHelper.GetItem(magazineItem.Template).Value;
+            if (magazineTemplate is null)
+            {
+                return null;
+            }
+
+            if (!inventoryMagGenHelper.GetCompatibleAmmo(weaponItemTemplate, magazineTemplate).Contains(ammoTpl))
+            {
+                ammoTpl = inventoryMagGenHelper.GetWeightedCompatibleAmmo(ammoTable, weaponItemTemplate, magazineTemplate, ammoTpl);
+                if (ammoTpl.IsEmpty)
+                {
+                    return null;
+                }
+            }
+        }
+
         var tempList = cloner.Clone(weaponWithModsArray.Where(item => item.SlotId == modMagazineSlotId));
         // Fill existing magazines to full and sync ammo type
         foreach (var magazine in tempList)
@@ -561,9 +585,8 @@ public class CustomBotWeaponGenerator(
         {
             var ubglTemplate = itemHelper.GetItem(ubglMod.Template).Value;
             ubglAmmoTpl = GetWeightedCompatibleAmmo(botTemplateInventory.Ammo, ubglTemplate);
-            // this can be null - example - FollowerBoarClose2 can have an UBGL but doesn't have the ammo caliber defined in its json
-            // the default ammo passed from GetWeightCompatibleAmmo can be null
-            if (ubglAmmoTpl is not null)
+            // Only fill the launcher when a compatible round was found.
+            if (ubglAmmoTpl is not null && !ubglAmmoTpl.Value.IsEmpty)
             {
                 FillUbgl(weaponWithModsArray, ubglMod, ubglAmmoTpl.Value);
             }
@@ -1008,163 +1031,7 @@ public class CustomBotWeaponGenerator(
     /// <returns>Ammo template that works with the desired gun</returns>
     private MongoId GetWeightedCompatibleAmmo(Dictionary<string, Dictionary<MongoId, double>> cartridgePool, TemplateItem weaponTemplate)
     {
-        var desiredCaliber = GetWeaponCaliber(weaponTemplate);
-        if (!cartridgePool.TryGetValue(desiredCaliber, out var cartridgePoolForWeapon) || cartridgePoolForWeapon?.Count == 0)
-        {
-            if (logger.IsLogEnabled(LogLevel.Debug))
-            {
-                logger.Debug(
-                    serverLocalisationService.GetText(
-                        "bot-no_caliber_data_for_weapon_falling_back_to_default",
-                        new
-                        {
-                            weaponId = weaponTemplate.Id,
-                            weaponName = weaponTemplate.Name,
-                            defaultAmmo = weaponTemplate.Properties.DefAmmo,
-                        }
-                    )
-                );
-            }
-
-            if (weaponTemplate.Properties.DefAmmo.HasValue)
-            {
-                return weaponTemplate.Properties.DefAmmo.Value;
-            }
-
-            // last ditch attempt to get default ammo tpl
-            return weaponTemplate.Properties.Chambers.FirstOrDefault().Properties.Filters.FirstOrDefault().Filter.FirstOrDefault();
-        }
-
-        // Get cartridges the weapons first chamber allow
-        var compatibleCartridgesInTemplate = GetCompatibleCartridgesFromWeaponTemplate(weaponTemplate);
-        if (compatibleCartridgesInTemplate.Count == 0)
-        // No chamber data found in weapon, send default
-        {
-            return weaponTemplate.Properties.DefAmmo.Value;
-        }
-
-        // Inner join the weapons allowed + passed in cartridge pool to get compatible cartridges
-        Dictionary<MongoId, double> compatibleCartridges = new();
-        foreach (var cartridge in cartridgePoolForWeapon)
-        {
-            if (compatibleCartridgesInTemplate.Contains(cartridge.Key))
-            {
-                compatibleCartridges[cartridge.Key] = cartridge.Value;
-            }
-        }
-
-        // No cartridges found, try and get something that's compatible with the gun
-        if (!compatibleCartridges.Any())
-        {
-            // Get cartridges from the weapons first magazine in filters
-            var compatibleCartridgesInMagazine = GetCompatibleCartridgesFromMagazineTemplate(weaponTemplate);
-            if (compatibleCartridgesInMagazine.Count == 0)
-            {
-                // No compatible cartridges found in magazine, use default
-                return weaponTemplate.Properties.DefAmmo.Value;
-            }
-
-            // Get the caliber data from the first compatible round in the magazine
-            var magazineCaliberData = itemHelper.GetItem(compatibleCartridgesInMagazine.FirstOrDefault()).Value.Properties.Caliber;
-            cartridgePoolForWeapon = cartridgePool[magazineCaliberData];
-
-            foreach (var cartridgeKvP in cartridgePoolForWeapon)
-            {
-                if (compatibleCartridgesInMagazine.Contains(cartridgeKvP.Key))
-                {
-                    compatibleCartridges[cartridgeKvP.Key] = cartridgeKvP.Value;
-                }
-            }
-
-            // Nothing found after also checking magazines, return default ammo
-            if (compatibleCartridges.Count == 0)
-            {
-                return weaponTemplate.Properties.DefAmmo.Value;
-            }
-        }
-
-        return weightedRandomHelper.GetWeightedValue(compatibleCartridges);
-    }
-
-    /// <summary>
-    ///     Get the cartridge ids from a weapon template that work with the weapon
-    /// </summary>
-    /// <param name="weaponTemplate">Weapon db template to get cartridges for</param>
-    /// <returns>List of cartridge tpls</returns>
-    protected HashSet<MongoId> GetCompatibleCartridgesFromWeaponTemplate(TemplateItem weaponTemplate)
-    {
-        ArgumentNullException.ThrowIfNull(weaponTemplate);
-
-        var cartridges = weaponTemplate.Properties?.Chambers?.FirstOrDefault()?.Properties?.Filters?.First().Filter;
-        if (cartridges is not null)
-        {
-            return cartridges;
-        }
-
-        // Fallback to the magazine if possible, e.g. for revolvers
-        return GetCompatibleCartridgesFromMagazineTemplate(weaponTemplate);
-    }
-
-    /// <summary>
-    ///     Get the cartridge ids from a weapon's magazine template that work with the weapon
-    /// </summary>
-    /// <param name="weaponTemplate">Weapon db template to get magazine cartridges for</param>
-    /// <returns>Hashset of cartridge tpls</returns>
-    /// <exception cref="ArgumentNullException">Thrown when weaponTemplate is null.</exception>
-    protected HashSet<MongoId> GetCompatibleCartridgesFromMagazineTemplate(TemplateItem weaponTemplate)
-    {
-        ArgumentNullException.ThrowIfNull(weaponTemplate);
-
-        // Get the first magazine's template from the weapon
-        var magazineSlot = weaponTemplate.Properties.Slots?.FirstOrDefault(slot => slot.Name == "mod_magazine");
-        if (magazineSlot is null)
-        {
-            return [];
-        }
-
-        var magazineTemplate = itemHelper.GetItem(
-            magazineSlot.Properties?.Filters.FirstOrDefault()?.Filter?.FirstOrDefault() ?? MongoId.Empty()
-        );
-        if (!magazineTemplate.Key)
-        {
-            return [];
-        }
-
-        // Try to get cartridges from slots array first, if none found, try Cartridges array
-        var cartridges =
-            magazineTemplate.Value.Properties.Slots.FirstOrDefault()?.Properties?.Filters?.FirstOrDefault()?.Filter
-            ?? magazineTemplate.Value.Properties.Cartridges.FirstOrDefault()?.Properties?.Filters?.FirstOrDefault()?.Filter;
-
-        return cartridges ?? [];
-    }
-
-    /// <summary>
-    ///     Get a weapons compatible cartridge caliber
-    /// </summary>
-    /// <param name="weaponTemplate">Weapon to look up caliber of</param>
-    /// <returns>Caliber as string</returns>
-    protected string? GetWeaponCaliber(TemplateItem weaponTemplate)
-    {
-        if (!string.IsNullOrEmpty(weaponTemplate.Properties.Caliber))
-        {
-            return weaponTemplate.Properties.Caliber;
-        }
-
-        if (!string.IsNullOrEmpty(weaponTemplate.Properties.AmmoCaliber))
-        // 9x18pmm has a typo, should be Caliber9x18PM
-        {
-            return weaponTemplate.Properties.AmmoCaliber == "Caliber9x18PMM" ? "Caliber9x18PM" : weaponTemplate.Properties.AmmoCaliber;
-        }
-
-        if (!string.IsNullOrEmpty(weaponTemplate.Properties.LinkedWeapon))
-        {
-            var ammoInChamber = itemHelper.GetItem(
-                weaponTemplate.Properties.Chambers.First().Properties.Filters.First().Filter.FirstOrDefault()
-            );
-            return !ammoInChamber.Key ? null : ammoInChamber.Value.Properties.Caliber;
-        }
-
-        return null;
+        return inventoryMagGenHelper.GetWeightedCompatibleAmmo(cartridgePool, weaponTemplate);
     }
 
     /// <summary>
