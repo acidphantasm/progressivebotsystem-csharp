@@ -23,7 +23,8 @@ public class ItemImportHelper(
     ItemHelper itemHelper,
     TemplateTable templateTable,
     BotBlacklistHelper botBlacklistHelper,
-    DateHelper dateHelper
+    DateHelper dateHelper,
+    ItemImportTierHelper itemImportTierHelper
 )
 {
     // Custom Base classes
@@ -321,6 +322,7 @@ public class ItemImportHelper(
     private Dictionary<string, HashSet<MongoId>> _vanillaAmmoDictionary = new();
     private HashSet<MongoId> _vanillaAmmoLookup = new();
     private HashSet<MongoId> _vanillaAttachmentLookup = new();
+    private Dictionary<int, HashSet<MongoId>> _vanillaAttachmentsByTier = new();
     private Dictionary<string, Dictionary<string, HashSet<MongoId>>> _vanillaClothingBotSlotDictionary = new();
     private HashSet<MongoId> _vanillaClothingLookup = new();
 
@@ -767,16 +769,21 @@ public class ItemImportHelper(
             return [];
         }
 
-        var slots = itemHelper.IsOfBaseclasses(itemId, _shortRangeBaseClasses) ? _shortRangeSlots
+        var slots =
+            itemHelper.IsOfBaseclasses(itemId, _shortRangeBaseClasses) ? _shortRangeSlots
             : itemHelper.IsOfBaseclasses(itemId, _longRangeBaseClasses) ? _longRangeSlots
             : [];
 
-        return slots.Where(slot => IsWeaponAllowedInSlot(
-            itemId,
-            slot is ApbsEquipmentSlots.FirstPrimaryWeapon_LongRange or ApbsEquipmentSlots.FirstPrimaryWeapon_ShortRange
-                ? "FirstPrimaryWeapon"
-                : "SecondPrimaryWeapon"
-        )).ToArray();
+        return slots
+            .Where(slot =>
+                IsWeaponAllowedInSlot(
+                    itemId,
+                    slot is ApbsEquipmentSlots.FirstPrimaryWeapon_LongRange or ApbsEquipmentSlots.FirstPrimaryWeapon_ShortRange
+                        ? "FirstPrimaryWeapon"
+                        : "SecondPrimaryWeapon"
+                )
+            )
+            .ToArray();
     }
 
     /// <summary>
@@ -797,8 +804,10 @@ public class ItemImportHelper(
         {
             var isVanillaWeapon = itemHelper.IsOfBaseclasses(itemId, _allImportableWeaponBaseClasses);
             return isVanillaWeapon
-                && (ModConfig.Config.CompatibilityConfig.EnableModdedAttachments
-                    || ModConfig.Config.CompatibilityConfig.EnableModdedAmmoForExistingCalibers);
+                && (
+                    ModConfig.Config.CompatibilityConfig.EnableModdedAttachments
+                    || ModConfig.Config.CompatibilityConfig.EnableModdedAmmoForExistingCalibers
+                );
         }
 
         var isWeapon =
@@ -976,10 +985,12 @@ public class ItemImportHelper(
     private bool IsWeaponAllowedInSlot(MongoId itemId, string slotName)
     {
         var defaultInventory = itemHelper.GetItem(ItemTpl.INVENTORY_DEFAULT).Value;
-        var allowedItems = defaultInventory?.Properties?.Slots?
-            .FirstOrDefault(slot => string.Equals(slot.Name, slotName, StringComparison.OrdinalIgnoreCase))
-            ?.Properties?.Filters?.SelectMany(filter => filter.Filter ?? [])
-            .ToHashSet() ?? [];
+        var allowedItems =
+            defaultInventory
+                ?.Properties?.Slots?.FirstOrDefault(slot => string.Equals(slot.Name, slotName, StringComparison.OrdinalIgnoreCase))
+                ?.Properties?.Filters?.SelectMany(filter => filter.Filter ?? [])
+                .ToHashSet()
+            ?? [];
 
         return allowedItems.Contains(itemId) || itemHelper.IsOfBaseclasses(itemId, allowedItems);
     }
@@ -1421,8 +1432,33 @@ public class ItemImportHelper(
         return true;
     }
 
+    public void BuildVanillaAttachmentTierLookup()
+    {
+        _vanillaAttachmentsByTier = Enumerable
+            .Range(1, 7)
+            .ToDictionary(
+                tier => tier,
+                tier =>
+                    itemImportTierHelper
+                        .GetModsTierData(tier, true)
+                        .Values.SelectMany(slots => slots.Values)
+                        .SelectMany(items => items)
+                        .Where(IsVanillaAttachment)
+                        .ToHashSet()
+            );
+    }
+
     public bool AttachmentShouldBeInTier(TemplateItem parentItem, TemplateItem itemToAdd, string slot, int tier)
     {
+        var isScopeSlot = slot.StartsWith("mod_scope");
+        var isOpticMount =
+            itemHelper.IsOfBaseclass(itemToAdd.Id, BaseClasses.MOUNT)
+            && (itemToAdd.Properties?.Slots?.Any(childSlot => childSlot.Name?.StartsWith("mod_scope") == true) ?? false);
+        if (IsVanillaAttachment(itemToAdd.Id) && (isScopeSlot || isOpticMount))
+        {
+            return _vanillaAttachmentsByTier.TryGetValue(tier, out var attachments) && attachments.Contains(itemToAdd.Id);
+        }
+
         var isRequired = parentItem.Properties?.Slots?.FirstOrDefault(x => x.Name == slot)?.Required ?? false;
         if (isRequired)
         {

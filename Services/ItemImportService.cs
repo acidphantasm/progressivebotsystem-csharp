@@ -41,8 +41,8 @@ public class ItemImportService(
 
     private readonly ConcurrentDictionary<ApbsEquipmentSlots, int> _slotImportCounts = new();
     private readonly bool _testMode = false;
-    private readonly ConcurrentDictionary<string, byte> _uniqueCalibers = new();
     private readonly ConcurrentDictionary<MongoId, byte> _uniqueAmmo = new();
+    private readonly ConcurrentDictionary<string, byte> _uniqueCalibers = new();
 
     private readonly ConcurrentDictionary<MongoId, byte> _uniqueEquipment = new();
     private readonly ConcurrentDictionary<MongoId, byte> _uniqueEquipmentAttachments = new();
@@ -51,11 +51,11 @@ public class ItemImportService(
     private readonly ConcurrentDictionary<MongoId, byte> _uniqueWeaponAttachments = new();
 
     private readonly ConcurrentDictionary<MongoId, byte> _uniqueWeapons = new();
+    private int _ammoPoolEntries;
     private Dictionary<(ApbsEquipmentSlots Slot, int Tier, string BotType), (double WeightSum, int ItemCount)> _baselineSlotData = new();
 
     private int _bearClothingCounter;
     private int _caliberCounter;
-    private int _ammoPoolEntries;
     private int _equipmentAttachmentCounter;
     private int _equipmentCounter;
     private int _usecClothingCounter;
@@ -77,6 +77,7 @@ public class ItemImportService(
 
             itemImportHelper.ValidateConfig();
             await itemImportHelper.BuildVanillaDictionaries();
+            itemImportHelper.BuildVanillaAttachmentTierLookup();
 
             ImportEquipmentBySlot();
 
@@ -109,8 +110,11 @@ public class ItemImportService(
             ("Bear Clothing", _bearClothingCounter),
             ("USEC Clothing", _usecClothingCounter),
         }
-            .Where(x => x.Count > 0 || (ModConfig.Config.CompatibilityConfig.EnableModdedAmmoForExistingCalibers
-                && x.Name.StartsWith("Ammo", StringComparison.Ordinal)))
+            .Where(x =>
+                x.Count > 0
+                || ModConfig.Config.CompatibilityConfig.EnableModdedAmmoForExistingCalibers
+                    && x.Name.StartsWith("Ammo", StringComparison.Ordinal)
+            )
             .ToList();
 
         apbsLogger.Success($"[IMPORT] Completed in {elapsedMs:N0}ms");
@@ -327,7 +331,6 @@ public class ItemImportService(
             apbsLogger.Success($"[IMPORT][POOL]   Modded:  {moddedCount} items | Weight each: {moddedWeightEach}");
             apbsLogger.Success($"[IMPORT][POOL]   Split: {vanillaShare}% vanilla / {moddedShare}% modded");
         }
-
     }
 
     private void LogAmmoPoolComposition()
@@ -341,14 +344,17 @@ public class ItemImportService(
             _ => "pmc",
         };
 
-        Dictionary<string, Dictionary<MongoId, double>> SelectPool(AmmoTierData data) => botType switch
+        Dictionary<string, Dictionary<MongoId, double>> SelectPool(AmmoTierData data)
         {
-            "scav" => data.ScavAmmo,
-            "boss" => data.BossAmmo,
-            _ => data.PmcAmmo,
-        };
+            return botType switch
+            {
+                "scav" => data.ScavAmmo,
+                "boss" => data.BossAmmo,
+                _ => data.PmcAmmo,
+            };
+        }
 
-        var baseline = SelectPool(itemImportTierHelper.GetAmmoTierData(tier, useCleanData: true));
+        var baseline = SelectPool(itemImportTierHelper.GetAmmoTierData(tier, true));
         var current = SelectPool(itemImportTierHelper.GetAmmoTierData(tier));
         var reportedCalibers = 0;
         apbsLogger.Success($"[IMPORT][AMMO] Pool weighting summary | Bot: {botType} | Tier: {tier}");
@@ -389,7 +395,7 @@ public class ItemImportService(
             var importedShare = importedWeight / (baseWeight + importedWeight);
             apbsLogger.Success(
                 $"[IMPORT][AMMO] {caliber} | Base: {baseCount} rounds, weight {baseWeight:0.##} | "
-                + $"Imported: {importedCount} rounds, weight {importedWeight:0.##} | Imported share: {importedShare:P1}"
+                    + $"Imported: {importedCount} rounds, weight {importedWeight:0.##} | Imported share: {importedShare:P1}"
             );
         }
 
@@ -921,7 +927,7 @@ public class ItemImportService(
     private int AddAmmoToBotData(MongoId itemId, string caliber, int tier, int weight, bool useDynamicWeights)
     {
         var ammoData = itemImportTierHelper.GetAmmoTierData(tier);
-        var baseline = useDynamicWeights ? itemImportTierHelper.GetAmmoTierData(tier, useCleanData: true) : null;
+        var baseline = useDynamicWeights ? itemImportTierHelper.GetAmmoTierData(tier, true) : null;
         var configuredMultiplier = ModConfig.Config.CompatibilityConfig.DynamicAmmoWeightMultiplier;
         var multiplier = double.IsFinite(configuredMultiplier) ? Math.Clamp(configuredMultiplier, 0.1, 3.0) : 1.0;
 
@@ -933,7 +939,9 @@ public class ItemImportService(
             }
 
             var average = rounds
-                .Where(round => double.IsFinite(round.Value) && round.Value > 0 && !itemImportHelper.IsBlacklistedViaModConfig(round.Key, tier))
+                .Where(round =>
+                    double.IsFinite(round.Value) && round.Value > 0 && !itemImportHelper.IsBlacklistedViaModConfig(round.Key, tier)
+                )
                 .Select(round => round.Value)
                 .DefaultIfEmpty(0)
                 .Average();

@@ -5,7 +5,7 @@
 @layout MainLayout
 @inject PresetStateService PresetStateService
 @attribute [Authorize(Policy = "Administrator")]
- 
+
 <MudMainContent>
     <MudContainer Class="mb-20">
         <MudTabs Class="apbs-tabs apbs-section-tabs"
@@ -25,8 +25,8 @@
 
                         <MudSwitchTTDisabledWarning
                             Label="Dynamic Weapon Weighting"
-                            TooltipText="Automatically balances modded weapon weights against the vanilla pool. At 1.0 each modded weapon is equally likely as the average vanilla weapon, regardless of how many mods are installed."
-                            WarningTooltip1="This is completely dynamic based on the existing mod pool, so test the values and see how you like it."
+                            TooltipText="Automatically balances modded weapon weights against the vanilla pool."
+                            WarningTooltip1="1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
                             @bind-Value="UseDynamicWeaponWeights"
                             Disabled="@(!ModCustomWeaponsEnabled)"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("UseDynamicWeaponWeights"))"
@@ -38,7 +38,7 @@
                         {
                             <MudSliderChildUndoDefaultTTDouble
                                 Label="Pmc Weapon Multiplier"
-                                TooltipText="Controls how likely modded weapons are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                TooltipText="Controls how likely modded weapons are relative to vanilla."
                                 @bind-Value="DynamicPmcWeaponWeightMultiplier"
                                 Min="0.1"
                                 Max="3.0"
@@ -51,7 +51,7 @@
 
                             <MudSliderChildUndoDefaultTTDouble
                                 Label="Scav Weapon Multiplier"
-                                TooltipText="Controls how likely modded weapons are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                TooltipText="Controls how likely modded weapons are relative to vanilla."
                                 @bind-Value="DynamicScavWeaponWeightMultiplier"
                                 Min="0.1"
                                 Max="3.0"
@@ -64,7 +64,7 @@
 
                             <MudSliderChildUndoDefaultTTDouble
                                 Label="Guard Weapon Multiplier"
-                                TooltipText="Controls how likely modded weapons are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                TooltipText="Controls how likely modded weapons are relative to vanilla."
                                 @bind-Value="DynamicGuardWeaponWeightMultiplier"
                                 Min="0.1"
                                 Max="3.0"
@@ -136,10 +136,10 @@
 
                         <MudSwitchTTDisabledWarning
                             Label="Dynamic Ammo Weighting"
-                            TooltipText="Automatically balances modded round weights against the vanilla pool. At 1.0 each modded round is equally likely as the average vanilla round in that tier, regardless of how many mods are installed."
+                            TooltipText="Automatically balances modded round weights against the vanilla pool."
+                            WarningTooltip1="1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
                             @bind-Value="UseDynamicAmmoWeights"
                             Disabled="@(!ModExistingCaliberAmmoEnabled)"
-                            WarningTooltip1="This is completely dynamic based on the existing mod pool, so test the values and see how you like it."
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(UseDynamicAmmoWeights)) ||
                                                PresetStateService.PendingChanges.Contains(nameof(DynamicAmmoWeightMultiplier)))"
                             IsNonDefault="@(UseDynamicAmmoWeights || Math.Abs(DynamicAmmoWeightMultiplier - 1.0) > 0.001)"
@@ -150,7 +150,7 @@
                         {
                             <MudSliderChildUndoDefaultTTDouble
                                 Label="Dynamic Ammo Multiplier"
-                                TooltipText="Controls how likely modded rounds are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                TooltipText="Controls how likely modded rounds are relative to vanilla."
                                 @bind-Value="DynamicAmmoWeightMultiplier"
                                 Disabled="@(!ModExistingCaliberAmmoEnabled)"
                                 Min="0.1"
@@ -217,8 +217,8 @@
 
                         <MudSwitchTTDisabledWarning
                             Label="Dynamic Equipment Weighting"
-                            TooltipText="Automatically balances modded equipment weights against the vanilla pool per slot. At 1.0 each modded item is equally likely as the average vanilla item in that slot."
-                            WarningTooltip1="This is completely dynamic based on the existing mod pool, so test the values and see how you like it."
+                            TooltipText="Automatically balances modded equipment weights against the vanilla pool per slot."
+                            WarningTooltip1="1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
                             @bind-Value="UseDynamicEquipmentWeights"
                             Disabled="@(!ModCustomEquipmentEnabled)"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("UseDynamicEquipmentWeights"))"
@@ -230,7 +230,7 @@
                         {
                             <MudSliderChildUndoDefaultTTDouble
                                 Label="Headwear Multiplier"
-                                TooltipText="Controls how likely modded headwear is relative to vanilla (no armour slots). 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                TooltipText="Controls how likely modded headwear is relative to vanilla (no armour slots)."
                                 @bind-Value="DynamicHeadwearValue"
                                 Min="0.1"
                                 Max="3.0"
@@ -243,7 +243,7 @@
 
                             <MudSliderChildUndoDefaultTTDouble
                                 Label="Headwear (With Slots) Multiplier"
-                                TooltipText="Controls how likely modded headwear is relative to vanilla (armour slots). 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                TooltipText="Controls how likely modded headwear is relative to vanilla (armour slots)."
                                 @bind-Value="DynamicHeadwearWithSlotsValue"
                                 Min="0.1"
                                 Max="3.0"
@@ -256,7 +256,7 @@
 
                             <MudSliderChildUndoDefaultTTDouble
                                 Label="Armour Vest Multiplier"
-                                TooltipText="Controls how likely modded armour vests are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                TooltipText="Controls how likely modded armour vests are relative to vanilla."
                                 @bind-Value="DynamicArmourVestValue"
                                 Min="0.1"
                                 Max="3.0"
@@ -269,7 +269,7 @@
 
                             <MudSliderChildUndoDefaultTTDouble
                                 Label="Armoured Rig Multiplier"
-                                TooltipText="Controls how likely modded armoured rigs are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                TooltipText="Controls how likely modded armoured rigs are relative to vanilla."
                                 @bind-Value="DynamicArmouredRigValue"
                                 Min="0.1"
                                 Max="3.0"
@@ -282,7 +282,7 @@
 
                             <MudSliderChildUndoDefaultTTDouble
                                 Label="Tactical Vest Multiplier"
-                                TooltipText="Controls how likely modded tactical vests are relative to vanilla (small grids). 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                TooltipText="Controls how likely modded tactical vests are relative to vanilla (small grids)."
                                 @bind-Value="DynamicTacticalVestValue"
                                 Min="0.1"
                                 Max="3.0"
@@ -295,7 +295,7 @@
 
                             <MudSliderChildUndoDefaultTTDouble
                                 Label="Tactical Vest (Large Grid) Multiplier"
-                                TooltipText="Controls how likely modded tactical vests are relative to vanilla (large grids). 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                TooltipText="Controls how likely modded tactical vests are relative to vanilla (large grids)."
                                 @bind-Value="DynamicTacticalVestLargeGridValue"
                                 Min="0.1"
                                 Max="3.0"
@@ -308,7 +308,7 @@
 
                             <MudSliderChildUndoDefaultTTDouble
                                 Label="Backpack Multiplier"
-                                TooltipText="Controls how likely modded backpacks are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                TooltipText="Controls how likely modded backpacks are relative to vanilla."
                                 @bind-Value="DynamicBackpackValue"
                                 Min="0.1"
                                 Max="3.0"
@@ -321,7 +321,7 @@
 
                             <MudSliderChildUndoDefaultTTDouble
                                 Label="Face Cover Multiplier"
-                                TooltipText="Controls how likely modded unarmoured face covers are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                TooltipText="Controls how likely modded unarmoured face covers are relative to vanilla."
                                 @bind-Value="DynamicFaceCoverValue"
                                 Min="0.1"
                                 Max="3.0"
@@ -334,7 +334,7 @@
 
                             <MudSliderChildUndoDefaultTTDouble
                                 Label="Face Cover (AC 0-2) Multiplier"
-                                TooltipText="Controls how likely modded face covers are relative to vanilla (class 0, 1, 2). 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                TooltipText="Controls how likely modded face covers are relative to vanilla (class 0, 1, 2)."
                                 @bind-Value="DynamicFaceCoverAc0Value"
                                 Min="0.1"
                                 Max="3.0"
@@ -347,7 +347,7 @@
 
                             <MudSliderChildUndoDefaultTTDouble
                                 Label="Face Cover (AC 3+) Multiplier"
-                                TooltipText="Controls how likely modded face covers are relative to vanilla (class 3+). 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                TooltipText="Controls how likely modded face covers are relative to vanilla (class 3+)."
                                 @bind-Value="DynamicFaceCoverAc3Value"
                                 Min="0.1"
                                 Max="3.0"
@@ -360,7 +360,7 @@
 
                             <MudSliderChildUndoDefaultTTDouble
                                 Label="Eyewear Multiplier"
-                                TooltipText="Controls how likely modded eyewear are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                TooltipText="Controls how likely modded eyewear are relative to vanilla."
                                 @bind-Value="DynamicEyewearValue"
                                 Min="0.1"
                                 Max="3.0"
@@ -373,7 +373,7 @@
 
                             <MudSliderChildUndoDefaultTTDouble
                                 Label="Earpiece Multiplier"
-                                TooltipText="Controls how likely modded earpieces are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                TooltipText="Controls how likely modded earpieces are relative to vanilla."
                                 @bind-Value="DynamicEarpieceValue"
                                 Min="0.1"
                                 Max="3.0"
@@ -386,7 +386,7 @@
 
                             <MudSliderChildUndoDefaultTTDouble
                                 Label="Armband Multiplier"
-                                TooltipText="Controls how likely modded armbands are relative to vanilla. 1.0 = equal chance, 0.5 = half as likely, 2.0 = twice as likely."
+                                TooltipText="Controls how likely modded armbands are relative to vanilla."
                                 @bind-Value="DynamicArmbandValue"
                                 Min="0.1"
                                 Max="3.0"

@@ -29,9 +29,10 @@ public class ItemImportTierHelper(DataLoader dataLoader)
     ///     Probably not the best way to do this, I'd rather not malform the data but the import process is sub 100 ms right
     ///     now so who cares
     /// </summary>
-    public Dictionary<MongoId, Dictionary<string, HashSet<MongoId>>> GetModsTierData(int tier)
+    public Dictionary<MongoId, Dictionary<string, HashSet<MongoId>>> GetModsTierData(int tier, bool useCleanData = false)
     {
-        return !dataLoader.AllTierDataDirty.Tiers.TryGetValue(tier, out var tierData)
+        var data = useCleanData ? dataLoader.AllTierDataClean : dataLoader.AllTierDataDirty;
+        return !data.Tiers.TryGetValue(tier, out var tierData)
             ? throw new ArgumentOutOfRangeException(nameof(tier), tier, "ModConfig - Initial Tier Appearance must be between 1 and 7.")
             : tierData.ModsData;
     }
