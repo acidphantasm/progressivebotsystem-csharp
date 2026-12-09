@@ -316,7 +316,7 @@ public class PresetStateService
                 continue;
             }
 
-            if (!TryParse(baseKey, tierPrefix, out var category, out var id))
+            if (!TryParse(baseKey, tierPrefix, out var category, out var id, weightSuffix == "_chancesWeight"))
             {
                 continue;
             }
@@ -324,7 +324,7 @@ public class PresetStateService
         }
     }
 
-    private bool TryParse(string key, string tierPrefix, out string category, out string id)
+    private bool TryParse(string key, string tierPrefix, out string category, out string id, bool idContainsUnderscores = false)
     {
         category = string.Empty;
         id = string.Empty;
@@ -335,7 +335,7 @@ public class PresetStateService
         }
 
         var remainder = key[tierPrefix.Length..];
-        var index = remainder.LastIndexOf('_');
+        var index = idContainsUnderscores ? remainder.IndexOf('_') : remainder.LastIndexOf('_');
         if (index < 0)
         {
             return false;

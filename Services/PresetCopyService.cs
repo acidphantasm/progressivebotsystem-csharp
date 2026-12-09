@@ -469,7 +469,7 @@ public class PresetCopyService(DataLoader dataLoader, PresetStateService presetS
             }
 
             var remainder = kvp.Key[prefix.Length..^suffix.Length];
-            var index = remainder.LastIndexOf('_');
+            var index = remainder.IndexOf('_');
             if (index < 0)
             {
                 continue;
