@@ -72,7 +72,7 @@ public class CustomBotEquipmentModGenerator(
         "patron_in_weapon",
         "patron_in_weapon_000",
         "patron_in_weapon_001",
-        "cartridges"
+        "cartridges",
     ];
     private readonly ConcurrentDictionary<MongoId, HashSet<MongoId>> _barrelModsCache = new();
 
@@ -81,21 +81,21 @@ public class CustomBotEquipmentModGenerator(
 
     private readonly FrozenSet<MongoId> GloballyBlacklistedMods =
     [
-        "686a5a6247c881f613196f91",// canted aiming attachment from echos of tarkov
-        "b098f4d751ddc6246acdf160",// B-22 Attachment from EpicRangeTime-Weapons
-        "b2d57758abe9bb9345c58e4a",// 34mm gieselle mount from EpicRangeTime-Weapons
-        "67ea8b32e0d7701fc6bfc5bf",// 34mm gieselle mount from EpicRangeTime-Weapons
-        "6cec33dd595d9c2d4e531eb7",// Weird split handguard from EpicRangeTime-Weapons
-        "7422ca92107da0fc0e26f7d9",// Weird split handguard from EpicRangeTime-Weapons
-        "cbba369e0fbb09a1eda36c83",// Weird split handguard from EpicRangeTime-Weapons
-        "672e2e75c7c7c5232e513062",// Transparent dust cover from MoxoPixel-TGC
-        "672e37d178e24689d6ff50ce",// Range finder from Black-Core
-        "5c110624d174af029e69734c",// NVG/Thermals
-        "6478641c19d732620e045e17",// ECHO1
-        "5ae30e795acfc408fb139a0b",// M4A1 Dumb Gasblock
-        "5c11046cd174af02a012e42b",// PVS-7
-        "544a3f024bdc2d1d388b4568",// Bugged optics
-        "544a3d0a4bdc2d1b388b4567",// NXS Scope
+        "686a5a6247c881f613196f91", // canted aiming attachment from echos of tarkov
+        "b098f4d751ddc6246acdf160", // B-22 Attachment from EpicRangeTime-Weapons
+        "b2d57758abe9bb9345c58e4a", // 34mm gieselle mount from EpicRangeTime-Weapons
+        "67ea8b32e0d7701fc6bfc5bf", // 34mm gieselle mount from EpicRangeTime-Weapons
+        "6cec33dd595d9c2d4e531eb7", // Weird split handguard from EpicRangeTime-Weapons
+        "7422ca92107da0fc0e26f7d9", // Weird split handguard from EpicRangeTime-Weapons
+        "cbba369e0fbb09a1eda36c83", // Weird split handguard from EpicRangeTime-Weapons
+        "672e2e75c7c7c5232e513062", // Transparent dust cover from MoxoPixel-TGC
+        "672e37d178e24689d6ff50ce", // Range finder from Black-Core
+        "5c110624d174af029e69734c", // NVG/Thermals
+        "6478641c19d732620e045e17", // ECHO1
+        "5ae30e795acfc408fb139a0b", // M4A1 Dumb Gasblock
+        "5c11046cd174af02a012e42b", // PVS-7
+        "544a3f024bdc2d1d388b4568", // Bugged optics
+        "544a3d0a4bdc2d1b388b4567", // NXS Scope
         "5cf638cbd7f00c06595bc936",
         "576fd4ec2459777f0b518431",
         "5c82343a2e221644f31c0611",
@@ -104,7 +104,7 @@ public class CustomBotEquipmentModGenerator(
         "618b9643526131765025ab35",
         "618bab21526131765025ab3f",
         "6171407e50224f204c1da3c5",
-        "5aa66a9be5b5b0214e506e89",// 34mm optic mounts
+        "5aa66a9be5b5b0214e506e89", // 34mm optic mounts
         "5aa66be6e5b5b0214e506e97",
         "5aa66c72e5b5b00016327c93",
         "5c86592b2e2216000e69e77c",
@@ -112,7 +112,7 @@ public class CustomBotEquipmentModGenerator(
         "62811f461d5df4475f46a332",
         "6761759e7ee06333f108bf86",
         "676175789dcee773150c6925",
-        "5648b62b4bdc2d9d488b4585",// General Attachments
+        "5648b62b4bdc2d9d488b4585", // General Attachments
         "5c0e2ff6d174af02a1659d4a",
         "5c0e2f5cd174af02a012cfc9",
         "5c6592372e221600133e47d7",
@@ -123,15 +123,15 @@ public class CustomBotEquipmentModGenerator(
         "67641b461c2eb66ade05dba6",
         "676176a162e0497044079f46",
         "67641bec4ad898aa100c1079",
-        "628120f210e26c1f344e6558",// AXMC .308 conversion part
-        "62811d61578c54356d6d67ea",// AXMC .308 conversion part
-        "628120415631d45211793c99",// AXMC .308 conversion part
-        "6281214c1d5df4475f46a33a",// AXMC .308 conversion part
-        "6281215b4fa03b6b6c35dc6c",// AXMC .308 conversion part
-        "628121651d5df4475f46a33c",// AXMC .308 conversion part
+        "628120f210e26c1f344e6558", // AXMC .308 conversion part
+        "62811d61578c54356d6d67ea", // AXMC .308 conversion part
+        "628120415631d45211793c99", // AXMC .308 conversion part
+        "6281214c1d5df4475f46a33a", // AXMC .308 conversion part
+        "6281215b4fa03b6b6c35dc6c", // AXMC .308 conversion part
+        "628121651d5df4475f46a33c", // AXMC .308 conversion part
         "6761765f1f08ed5e8800b7a6",
         "671d85439ae8365d69117ba6",
-        "6241c2c2117ad530666a5108",// airsoft mag
+        "6241c2c2117ad530666a5108", // airsoft mag
         "670e8eab8c1bb0e5a7075acf",
         "671d8617a3e45c1f5908278c",
         "671d8ac8a3e45c1f59082799",
@@ -148,7 +148,7 @@ public class CustomBotEquipmentModGenerator(
         "55d481904bdc2d8c2f8b456a",
         "5b1fb3e15acfc4001637f068",
         "564ca9df4bdc2d35148b4569",
-        "61a4cda622af7f4f6a3ce617"// Rhino speedloader
+        "61a4cda622af7f4f6a3ce617", // Rhino speedloader
     ];
 
     /// <summary>
@@ -220,7 +220,7 @@ public class CustomBotEquipmentModGenerator(
                             modSlot = modSlotName,
                             parentId = parentTemplate.Id,
                             parentName = parentTemplate.Name,
-                            botRole = settings.BotData.Role
+                            botRole = settings.BotData.Role,
                         }
                     )
                 );
@@ -233,8 +233,8 @@ public class CustomBotEquipmentModGenerator(
             var forceMountedHeadset = canMountHeadset && settings.ForceMountedHeadset && modPool.Any(IsMountedHeadset);
 
             // Some helmets mount goggles directly in an equipment slot.
-            var isNightVisionSlot = modSlotName.Equals("mod_nvg", StringComparison.OrdinalIgnoreCase)
-                                    || modPool.Count > 0 && modPool.All(IsNightVisionDevice);
+            var isNightVisionSlot =
+                modSlotName.Equals("mod_nvg", StringComparison.OrdinalIgnoreCase) || modPool.Count > 0 && modPool.All(IsNightVisionDevice);
             if (isNightVisionSlot)
             {
                 if (
@@ -245,12 +245,15 @@ public class CustomBotEquipmentModGenerator(
                     continue;
                 }
             }
-            else if (!forceMountedHeadset && ShouldModBeSpawned(
-                itemSlotTemplate,
-                modSlotName,
-                settings.SpawnChances.EquipmentModsChances,
-                settings.BotEquipmentConfig
-            ) == ModSpawn.SKIP)
+            else if (
+                !forceMountedHeadset
+                && ShouldModBeSpawned(
+                    itemSlotTemplate,
+                    modSlotName,
+                    settings.SpawnChances.EquipmentModsChances,
+                    settings.BotEquipmentConfig
+                ) == ModSpawn.SKIP
+            )
             {
                 continue;
             }
@@ -261,7 +264,7 @@ public class CustomBotEquipmentModGenerator(
             // Filter the pool of items in blacklist
             var filteredModPool = FilterModsByBlacklist(modPoolToChooseFrom, specificBlacklist, modSlotName);
             if (filteredModPool.Count > 0)
-                // use filtered pool as it has items in it
+            // use filtered pool as it has items in it
             {
                 modPoolToChooseFrom = filteredModPool;
             }
@@ -383,7 +386,7 @@ public class CustomBotEquipmentModGenerator(
                 continue;
             }
 
-            if (!RaidInformation.NightTime && modTpl is {} selectedTemplate && IsNightVisionDevice(selectedTemplate))
+            if (!RaidInformation.NightTime && modTpl is { } selectedTemplate && IsNightVisionDevice(selectedTemplate))
             {
                 continue;
             }
@@ -405,7 +408,7 @@ public class CustomBotEquipmentModGenerator(
 
             // Does item being added exist in mod pool - has its own mod pool
             if (settings.ModPool.ContainsKey(modTpl.Value))
-                // Call self again with mod being added as item to add child mods to
+            // Call self again with mod being added as item to add child mods to
             {
                 GenerateModsForEquipment(equipment, modId, modTemplate.Value, settings, specificBlacklist, isNightVisionSlot);
             }
@@ -417,13 +420,13 @@ public class CustomBotEquipmentModGenerator(
     private bool IsNightVisionDevice(MongoId template)
     {
         return itemHelper.IsOfBaseclass(template, BaseClasses.NIGHT_VISION)
-               || itemHelper.IsOfBaseclass(template, BaseClasses.THERMAL_VISION);
+            || itemHelper.IsOfBaseclass(template, BaseClasses.THERMAL_VISION);
     }
 
     private bool IsMountedHeadset(MongoId template)
     {
         return itemHelper.IsOfBaseclass(template, BaseClasses.HEADPHONES)
-               && (itemHelper.GetItem(template).Value?.Properties?.BlocksEarpiece ?? false);
+            && (itemHelper.GetItem(template).Value?.Properties?.BlocksEarpiece ?? false);
     }
 
     private bool ShouldSkipBackPlate(string? role)
@@ -436,10 +439,10 @@ public class CustomBotEquipmentModGenerator(
         var botRole = role.ToLowerInvariant();
 
         return PmcBots.Roles.Contains(botRole) && ModConfig.Config.PmcBots.SkipBackPlateIfMissingFrontPlate
-               || ScavBots.Roles.Contains(botRole) && ModConfig.Config.ScavBots.SkipBackPlateIfMissingFrontPlate
-               || BossBots.Roles.Contains(botRole) && ModConfig.Config.BossBots.SkipBackPlateIfMissingFrontPlate
-               || FollowerBots.Roles.Contains(botRole) && ModConfig.Config.FollowerBots.SkipBackPlateIfMissingFrontPlate
-               || SpecialBots.Roles.Contains(botRole) && ModConfig.Config.SpecialBots.SkipBackPlateIfMissingFrontPlate;
+            || ScavBots.Roles.Contains(botRole) && ModConfig.Config.ScavBots.SkipBackPlateIfMissingFrontPlate
+            || BossBots.Roles.Contains(botRole) && ModConfig.Config.BossBots.SkipBackPlateIfMissingFrontPlate
+            || FollowerBots.Roles.Contains(botRole) && ModConfig.Config.FollowerBots.SkipBackPlateIfMissingFrontPlate
+            || SpecialBots.Roles.Contains(botRole) && ModConfig.Config.SpecialBots.SkipBackPlateIfMissingFrontPlate;
     }
 
     private bool ShouldCapPlateClass(string? role)
@@ -452,10 +455,10 @@ public class CustomBotEquipmentModGenerator(
         var botRole = role.ToLowerInvariant();
 
         return PmcBots.Roles.Contains(botRole) && ModConfig.Config.PmcBots.LimitPlateClassToFrontPlateClass
-               || ScavBots.Roles.Contains(botRole) && ModConfig.Config.ScavBots.LimitPlateClassToFrontPlateClass
-               || BossBots.Roles.Contains(botRole) && ModConfig.Config.BossBots.LimitPlateClassToFrontPlateClass
-               || FollowerBots.Roles.Contains(botRole) && ModConfig.Config.FollowerBots.LimitPlateClassToFrontPlateClass
-               || SpecialBots.Roles.Contains(botRole) && ModConfig.Config.SpecialBots.LimitPlateClassToFrontPlateClass;
+            || ScavBots.Roles.Contains(botRole) && ModConfig.Config.ScavBots.LimitPlateClassToFrontPlateClass
+            || BossBots.Roles.Contains(botRole) && ModConfig.Config.BossBots.LimitPlateClassToFrontPlateClass
+            || FollowerBots.Roles.Contains(botRole) && ModConfig.Config.FollowerBots.LimitPlateClassToFrontPlateClass
+            || SpecialBots.Roles.Contains(botRole) && ModConfig.Config.SpecialBots.LimitPlateClassToFrontPlateClass;
     }
 
     /// <summary>
@@ -475,11 +478,7 @@ public class CustomBotEquipmentModGenerator(
         int? maxArmorLevel = null
     )
     {
-        var result = new FilterPlateModsForSlotByLevelResult
-        {
-            Result = Result.UNKNOWN_FAILURE,
-            PlateModTemplates = null
-        };
+        var result = new FilterPlateModsForSlotByLevelResult { Result = Result.UNKNOWN_FAILURE, PlateModTemplates = null };
 
         // Not pmc or not a plate slot, return original mod pool array
         if (!itemHelper.IsRemovablePlateSlot(modSlot))
@@ -506,130 +505,53 @@ public class CustomBotEquipmentModGenerator(
         }
 
         // Choose a plate level based on weighting
-        var chosenArmorPlateLevelString = weightedRandomHelper.GetWeightedValue(plateWeights);
-
+        var chosenArmorPlateLevel = int.Parse(weightedRandomHelper.GetWeightedValue(plateWeights), CultureInfo.InvariantCulture);
         if (maxArmorLevel.HasValue)
         {
-            var chosenLevel = int.Parse(chosenArmorPlateLevelString);
-            if (chosenLevel > maxArmorLevel.Value)
-            {
-                chosenArmorPlateLevelString = maxArmorLevel.Value.ToString();
-            }
+            chosenArmorPlateLevel = Math.Min(chosenArmorPlateLevel, maxArmorLevel.Value);
         }
 
-        // Convert the array of ids into database items
-        var platesFromDb = existingPlateTplPool.Select(plateTpl => itemHelper.GetItem(plateTpl).Value);
+        var plateSlot = GetModItemSlotFromDbTemplate(modSlot, armorItem);
 
-        // Filter plates to the chosen level based on its armorClass property
-        var platesOfDesiredLevel = platesFromDb.Where(item =>
-            item.Properties.ArmorClass.Value == int.Parse(chosenArmorPlateLevelString, CultureInfo.InvariantCulture)
-        );
-        if (platesOfDesiredLevel.Any())
+        var compatiblePlateTpls = (plateSlot?.Properties?.Filters ?? [])
+            .SelectMany(filter => filter.Filter ?? [])
+            .Where(tpl => !tpl.IsEmpty)
+            .ToHashSet();
+
+        var platesFromDb = existingPlateTplPool
+            .Where(compatiblePlateTpls.Contains)
+            .Select(plateTpl => itemHelper.GetItem(plateTpl).Value)
+            .Where(plate => plate?.Properties?.ArmorClass is > 0)
+            .ToList();
+
+        // Only expand beyond the tier pool when it has no usable plates for this slot.
+        if (platesFromDb.Count == 0)
         {
-            // Plates found
-            result.Result = Result.SUCCESS;
-            result.PlateModTemplates = platesOfDesiredLevel.Select(item => item.Id).ToHashSet();
+            platesFromDb = compatiblePlateTpls
+                .Select(plateTpl => itemHelper.GetItem(plateTpl).Value)
+                .Where(plate => plate?.Properties?.ArmorClass is > 0)
+                .ToList();
+        }
+
+        if (platesFromDb.Count == 0)
+        {
+            result.Result = Result.NO_DEFAULT_FILTER;
 
             return result;
         }
 
-        // no plates found that fit requirements, lets get creative
+        // Prefer the target or the highest class below it; upgrade only when neither fits.
+        var selectedArmorPlateLevel = platesFromDb
+            .Where(plate => plate.Properties.ArmorClass <= chosenArmorPlateLevel)
+            .Select(plate => plate.Properties.ArmorClass.Value)
+            .DefaultIfEmpty(platesFromDb.Min(plate => plate.Properties.ArmorClass.Value))
+            .Max();
 
-        // Get lowest and highest plate classes available for this armor
-        var minMaxArmorPlateClass = GetMinMaxArmorPlateClass(platesFromDb.ToList());
-
-        // Increment plate class level in attempt to get usable plate
-        var findCompatiblePlateAttempts = 0;
-        const int maxAttempts = 3;
-        for (var i = 0; i < maxAttempts; i++)
-        {
-            var chosenArmorPlateLevelDouble = int.Parse(chosenArmorPlateLevelString) + 1;
-            chosenArmorPlateLevelString = chosenArmorPlateLevelDouble.ToString();
-
-            // New chosen plate class is higher than max, then set to min and check if valid
-            if (chosenArmorPlateLevelDouble > minMaxArmorPlateClass.Max)
-            {
-                chosenArmorPlateLevelString = minMaxArmorPlateClass.Min.ToString();
-            }
-
-            findCompatiblePlateAttempts++;
-
-            platesOfDesiredLevel = platesFromDb.Where(item => item.Properties.ArmorClass == chosenArmorPlateLevelDouble);
-            // Valid plates found, exit
-            if (platesOfDesiredLevel.Any())
-            {
-                break;
-            }
-
-            // No valid plate class found in 3 tries, attempt default plates
-            if (findCompatiblePlateAttempts >= maxAttempts)
-            {
-                if (logger.IsLogEnabled(LogLevel.Debug))
-                {
-                    logger.Debug(
-                        $"Plate filter too restrictive for armor: {armorItem.Name} {armorItem.Id}, unable to find plates of level: {chosenArmorPlateLevelString}, using items default plate"
-                    );
-                }
-
-                var plateSlot = GetModItemSlotFromDbTemplate(modSlot, armorItem);
-                var compatiblePlateTpls = (plateSlot?.Properties?.Filters ?? [])
-                    .SelectMany(filter => filter.Filter ?? [])
-                    .Where(tpl => !tpl.IsEmpty)
-                    .ToHashSet();
-                var defaultPlate = armorItem.GetDefaultPlateTpl(modSlot);
-                if (
-                    defaultPlate is { IsEmpty: false } defaultPlateTpl
-                    && compatiblePlateTpls.Contains(defaultPlateTpl)
-                    && itemHelper.GetItem(defaultPlateTpl).Value?.Properties?.ArmorClass is > 0
-                )
-                {
-                    // Return Default Plates cause couldn't get the lowest level available from original selection
-                    result.Result = Result.SUCCESS;
-                    result.PlateModTemplates = [defaultPlateTpl];
-
-                    return result;
-                }
-
-                // No plate found after filtering AND no default plate
-
-                // Last attempt, get default preset and see if it has a plate default
-                var defaultPresetPlateSlot = GetDefaultPresetArmorSlot(armorItem.Id, modSlot);
-                if (defaultPresetPlateSlot is not null && compatiblePlateTpls.Contains(defaultPresetPlateSlot.Template))
-                {
-                    var plateItem = itemHelper.GetItem(defaultPresetPlateSlot.Template).Value;
-                    if (plateItem?.Properties?.ArmorClass is > 0)
-                    {
-                        platesOfDesiredLevel = [plateItem];
-                        break;
-                    }
-                }
-
-                platesOfDesiredLevel = platesFromDb
-                    .Where(plate => plate?.Properties?.ArmorClass is > 0 && compatiblePlateTpls.Contains(plate.Id))
-                    .ToList();
-                if (!platesOfDesiredLevel.Any())
-                {
-                    platesOfDesiredLevel = compatiblePlateTpls
-                        .Select(tpl => itemHelper.GetItem(tpl).Value)
-                        .Where(plate => plate?.Properties?.ArmorClass is > 0)
-                        .ToList();
-                }
-
-                if (platesOfDesiredLevel.Any())
-                {
-                    break;
-                }
-
-                // No valid plate fits this slot
-                result.Result = Result.NO_DEFAULT_FILTER;
-
-                return result;
-            }
-        }
-
-        // Only return the items ids
         result.Result = Result.SUCCESS;
-        result.PlateModTemplates = platesOfDesiredLevel.Select(item => item.Id).ToHashSet();
+        result.PlateModTemplates = platesFromDb
+            .Where(plate => plate.Properties.ArmorClass == selectedArmorPlateLevel)
+            .Select(plate => plate.Id)
+            .ToHashSet();
 
         return result;
     }
@@ -661,7 +583,7 @@ public class CustomBotEquipmentModGenerator(
         return new MinMax<int>
         {
             Min = platePool[0].Properties.ArmorClass.Value,
-            Max = platePool[platePool.Count - 1].Properties.ArmorClass.Value
+            Max = platePool[platePool.Count - 1].Properties.ArmorClass.Value,
         };
     }
 
@@ -701,7 +623,7 @@ public class CustomBotEquipmentModGenerator(
                     {
                         weaponName = request.ParentTemplate.Name,
                         weaponId = request.ParentTemplate.Id,
-                        botRole = request.BotData.Role
+                        botRole = request.BotData.Role,
                     }
                 )
             );
@@ -736,7 +658,7 @@ public class CustomBotEquipmentModGenerator(
                             modSlot,
                             weaponId = request.ParentTemplate.Id,
                             weaponName = request.ParentTemplate.Name,
-                            botRole = request.BotData.Role
+                            botRole = request.BotData.Role,
                         }
                     )
                 );
@@ -751,9 +673,10 @@ public class CustomBotEquipmentModGenerator(
             }
 
             // Check spawn chance of mod
-            var modSpawnResult = forceMountedOptic && modSlot.StartsWith(ModScopeKey, StringComparison.OrdinalIgnoreCase)
-                ? ModSpawn.SPAWN
-                : ShouldModBeSpawned(modsParentSlot, modSlot, request.ModSpawnChances, botEquipConfig);
+            var modSpawnResult =
+                forceMountedOptic && modSlot.StartsWith(ModScopeKey, StringComparison.OrdinalIgnoreCase)
+                    ? ModSpawn.SPAWN
+                    : ShouldModBeSpawned(modsParentSlot, modSlot, request.ModSpawnChances, botEquipConfig);
 
             if (questData is not null && !itemHelper.IsOfBaseclasses(weaponTpl, [BaseClasses.PISTOL, BaseClasses.REVOLVER]))
             {
@@ -794,7 +717,7 @@ public class CustomBotEquipmentModGenerator(
                 ModSpawnResult = modSpawnResult,
                 WeaponStats = request.WeaponStats,
                 ConflictingItemTpls = request.ConflictingItemTpls,
-                BotData = request.BotData
+                BotData = request.BotData,
             };
             var modToAdd = ChooseModToPutIntoSlot(modToSpawnRequest, questData, weaponTpl);
 
@@ -818,9 +741,12 @@ public class CustomBotEquipmentModGenerator(
                 );
                 if (
                     isInLine
-                    && (parents.TakeWhile(parent => !string.Equals(parent.SlotId, "mod_reciever", StringComparison.OrdinalIgnoreCase))
+                    && (
+                        parents
+                            .TakeWhile(parent => !string.Equals(parent.SlotId, "mod_reciever", StringComparison.OrdinalIgnoreCase))
                             .Any(parent => itemHelper.IsOfBaseclass(parent.Template, BaseClasses.HANDGUARD))
-                        || request.Weapon.Any(item => IsInLineOptic(request.Weapon, item)))
+                        || request.Weapon.Any(item => IsInLineOptic(request.Weapon, item))
+                    )
                 )
                 {
                     continue;
@@ -849,14 +775,20 @@ public class CustomBotEquipmentModGenerator(
                 }
             }
 
-            var scopeMount = itemHelper.IsOfBaseclass(modToAddTemplate.Id, BaseClasses.MOUNT)
-                             && (modToAddTemplate.Properties?.Slots?.Any(slot =>
-                                 slot.Name.StartsWith(ModScopeKey, StringComparison.OrdinalIgnoreCase)) ?? false);
+            var scopeMount =
+                itemHelper.IsOfBaseclass(modToAddTemplate.Id, BaseClasses.MOUNT)
+                && (
+                    modToAddTemplate.Properties?.Slots?.Any(slot => slot.Name.StartsWith(ModScopeKey, StringComparison.OrdinalIgnoreCase))
+                    ?? false
+                );
 
             if (scopeMount && isRandomisableSlot && !request.ModPool.ContainsKey(modToAddTemplate.Id))
             {
-                foreach (var sightSlot in modToAddTemplate.Properties.Slots.Where(slot =>
-                    slot.Name.StartsWith(ModScopeKey, StringComparison.OrdinalIgnoreCase)))
+                foreach (
+                    var sightSlot in modToAddTemplate.Properties.Slots.Where(slot =>
+                        slot.Name.StartsWith(ModScopeKey, StringComparison.OrdinalIgnoreCase)
+                    )
+                )
                 {
                     AddCompatibleModsForProvidedMod(sightSlot.Name, modToAddTemplate, request.ModPool, botEquipBlacklist);
                 }
@@ -882,12 +814,12 @@ public class CustomBotEquipmentModGenerator(
             // Handguard mod can take a sub handguard mod + weapon has no UBGL (takes same slot)
             // Force spawn chance to be 100% to ensure it gets added
             if (
-                    modSlot == ModHandguardKey
-                    && modToAddTemplate.Properties?.Slots is not null
-                    && modToAddTemplate.Properties.Slots.Any(slot => slot.Name == ModHandguardKey)
-                    && !request.Weapon.Any(item => item.SlotId == "mod_launcher")
-                )
-                // Needed for handguards with lower
+                modSlot == ModHandguardKey
+                && modToAddTemplate.Properties?.Slots is not null
+                && modToAddTemplate.Properties.Slots.Any(slot => slot.Name == ModHandguardKey)
+                && !request.Weapon.Any(item => item.SlotId == "mod_launcher")
+            )
+            // Needed for handguards with lower
             {
                 request.ModSpawnChances[ModHandguardKey] = 100;
             }
@@ -985,11 +917,11 @@ public class CustomBotEquipmentModGenerator(
                         {
                             Role = request.BotData.Role,
                             Level = request.BotData.Level,
-                            EquipmentRole = request.BotData.EquipmentRole
+                            EquipmentRole = request.BotData.EquipmentRole,
                         },
                         ModLimits = request.ModLimits,
                         WeaponStats = request.WeaponStats,
-                        ConflictingItemTpls = request.ConflictingItemTpls
+                        ConflictingItemTpls = request.ConflictingItemTpls,
                     };
                     // Call self recursively to add mods to this mod
                     GenerateModsForWeapon(sessionId, recursiveRequestData, questData, weaponTpl, scopeMount);
@@ -1009,11 +941,12 @@ public class CustomBotEquipmentModGenerator(
         }
 
         var weapon = request.Weapon;
-        var handguards = weapon.Where(item => itemHelper.IsOfBaseclass(item.Template, BaseClasses.HANDGUARD)
-                                              && request.ModPool.TryGetValue(item.Template, out var slots)
-                                              && slots.Any(slot =>
-                                                  slot.Key.StartsWith(ModScopeKey, StringComparison.OrdinalIgnoreCase) &&
-                                                  slot.Value.Any(IsWeaponOptic)))
+        var handguards = weapon
+            .Where(item =>
+                itemHelper.IsOfBaseclass(item.Template, BaseClasses.HANDGUARD)
+                && request.ModPool.TryGetValue(item.Template, out var slots)
+                && slots.Any(slot => slot.Key.StartsWith(ModScopeKey, StringComparison.OrdinalIgnoreCase) && slot.Value.Any(IsWeaponOptic))
+            )
             .ToList();
         if (handguards.Count == 0)
         {
@@ -1054,8 +987,10 @@ public class CustomBotEquipmentModGenerator(
         var conflicts = candidateWeapon
             .SelectMany(item => itemHelper.GetItem(item.Template).Value?.Properties?.ConflictingItems ?? [])
             .ToHashSet();
-        var botBlacklist =
-            botEquipmentFilterService.GetBotEquipmentBlacklist(request.BotData.EquipmentRole, RaidInformation.CurrentRaidLevel);
+        var botBlacklist = botEquipmentFilterService.GetBotEquipmentBlacklist(
+            request.BotData.EquipmentRole,
+            RaidInformation.CurrentRaidLevel
+        );
         var sightWhitelist = botEquipmentFilterService.GetBotWeaponSightWhitelist(request.BotData.EquipmentRole);
 
         foreach (var handguard in handguards.Where(item => !removedItems.Contains(item.Id)))
@@ -1091,19 +1026,16 @@ public class CustomBotEquipmentModGenerator(
                     ModSlot = slot,
                     BotWeaponSightWhitelist = sightWhitelist,
                     BotEquipBlacklist = botBlacklist,
-                    ItemModPool = new Dictionary<string, HashSet<MongoId>>
-                    {
-                        [slot] = pool
-                    },
+                    ItemModPool = new Dictionary<string, HashSet<MongoId>> { [slot] = pool },
                     Weapon = candidateWeapon,
                     ParentTemplate = handguardTemplate,
                     ModSpawnResult = ModSpawn.SPAWN,
                     ConflictingItemTpls = conflicts,
-                    BotData = request.BotData
+                    BotData = request.BotData,
                 };
                 var optic = ChooseModToPutIntoSlot(modRequest, null, request.ParentTemplate.Id, true);
                 if (
-                    optic is not {} selected
+                    optic is not { } selected
                     || selected.Value is null
                     || !pool.Contains(selected.Value.Id)
                     || !IsModValidForSlot(optic, slotTemplate, slot, handguardTemplate, request.BotData.Role)
@@ -1117,8 +1049,9 @@ public class CustomBotEquipmentModGenerator(
                     return null;
                 }
 
-                candidateWeapon.Add(CreateModItem(new MongoId(), selected.Value.Id, handguard.Id, slot, selected.Value,
-                    request.BotData.Role));
+                candidateWeapon.Add(
+                    CreateModItem(new MongoId(), selected.Value.Id, handguard.Id, slot, selected.Value, request.BotData.Role)
+                );
                 return candidateWeapon;
             }
         }
@@ -1138,8 +1071,12 @@ public class CustomBotEquipmentModGenerator(
             }
 
             var slots = itemHelper.GetItem(mount.Template).Value?.Properties?.Slots;
-            if (slots is null || !slots.Any() || slots.Any(slot => !slot.Name.StartsWith(ModScopeKey, StringComparison.OrdinalIgnoreCase))
-                || !CanRemoveWeaponAttachment(weapon, mount))
+            if (
+                slots is null
+                || !slots.Any()
+                || slots.Any(slot => !slot.Name.StartsWith(ModScopeKey, StringComparison.OrdinalIgnoreCase))
+                || !CanRemoveWeaponAttachment(weapon, mount)
+            )
             {
                 continue;
             }
@@ -1173,8 +1110,8 @@ public class CustomBotEquipmentModGenerator(
         var parent = weapon.FirstOrDefault(item => item.Id == attachment.ParentId);
         var parentTemplate = parent is null ? null : itemHelper.GetItem(parent.Template).Value;
         return parentTemplate is not null
-               && attachment.SlotId is not null
-               && GetModItemSlotFromDbTemplate(attachment.SlotId, parentTemplate) is { Required: not true };
+            && attachment.SlotId is not null
+            && GetModItemSlotFromDbTemplate(attachment.SlotId, parentTemplate) is { Required: not true };
     }
 
     private bool IsWeaponOptic(MongoId template)
@@ -1182,8 +1119,11 @@ public class CustomBotEquipmentModGenerator(
         return itemHelper.IsOfBaseclasses(
             template,
             [
-                BaseClasses.OPTIC_SCOPE, BaseClasses.ASSAULT_SCOPE, BaseClasses.COLLIMATOR, BaseClasses.COMPACT_COLLIMATOR,
-                BaseClasses.SPECIAL_SCOPE
+                BaseClasses.OPTIC_SCOPE,
+                BaseClasses.ASSAULT_SCOPE,
+                BaseClasses.COLLIMATOR,
+                BaseClasses.COMPACT_COLLIMATOR,
+                BaseClasses.SPECIAL_SCOPE,
             ]
         );
     }
@@ -1191,14 +1131,13 @@ public class CustomBotEquipmentModGenerator(
     private bool IsInLineOptic(List<Item> weapon, Item item)
     {
         return IsWeaponOptic(item.Template)
-               && GetWeaponAttachmentAncestors(weapon, item.ParentId).All(parent =>
-                   parent.Template != ItemTpl.MOUNT_NCSTAR_MPR45_BACKUP && !IsWeaponOptic(parent.Template)
-               );
+            && GetWeaponAttachmentAncestors(weapon, item.ParentId)
+                .All(parent => parent.Template != ItemTpl.MOUNT_NCSTAR_MPR45_BACKUP && !IsWeaponOptic(parent.Template));
     }
 
     private static IEnumerable<Item> GetWeaponAttachmentAncestors(List<Item> weapon, string? parentId)
     {
-        while (parentId is not null && weapon.FirstOrDefault(item => item.Id == parentId) is {} parent)
+        while (parentId is not null && weapon.FirstOrDefault(item => item.Id == parentId) is { } parent)
         {
             yield return parent;
             parentId = parent.ParentId;
@@ -1230,7 +1169,7 @@ public class CustomBotEquipmentModGenerator(
     {
         // Gas block /w front sight is special case, deem it a 'front sight' too
         if (modSlot == "mod_gas_block" && tpl == "5ae30e795acfc408fb139a0b")
-            // M4A1 front sight with gas block
+        // M4A1 front sight with gas block
         {
             return true;
         }
@@ -1430,17 +1369,17 @@ public class CustomBotEquipmentModGenerator(
     {
         var slotRequired = itemSlot.Required;
         if (GetAmmoContainers().Contains(modSlotName))
-            // Always force mags/cartridges in weapon to spawn
+        // Always force mags/cartridges in weapon to spawn
         {
             return ModSpawn.SPAWN;
         }
 
         var spawnMod = randomUtil.RollChance(modSpawnChances.GetValueOrDefault(modSlotName.ToLowerInvariant()));
         if (
-                !spawnMod
-                && (slotRequired.GetValueOrDefault(false) || (botEquipConfig.WeaponSlotIdsToMakeRequired?.Contains(modSlotName) ?? false))
-            )
-            // Edge case: Mod is required but spawn chance roll failed, choose default mod spawn for slot
+            !spawnMod
+            && (slotRequired.GetValueOrDefault(false) || (botEquipConfig.WeaponSlotIdsToMakeRequired?.Contains(modSlotName) ?? false))
+        )
+        // Edge case: Mod is required but spawn chance roll failed, choose default mod spawn for slot
         {
             return ModSpawn.DEFAULT_MOD;
         }
@@ -1498,7 +1437,7 @@ public class CustomBotEquipmentModGenerator(
 
         // Filter out non-whitelisted scopes, use the full mod pool if filtered pool would have no elements
         if (request.ModSlot.Contains(ModScopeKey) && request.BotWeaponSightWhitelist is not null)
-            // scope pool has more than one scope
+        // scope pool has more than one scope
         {
             if (modPool.Count > 1)
             {
@@ -1589,7 +1528,7 @@ public class CustomBotEquipmentModGenerator(
                     "mod_tactical" => [ItemTpl.AUXILIARYMOD_SV98_ANTIHEAT_RIBBON],
                     "mod_sight_rear" => [ItemTpl.IRONSIGHT_SV98_REAR_SIGHT],
                     "mod_magazine" => [ItemTpl.MAGAZINE_762X54R_SV98_10RND],
-                    _ => modPool
+                    _ => modPool,
                 };
             }
         }
@@ -1609,7 +1548,7 @@ public class CustomBotEquipmentModGenerator(
             request.ModSlot
         );
         if (chosenModResult.SlotBlocked.GetValueOrDefault(false) && !parentSlot.Required.GetValueOrDefault(false))
-            // Don't bother trying to fit mod, slot is completely blocked
+        // Don't bother trying to fit mod, slot is completely blocked
         {
             return null;
         }
@@ -1967,7 +1906,7 @@ public class CustomBotEquipmentModGenerator(
         {
             var magazineDb = itemHelper.GetItem(magTpl).Value;
             return magazineDb.Properties?.Cartridges is not null
-                   && magazineDb.Properties.Cartridges.FirstOrDefault()?.MaxCount >= minMagSizeFromSettings;
+                && magazineDb.Properties.Cartridges.FirstOrDefault()?.MaxCount >= minMagSizeFromSettings;
         });
 
         if (!desiredMagazineTpls.Any())
@@ -2008,7 +1947,7 @@ public class CustomBotEquipmentModGenerator(
             {
                 Incompatible = true,
                 Found = false,
-                Reason = $"Unable to add mod to {choiceTypeEnum.ToString()} slot: {modSlotName}. All: {modPool.Count} had conflicts"
+                Reason = $"Unable to add mod to {choiceTypeEnum.ToString()} slot: {modSlotName}. All: {modPool.Count} had conflicts",
             };
         }
 
@@ -2020,7 +1959,7 @@ public class CustomBotEquipmentModGenerator(
             {
                 Incompatible = true,
                 Found = false,
-                Reason = "No mods found in parents allowed list"
+                Reason = "No mods found in parents allowed list",
             };
         }
 
@@ -2047,24 +1986,24 @@ public class CustomBotEquipmentModGenerator(
         {
             Incompatible = true,
             Found = false,
-            Reason = "unknown"
+            Reason = "unknown",
         };
 
         // Limit how many attempts to find a compatible mod can occur before giving up
-        var maxBlockedAttempts = modPool.Count;// 75% of pool size
+        var maxBlockedAttempts = modPool.Count; // 75% of pool size
         var blockedAttemptCount = 0;
         while (exhaustableModPool.HasValues())
         {
             var chosenTpl = exhaustableModPool.GetRandomValue();
             var pickedItemDetails = itemHelper.GetItem(chosenTpl);
             if (!pickedItemDetails.Key)
-                // Not valid item, try again
+            // Not valid item, try again
             {
                 continue;
             }
 
             if (pickedItemDetails.Value.Properties is null)
-                // no props data, try again
+            // no props data, try again
             {
                 continue;
             }
@@ -2089,7 +2028,7 @@ public class CustomBotEquipmentModGenerator(
                 // OR Blocked and mod pool only had 1 item
                 if (blockedAttemptCount > maxBlockedAttempts || modPool.Count == 1)
                 {
-                    blockedAttemptCount = 0;// reset
+                    blockedAttemptCount = 0; // reset
                     //chosenModResult.SlotBlocked = true; // Later in code we try to find replacement, but only when "slotBlocked" is not true
                     chosenModResult.Reason = "Blocked";
 
@@ -2191,7 +2130,7 @@ public class CustomBotEquipmentModGenerator(
         // You'd have a mod being picked without any sub-mods in its chain, possibly resulting in missing required mods not being added
         // Mod is in existing mod pool
         if (request.ItemModPool.TryGetValue(request.ModSlot, out var ids) && ids.Contains(matchingModFromPreset.Template))
-            // Found mod on preset + it already exists in mod pool
+        // Found mod on preset + it already exists in mod pool
         {
             return [matchingModFromPreset.Template];
         }
@@ -2327,7 +2266,7 @@ public class CustomBotEquipmentModGenerator(
             Template = modTpl,
             ParentId = parentId,
             SlotId = modSlot,
-            Upd = botGeneratorHelper.GenerateExtraPropertiesForItem(modTemplate, botRole)
+            Upd = botGeneratorHelper.GenerateExtraPropertiesForItem(modTemplate, botRole),
         };
     }
 
@@ -2395,11 +2334,7 @@ public class CustomBotEquipmentModGenerator(
             logger.Error(
                 serverLocalisationService.GetText(
                     "bot-no_item_template_found_when_adding_mod",
-                    new
-                    {
-                        modId = modBeingAddedDbTemplate.Value?.Id ?? "UNKNOWN",
-                        modSlot
-                    }
+                    new { modId = modBeingAddedDbTemplate.Value?.Id ?? "UNKNOWN", modSlot }
                 )
             );
             if (logger.IsLogEnabled(LogLevel.Debug))
@@ -2424,7 +2359,7 @@ public class CustomBotEquipmentModGenerator(
                             itemName = modBeingAddedDbTemplate.Value?.Name ?? "UNKNOWN",
                             iodSlot = modSlot,
                             parentItemName = parentTemplate.Name,
-                            botRole
+                            botRole,
                         }
                     )
                 );
@@ -2468,11 +2403,7 @@ public class CustomBotEquipmentModGenerator(
             logger.Warning(
                 serverLocalisationService.GetText(
                     "bot-unable_to_filter_mods_all_blacklisted",
-                    new
-                    {
-                        slotName = desiredSlotObject.Name,
-                        itemName = modTemplate.Name
-                    }
+                    new { slotName = desiredSlotObject.Name, itemName = modTemplate.Name }
                 )
             );
         }
@@ -2559,11 +2490,7 @@ public class CustomBotEquipmentModGenerator(
             logger.Warning(
                 serverLocalisationService.GetText(
                     "bot-unable_to_fill_camora_slot_mod_pool_empty",
-                    new
-                    {
-                        weaponId = cylinderMagTemplate.Id,
-                        weaponName = cylinderMagTemplate.Name
-                    }
+                    new { weaponId = cylinderMagTemplate.Id, weaponName = cylinderMagTemplate.Name }
                 )
             );
             var camoraSlots = cylinderMagTemplate.Properties.Slots.Where(slot => slot.Name.StartsWith("camora"));
@@ -2626,7 +2553,7 @@ public class CustomBotEquipmentModGenerator(
                     Id = modId,
                     Template = modTpl,
                     ParentId = cylinderMagParentId,
-                    SlotId = modSlotId
+                    SlotId = modSlotId,
                 }
             );
         }
@@ -2700,19 +2627,19 @@ public class CustomBotEquipmentModGenerator(
 
                 // Mods scope slot found must allow ALL whitelisted scope types OR be a mount
                 if (
-                        scopeSlot?.All(slot =>
-                            slot.Properties.Filters.FirstOrDefault()
-                                .Filter.All(tpl =>
-                                    itemHelper.IsItemInDb(tpl)
-                                    && (
-                                        itemHelper.IsOfBaseclasses(tpl, whitelistedSightTypes)
-                                        || itemHelper.IsOfBaseclass(tpl, BaseClasses.MOUNT)
-                                    )
+                    scopeSlot?.All(slot =>
+                        slot.Properties.Filters.FirstOrDefault()
+                            .Filter.All(tpl =>
+                                itemHelper.IsItemInDb(tpl)
+                                && (
+                                    itemHelper.IsOfBaseclasses(tpl, whitelistedSightTypes)
+                                    || itemHelper.IsOfBaseclass(tpl, BaseClasses.MOUNT)
                                 )
-                        )
-                        ?? false
+                            )
                     )
-                    // Add mod to allowed list
+                    ?? false
+                )
+                // Add mod to allowed list
                 {
                     filteredScopesAndMods.Add(scopeTpl);
                 }
