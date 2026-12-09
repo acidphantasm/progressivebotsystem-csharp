@@ -31,24 +31,18 @@ public class ApbsUbglExternalMagGen(
             inventoryMagGen.GetMagazineTemplate()
         );
 
+        var selectedAmmoTpl = inventoryMagGen.GetAmmoTemplate().Id;
         var rerollConfig = inventoryMagGen.GetRerollDetails();
         if (rerollConfig.Enable && randomUtil.GetChance100(rerollConfig.Chance))
         {
             var weapon = inventoryMagGen.GetWeaponTemplate();
             var ammoTable = botEquipmentHelper.GetAmmoByBotRole(inventoryMagGen.GetBotRole(), inventoryMagGen.GetTier());
-            var rerolledAmmoTpl = inventoryMagGenHelper.GetWeightedCompatibleAmmo(ammoTable, weapon);
-
-            botWeaponGeneratorHelper.AddAmmoIntoEquipmentSlots(
-                inventoryMagGen.GetBotId(),
-                rerolledAmmoTpl,
-                (int)bulletCount,
-                inventoryMagGen.GetPmcInventory()
-            );
+            selectedAmmoTpl = inventoryMagGenHelper.GetWeightedCompatibleAmmo(ammoTable, weapon);
         }
 
         botWeaponGeneratorHelper.AddAmmoIntoEquipmentSlots(
             inventoryMagGen.GetBotId(),
-            inventoryMagGen.GetAmmoTemplate().Id,
+            selectedAmmoTpl,
             (int)bulletCount,
             inventoryMagGen.GetPmcInventory(),
             [EquipmentSlots.TacticalVest, EquipmentSlots.Pockets]
