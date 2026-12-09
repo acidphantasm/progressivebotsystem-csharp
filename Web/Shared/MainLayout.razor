@@ -97,6 +97,8 @@
 @code {
 
 
+    private static readonly string[] EditorFontFamily = { "Titillium Web", "sans-serif" };
+
     readonly MudTheme _apbsThemeAdjustments = new()
     {
         PaletteDark = new PaletteDark
@@ -142,7 +144,59 @@
         {
             Default = new DefaultTypography
             {
-                FontFamily = new[] { "Open Sans", "Roboto", "sans-serif" }
+                FontFamily = EditorFontFamily
+            },
+            H1 = new H1Typography
+            {
+                FontFamily = EditorFontFamily
+            },
+            H2 = new H2Typography
+            {
+                FontFamily = EditorFontFamily
+            },
+            H3 = new H3Typography
+            {
+                FontFamily = EditorFontFamily
+            },
+            H4 = new H4Typography
+            {
+                FontFamily = EditorFontFamily
+            },
+            H5 = new H5Typography
+            {
+                FontFamily = EditorFontFamily
+            },
+            H6 = new H6Typography
+            {
+                FontFamily = EditorFontFamily
+            },
+            Subtitle1 = new Subtitle1Typography
+            {
+                FontFamily = EditorFontFamily
+            },
+            Subtitle2 = new Subtitle2Typography
+            {
+                FontFamily = EditorFontFamily
+            },
+            Body1 = new Body1Typography
+            {
+                FontFamily = EditorFontFamily
+            },
+            Body2 = new Body2Typography
+            {
+                FontFamily = EditorFontFamily
+            },
+            Button = new ButtonTypography
+            {
+                FontFamily = EditorFontFamily
+            },
+            Caption = new CaptionTypography
+            {
+                FontFamily = EditorFontFamily
+            },
+            Overline = new OverlineTypography
+            {
+                FontFamily = EditorFontFamily
             }
         }
     };

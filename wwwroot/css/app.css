@@ -1721,3 +1721,9 @@ body:has(.apbs-reduced-motion) .apbs-dialog * {
 .apbs-weight-override .mud-input.mud-input-outlined:not(.mud-disabled):not(:focus-within):hover > .mud-input-outlined-border {
     border-color: #a98546;
 }
+
+.apbs-shell :is(button, input, select, textarea),
+.apbs-dialog :is(button, input, select, textarea),
+.apbs-log-menu :is(button, input, select, textarea) {
+    font-family: inherit;
+}
