@@ -5,25 +5,33 @@
     "IsLatest": true,
     "NewFeatures": [
       "WebConfig toggle for Importing Modded Ammo for existing calibers - can use dynamic or static weights like the other mod imports",
-      "WebConfig slider for chance to allow bots to use optics on handguard, when applicable - finally we can have optics on the handguard without double optics",
-      "Presets are now considered a delta of APBS provided data, instead of a full replacement",
-      "Existing presets are supported and will automatically update to the new model on edit"
+      "WebConfig slider for chance to allow bots to use optics on handguard, when applicable - finally we can have optics on the handguard while preventing stacked inline optics",
+      "WebConfig toggle for forcing armbands on Pmcs",
+      "WebConfig slider for chance to replace Pmc armbands with the prestige version, if the Pmc is prestiged",
+      "Boring preset stuff below nobody cares about because nobody makes presets, booo",
+      "Presets are now, optionally, considered an override of APBS provided data, instead of a full replacement.",
+      "Meaning you can do an addon that just changes one thing, and if APBS updates underlying data - your preset will update everything except your single change remains applied after.",
+      "Existing replacement presets are still supported with no changes, and you can choose to convert it to an override preset in the new Preset builder if you want - this conversion cannot be undone once saved."
     ],
     "Changes": [
       "Web Config redesigned",
       "Preset builder and editor has been redesigned as well to hopefully make it easier",
+      "APBS shipped data now use a weighted system that totals 10,000 per category for better tuning",
+      "Rebalanced Pmc/Scav loadouts T1-T7",
       "Adjusted Pmc scope, headwear, and some slot chances",
-      "Adjusted NVG handling for Pmcs, they should more reliably use them at night if possible",
+      "Adjusted NVG handling, they should more reliably use them at night if possible",
       "Adjusted exclusive upper bound for large magazine limit to 36",
       "Adjusted order of applying APBS event changes",
       "Added missing equipment to Pmcs and scavs",
       "Added missing attachments",
       "Added some compatibility checks to headwear & earphones to help ensure if both roll to generate, a valid pairing is found",
       "Added more details to the bot generation logs, like what attachments they selected for their weapons",
+      "Added weapon generation retrying for another valid build before falling back to a preset default",
       "Removed a bunch of legacy reflection for APBS vs non APBS controlled bots"
     ],
     "BugFixes": [
       "Resolved Pmc Armour Durability not toggling off correctly",
+      "Resolved Ammo Reroll not applying correctly",
       "Resolved various config defaults not being matched between config and web config",
       "Resolved Import Modded Clothing requiring Dynamic Equipment Weights",
       "Resolved Quest assignment from not always correcting the chances for required items",
