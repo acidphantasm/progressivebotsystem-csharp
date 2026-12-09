@@ -46,6 +46,7 @@ public class CustomBotWeaponGenerator(
 )
 {
     private const string modMagazineSlotId = "mod_magazine";
+    private const int MaxWeaponGenerationAttempts = 5;
 
     private readonly IEnumerable<IApbsInventoryMagGen> _inventoryMagGenComponents = MagGenSetUp(inventoryMagGenComponents);
 
@@ -79,10 +80,12 @@ public class CustomBotWeaponGenerator(
         QuestData? questData
     )
     {
-        if (questData is null || equipmentSlot == ApbsEquipmentSlots.Holster.ToString() || questData.PrimaryWeapon.Count == 0)
+        for (var attempt = 0; attempt < MaxWeaponGenerationAttempts; attempt++)
         {
-            var weaponTpl =
-                hasBothPrimary && botGenerationDetails.IsPmc
+            MongoId? weaponTpl;
+            if (questData is null || equipmentSlot == ApbsEquipmentSlots.Holster.ToString() || questData.PrimaryWeapon.Count == 0)
+            {
+                weaponTpl = hasBothPrimary && botGenerationDetails.IsPmc
                     ? PickWeightedWeaponTemplateFromPoolWithBothPrimary(
                     equipmentSlot,
                     botTemplateInventory,
@@ -90,9 +93,34 @@ public class CustomBotWeaponGenerator(
                     tierNumber
                     )
                     : PickWeightedWeaponTemplateFromPool(equipmentSlot, botTemplateInventory, botGenerationDetails.Role, tierNumber);
-            return GenerateWeaponByTpl(
+            }
+            else
+            {
+                weaponTpl = hasBothPrimary && botGenerationDetails.IsPmc
+                    ? PickQuestWeightedWeaponTemplateFromPoolWithBothPrimary(
+                    equipmentSlot,
+                    botTemplateInventory,
+                    botGenerationDetails.Role,
+                    tierNumber,
+                    questData
+                    )
+                    : PickQuestWeightedWeaponTemplateFromPool(
+                    equipmentSlot,
+                    botTemplateInventory,
+                    botGenerationDetails.Role,
+                    tierNumber,
+                    questData
+                    );
+            }
+
+            if (weaponTpl is null)
+            {
+                return null;
+            }
+
+            var result = TryGenerateWeaponByTpl(
             sessionId,
-            weaponTpl,
+            weaponTpl.Value,
             equipmentSlot,
             botTemplateInventory,
             weaponParentId,
@@ -103,37 +131,19 @@ public class CustomBotWeaponGenerator(
             hasBothPrimary,
             questData
             );
+            if (result is not null)
+            {
+                return result;
+            }
+
+            if (attempt == 0)
+            {
+                logger.Warning($"Retrying weapon generation for {botGenerationDetails.RoleLowercase}, slot {equipmentSlot}, weapon {weaponTpl} after an unsuccessful build.");
+            }
         }
 
-        var questWeaponTpl =
-            hasBothPrimary && botGenerationDetails.IsPmc
-                ? PickQuestWeightedWeaponTemplateFromPoolWithBothPrimary(
-                equipmentSlot,
-                botTemplateInventory,
-                botGenerationDetails.Role,
-                tierNumber,
-                questData
-                )
-                : PickQuestWeightedWeaponTemplateFromPool(
-                equipmentSlot,
-                botTemplateInventory,
-                botGenerationDetails.Role,
-                tierNumber,
-                questData
-                );
-        return GenerateWeaponByTpl(
-        sessionId,
-        questWeaponTpl,
-        equipmentSlot,
-        botTemplateInventory,
-        weaponParentId,
-        modChances,
-        botGenerationDetails,
-        tierNumber,
-        botLevel,
-        hasBothPrimary,
-        questData
-        );
+        logger.Error($"Unable to generate a valid {equipmentSlot} for {botGenerationDetails.RoleLowercase} after {MaxWeaponGenerationAttempts} attempts.");
+        return null;
     }
 
     /// <summary>
@@ -142,7 +152,7 @@ public class CustomBotWeaponGenerator(
     /// <param name="equipmentSlot">Primary/secondary/holster</param>
     /// <param name="botTemplateInventory">e.g. assault.json</param>
     /// <returns>Weapon template</returns>
-    private MongoId PickWeightedWeaponTemplateFromPool(
+    private MongoId? PickWeightedWeaponTemplateFromPool(
         string equipmentSlot,
         BotTypeInventory botTemplateInventory,
         string botRole,
@@ -170,13 +180,13 @@ public class CustomBotWeaponGenerator(
         if (!Enum.TryParse(equipmentSlot, out ApbsEquipmentSlots key))
         {
             logger.Error($"Unable to parse equipment slot: {equipmentSlot}");
+            return null;
         }
 
-        var weaponPool = botEquipmentHelper.GetEquipmentByBotRoleAndSlot(botRole.ToLowerInvariant(), tierNumber, key);
-        return weightedRandomHelper.GetWeightedValue(weaponPool);
+        return PickWeaponTemplateFromEquipmentPool(botRole, tierNumber, key);
     }
 
-    private MongoId PickWeightedWeaponTemplateFromPoolWithBothPrimary(
+    private MongoId? PickWeightedWeaponTemplateFromPoolWithBothPrimary(
         string equipmentSlot,
         BotTypeInventory botTemplateInventory,
         string botRole,
@@ -203,12 +213,31 @@ public class CustomBotWeaponGenerator(
         if (!Enum.TryParse(equipmentSlot, out ApbsEquipmentSlots key))
         {
             logger.Error($"Unable to parse equipment slot: {equipmentSlot}");
+            return null;
         }
-        var weaponPool = botEquipmentHelper.GetEquipmentByBotRoleAndSlot(botRole.ToLowerInvariant(), tierNumber, key);
+        return PickWeaponTemplateFromEquipmentPool(botRole, tierNumber, key);
+    }
+
+    private MongoId? PickWeaponTemplateFromEquipmentPool(string botRole, int tierNumber, ApbsEquipmentSlots slot)
+    {
+        var equipment = botEquipmentHelper.GetEquipmentByBotRole(botRole.ToLowerInvariant(), tierNumber);
+        var weaponPool = equipment.GetValueOrDefault(slot)?
+            .Where(item => double.IsFinite(item.Value) && item.Value > 0)
+            .ToDictionary() ?? new Dictionary<MongoId, double>();
+
+        if (weaponPool.Count == 0)
+        {
+            if (slot is ApbsEquipmentSlots.FirstPrimaryWeapon_LongRange or ApbsEquipmentSlots.FirstPrimaryWeapon_ShortRange)
+            {
+                logger.Error($"No usable FirstPrimaryWeapon pool for {botRole}, tier {tierNumber}.");
+            }
+            return null;
+        }
+
         return weightedRandomHelper.GetWeightedValue(weaponPool);
     }
 
-    private MongoId PickQuestWeightedWeaponTemplateFromPool(
+    private MongoId? PickQuestWeightedWeaponTemplateFromPool(
         string equipmentSlot,
         BotTypeInventory botTemplateInventory,
         string botRole,
@@ -224,7 +253,7 @@ public class CustomBotWeaponGenerator(
         return weightedRandomHelper.GetWeightedValue(newEquipmentPool);
     }
 
-    private MongoId PickQuestWeightedWeaponTemplateFromPoolWithBothPrimary(
+    private MongoId? PickQuestWeightedWeaponTemplateFromPoolWithBothPrimary(
         string equipmentSlot,
         BotTypeInventory botTemplateInventory,
         string botRole,
@@ -249,9 +278,9 @@ public class CustomBotWeaponGenerator(
             if (!Enum.TryParse(equipmentSlot, out ApbsEquipmentSlots questKey))
             {
                 logger.Error($"Unable to parse equipment slot: {equipmentSlot}");
+                return null;
             }
-            var questWeaponPool = botEquipmentHelper.GetEquipmentByBotRoleAndSlot(botRole.ToLowerInvariant(), tierNumber, questKey);
-            return weightedRandomHelper.GetWeightedValue(questWeaponPool);
+            return PickWeaponTemplateFromEquipmentPool(botRole, tierNumber, questKey);
         }
 
         var rangeType = "LongRange";
@@ -274,9 +303,9 @@ public class CustomBotWeaponGenerator(
         if (!Enum.TryParse(equipmentSlot, out ApbsEquipmentSlots key))
         {
             logger.Error($"Unable to parse equipment slot: {equipmentSlot}");
+            return null;
         }
-        var weaponPool = botEquipmentHelper.GetEquipmentByBotRoleAndSlot(botRole.ToLowerInvariant(), tierNumber, key);
-        return weightedRandomHelper.GetWeightedValue(weaponPool);
+        return PickWeaponTemplateFromEquipmentPool(botRole, tierNumber, key);
     }
 
     /// <summary>
@@ -304,8 +333,60 @@ public class CustomBotWeaponGenerator(
         QuestData? questData
     )
     {
+        for (var attempt = 0; attempt < MaxWeaponGenerationAttempts; attempt++)
+        {
+            var result = TryGenerateWeaponByTpl(
+            sessionId,
+            weaponTpl,
+            slotName,
+            botTemplateInventory,
+            weaponParentId,
+            modChances,
+            botGenerationDetails,
+            tierNumber,
+            botLevel,
+            hasBothPrimary,
+            questData
+            );
+            if (result is not null)
+            {
+                return result;
+            }
+
+            if (attempt == 0)
+            {
+                logger.Warning($"Retrying weapon generation for {botGenerationDetails.RoleLowercase}, slot {slotName}, weapon {weaponTpl} after an unsuccessful build.");
+            }
+        }
+
+        logger.Error($"Unable to generate a valid weapon {weaponTpl} for {botGenerationDetails.RoleLowercase} after {MaxWeaponGenerationAttempts} attempts.");
+        return null;
+    }
+
+    private GenerateWeaponResult? TryGenerateWeaponByTpl(
+        MongoId sessionId,
+        MongoId weaponTpl,
+        string slotName,
+        BotTypeInventory botTemplateInventory,
+        MongoId weaponParentId,
+        ApbsChances modChances,
+        BotGenerationDetails botGenerationDetails,
+        int tierNumber,
+        int botLevel,
+        bool hasBothPrimary,
+        QuestData? questData
+    )
+    {
         var modPool = botEquipmentHelper.GetModsByBotRole(botGenerationDetails.RoleLowercase, tierNumber);
         var weaponItemTemplate = itemHelper.GetItem(weaponTpl).Value;
+        if (weaponItemTemplate is null)
+        {
+            logger.Error(serverLocalisationService.GetText("bot-missing_item_template", weaponTpl));
+            logger.Error($"WeaponSlot -> {slotName}");
+
+            return null;
+        }
+
         var weaponChances = modChances.WeaponModsChances;
 
         if (ModConfig.Config.GeneralConfig.EnablePerWeaponTypeAttachmentChances)
@@ -345,13 +426,7 @@ public class CustomBotWeaponGenerator(
             }
         }
 
-        if (weaponItemTemplate is null)
-        {
-            logger.Error(serverLocalisationService.GetText("bot-missing_item_template", weaponTpl));
-            logger.Error($"WeaponSlot -> {slotName}");
-
-            return null;
-        }
+        weaponChances = new Dictionary<string, double>(weaponChances);
 
         // Find ammo to use when filling magazines/chamber
         if (botTemplateInventory.Ammo is null)
@@ -445,18 +520,10 @@ public class CustomBotWeaponGenerator(
             }
         }
 
-        // Use weapon preset from globals.json if weapon isn't valid
+        // Discard incomplete builds so the caller can generate a fresh weapon.
         if (!IsWeaponValid(weaponWithModsArray, botGenerationDetails.RoleLowercase))
-            // Weapon is bad, fall back to weapons preset
         {
-            weaponWithModsArray = GetPresetWeaponMods(
-            weaponTpl,
-            slotName,
-            weaponParentId,
-            weaponItemTemplate,
-            botGenerationDetails.RoleLowercase
-            );
-            customBotEquipmentModGenerator.RemoveEmptyOpticMounts(weaponWithModsArray);
+            return null;
         }
 
         var tempList = cloner.Clone(weaponWithModsArray.Where(item => item.SlotId == modMagazineSlotId));
@@ -634,13 +701,24 @@ public class CustomBotWeaponGenerator(
     /// <returns>True if valid</returns>
     protected bool IsWeaponValid(List<Item> weaponAndChildren, string botRole)
     {
+        if (weaponAndChildren.Count == 0)
+        {
+            return false;
+        }
+
         // Key weapon + children by parentId + slot name, ignore items without parentId or slotId
         var slotItemLookup = weaponAndChildren.ToLookup(item => (item.ParentId, item.SlotId));
 
         foreach (var item in weaponAndChildren)
         {
             var modTemplate = itemHelper.GetItem(item.Template).Value;
-            if (!modTemplate?.Properties?.Slots?.Any() ?? false)
+            if (modTemplate?.Properties is null)
+            {
+                logger.Warning($"Unable to validate weapon item: {item.Template} for {botRole}.");
+                return false;
+            }
+
+            if (!modTemplate.Properties.Slots?.Any() ?? true)
             {
                 continue;
             }
@@ -673,8 +751,6 @@ public class CustomBotWeaponGenerator(
                     return false;
                 }
             }
-
-            return true;
         }
 
         return true;
