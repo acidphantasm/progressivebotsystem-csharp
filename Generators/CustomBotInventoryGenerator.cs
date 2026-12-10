@@ -1,4 +1,5 @@
-﻿using ProgressiveBotSystem.Globals;
+﻿using ProgressiveBotSystem.Constants;
+using ProgressiveBotSystem.Globals;
 using ProgressiveBotSystem.Helpers;
 using ProgressiveBotSystem.Models;
 using ProgressiveBotSystem.Models.Enums;
@@ -544,10 +545,14 @@ public class CustomBotInventoryGenerator
             return false;
         }
 
-        // Give armoured vest instead of tactical rig if they have no vest
+        // Use an armoured rig without an armour vest, subject to the Scav-specific chance.
         if (
             settings.RootEquipmentSlot == ApbsEquipmentSlots.TacticalVest
             && settings.Inventory.Items.FindIndex(item => item.SlotId == "ArmorVest") == -1
+            && (
+                !ScavBots.Roles.Contains(settings.BotData.Role)
+                || _randomUtil.GetChance100(ModConfig.Config.ScavBots.AdditionalOptions.ArmouredRigChance)
+            )
         )
         {
             settings.RootEquipmentPool = _botEquipmentHelper.GetEquipmentByBotRoleAndSlot(

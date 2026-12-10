@@ -485,6 +485,9 @@ public class ToploadConfig
 
 public class ScavSpecificConfig
 {
+    [JsonPropertyName("armouredRigChance")]
+    public int ArmouredRigChance { get; set; } = 50;
+
     [JsonPropertyName("enableScavAttachmentTiering")]
     public bool EnableScavAttachmentTiering { get; set; }
 

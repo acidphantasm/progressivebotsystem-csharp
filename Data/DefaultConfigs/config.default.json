@@ -1004,6 +1004,7 @@
       "keyProbability": 0.15
     },
     "additionalOptions": {
+      "armouredRigChance": 50,
       "enableScavAttachmentTiering": false,
       "enableScavEqualEquipmentTiering": false
     },

@@ -130,6 +130,26 @@
                                 IsNonDefault="@(LimitPlateClassToFrontPlateClass != Defaults.ScavBots.LimitPlateClassToFrontPlateClass)"
                                 OnUndo="UndoLimitPlateClassToFrontPlateClass"
                                 OnDefault="DefaultLimitPlateClassToFrontPlateClass"/>
+
+                            <MudSliderTT
+                                Label="Armoured Rig Chance Without Armour Vest"
+                                TooltipText="Chance to use an armoured rig instead of tactical rig when a Scav has no armour vest."
+                                @bind-Value="ScavArmouredRigChance"
+                                Min="0"
+                                Max="100"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(ScavArmouredRigChance)))"
+                                IsNonDefault="@(ScavArmouredRigChance != Defaults.ScavBots.AdditionalOptions.ArmouredRigChance)"
+                                OnUndo="UndoScavArmouredRigChance"
+                                OnDefault="DefaultScavArmouredRigChance"/>
+
+                            <MudSwitchTT
+                                Label="Normalize Equipment Chance"
+                                TooltipText="Makes all equipment in the generated Scav Tier equal chance of being selected."
+                                @bind-Value="ScavEqualEquipmentWeightsEnabled"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavEqualEquipmentWeightsEnabled"))"
+                                IsNonDefault="@(ScavEqualEquipmentWeightsEnabled != Defaults.ScavBots.AdditionalOptions.EnableScavEqualEquipmentTiering)"
+                                OnUndo="UndoScavEquipmentTiering"
+                                OnDefault="DefaultScavEquipmentTiering"/>
                         </MudGrid>
                     </MudPaper>
                 </MudTabPanel>
@@ -288,14 +308,6 @@
                                 OnUndo="UndoScavAttachmentTiering"
                                 OnDefault="DefaultScavAttachmentTiering"/>
 
-                            <MudSwitchTT
-                                Label="Normalize Equipment Chance"
-                                TooltipText="Makes all equipment in the generated Scav's Tier equal chance of being selected."
-                                @bind-Value="ScavEqualEquipmentWeightsEnabled"
-                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavEqualEquipmentWeightsEnabled"))"
-                                IsNonDefault="@(ScavEqualEquipmentWeightsEnabled != Defaults.ScavBots.AdditionalOptions.EnableScavEqualEquipmentTiering)"
-                                OnUndo="UndoScavEquipmentTiering"
-                                OnDefault="DefaultScavEquipmentTiering"/>
                         </MudGrid>
                     </MudPaper>
                 </MudTabPanel>
@@ -801,6 +813,18 @@
     private void DefaultScavKeyProbability() => ScavKeyProbability = Defaults.ScavBots.KeyConfig.KeyProbability;
     #endregion
     #region OTHER
+    private int ScavArmouredRigChance
+    {
+        get => ModConfig.Config.ScavBots.AdditionalOptions.ArmouredRigChance;
+        set
+        {
+            ModConfig.Config.ScavBots.AdditionalOptions.ArmouredRigChance = value;
+            Utils.UpdateView(value, ModConfig.OriginalConfig.ScavBots.AdditionalOptions.ArmouredRigChance, nameof(ScavArmouredRigChance));
+        }
+    }
+    private void UndoScavArmouredRigChance() => ScavArmouredRigChance = ModConfig.OriginalConfig.ScavBots.AdditionalOptions.ArmouredRigChance;
+    private void DefaultScavArmouredRigChance() => ScavArmouredRigChance = Defaults.ScavBots.AdditionalOptions.ArmouredRigChance;
+
     private bool ScavAttachmentTieringEnabled
     {
         get => ModConfig.Config.ScavBots.AdditionalOptions.EnableScavAttachmentTiering;
