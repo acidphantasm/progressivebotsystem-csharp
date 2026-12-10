@@ -81,10 +81,6 @@
     </None>
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Utils\Logger\" />
-  </ItemGroup>
-
   <ItemGroup Condition="'$(Configuration)' == 'Debug'">
     <Content Include="acidphantasm-progressivebotsystem.csproj.user" />
   </ItemGroup>
