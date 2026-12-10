@@ -1,11 +1,12 @@
 ﻿using ProgressiveBotSystem.Globals;
+using ProgressiveBotSystem.Utils;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.DI;
 
 namespace ProgressiveBotSystem.Helpers;
 
 [Injectable(InjectionType.Singleton)]
-public class DateHelper : IOnLoad
+public class DateHelper(ApbsLogger apbsLogger) : IOnLoad
 {
     private bool _initialized;
     private bool AprilFoolsEnabled { get; set; }
@@ -14,6 +15,7 @@ public class DateHelper : IOnLoad
 
     public Task OnLoadAsync(CancellationToken cancellationToken)
     {
+        apbsLogger.Debug("DateHelper.OnLoad()");
         AprilFoolsEnabled = CalculateAprilFools();
         HalloweenEnabled = CalculateHalloween();
         ChristmasEnabled = CalculateChristmas();

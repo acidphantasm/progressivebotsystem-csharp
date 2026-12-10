@@ -15,6 +15,7 @@ public class BotBlacklistService(ApbsLogger apbsLogger, BotBlacklistHelper botBl
 {
     public Task OnLoadAsync(CancellationToken cancellationToken)
     {
+        apbsLogger.Debug("BotBlacklistService.OnLoad()");
         RunBlacklisting();
         return Task.CompletedTask;
     }

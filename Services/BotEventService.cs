@@ -14,6 +14,7 @@ public class BotEventService(DataLoader dataLoader, DateHelper dateHelper, ApbsL
 {
     public Task OnLoadAsync(CancellationToken cancellationToken)
     {
+        apbsLogger.Debug("BotEventService.OnLoad()");
         ApplyEvents();
         return Task.CompletedTask;
     }

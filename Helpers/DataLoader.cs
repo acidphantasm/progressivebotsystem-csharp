@@ -97,6 +97,7 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
 
     public async Task OnLoadAsync(CancellationToken cancellationToken)
     {
+        apbsLogger.Debug("DataLoader.OnLoad()");
         var pathToMod = modHelper.GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly());
 
         if (ModConfig.Config.UsePreset)

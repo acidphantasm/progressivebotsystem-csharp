@@ -27,9 +27,9 @@ public class BotQuestHelper : IOnLoad
 
     public Task OnLoadAsync(CancellationToken cancellationToken)
     {
+        _apbsLogger.Debug("BotQuestHelper.OnLoad()");
         var pathToMod = _modHelper.GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly());
 
-        _apbsLogger.Debug("BotQuestHelper.OnLoad()");
         QuestDataJson = _modHelper.GetJsonDataFromFile<QuestDataJson>(pathToMod, "Data/Quests/QuestData.json");
 
         return Task.CompletedTask;

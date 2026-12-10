@@ -119,7 +119,9 @@ public class ItemImportRunner(
         apbsLogger.Debug("[IMPORT] Discovering eligible weapons and equipment.");
         var allItems = templateTable.Items;
         var itemsToImport = allItems.Values.Where(item => itemImportHelper.EquipmentNeedsImporting(run, item.Id)).ToList();
-        apbsLogger.Debug($"[IMPORT] Found {itemsToImport.Count:N0} eligible weapon/equipment candidates from {allItems.Count:N0} item templates.");
+        apbsLogger.Debug(
+            $"[IMPORT] Found {itemsToImport.Count:N0} eligible weapon/equipment candidates from {allItems.Count:N0} item templates."
+        );
 
         foreach (var item in itemsToImport)
         {
@@ -240,7 +242,7 @@ public class ItemImportRunner(
             ApbsEquipmentSlots.Scabbard,
         };
 
-        foreach (var slot in run._slotImportCounts.Keys.OrderBy(s => s.ToString()))
+        foreach (var slot in run._slotImportCounts.Keys.OrderBy(s => s.ToString(), StringComparer.Ordinal))
         {
             var moddedCount = run._slotImportCounts[slot];
             if (moddedCount == 0)
@@ -629,7 +631,6 @@ public class ItemImportRunner(
                 StartEquipmentFilterItemImport(run, templateItem, context, true, tier);
             }
         }
-
     }
 
     /// <summary>
@@ -778,7 +779,6 @@ public class ItemImportRunner(
             {
                 Interlocked.Increment(ref run._caliberCounter);
             }
-
         }
     }
 
@@ -1038,7 +1038,6 @@ public class ItemImportRunner(
                 StartEquipmentFilterItemImport(run, templateItem, context, false, tier);
             }
         }
-
     }
 
     /// <summary>
@@ -1124,7 +1123,6 @@ public class ItemImportRunner(
                         context.Ancestors.Remove(childItemId);
                     }
                 }
-
             }
         }
         finally

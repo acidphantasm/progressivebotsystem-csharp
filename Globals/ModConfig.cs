@@ -94,6 +94,8 @@ public class ModConfig : IOnLoad
         var rawDefaultBlacklist = await _fileUtil.ReadFileAsync(defaultBlacklistPath, cancellationToken);
 
         Config = _jsonUtil.Deserialize<ApbsServerConfig>(rawConfig) ?? throw new ArgumentNullException();
+        _apbsLogger.FlushStartupDebug();
+        _apbsLogger.Debug("ModConfig.OnLoad()");
 
         if (ConfigHelper.IsJsonOutdated(rawConfig, rawDefaultConfig, Config))
         {
@@ -114,7 +116,6 @@ public class ModConfig : IOnLoad
 
         OriginalBlacklist = DeepClone(Blacklist);
 
-        _apbsLogger.Debug("ModConfig.OnLoad()");
     }
 
     public static async Task<ConfigOperationResult> ReloadConfig(CancellationToken cancellationToken = default)

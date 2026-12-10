@@ -178,6 +178,7 @@ public class VanillaItemHelper(
 
     public async Task OnLoadAsync(CancellationToken cancellationToken)
     {
+        apbsLogger.Debug("VanillaItemHelper.OnLoad()");
         var pathToMod = modHelper.GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly());
 
         var mappingDir = Path.Combine(pathToMod, "GeneratedVanillaMappings-DO_NOT_TOUCH");

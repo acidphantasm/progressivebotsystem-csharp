@@ -16,7 +16,7 @@ public class BotEquipmentHelper(RandomUtil randomUtil, DataLoader dataLoader, Ap
 {
     public Task OnLoadAsync(CancellationToken cancellationToken)
     {
-        apbsLogger.Debug("BotConfigHelper.OnLoad()");
+        apbsLogger.Debug("BotEquipmentHelper.OnLoad()");
         return Task.CompletedTask;
     }
 

@@ -2,6 +2,7 @@ using System.Reflection;
 using ProgressiveBotSystem.Constants;
 using ProgressiveBotSystem.Generators;
 using ProgressiveBotSystem.Globals;
+using ProgressiveBotSystem.Utils;
 using ProgressiveBotSystem.Patches;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Reflection.Patching;
@@ -19,11 +20,13 @@ public class StartUpService(
     ModHelper modHelper,
     JsonUtil jsonUtil,
     IEnumerable<IRuntimePatch> patches,
-    ModItemOwnershipService modItemOwnershipService
+    ModItemOwnershipService modItemOwnershipService,
+    ApbsLogger apbsLogger
 ) : IOnLoad
 {
     public Task OnLoadAsync(CancellationToken token)
     {
+        apbsLogger.Debug("StartUpService.OnLoad()");
         DeleteLegacyBotLogs();
         CheckForMods();
         modItemOwnershipService.InitializeModOwners();
