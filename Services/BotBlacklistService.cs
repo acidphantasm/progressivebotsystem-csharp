@@ -19,29 +19,26 @@ public class BotBlacklistService(ApbsLogger apbsLogger, BotBlacklistHelper botBl
         return Task.CompletedTask;
     }
 
-    public void RunBlacklisting()
+    public void RunBlacklisting(ImportRunContext? run = null)
     {
-        RunWeaponBlacklist();
-        RunEquipmentBlacklist();
-        RunAmmoBlacklist();
-        RunAttachmentBlacklist();
-        RunClothingBlacklist();
+        using var loggingScope = run?.IsPreview == true ? apbsLogger.SuppressLogging() : null;
+        RunWeaponBlacklist(run);
+        RunEquipmentBlacklist(run);
+        RunAmmoBlacklist(run);
+        RunAttachmentBlacklist(run);
+        RunClothingBlacklist(run);
     }
 
-    private void RunWeaponBlacklist()
+    private void RunWeaponBlacklist(ImportRunContext? run)
     {
         for (var tier = 1; tier <= 7; tier++)
         {
-            var currentTierBlacklist = botBlacklistHelper.GetWeaponBlacklistTierData(tier);
-            var currentEquipmentTierData = itemImportTierHelper.GetEquipmentTierData(tier);
+            var currentTierBlacklist = botBlacklistHelper.GetWeaponBlacklistTierData(tier, run?.Blacklist);
+            var currentEquipmentTierData = itemImportTierHelper.GetEquipmentTierData(tier, run);
 
             foreach (var (name, data) in currentEquipmentTierData.GetNamedBots())
             {
                 var botType = name.ToLowerInvariant();
-                if (data?.Equipment == null)
-                {
-                    continue;
-                }
 
                 foreach (var item in currentTierBlacklist ?? [])
                 {
@@ -95,20 +92,16 @@ public class BotBlacklistService(ApbsLogger apbsLogger, BotBlacklistHelper botBl
         }
     }
 
-    private void RunEquipmentBlacklist()
+    private void RunEquipmentBlacklist(ImportRunContext? run)
     {
         for (var tier = 1; tier <= 7; tier++)
         {
-            var currentTierBlacklist = botBlacklistHelper.GetEquipmentBlacklistTierData(tier);
-            var currentEquipmentTierData = itemImportTierHelper.GetEquipmentTierData(tier);
+            var currentTierBlacklist = botBlacklistHelper.GetEquipmentBlacklistTierData(tier, run?.Blacklist);
+            var currentEquipmentTierData = itemImportTierHelper.GetEquipmentTierData(tier, run);
 
             foreach (var (name, data) in currentEquipmentTierData.GetNamedBots())
             {
                 var botType = name.ToLowerInvariant();
-                if (data?.Equipment == null)
-                {
-                    continue;
-                }
 
                 foreach (var item in currentTierBlacklist ?? [])
                 {
@@ -165,12 +158,12 @@ public class BotBlacklistService(ApbsLogger apbsLogger, BotBlacklistHelper botBl
         }
     }
 
-    private void RunAmmoBlacklist()
+    private void RunAmmoBlacklist(ImportRunContext? run)
     {
         for (var tier = 1; tier <= 7; tier++)
         {
-            var currentTierBlacklist = botBlacklistHelper.GetAmmoBlacklistTierData(tier);
-            var currentAmmoTierData = itemImportTierHelper.GetAmmoTierData(tier);
+            var currentTierBlacklist = botBlacklistHelper.GetAmmoBlacklistTierData(tier, run?.Blacklist);
+            var currentAmmoTierData = itemImportTierHelper.GetAmmoTierData(tier, run: run);
 
             foreach (var item in currentTierBlacklist)
             {
@@ -219,12 +212,12 @@ public class BotBlacklistService(ApbsLogger apbsLogger, BotBlacklistHelper botBl
         }
     }
 
-    private void RunAttachmentBlacklist()
+    private void RunAttachmentBlacklist(ImportRunContext? run)
     {
         for (var tier = 1; tier <= 7; tier++)
         {
-            var currentTierBlacklist = botBlacklistHelper.GetAttachmentBlacklistTierData(tier);
-            var currentAttachmentData = itemImportTierHelper.GetModsTierData(tier);
+            var currentTierBlacklist = botBlacklistHelper.GetAttachmentBlacklistTierData(tier, run?.Blacklist);
+            var currentAttachmentData = itemImportTierHelper.GetModsTierData(tier, run: run);
 
             foreach (var item in currentTierBlacklist)
             {
@@ -279,12 +272,12 @@ public class BotBlacklistService(ApbsLogger apbsLogger, BotBlacklistHelper botBl
         }
     }
 
-    private void RunClothingBlacklist()
+    private void RunClothingBlacklist(ImportRunContext? run)
     {
         for (var tier = 1; tier <= 7; tier++)
         {
-            var currentTierBlacklist = botBlacklistHelper.GetClothingBlacklistTierData(tier);
-            var currentAppearanceData = itemImportTierHelper.GetAppearanceTierData(tier);
+            var currentTierBlacklist = botBlacklistHelper.GetClothingBlacklistTierData(tier, run?.Blacklist);
+            var currentAppearanceData = itemImportTierHelper.GetAppearanceTierData(tier, run);
 
             foreach (var item in currentTierBlacklist)
             {

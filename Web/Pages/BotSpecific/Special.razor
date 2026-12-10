@@ -22,7 +22,7 @@
                             WarningTooltip2="EXCEPTION: Normalize Health is always applied if enabled but not excluded."
                             @bind-Value="SpecialEnabled"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SpecialEnabled"))"
-                            IsNonDefault="@(!SpecialEnabled)"
+                            IsNonDefault="@(SpecialEnabled != Defaults.SpecialBots.Enable)"
                             OnUndo="UndoSpecialBots"
                             OnDefault="DefaultSpecialBots"/>
                     </MudGrid>
@@ -40,8 +40,8 @@
                                 @bind-Value="SpecialLootEnabled"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SpecialLootEnabled") ||
                                                    PresetStateService.PendingChanges.Contains("SpecialLootBlacklist"))"
-                                IsNonDefault="@(!SpecialLootEnabled ||
-                                              SpecialLootBlacklist.Count > 0)"
+                                IsNonDefault="@(SpecialLootEnabled != Defaults.SpecialBots.LootConfig.Enable ||
+                                              !SpecialLootBlacklist.SequenceEqual(Defaults.SpecialBots.LootConfig.Blacklist))"
                                 OnUndo="UndoLoot"
                                 OnDefault="DefaultLoot"/>
 
@@ -65,8 +65,8 @@
                                 @bind-Value="SpecialWeaponAmmunitionRollEnabled"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SpecialWeaponAmmunitionRollEnabled") ||
                                                    PresetStateService.PendingChanges.Contains("SpecialWeaponAmmunitionRollChance"))"
-                                IsNonDefault="@(!SpecialWeaponAmmunitionRollEnabled ||
-                                              SpecialWeaponAmmunitionRollChance != 50)"
+                                IsNonDefault="@(SpecialWeaponAmmunitionRollEnabled != Defaults.SpecialBots.RerollConfig.Enable ||
+                                              SpecialWeaponAmmunitionRollChance != Defaults.SpecialBots.RerollConfig.Chance)"
                                 OnUndo="UndoRollAmmunitionEnabled"
                                 OnDefault="DefaultRollAmmunitionEnabled"/>
 
@@ -85,9 +85,9 @@
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SpecialWeaponToploadEnabled") ||
                                                    PresetStateService.PendingChanges.Contains("SpecialWeaponToploadChance") ||
                                                    PresetStateService.PendingChanges.Contains("SpecialWeaponToploadPercent"))"
-                                IsNonDefault="@(SpecialWeaponToploadEnabled ||
-                                              SpecialWeaponToploadChance != 30 ||
-                                              SpecialWeaponToploadPercent != 30)"
+                                IsNonDefault="@(SpecialWeaponToploadEnabled != Defaults.SpecialBots.ToploadConfig.Enable ||
+                                              SpecialWeaponToploadChance != Defaults.SpecialBots.ToploadConfig.Chance ||
+                                              SpecialWeaponToploadPercent != Defaults.SpecialBots.ToploadConfig.Percent)"
                                 OnUndo="UndoToploadEnabled"
                                 OnDefault="DefaultToploadEnabled"/>
 
@@ -118,7 +118,7 @@
                                 TooltipText="Will skip backplates when the front plate is missing, if they had one it would be in the front right?"
                                 @bind-Value="SkipBackPlateIfMissingFrontPlate"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SkipBackPlateIfMissingFrontPlate"))"
-                                IsNonDefault="@(SkipBackPlateIfMissingFrontPlate)"
+                                IsNonDefault="@(SkipBackPlateIfMissingFrontPlate != Defaults.SpecialBots.SkipBackPlateIfMissingFrontPlate)"
                                 OnUndo="UndoSkipBackPlateIfMissingFrontPlate"
                                 OnDefault="DefaultSkipBackPlateIfMissingFrontPlate"/>
 
@@ -127,7 +127,7 @@
                                 TooltipText="Tries to limit the plate class of all plates to the class of the front plate, if possible."
                                 @bind-Value="LimitPlateClassToFrontPlateClass"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("LimitPlateClassToFrontPlateClass"))"
-                                IsNonDefault="@(LimitPlateClassToFrontPlateClass)"
+                                IsNonDefault="@(LimitPlateClassToFrontPlateClass != Defaults.SpecialBots.LimitPlateClassToFrontPlateClass)"
                                 OnUndo="UndoLimitPlateClassToFrontPlateClass"
                                 OnDefault="DefaultLimitPlateClassToFrontPlateClass"/>
                         </MudGrid>
@@ -152,11 +152,11 @@
                                                    PresetStateService.PendingChanges.Contains("SpecialMedRateUsagePercent") ||
                                                    PresetStateService.PendingChanges.Contains("SpecialFoodRateMaxChance") ||
                                                    PresetStateService.PendingChanges.Contains("SpecialFoodRateUsagePercent"))"
-                                IsNonDefault="@(!SpecialResourceRandomizationEnabled ||
-                                              SpecialMedRateMaxChance != 15 ||
-                                              SpecialMedRateUsagePercent != 25 ||
-                                              SpecialFoodRateMaxChance != 15 ||
-                                              SpecialFoodRateUsagePercent != 25)"
+                                IsNonDefault="@(SpecialResourceRandomizationEnabled != Defaults.SpecialBots.ResourceRandomization.Enable ||
+                                              SpecialMedRateMaxChance != Defaults.SpecialBots.ResourceRandomization.MedRateMaxChance ||
+                                              SpecialMedRateUsagePercent != Defaults.SpecialBots.ResourceRandomization.MedRateUsagePercent ||
+                                              SpecialFoodRateMaxChance != Defaults.SpecialBots.ResourceRandomization.FoodRateMaxChance ||
+                                              SpecialFoodRateUsagePercent != Defaults.SpecialBots.ResourceRandomization.FoodRateUsagePercent)"
                                 OnUndo="UndoResourceRandomization"
                                 OnDefault="DefaultResourceRandomization"/>
 
@@ -177,12 +177,12 @@
                                                    PresetStateService.PendingChanges.Contains("SpecialWeaponDurabilityMinDelta") ||
                                                    PresetStateService.PendingChanges.Contains("SpecialWeaponDurabilityMaxDelta") ||
                                                    PresetStateService.PendingChanges.Contains("SpecialWeaponDurabilityEnhancementChance"))"
-                                IsNonDefault="@(!SpecialWeaponDurabilityEnabled ||
-                                              SpecialWeaponDurabilityMin != 90 ||
-                                              SpecialWeaponDurabilityMax != 100 ||
-                                              SpecialWeaponDurabilityMinDelta != 0 ||
-                                              SpecialWeaponDurabilityMaxDelta != 10 ||
-                                              SpecialWeaponDurabilityEnhancementChance != 0)"
+                                IsNonDefault="@(SpecialWeaponDurabilityEnabled != Defaults.SpecialBots.WeaponDurability.Enable ||
+                                              SpecialWeaponDurabilityMin != Defaults.SpecialBots.WeaponDurability.Min ||
+                                              SpecialWeaponDurabilityMax != Defaults.SpecialBots.WeaponDurability.Max ||
+                                              SpecialWeaponDurabilityMinDelta != Defaults.SpecialBots.WeaponDurability.MinDelta ||
+                                              SpecialWeaponDurabilityMaxDelta != Defaults.SpecialBots.WeaponDurability.MaxDelta ||
+                                              SpecialWeaponDurabilityEnhancementChance != Defaults.SpecialBots.WeaponDurability.EnhancementChance)"
                                 OnUndo="UndoWeaponDurability"
                                 OnDefault="DefaultWeaponDurability"/>
 
@@ -213,11 +213,11 @@
                                                    PresetStateService.PendingChanges.Contains("SpecialArmourDurabilityMax") ||
                                                    PresetStateService.PendingChanges.Contains("SpecialArmourDurabilityMinDelta") ||
                                                    PresetStateService.PendingChanges.Contains("SpecialArmourDurabilityMaxDelta"))"
-                                IsNonDefault="@(!SpecialArmourDurabilityEnabled ||
-                                              SpecialArmourDurabilityMin != 90 ||
-                                              SpecialArmourDurabilityMax != 100 ||
-                                              SpecialArmourDurabilityMinDelta != 0 ||
-                                              SpecialArmourDurabilityMaxDelta != 10)"
+                                IsNonDefault="@(SpecialArmourDurabilityEnabled != Defaults.SpecialBots.ArmourDurability.Enable ||
+                                              SpecialArmourDurabilityMin != Defaults.SpecialBots.ArmourDurability.Min ||
+                                              SpecialArmourDurabilityMax != Defaults.SpecialBots.ArmourDurability.Max ||
+                                              SpecialArmourDurabilityMinDelta != Defaults.SpecialBots.ArmourDurability.MinDelta ||
+                                              SpecialArmourDurabilityMaxDelta != Defaults.SpecialBots.ArmourDurability.MaxDelta)"
                                 OnUndo="UndoArmourDurability"
                                 OnDefault="DefaultArmourDurability"/>
 
@@ -239,6 +239,8 @@
 </MudMainContent>
 
 @code {
+    private static readonly ApbsServerConfig Defaults = new();
+
     #region ENABLE / DISABLE
     private bool SpecialEnabled
     {
@@ -250,7 +252,7 @@
         }
     }
     private void UndoSpecialBots() => SpecialEnabled = ModConfig.OriginalConfig.SpecialBots.Enable;
-    private void DefaultSpecialBots() => SpecialEnabled = true;
+    private void DefaultSpecialBots() => SpecialEnabled = Defaults.SpecialBots.Enable;
     #endregion
     #region LOOT
     private bool SpecialLootEnabled
@@ -279,8 +281,9 @@
     }
     private void DefaultLoot()
     {
-        SpecialLootEnabled = true;
+        SpecialLootEnabled = Defaults.SpecialBots.LootConfig.Enable;
         SpecialLootBlacklist.Clear();
+        SpecialLootBlacklist.AddRange(Defaults.SpecialBots.LootConfig.Blacklist);
         if (!PresetStateService.PendingChanges.Contains("SpecialLootEnabled")) PresetStateService.PendingChanges.Add("SpecialLootEnabled");
         if (!PresetStateService.PendingChanges.Contains("SpecialLootBlacklist")) PresetStateService.PendingChanges.Add("SpecialLootBlacklist");
     }
@@ -319,11 +322,11 @@
     }
     private void DefaultRollAmmunitionEnabled()
     {
-        SpecialWeaponAmmunitionRollEnabled = true;
-        SpecialWeaponAmmunitionRollChance = 50;
-        SpecialWeaponToploadEnabled = false;
-        SpecialWeaponToploadChance = 30;
-        SpecialWeaponToploadPercent = 30;
+        SpecialWeaponAmmunitionRollEnabled = Defaults.SpecialBots.RerollConfig.Enable;
+        SpecialWeaponAmmunitionRollChance = Defaults.SpecialBots.RerollConfig.Chance;
+        SpecialWeaponToploadEnabled = Defaults.SpecialBots.ToploadConfig.Enable;
+        SpecialWeaponToploadChance = Defaults.SpecialBots.ToploadConfig.Chance;
+        SpecialWeaponToploadPercent = Defaults.SpecialBots.ToploadConfig.Percent;
     }
     #endregion
     #region TOPLOAD
@@ -369,11 +372,11 @@
     }
     private void DefaultToploadEnabled()
     {
-        SpecialWeaponAmmunitionRollEnabled = true;
-        SpecialWeaponAmmunitionRollChance = 50;
-        SpecialWeaponToploadEnabled = false;
-        SpecialWeaponToploadChance = 30;
-        SpecialWeaponToploadPercent = 30;
+        SpecialWeaponAmmunitionRollEnabled = Defaults.SpecialBots.RerollConfig.Enable;
+        SpecialWeaponAmmunitionRollChance = Defaults.SpecialBots.RerollConfig.Chance;
+        SpecialWeaponToploadEnabled = Defaults.SpecialBots.ToploadConfig.Enable;
+        SpecialWeaponToploadChance = Defaults.SpecialBots.ToploadConfig.Chance;
+        SpecialWeaponToploadPercent = Defaults.SpecialBots.ToploadConfig.Percent;
     }
     #endregion
     #region PLATE CLASS SELECTION LIMITER
@@ -387,7 +390,7 @@
         }
     }
     private void UndoSkipBackPlateIfMissingFrontPlate() => SkipBackPlateIfMissingFrontPlate = ModConfig.OriginalConfig.SpecialBots.SkipBackPlateIfMissingFrontPlate;
-    private void DefaultSkipBackPlateIfMissingFrontPlate() => SkipBackPlateIfMissingFrontPlate = false;
+    private void DefaultSkipBackPlateIfMissingFrontPlate() => SkipBackPlateIfMissingFrontPlate = Defaults.SpecialBots.SkipBackPlateIfMissingFrontPlate;
     private bool LimitPlateClassToFrontPlateClass
     {
         get => ModConfig.Config.SpecialBots.LimitPlateClassToFrontPlateClass;
@@ -398,7 +401,7 @@
         }
     }
     private void UndoLimitPlateClassToFrontPlateClass() => LimitPlateClassToFrontPlateClass = ModConfig.OriginalConfig.SpecialBots.LimitPlateClassToFrontPlateClass;
-    private void DefaultLimitPlateClassToFrontPlateClass() => LimitPlateClassToFrontPlateClass = false;
+    private void DefaultLimitPlateClassToFrontPlateClass() => LimitPlateClassToFrontPlateClass = Defaults.SpecialBots.LimitPlateClassToFrontPlateClass;
     #endregion
     #region RESOURCE RANDOMIZATION
     private bool SpecialResourceRandomizationEnabled
@@ -456,11 +459,11 @@
     }
     private void DefaultResourceRandomization()
     {
-        SpecialResourceRandomizationEnabled = true;
-        SpecialFoodRateMaxChance = 15;
-        SpecialFoodRateUsagePercent = 25;
-        SpecialMedRateMaxChance = 15;
-        SpecialMedRateUsagePercent = 25;
+        SpecialResourceRandomizationEnabled = Defaults.SpecialBots.ResourceRandomization.Enable;
+        SpecialFoodRateMaxChance = Defaults.SpecialBots.ResourceRandomization.FoodRateMaxChance;
+        SpecialFoodRateUsagePercent = Defaults.SpecialBots.ResourceRandomization.FoodRateUsagePercent;
+        SpecialMedRateMaxChance = Defaults.SpecialBots.ResourceRandomization.MedRateMaxChance;
+        SpecialMedRateUsagePercent = Defaults.SpecialBots.ResourceRandomization.MedRateUsagePercent;
     }
     #endregion
     #region DURABILITY
@@ -539,12 +542,12 @@
     }
     private void DefaultWeaponDurability()
     {
-        SpecialWeaponDurabilityEnabled = true;
-        SpecialWeaponDurabilityMin = 90;
-        SpecialWeaponDurabilityMax = 100;
-        SpecialWeaponDurabilityMinDelta = 0;
-        SpecialWeaponDurabilityMaxDelta = 10;
-        SpecialWeaponDurabilityEnhancementChance = 0;
+        SpecialWeaponDurabilityEnabled = Defaults.SpecialBots.WeaponDurability.Enable;
+        SpecialWeaponDurabilityMin = Defaults.SpecialBots.WeaponDurability.Min;
+        SpecialWeaponDurabilityMax = Defaults.SpecialBots.WeaponDurability.Max;
+        SpecialWeaponDurabilityMinDelta = Defaults.SpecialBots.WeaponDurability.MinDelta;
+        SpecialWeaponDurabilityMaxDelta = Defaults.SpecialBots.WeaponDurability.MaxDelta;
+        SpecialWeaponDurabilityEnhancementChance = Defaults.SpecialBots.WeaponDurability.EnhancementChance;
     }
     private bool SpecialArmourDurabilityEnabled
     {
@@ -611,11 +614,11 @@
     }
     private void DefaultArmourDurability()
     {
-        SpecialArmourDurabilityEnabled = true;
-        SpecialArmourDurabilityMin = 90;
-        SpecialArmourDurabilityMax = 100;
-        SpecialArmourDurabilityMinDelta = 0;
-        SpecialArmourDurabilityMaxDelta = 10;
+        SpecialArmourDurabilityEnabled = Defaults.SpecialBots.ArmourDurability.Enable;
+        SpecialArmourDurabilityMin = Defaults.SpecialBots.ArmourDurability.Min;
+        SpecialArmourDurabilityMax = Defaults.SpecialBots.ArmourDurability.Max;
+        SpecialArmourDurabilityMinDelta = Defaults.SpecialBots.ArmourDurability.MinDelta;
+        SpecialArmourDurabilityMaxDelta = Defaults.SpecialBots.ArmourDurability.MaxDelta;
     }
     #endregion
     #region CASCADING PARAMETERS

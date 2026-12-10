@@ -17,7 +17,7 @@
                                         Value="@LevelPickingMode" ValueChanged="@(x => LevelPickingMode = x)"
                                         Items="@_levelPickingModes"
                                         HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(LevelPickingMode)))"
-                                        IsNonDefault="@(LevelPickingMode != "Weighted Selection")"
+                                        IsNonDefault="@(LevelPickingMode != (Defaults.LevelPickingMode == BotLevelPickingMode.Weighted ? "Weighted Selection" : "Delta"))"
                                         OnUndo="UndoLevelPickingMode" OnDefault="DefaultLevelPickingMode"/>
             </MudGrid>
         </MudPaper>
@@ -33,7 +33,7 @@
                                          TooltipText="Set how far below or above the player's level the bot can spawn."
                                          @bind-Value="TierDeltaCustomEnabled"
                                          HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(TierDeltaCustomEnabled)))"
-                                         IsNonDefault="@TierDeltaCustomEnabled" OnUndo="UndoTierDeltaCustomEnabled"
+                                         IsNonDefault="@(TierDeltaCustomEnabled != Defaults.CustomLevelDeltas.Enable)" OnUndo="UndoTierDeltaCustomEnabled"
                                          OnDefault="DefaultTierDeltaCustomEnabled"/>
                         </MudGrid>
 
@@ -46,7 +46,7 @@
                                                   Enabled="TierDeltaCustomEnabled"
                                                   Current="ModConfig.Config.CustomLevelDeltas[tier]"
                                                   Original="ModConfig.OriginalConfig.CustomLevelDeltas[tier]"
-                                                  DefaultValue="TierDefaults.PmcDeltaDefaults[tier - 1]"
+                                                  DefaultValue="new MinMax { Min = Defaults.CustomLevelDeltas[tier].Min, Max = Defaults.CustomLevelDeltas[tier].Max }"
                                                   PendingKeyPrefix="@($"TierDeltaCustomTier{tier}")"/>
                                 }
                             </MudGrid>
@@ -59,7 +59,7 @@
                                          TooltipText="Set how likely each bot tier is for a given player tier."
                                          @bind-Value="TierWeightCustomEnabled"
                                          HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(TierWeightCustomEnabled)))"
-                                         IsNonDefault="@TierWeightCustomEnabled" OnUndo="UndoTierWeightCustomEnabled"
+                                         IsNonDefault="@(TierWeightCustomEnabled != Defaults.CustomLevelWeights.Enable)" OnUndo="UndoTierWeightCustomEnabled"
                                          OnDefault="DefaultTierWeightCustomEnabled"/>
                             @if (TierWeightCustomEnabled)
                             {
@@ -82,7 +82,7 @@
                             <WeightTierPanel @key="_weightSourceTier"
                                              Entries="ModConfig.Config.CustomLevelWeights[_weightSourceTier]"
                                              Original="ModConfig.OriginalConfig.CustomLevelWeights[_weightSourceTier]"
-                                             DefaultWeights="TierDefaults.WeightDefaults[_weightSourceTier - 1]"
+                                             DefaultWeights="Defaults.CustomLevelWeights[_weightSourceTier].Select(entry => entry.Weight).ToArray()"
                                              PendingKeyPrefix="@($"TierWeightCustomTier{_weightSourceTier}_")"/>
                         }
                     }
@@ -98,7 +98,7 @@
                                          TooltipText="Set how far below or above the player's level the bot can spawn."
                                          @bind-Value="TierDeltaCustomScavEnabled"
                                          HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(TierDeltaCustomScavEnabled)))"
-                                         IsNonDefault="@TierDeltaCustomScavEnabled" OnUndo="UndoTierDeltaCustomScavEnabled"
+                                         IsNonDefault="@(TierDeltaCustomScavEnabled != Defaults.CustomScavLevelDeltas.Enable)" OnUndo="UndoTierDeltaCustomScavEnabled"
                                          OnDefault="DefaultTierDeltaCustomScavEnabled"/>
                         </MudGrid>
 
@@ -111,7 +111,7 @@
                                                   Enabled="TierDeltaCustomScavEnabled"
                                                   Current="ModConfig.Config.CustomScavLevelDeltas[tier]"
                                                   Original="ModConfig.OriginalConfig.CustomScavLevelDeltas[tier]"
-                                                  DefaultValue="TierDefaults.ScavDeltaDefaults[tier - 1]"
+                                                  DefaultValue="new MinMax { Min = Defaults.CustomScavLevelDeltas[tier].Min, Max = Defaults.CustomScavLevelDeltas[tier].Max }"
                                                   PendingKeyPrefix="@($"TierDeltaCustomScavTier{tier}")" MinAllowedMax="-79"/>
                                 }
                             </MudGrid>
@@ -124,7 +124,7 @@
                                          TooltipText="Set how likely each bot tier is for a given player tier."
                                          @bind-Value="TierWeightCustomScavEnabled"
                                          HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(TierWeightCustomScavEnabled)))"
-                                         IsNonDefault="@TierWeightCustomScavEnabled" OnUndo="UndoTierWeightCustomScavEnabled"
+                                         IsNonDefault="@(TierWeightCustomScavEnabled != Defaults.CustomScavLevelWeights.Enable)" OnUndo="UndoTierWeightCustomScavEnabled"
                                          OnDefault="DefaultTierWeightCustomScavEnabled"/>
                             @if (TierWeightCustomScavEnabled)
                             {
@@ -147,7 +147,7 @@
                             <WeightTierPanel @key="_weightSourceTier"
                                              Entries="ModConfig.Config.CustomScavLevelWeights[_weightSourceTier]"
                                              Original="ModConfig.OriginalConfig.CustomScavLevelWeights[_weightSourceTier]"
-                                             DefaultWeights="TierDefaults.WeightDefaults[_weightSourceTier - 1]"
+                                             DefaultWeights="Defaults.CustomScavLevelWeights[_weightSourceTier].Select(entry => entry.Weight).ToArray()"
                                              PendingKeyPrefix="@($"TierWeightCustomScavTier{_weightSourceTier}_")"/>
                         }
                     }
@@ -159,6 +159,8 @@
 
 @code
 {
+    private static readonly ApbsServerConfig Defaults = new();
+
     #region LEVEL PICKING MODE
     private readonly string[] _levelPickingModes = ["Delta", "Weighted Selection"];
     private int _weightSourceTier = 1;
@@ -175,7 +177,7 @@
         }
     }
     private void UndoLevelPickingMode() => LevelPickingMode = ModConfig.OriginalConfig.LevelPickingMode == BotLevelPickingMode.Weighted ? "Weighted Selection" : "Delta";
-    private void DefaultLevelPickingMode() => LevelPickingMode = "Weighted Selection";
+    private void DefaultLevelPickingMode() => LevelPickingMode = Defaults.LevelPickingMode == BotLevelPickingMode.Weighted ? "Weighted Selection" : "Delta";
     #endregion
 
     #region CUSTOM LEVEL DELTA ENABLE
@@ -189,7 +191,7 @@
         }
     }
     private void UndoTierDeltaCustomEnabled() => TierDeltaCustomEnabled = ModConfig.OriginalConfig.CustomLevelDeltas.Enable;
-    private void DefaultTierDeltaCustomEnabled() => TierDeltaCustomEnabled = false;
+    private void DefaultTierDeltaCustomEnabled() => TierDeltaCustomEnabled = Defaults.CustomLevelDeltas.Enable;
 
     private bool TierDeltaCustomScavEnabled
     {
@@ -201,7 +203,7 @@
         }
     }
     private void UndoTierDeltaCustomScavEnabled() => TierDeltaCustomScavEnabled = ModConfig.OriginalConfig.CustomScavLevelDeltas.Enable;
-    private void DefaultTierDeltaCustomScavEnabled() => TierDeltaCustomScavEnabled = false;
+    private void DefaultTierDeltaCustomScavEnabled() => TierDeltaCustomScavEnabled = Defaults.CustomScavLevelDeltas.Enable;
     #endregion
 
     #region CUSTOM LEVEL WEIGHT ENABLE
@@ -215,7 +217,7 @@
         }
     }
     private void UndoTierWeightCustomEnabled() => TierWeightCustomEnabled = ModConfig.OriginalConfig.CustomLevelWeights.Enable;
-    private void DefaultTierWeightCustomEnabled() => TierWeightCustomEnabled = false;
+    private void DefaultTierWeightCustomEnabled() => TierWeightCustomEnabled = Defaults.CustomLevelWeights.Enable;
 
     private bool TierWeightCustomScavEnabled
     {
@@ -227,7 +229,7 @@
         }
     }
     private void UndoTierWeightCustomScavEnabled() => TierWeightCustomScavEnabled = ModConfig.OriginalConfig.CustomScavLevelWeights.Enable;
-    private void DefaultTierWeightCustomScavEnabled() => TierWeightCustomScavEnabled = false;
+    private void DefaultTierWeightCustomScavEnabled() => TierWeightCustomScavEnabled = Defaults.CustomScavLevelWeights.Enable;
     #endregion
 
     #region CASCADING PARAMETERS

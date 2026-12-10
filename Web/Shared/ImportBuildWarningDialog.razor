@@ -1,0 +1,51 @@
+@using ProgressiveBotSystem.Services
+@using SPTarkov.Server.Core.Services.Locales
+@inject LocaleService LocaleService
+
+<MudDialog Class="apbs-dialog">
+    <DialogContent>
+        <p class="apbs-dialog-description">These weapons are missing required attachments or usable ammunition for their caliber with
+            the current mod exclusions. The missing parts or ammunition are available when those exclusions are removed.</p>
+        <p class="apbs-dialog-description">Fix the import exclusions or blacklist the affected weapons before saving.</p>
+        <p class="apbs-dialog-description">The excluded mod GUIDs below identify sources of required attachments or ammunition.
+            Re-enable the relevant import category for a suitable source. Multiple mods may provide alternatives, or parts needed
+            together along a build path.</p>
+        <p class="apbs-setting-description mb-3">This checks required attachment paths and caliber ammo pools, not every runtime
+            conflict, chance roll or individual round's magazine compatibility. No settings have been saved yet.</p>
+        <MudSimpleTable Dense="true" Class="overflow-auto">
+            <thead>
+            <tr>
+                <th>Weapon</th>
+                <th>Weapon ID</th>
+                <th>Missing slot / caliber</th>
+                <th>Excluded mod GUIDs</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var group in Failures.GroupBy(failure => (failure.WeaponId, failure.Slot, failure.Caliber)))
+            {
+                <tr>
+                    <td>@LocaleService.GetLocaleDb().GetValueOrDefault($"{group.Key.WeaponId} Name", group.Key.WeaponId.ToString())</td>
+                    <td>@group.Key.WeaponId</td>
+                    <td>@(group.Key.Caliber is null ? group.Key.Slot : $"Ammunition: {group.Key.Caliber}")</td>
+                    <td>
+                        @foreach (var guid in group.SelectMany(failure => failure.ExcludedModGuids).Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase))
+                        {
+                            <div>@guid</div>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </MudSimpleTable>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" OnClick="Cancel">Return to settings</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance? MudDialog { get; set; }
+    [Parameter] public IReadOnlyList<WeaponImportBuildFailure> Failures { get; set; } = [];
+    private void Cancel() => MudDialog?.Cancel();
+}

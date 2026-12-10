@@ -13,6 +13,25 @@ namespace ProgressiveBotSystem.Utils;
 [Injectable(InjectionType.Singleton)]
 public class ApbsLogger
 {
+    private static readonly AsyncLocal<bool> _suppressLogging = new();
+
+    public IDisposable SuppressLogging() => new LoggingScope();
+
+    private sealed class LoggingScope : IDisposable
+    {
+        private readonly bool _previous = _suppressLogging.Value;
+
+        public LoggingScope()
+        {
+            _suppressLogging.Value = true;
+        }
+
+        public void Dispose()
+        {
+            _suppressLogging.Value = _previous;
+        }
+    }
+
     private static readonly JsonSerializerOptions _jsonOptions = new()
     {
         WriteIndented = true
@@ -42,7 +61,7 @@ public class ApbsLogger
         string message8 = ""
     )
     {
-        if (!ModConfig.Config.Debug.EnableDebugLog)
+        if (_suppressLogging.Value || !ModConfig.Config.Debug.EnableDebugLog)
         {
             return;
         }
@@ -71,6 +90,11 @@ public class ApbsLogger
         string message8 = ""
     )
     {
+        if (_suppressLogging.Value)
+        {
+            return;
+        }
+
         var logFilePath = Path.Combine(_pathToModFolder, "logs", LoggingFolders.Warning + ".txt");
 
         EnqueueLog(
@@ -95,6 +119,11 @@ public class ApbsLogger
         string message8 = ""
     )
     {
+        if (_suppressLogging.Value)
+        {
+            return;
+        }
+
         var logFilePath = Path.Combine(_pathToModFolder, "logs", LoggingFolders.Error + ".txt");
 
         EnqueueLog(
@@ -119,6 +148,11 @@ public class ApbsLogger
         string message8 = ""
     )
     {
+        if (_suppressLogging.Value)
+        {
+            return;
+        }
+
         var logFilePath = Path.Combine(_pathToModFolder, "logs", LoggingFolders.Success + ".txt");
 
         EnqueueLog(

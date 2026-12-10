@@ -22,7 +22,7 @@
                             WarningTooltip2="EXCEPTION: Normalize Health is always applied if enabled but not excluded."
                             @bind-Value="FollowerEnabled"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FollowerEnabled"))"
-                            IsNonDefault="@(!FollowerEnabled)"
+                            IsNonDefault="@(FollowerEnabled != Defaults.FollowerBots.Enable)"
                             OnUndo="UndoFollowerBots"
                             OnDefault="DefaultFollowerBots"/>
                     </MudGrid>
@@ -40,8 +40,8 @@
                                 @bind-Value="FollowerLootEnabled"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FollowerLootEnabled") ||
                                                    PresetStateService.PendingChanges.Contains("FollowerLootBlacklist"))"
-                                IsNonDefault="@(!FollowerLootEnabled ||
-                                              FollowerLootBlacklist.Count > 0)"
+                                IsNonDefault="@(FollowerLootEnabled != Defaults.FollowerBots.LootConfig.Enable ||
+                                              !FollowerLootBlacklist.SequenceEqual(Defaults.FollowerBots.LootConfig.Blacklist))"
                                 OnUndo="UndoLoot"
                                 OnDefault="DefaultLoot"/>
 
@@ -65,8 +65,8 @@
                                 @bind-Value="FollowerWeaponAmmunitionRollEnabled"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FollowerWeaponAmmunitionRollEnabled") ||
                                                    PresetStateService.PendingChanges.Contains("FollowerWeaponAmmunitionRollChance"))"
-                                IsNonDefault="@(!FollowerWeaponAmmunitionRollEnabled ||
-                                              FollowerWeaponAmmunitionRollChance != 50)"
+                                IsNonDefault="@(FollowerWeaponAmmunitionRollEnabled != Defaults.FollowerBots.RerollConfig.Enable ||
+                                              FollowerWeaponAmmunitionRollChance != Defaults.FollowerBots.RerollConfig.Chance)"
                                 OnUndo="UndoRollAmmunitionEnabled"
                                 OnDefault="DefaultRollAmmunitionEnabled"/>
 
@@ -85,9 +85,9 @@
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FollowerWeaponToploadEnabled") ||
                                                    PresetStateService.PendingChanges.Contains("FollowerWeaponToploadChance") ||
                                                    PresetStateService.PendingChanges.Contains("FollowerWeaponToploadPercent"))"
-                                IsNonDefault="@(FollowerWeaponToploadEnabled ||
-                                              FollowerWeaponToploadChance != 30 ||
-                                              FollowerWeaponToploadPercent != 30)"
+                                IsNonDefault="@(FollowerWeaponToploadEnabled != Defaults.FollowerBots.ToploadConfig.Enable ||
+                                              FollowerWeaponToploadChance != Defaults.FollowerBots.ToploadConfig.Chance ||
+                                              FollowerWeaponToploadPercent != Defaults.FollowerBots.ToploadConfig.Percent)"
                                 OnUndo="UndoToploadEnabled"
                                 OnDefault="DefaultToploadEnabled"/>
 
@@ -118,7 +118,7 @@
                                 TooltipText="Will skip backplates when the front plate is missing, if they had one it would be in the front right?"
                                 @bind-Value="SkipBackPlateIfMissingFrontPlate"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SkipBackPlateIfMissingFrontPlate"))"
-                                IsNonDefault="@(SkipBackPlateIfMissingFrontPlate)"
+                                IsNonDefault="@(SkipBackPlateIfMissingFrontPlate != Defaults.FollowerBots.SkipBackPlateIfMissingFrontPlate)"
                                 OnUndo="UndoSkipBackPlateIfMissingFrontPlate"
                                 OnDefault="DefaultSkipBackPlateIfMissingFrontPlate"/>
 
@@ -127,7 +127,7 @@
                                 TooltipText="Tries to limit the plate class of all plates to the class of the front plate, if possible."
                                 @bind-Value="LimitPlateClassToFrontPlateClass"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("LimitPlateClassToFrontPlateClass"))"
-                                IsNonDefault="@(LimitPlateClassToFrontPlateClass)"
+                                IsNonDefault="@(LimitPlateClassToFrontPlateClass != Defaults.FollowerBots.LimitPlateClassToFrontPlateClass)"
                                 OnUndo="UndoLimitPlateClassToFrontPlateClass"
                                 OnDefault="DefaultLimitPlateClassToFrontPlateClass"/>
                         </MudGrid>
@@ -152,11 +152,11 @@
                                                    PresetStateService.PendingChanges.Contains("FollowerMedRateUsagePercent") ||
                                                    PresetStateService.PendingChanges.Contains("FollowerFoodRateMaxChance") ||
                                                    PresetStateService.PendingChanges.Contains("FollowerFoodRateUsagePercent"))"
-                                IsNonDefault="@(!FollowerResourceRandomizationEnabled ||
-                                              FollowerMedRateMaxChance != 25 ||
-                                              FollowerMedRateUsagePercent != 25 ||
-                                              FollowerFoodRateMaxChance != 25 ||
-                                              FollowerFoodRateUsagePercent != 25)"
+                                IsNonDefault="@(FollowerResourceRandomizationEnabled != Defaults.FollowerBots.ResourceRandomization.Enable ||
+                                              FollowerMedRateMaxChance != Defaults.FollowerBots.ResourceRandomization.MedRateMaxChance ||
+                                              FollowerMedRateUsagePercent != Defaults.FollowerBots.ResourceRandomization.MedRateUsagePercent ||
+                                              FollowerFoodRateMaxChance != Defaults.FollowerBots.ResourceRandomization.FoodRateMaxChance ||
+                                              FollowerFoodRateUsagePercent != Defaults.FollowerBots.ResourceRandomization.FoodRateUsagePercent)"
                                 OnUndo="UndoResourceRandomization"
                                 OnDefault="DefaultResourceRandomization"/>
 
@@ -177,12 +177,12 @@
                                                    PresetStateService.PendingChanges.Contains("FollowerWeaponDurabilityMinDelta") ||
                                                    PresetStateService.PendingChanges.Contains("FollowerWeaponDurabilityMaxDelta") ||
                                                    PresetStateService.PendingChanges.Contains("FollowerWeaponDurabilityEnhancementChance"))"
-                                IsNonDefault="@(!FollowerWeaponDurabilityEnabled ||
-                                              FollowerWeaponDurabilityMin != 90 ||
-                                              FollowerWeaponDurabilityMax != 100 ||
-                                              FollowerWeaponDurabilityMinDelta != 0 ||
-                                              FollowerWeaponDurabilityMaxDelta != 15 ||
-                                              FollowerWeaponDurabilityEnhancementChance != 0)"
+                                IsNonDefault="@(FollowerWeaponDurabilityEnabled != Defaults.FollowerBots.WeaponDurability.Enable ||
+                                              FollowerWeaponDurabilityMin != Defaults.FollowerBots.WeaponDurability.Min ||
+                                              FollowerWeaponDurabilityMax != Defaults.FollowerBots.WeaponDurability.Max ||
+                                              FollowerWeaponDurabilityMinDelta != Defaults.FollowerBots.WeaponDurability.MinDelta ||
+                                              FollowerWeaponDurabilityMaxDelta != Defaults.FollowerBots.WeaponDurability.MaxDelta ||
+                                              FollowerWeaponDurabilityEnhancementChance != Defaults.FollowerBots.WeaponDurability.EnhancementChance)"
                                 OnUndo="UndoWeaponDurability"
                                 OnDefault="DefaultWeaponDurability"/>
 
@@ -213,11 +213,11 @@
                                                    PresetStateService.PendingChanges.Contains("FollowerArmourDurabilityMax") ||
                                                    PresetStateService.PendingChanges.Contains("FollowerArmourDurabilityMinDelta") ||
                                                    PresetStateService.PendingChanges.Contains("FollowerArmourDurabilityMaxDelta"))"
-                                IsNonDefault="@(!FollowerArmourDurabilityEnabled ||
-                                              FollowerArmourDurabilityMin != 90 ||
-                                              FollowerArmourDurabilityMax != 100 ||
-                                              FollowerArmourDurabilityMinDelta != 0 ||
-                                              FollowerArmourDurabilityMaxDelta != 15)"
+                                IsNonDefault="@(FollowerArmourDurabilityEnabled != Defaults.FollowerBots.ArmourDurability.Enable ||
+                                              FollowerArmourDurabilityMin != Defaults.FollowerBots.ArmourDurability.Min ||
+                                              FollowerArmourDurabilityMax != Defaults.FollowerBots.ArmourDurability.Max ||
+                                              FollowerArmourDurabilityMinDelta != Defaults.FollowerBots.ArmourDurability.MinDelta ||
+                                              FollowerArmourDurabilityMaxDelta != Defaults.FollowerBots.ArmourDurability.MaxDelta)"
                                 OnUndo="UndoArmourDurability"
                                 OnDefault="DefaultArmourDurability"/>
 
@@ -239,6 +239,8 @@
 </MudMainContent>
 
 @code {
+    private static readonly ApbsServerConfig Defaults = new();
+
     #region ENABLE / DISABLE
     private bool FollowerEnabled
     {
@@ -250,7 +252,7 @@
         }
     }
     private void UndoFollowerBots() => FollowerEnabled = ModConfig.OriginalConfig.FollowerBots.Enable;
-    private void DefaultFollowerBots() => FollowerEnabled = true;
+    private void DefaultFollowerBots() => FollowerEnabled = Defaults.FollowerBots.Enable;
     #endregion
     #region LOOT
     private bool FollowerLootEnabled
@@ -278,8 +280,9 @@
     }
     private void DefaultLoot()
     {
-        FollowerLootEnabled = true;
+        FollowerLootEnabled = Defaults.FollowerBots.LootConfig.Enable;
         FollowerLootBlacklist.Clear();
+        FollowerLootBlacklist.AddRange(Defaults.FollowerBots.LootConfig.Blacklist);
         PresetStateService.PendingChanges.Add("FollowerLootBlacklist");
     }
     #endregion
@@ -317,11 +320,11 @@
     }
     private void DefaultRollAmmunitionEnabled()
     {
-        FollowerWeaponAmmunitionRollEnabled = true;
-        FollowerWeaponAmmunitionRollChance = 50;
-        FollowerWeaponToploadEnabled = false;
-        FollowerWeaponToploadChance = 30;
-        FollowerWeaponToploadPercent = 30;
+        FollowerWeaponAmmunitionRollEnabled = Defaults.FollowerBots.RerollConfig.Enable;
+        FollowerWeaponAmmunitionRollChance = Defaults.FollowerBots.RerollConfig.Chance;
+        FollowerWeaponToploadEnabled = Defaults.FollowerBots.ToploadConfig.Enable;
+        FollowerWeaponToploadChance = Defaults.FollowerBots.ToploadConfig.Chance;
+        FollowerWeaponToploadPercent = Defaults.FollowerBots.ToploadConfig.Percent;
     }
     #endregion
     #region TOPLOAD
@@ -367,11 +370,11 @@
     }
     private void DefaultToploadEnabled()
     {
-        FollowerWeaponAmmunitionRollEnabled = true;
-        FollowerWeaponAmmunitionRollChance = 50;
-        FollowerWeaponToploadEnabled = false;
-        FollowerWeaponToploadChance = 30;
-        FollowerWeaponToploadPercent = 30;
+        FollowerWeaponAmmunitionRollEnabled = Defaults.FollowerBots.RerollConfig.Enable;
+        FollowerWeaponAmmunitionRollChance = Defaults.FollowerBots.RerollConfig.Chance;
+        FollowerWeaponToploadEnabled = Defaults.FollowerBots.ToploadConfig.Enable;
+        FollowerWeaponToploadChance = Defaults.FollowerBots.ToploadConfig.Chance;
+        FollowerWeaponToploadPercent = Defaults.FollowerBots.ToploadConfig.Percent;
     }
     #endregion
     #region PLATE CLASS SELECTION LIMITER
@@ -385,7 +388,7 @@
         }
     }
     private void UndoSkipBackPlateIfMissingFrontPlate() => SkipBackPlateIfMissingFrontPlate = ModConfig.OriginalConfig.FollowerBots.SkipBackPlateIfMissingFrontPlate;
-    private void DefaultSkipBackPlateIfMissingFrontPlate() => SkipBackPlateIfMissingFrontPlate = false;
+    private void DefaultSkipBackPlateIfMissingFrontPlate() => SkipBackPlateIfMissingFrontPlate = Defaults.FollowerBots.SkipBackPlateIfMissingFrontPlate;
     private bool LimitPlateClassToFrontPlateClass
     {
         get => ModConfig.Config.FollowerBots.LimitPlateClassToFrontPlateClass;
@@ -396,7 +399,7 @@
         }
     }
     private void UndoLimitPlateClassToFrontPlateClass() => LimitPlateClassToFrontPlateClass = ModConfig.OriginalConfig.FollowerBots.LimitPlateClassToFrontPlateClass;
-    private void DefaultLimitPlateClassToFrontPlateClass() => LimitPlateClassToFrontPlateClass = false;
+    private void DefaultLimitPlateClassToFrontPlateClass() => LimitPlateClassToFrontPlateClass = Defaults.FollowerBots.LimitPlateClassToFrontPlateClass;
     #endregion
     #region RESOURCE RANDOMIZATION
     private bool FollowerResourceRandomizationEnabled
@@ -454,11 +457,11 @@
     }
     private void DefaultResourceRandomization()
     {
-        FollowerResourceRandomizationEnabled = true;
-        FollowerFoodRateMaxChance = 25;
-        FollowerFoodRateUsagePercent = 25;
-        FollowerMedRateMaxChance = 25;
-        FollowerMedRateUsagePercent = 25;
+        FollowerResourceRandomizationEnabled = Defaults.FollowerBots.ResourceRandomization.Enable;
+        FollowerFoodRateMaxChance = Defaults.FollowerBots.ResourceRandomization.FoodRateMaxChance;
+        FollowerFoodRateUsagePercent = Defaults.FollowerBots.ResourceRandomization.FoodRateUsagePercent;
+        FollowerMedRateMaxChance = Defaults.FollowerBots.ResourceRandomization.MedRateMaxChance;
+        FollowerMedRateUsagePercent = Defaults.FollowerBots.ResourceRandomization.MedRateUsagePercent;
     }
     #endregion
     #region DURABILITY
@@ -537,12 +540,12 @@
     }
     private void DefaultWeaponDurability()
     {
-        FollowerWeaponDurabilityEnabled = true;
-        FollowerWeaponDurabilityMin = 90;
-        FollowerWeaponDurabilityMax = 100;
-        FollowerWeaponDurabilityMinDelta = 0;
-        FollowerWeaponDurabilityMaxDelta = 15;
-        FollowerWeaponDurabilityEnhancementChance = 0;
+        FollowerWeaponDurabilityEnabled = Defaults.FollowerBots.WeaponDurability.Enable;
+        FollowerWeaponDurabilityMin = Defaults.FollowerBots.WeaponDurability.Min;
+        FollowerWeaponDurabilityMax = Defaults.FollowerBots.WeaponDurability.Max;
+        FollowerWeaponDurabilityMinDelta = Defaults.FollowerBots.WeaponDurability.MinDelta;
+        FollowerWeaponDurabilityMaxDelta = Defaults.FollowerBots.WeaponDurability.MaxDelta;
+        FollowerWeaponDurabilityEnhancementChance = Defaults.FollowerBots.WeaponDurability.EnhancementChance;
     }
     private bool FollowerArmourDurabilityEnabled
     {
@@ -609,11 +612,11 @@
     }
     private void DefaultArmourDurability()
     {
-        FollowerArmourDurabilityEnabled = true;
-        FollowerArmourDurabilityMin = 90;
-        FollowerArmourDurabilityMax = 100;
-        FollowerArmourDurabilityMinDelta = 0;
-        FollowerArmourDurabilityMaxDelta = 15;
+        FollowerArmourDurabilityEnabled = Defaults.FollowerBots.ArmourDurability.Enable;
+        FollowerArmourDurabilityMin = Defaults.FollowerBots.ArmourDurability.Min;
+        FollowerArmourDurabilityMax = Defaults.FollowerBots.ArmourDurability.Max;
+        FollowerArmourDurabilityMinDelta = Defaults.FollowerBots.ArmourDurability.MinDelta;
+        FollowerArmourDurabilityMaxDelta = Defaults.FollowerBots.ArmourDurability.MaxDelta;
     }
     #endregion
 

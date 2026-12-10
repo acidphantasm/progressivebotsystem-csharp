@@ -23,7 +23,7 @@
                             WarningTooltip2="EXCEPTION: Normalize Health is always applied if enabled but not excluded."
                             @bind-Value="PmcEnabled"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("_pmcEnabled"))"
-                            IsNonDefault="@(!PmcEnabled)"
+                            IsNonDefault="@(PmcEnabled != Defaults.PmcBots.Enable)"
                             OnUndo="UndoPmcBots"
                             OnDefault="DefaultPmcBots"/>
                     </MudGrid>
@@ -41,8 +41,8 @@
                                 @bind-Value="PmcLootEnabled"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PmcLootEnabled") ||
                                                    PresetStateService.PendingChanges.Contains("PmcLootBlacklist"))"
-                                IsNonDefault="@(PmcLootEnabled ||
-                                              PmcLootBlacklist.Count != 0)"
+                                IsNonDefault="@(PmcLootEnabled != Defaults.PmcBots.LootConfig.Enable ||
+                                              !PmcLootBlacklist.SequenceEqual(Defaults.PmcBots.LootConfig.Blacklist))"
                                 OnUndo="UndoLoot"
                                 OnDefault="DefaultLoot"/>
 
@@ -65,7 +65,7 @@
                                 TooltipText="Allow PMCs to prestige with the player."
                                 @bind-Value="PmcPrestigeEnabled"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PmcPrestigeEnabled"))"
-                                IsNonDefault="@(!PmcPrestigeEnabled)"
+                                IsNonDefault="@(PmcPrestigeEnabled != Defaults.PmcBots.AdditionalOptions.EnablePrestiging)"
                                 OnUndo="UndoPrestiging"
                                 OnDefault="DefaultPrestiging"/>
 
@@ -75,7 +75,7 @@
                                 @bind-Value="PmcPrestigeAnyLevel"
                                 ParentEnabled="@PmcPrestigeEnabled"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PmcPrestigeAnyLevel"))"
-                                IsNonDefault="@(!PmcPrestigeAnyLevel)"
+                                IsNonDefault="@(PmcPrestigeAnyLevel != Defaults.PmcBots.AdditionalOptions.EnablePrestigeAnyLevel)"
                                 OnUndo="UndoPrestigeAnyLevel"
                                 OnDefault="DefaultPrestigeAnyLevel"/>
 
@@ -85,7 +85,7 @@
                                 Nested="true"
                                 Visible="@PmcPrestigeEnabled"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PmcPrestigeArmbandChance"))"
-                                IsNonDefault="@(PmcPrestigeArmbandChance != 25)"
+                                IsNonDefault="@(PmcPrestigeArmbandChance != Defaults.PmcBots.AdditionalOptions.PrestigeArmbandChance)"
                                 OnUndo="UndoPrestigeArmbandChance"
                                 OnDefault="DefaultPrestigeArmbandChance">
                                 <div class="apbs-slider-control">
@@ -108,8 +108,8 @@
                                 @bind-Value="PmcWeaponAmmunitionRollEnabled"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PmcWeaponAmmunitionRollEnabled") ||
                                                    PresetStateService.PendingChanges.Contains("PmcWeaponAmmunitionRollChance"))"
-                                IsNonDefault="@(PmcWeaponAmmunitionRollEnabled ||
-                                              PmcWeaponAmmunitionRollChance != 50)"
+                                IsNonDefault="@(PmcWeaponAmmunitionRollEnabled != Defaults.PmcBots.RerollConfig.Enable ||
+                                              PmcWeaponAmmunitionRollChance != Defaults.PmcBots.RerollConfig.Chance)"
                                 OnUndo="UndoRollAmmunitionEnabled"
                                 OnDefault="DefaultRollAmmunitionEnabled"/>
 
@@ -128,9 +128,9 @@
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PmcWeaponToploadEnabled") ||
                                                    PresetStateService.PendingChanges.Contains("PmcWeaponToploadChance") ||
                                                    PresetStateService.PendingChanges.Contains("PmcWeaponToploadPercent"))"
-                                IsNonDefault="@(!PmcWeaponToploadEnabled ||
-                                              PmcWeaponToploadChance != 30 ||
-                                              PmcWeaponToploadPercent != 30)"
+                                IsNonDefault="@(PmcWeaponToploadEnabled != Defaults.PmcBots.ToploadConfig.Enable ||
+                                              PmcWeaponToploadChance != Defaults.PmcBots.ToploadConfig.Chance ||
+                                              PmcWeaponToploadPercent != Defaults.PmcBots.ToploadConfig.Percent)"
                                 OnUndo="UndoToploadEnabled"
                                 OnDefault="DefaultToploadEnabled"/>
 
@@ -161,7 +161,7 @@
                                 TooltipText="Always equip an armband on Pmcs."
                                 @bind-Value="PmcForceArmband"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PmcForceArmband"))"
-                                IsNonDefault="@PmcForceArmband"
+                                IsNonDefault="@(PmcForceArmband != Defaults.PmcBots.AdditionalOptions.ForceArmband)"
                                 OnUndo="UndoPmcForceArmband"
                                 OnDefault="DefaultPmcForceArmband"/>
 
@@ -170,7 +170,7 @@
                                 TooltipText="Will skip backplates when the front plate is missing, if they had one it would be in the front right?"
                                 @bind-Value="SkipBackPlateIfMissingFrontPlate"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SkipBackPlateIfMissingFrontPlate"))"
-                                IsNonDefault="@(!SkipBackPlateIfMissingFrontPlate)"
+                                IsNonDefault="@(SkipBackPlateIfMissingFrontPlate != Defaults.PmcBots.SkipBackPlateIfMissingFrontPlate)"
                                 OnUndo="UndoSkipBackPlateIfMissingFrontPlate"
                                 OnDefault="DefaultSkipBackPlateIfMissingFrontPlate"/>
 
@@ -179,7 +179,7 @@
                                 TooltipText="Tries to limit the plate class of all plates to the class of the front plate, if possible."
                                 @bind-Value="LimitPlateClassToFrontPlateClass"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("LimitPlateClassToFrontPlateClass"))"
-                                IsNonDefault="@(!LimitPlateClassToFrontPlateClass)"
+                                IsNonDefault="@(LimitPlateClassToFrontPlateClass != Defaults.PmcBots.LimitPlateClassToFrontPlateClass)"
                                 OnUndo="UndoLimitPlateClassToFrontPlateClass"
                                 OnDefault="DefaultLimitPlateClassToFrontPlateClass"/>
                         </MudGrid>
@@ -204,11 +204,11 @@
                                                    PresetStateService.PendingChanges.Contains("PmcMedRateUsagePercent") ||
                                                    PresetStateService.PendingChanges.Contains("PmcFoodRateMaxChance") ||
                                                    PresetStateService.PendingChanges.Contains("PmcFoodRateUsagePercent"))"
-                                IsNonDefault="@(!PmcResourceRandomizationEnabled ||
-                                              PmcMedRateMaxChance != 10 ||
-                                              PmcMedRateUsagePercent != 33 ||
-                                              PmcFoodRateMaxChance != 10 ||
-                                              PmcFoodRateUsagePercent != 33)"
+                                IsNonDefault="@(PmcResourceRandomizationEnabled != Defaults.PmcBots.ResourceRandomization.Enable ||
+                                              PmcMedRateMaxChance != Defaults.PmcBots.ResourceRandomization.MedRateMaxChance ||
+                                              PmcMedRateUsagePercent != Defaults.PmcBots.ResourceRandomization.MedRateUsagePercent ||
+                                              PmcFoodRateMaxChance != Defaults.PmcBots.ResourceRandomization.FoodRateMaxChance ||
+                                              PmcFoodRateUsagePercent != Defaults.PmcBots.ResourceRandomization.FoodRateUsagePercent)"
                                 OnUndo="UndoResourceRandomization"
                                 OnDefault="DefaultResourceRandomization"/>
 
@@ -229,12 +229,12 @@
                                                    PresetStateService.PendingChanges.Contains("PmcWeaponDurabilityMinDelta") ||
                                                    PresetStateService.PendingChanges.Contains("PmcWeaponDurabilityMaxDelta") ||
                                                    PresetStateService.PendingChanges.Contains("PmcWeaponDurabilityEnhancementChance"))"
-                                IsNonDefault="@(!PmcWeaponDurabilityEnabled ||
-                                              PmcWeaponDurabilityMin != 95 ||
-                                              PmcWeaponDurabilityMax != 100 ||
-                                              PmcWeaponDurabilityMinDelta != 0 ||
-                                              PmcWeaponDurabilityMaxDelta != 5 ||
-                                              PmcWeaponDurabilityEnhancementChance != 10)"
+                                IsNonDefault="@(PmcWeaponDurabilityEnabled != Defaults.PmcBots.WeaponDurability.Enable ||
+                                              PmcWeaponDurabilityMin != Defaults.PmcBots.WeaponDurability.Min ||
+                                              PmcWeaponDurabilityMax != Defaults.PmcBots.WeaponDurability.Max ||
+                                              PmcWeaponDurabilityMinDelta != Defaults.PmcBots.WeaponDurability.MinDelta ||
+                                              PmcWeaponDurabilityMaxDelta != Defaults.PmcBots.WeaponDurability.MaxDelta ||
+                                              PmcWeaponDurabilityEnhancementChance != Defaults.PmcBots.WeaponDurability.EnhancementChance)"
                                 OnUndo="UndoWeaponDurability"
                                 OnDefault="DefaultWeaponDurability"/>
 
@@ -265,11 +265,11 @@
                                                    PresetStateService.PendingChanges.Contains("PmcArmourDurabilityMax") ||
                                                    PresetStateService.PendingChanges.Contains("PmcArmourDurabilityMinDelta") ||
                                                    PresetStateService.PendingChanges.Contains("PmcArmourDurabilityMaxDelta"))"
-                                IsNonDefault="@(!PmcArmourDurabilityEnabled ||
-                                              PmcArmourDurabilityMin != 95 ||
-                                              PmcArmourDurabilityMax != 100 ||
-                                              PmcArmourDurabilityMinDelta != 0 ||
-                                              PmcArmourDurabilityMaxDelta != 5)"
+                                IsNonDefault="@(PmcArmourDurabilityEnabled != Defaults.PmcBots.ArmourDurability.Enable ||
+                                              PmcArmourDurabilityMin != Defaults.PmcBots.ArmourDurability.Min ||
+                                              PmcArmourDurabilityMax != Defaults.PmcBots.ArmourDurability.Max ||
+                                              PmcArmourDurabilityMinDelta != Defaults.PmcBots.ArmourDurability.MinDelta ||
+                                              PmcArmourDurabilityMaxDelta != Defaults.PmcBots.ArmourDurability.MaxDelta)"
                                 OnUndo="UndoArmourDurability"
                                 OnDefault="DefaultArmourDurability"/>
 
@@ -294,7 +294,7 @@
                                 TooltipText="PMCs will wear clothing that more closely resembles the active season."
                                 @bind-Value="PmcSeasonalAppearanceEnabled"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PmcSeasonalAppearanceEnabled"))"
-                                IsNonDefault="@(!PmcSeasonalAppearanceEnabled)"
+                                IsNonDefault="@(PmcSeasonalAppearanceEnabled != Defaults.PmcBots.AdditionalOptions.SeasonalPmcAppearance)"
                                 OnUndo="UndoPmcSeasonalAppearance"
                                 OnDefault="DefaultPmcSeasonalAppearance"/>
 
@@ -304,8 +304,8 @@
                                 @bind-Value="PmcQuestLoadoutEnabled"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PmcQuestLoadoutEnabled") ||
                                                    PresetStateService.PendingChanges.Contains("PmcQuestLoadoutChance"))"
-                                IsNonDefault="@(!PmcQuestLoadoutEnabled ||
-                                              PmcQuestLoadoutChance != 5)"
+                                IsNonDefault="@(PmcQuestLoadoutEnabled != Defaults.PmcBots.QuestConfig.Enable ||
+                                              PmcQuestLoadoutChance != Defaults.PmcBots.QuestConfig.Chance)"
                                 OnUndo="UndoPmcQuestLoadouts"
                                 OnDefault="DefaultPmcQuestLoadouts"/>
 
@@ -325,8 +325,8 @@
                                 @bind-Value="PmcPovertyEnabled"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PmcPovertyEnabled") ||
                                                    PresetStateService.PendingChanges.Contains("PmcPovertyChance"))"
-                                IsNonDefault="@(!PmcPovertyEnabled ||
-                                              PmcPovertyChance != 5)"
+                                IsNonDefault="@(PmcPovertyEnabled != Defaults.PmcBots.PovertyConfig.Enable ||
+                                              PmcPovertyChance != Defaults.PmcBots.PovertyConfig.Chance)"
                                 OnUndo="UndoPmcPoverty"
                                 OnDefault="DefaultPmcPoverty"/>
 
@@ -345,9 +345,9 @@
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PmcAmmoTierSlideEnabled") ||
                                                    PresetStateService.PendingChanges.Contains("PmcAmmoTierSlideAmount") ||
                                                    PresetStateService.PendingChanges.Contains("PmcAmmoTierSlideChance"))"
-                                IsNonDefault="@(PmcAmmoTierSlideEnabled ||
-                                              PmcAmmoTierSlideAmount != 1 ||
-                                              PmcAmmoTierSlideChance != 33)"
+                                IsNonDefault="@(PmcAmmoTierSlideEnabled != Defaults.PmcBots.AdditionalOptions.AmmoTierSliding.Enable ||
+                                              PmcAmmoTierSlideAmount != Defaults.PmcBots.AdditionalOptions.AmmoTierSliding.SlideAmount ||
+                                              PmcAmmoTierSlideChance != Defaults.PmcBots.AdditionalOptions.AmmoTierSliding.SlideChance)"
                                 OnUndo="UndoPmcAmmoTierSliding"
                                 OnDefault="DefaultPmcAmmoTierSliding"/>
 
@@ -378,7 +378,7 @@
                                 TooltipText="If the bot is Unheard or EOD, how often they should have that dogtag."
                                 @bind-Value="PmcVersionDogtagChance"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PmcVersionDogtagChance"))"
-                                IsNonDefault="@(PmcVersionDogtagChance != 50)"
+                                IsNonDefault="@(PmcVersionDogtagChance != Defaults.PmcBots.AdditionalOptions.GameVersionDogtagChance)"
                                 Min="0"
                                 Max="100"
                                 OnUndo="UndoPmcDogtagChance"
@@ -394,12 +394,12 @@
                                                    PresetStateService.PendingChanges.Contains("PmcPrepareForEscapeVersionWeight") ||
                                                    PresetStateService.PendingChanges.Contains("PmcEdgeOfDarknessVersionWeight") ||
                                                    PresetStateService.PendingChanges.Contains("PmcUnheardVersionWeight"))"
-                                IsNonDefault="@(PmcVersionWeightingEnabled ||
-                                              PmcStandardVersionWeight != 20 ||
-                                              PmcLeftBehindVersionWeight != 10 ||
-                                              PmcPrepareForEscapeVersionWeight != 10 ||
-                                              PmcEdgeOfDarknessVersionWeight != 25 ||
-                                              PmcUnheardVersionWeight != 10)"
+                                IsNonDefault="@(PmcVersionWeightingEnabled != Defaults.PmcBots.AdditionalOptions.GameVersionWeighting.Enable ||
+                                              PmcStandardVersionWeight != Defaults.PmcBots.AdditionalOptions.GameVersionWeighting.Standard ||
+                                              PmcLeftBehindVersionWeight != Defaults.PmcBots.AdditionalOptions.GameVersionWeighting.LeftBehind ||
+                                              PmcPrepareForEscapeVersionWeight != Defaults.PmcBots.AdditionalOptions.GameVersionWeighting.PrepareForEscape ||
+                                              PmcEdgeOfDarknessVersionWeight != Defaults.PmcBots.AdditionalOptions.GameVersionWeighting.EdgeOfDarkness ||
+                                              PmcUnheardVersionWeight != Defaults.PmcBots.AdditionalOptions.GameVersionWeighting.UnheardEdition)"
                                 OnUndo="UndoPmcVersionWeighting"
                                 OnDefault="DefaultPmcVersionWeighting"/>
 
@@ -448,7 +448,7 @@
                                 TooltipText="Enabling this limits Pmc Levels on Ground Zero to 1-20 and Ground Zero High 21+."
                                 @bind-Value="PmcUseGroundZeroSplit"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PmcUseGroundZeroSplit"))"
-                                IsNonDefault="@(!PmcUseGroundZeroSplit)"
+                                IsNonDefault="@(PmcUseGroundZeroSplit != Defaults.PmcBots.AdditionalOptions.UseGroundZeroSplit)"
                                 OnUndo="UndoPmcUseGroundZeroSplit"
                                 OnDefault="DefaultPmcUseGroundZeroSplit"/>
                         </MudGrid>
@@ -460,17 +460,17 @@
                         <MudGrid>
                             @foreach (var tier in new[]
                             {
-                                ("Tier 1 (Lv1-10)", "Pmc_PlateClass_Tier1", ModConfig.Config.GeneralConfig.PlateClasses.Pmc.Tier1, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Pmc.Tier1),
-                                ("Tier 2 (Lv11-20)", "Pmc_PlateClass_Tier2", ModConfig.Config.GeneralConfig.PlateClasses.Pmc.Tier2, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Pmc.Tier2),
-                                ("Tier 3 (Lv21-30)", "Pmc_PlateClass_Tier3", ModConfig.Config.GeneralConfig.PlateClasses.Pmc.Tier3, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Pmc.Tier3),
-                                ("Tier 4 (Lv31-40)", "Pmc_PlateClass_Tier4", ModConfig.Config.GeneralConfig.PlateClasses.Pmc.Tier4, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Pmc.Tier4),
-                                ("Tier 5 (Lv41-50)", "Pmc_PlateClass_Tier5", ModConfig.Config.GeneralConfig.PlateClasses.Pmc.Tier5, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Pmc.Tier5),
-                                ("Tier 6 (Lv51-60)", "Pmc_PlateClass_Tier6", ModConfig.Config.GeneralConfig.PlateClasses.Pmc.Tier6, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Pmc.Tier6),
-                                ("Tier 7 (Lv61-79)", "Pmc_PlateClass_Tier7", ModConfig.Config.GeneralConfig.PlateClasses.Pmc.Tier7, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Pmc.Tier7)
+                                ("Tier 1 (Lv1-10)", "Pmc_PlateClass_Tier1", ModConfig.Config.GeneralConfig.PlateClasses.Pmc.Tier1, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Pmc.Tier1, Defaults.GeneralConfig.PlateClasses.Pmc.Tier1),
+                                ("Tier 2 (Lv11-20)", "Pmc_PlateClass_Tier2", ModConfig.Config.GeneralConfig.PlateClasses.Pmc.Tier2, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Pmc.Tier2, Defaults.GeneralConfig.PlateClasses.Pmc.Tier2),
+                                ("Tier 3 (Lv21-30)", "Pmc_PlateClass_Tier3", ModConfig.Config.GeneralConfig.PlateClasses.Pmc.Tier3, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Pmc.Tier3, Defaults.GeneralConfig.PlateClasses.Pmc.Tier3),
+                                ("Tier 4 (Lv31-40)", "Pmc_PlateClass_Tier4", ModConfig.Config.GeneralConfig.PlateClasses.Pmc.Tier4, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Pmc.Tier4, Defaults.GeneralConfig.PlateClasses.Pmc.Tier4),
+                                ("Tier 5 (Lv41-50)", "Pmc_PlateClass_Tier5", ModConfig.Config.GeneralConfig.PlateClasses.Pmc.Tier5, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Pmc.Tier5, Defaults.GeneralConfig.PlateClasses.Pmc.Tier5),
+                                ("Tier 6 (Lv51-60)", "Pmc_PlateClass_Tier6", ModConfig.Config.GeneralConfig.PlateClasses.Pmc.Tier6, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Pmc.Tier6, Defaults.GeneralConfig.PlateClasses.Pmc.Tier6),
+                                ("Tier 7 (Lv61-79)", "Pmc_PlateClass_Tier7", ModConfig.Config.GeneralConfig.PlateClasses.Pmc.Tier7, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Pmc.Tier7, Defaults.GeneralConfig.PlateClasses.Pmc.Tier7)
                             })
                             {
                                 var tierTooltip = $"Adjust the plate class levels for {tier.Item1}. APBS prefers the selected class, then the highest compatible class below it, or the lowest compatible class above it if needed.";
-                                var tierDefaults = PmcTierDefaults[tier.Item1];
+                                var tierDefaults = tier.Item5.ToDictionary(entry => entry.Key, entry => new Dictionary<string, double>(entry.Value));
 
                                 <PlateClassTier
                                     TierLabel="@tier.Item1"
@@ -499,18 +499,8 @@
                                 @bind-Value="PmcSecretDevelopersNameMarkEnabled"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PmcSecretDevelopersNameMarkEnabled") ||
                                                    PresetStateService.PendingChanges.Contains("PmcSecretDevelopersNameList"))"
-                                IsNonDefault="@(!PmcSecretDevelopersNameMarkEnabled ||
-                                              PmcSecretDevelopersNameList.Count != 10 ||
-                                              !PmcSecretDevelopersNameList.Contains("Chomp") ||
-                                              !PmcSecretDevelopersNameList.Contains("Dirtbikercj") ||
-                                              !PmcSecretDevelopersNameList.Contains("Clodan") ||
-                                              !PmcSecretDevelopersNameList.Contains("CWX") ||
-                                              !PmcSecretDevelopersNameList.Contains("DrakiaXYZ") ||
-                                              !PmcSecretDevelopersNameList.Contains("Kaeno") ||
-                                              !PmcSecretDevelopersNameList.Contains("Refringe") ||
-                                              !PmcSecretDevelopersNameList.Contains("Waffle") ||
-                                              !PmcSecretDevelopersNameList.Contains("AcidPhantasm") ||
-                                              !PmcSecretDevelopersNameList.Contains("Archangel"))"
+                                IsNonDefault="@(PmcSecretDevelopersNameMarkEnabled != Defaults.PmcBots.Secrets.DeveloperSettings.DevNames.Enable ||
+                                              !PmcSecretDevelopersNameList.SequenceEqual(Defaults.PmcBots.Secrets.DeveloperSettings.DevNames.NameList))"
                                 OnUndo="UndoSecretDeveloperEnabled"
                                 OnDefault="DefaultSecretDeveloperEnabled"/>
 
@@ -552,7 +542,7 @@
                                 @bind-Value="PmcSecretDeveloperLevelsEnabled"
                                 ParentEnabled="@PmcSecretDevelopersNameMarkEnabled"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PmcSecretDeveloperLevelsEnabled"))"
-                                IsNonDefault="@(PmcSecretDeveloperLevelsEnabled)"
+                                IsNonDefault="@(PmcSecretDeveloperLevelsEnabled != Defaults.PmcBots.Secrets.DeveloperSettings.DevLevels.Enable)"
                                 OnUndo="UndoSecretDeveloperLevelsEnabled"
                                 OnDefault="DefaultSecretDeveloperLevelsEnabled"/>
 
@@ -561,7 +551,7 @@
                                         Visible="@(PmcSecretDevelopersNameMarkEnabled && PmcSecretDeveloperLevelsEnabled)"
                                         HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PmcSecretDeveloperLevelsMin") ||
                                                            PresetStateService.PendingChanges.Contains("PmcSecretDeveloperLevelsMax"))"
-                                        IsNonDefault="@(PmcSecretDeveloperLevelsMin != 30 || PmcSecretDeveloperLevelsMax != 79)"
+                                        IsNonDefault="@(PmcSecretDeveloperLevelsMin != Defaults.PmcBots.Secrets.DeveloperSettings.DevLevels.Min || PmcSecretDeveloperLevelsMax != Defaults.PmcBots.Secrets.DeveloperSettings.DevLevels.Max)"
                                         OnUndo="UndoSecretDeveloperLevelsMinMax" OnDefault="DefaultSecretDeveloperLevelsMinMax">
                                 <div class="apbs-number-grid">
                                     <MudNumericField Margin="Margin.Dense" HideSpinButtons="true"
@@ -584,6 +574,8 @@
 </MudMainContent>
 
 @code {
+    private static readonly ApbsServerConfig Defaults = new();
+
     #region ENABLE / DISABLE
     private bool PmcEnabled
     {
@@ -595,7 +587,7 @@
         }
     }
     private void UndoPmcBots() => PmcEnabled = ModConfig.OriginalConfig.PmcBots.Enable;
-    private void DefaultPmcBots() => PmcEnabled = true;
+    private void DefaultPmcBots() => PmcEnabled = Defaults.PmcBots.Enable;
     #endregion
     #region LOOT
     private bool PmcLootEnabled
@@ -624,8 +616,9 @@
     }
     private void DefaultLoot()
     {
-        PmcLootEnabled = false;
+        PmcLootEnabled = Defaults.PmcBots.LootConfig.Enable;
         PmcLootBlacklist.Clear();
+        PmcLootBlacklist.AddRange(Defaults.PmcBots.LootConfig.Blacklist);
         if (!PresetStateService.PendingChanges.Contains("PmcLootEnabled")) PresetStateService.PendingChanges.Add("PmcLootEnabled");
         if (!PresetStateService.PendingChanges.Contains("PmcLootBlacklist")) PresetStateService.PendingChanges.Add("PmcLootBlacklist");
     }
@@ -664,11 +657,11 @@
     }
     private void DefaultRollAmmunitionEnabled()
     {
-        PmcWeaponAmmunitionRollEnabled = false;
-        PmcWeaponAmmunitionRollChance = 50;
-        PmcWeaponToploadEnabled = true;
-        PmcWeaponToploadChance = 30;
-        PmcWeaponToploadPercent = 30;
+        PmcWeaponAmmunitionRollEnabled = Defaults.PmcBots.RerollConfig.Enable;
+        PmcWeaponAmmunitionRollChance = Defaults.PmcBots.RerollConfig.Chance;
+        PmcWeaponToploadEnabled = Defaults.PmcBots.ToploadConfig.Enable;
+        PmcWeaponToploadChance = Defaults.PmcBots.ToploadConfig.Chance;
+        PmcWeaponToploadPercent = Defaults.PmcBots.ToploadConfig.Percent;
     }
     #endregion
     #region TOPLOAD
@@ -714,11 +707,11 @@
     }
     private void DefaultToploadEnabled()
     {
-        PmcWeaponAmmunitionRollEnabled = false;
-        PmcWeaponAmmunitionRollChance = 50;
-        PmcWeaponToploadEnabled = true;
-        PmcWeaponToploadChance = 30;
-        PmcWeaponToploadPercent = 30;
+        PmcWeaponAmmunitionRollEnabled = Defaults.PmcBots.RerollConfig.Enable;
+        PmcWeaponAmmunitionRollChance = Defaults.PmcBots.RerollConfig.Chance;
+        PmcWeaponToploadEnabled = Defaults.PmcBots.ToploadConfig.Enable;
+        PmcWeaponToploadChance = Defaults.PmcBots.ToploadConfig.Chance;
+        PmcWeaponToploadPercent = Defaults.PmcBots.ToploadConfig.Percent;
     }
     #endregion
     #region PLATE CLASS SELECTION LIMITER
@@ -732,7 +725,7 @@
         }
     }
     private void UndoSkipBackPlateIfMissingFrontPlate() => SkipBackPlateIfMissingFrontPlate = ModConfig.OriginalConfig.PmcBots.SkipBackPlateIfMissingFrontPlate;
-    private void DefaultSkipBackPlateIfMissingFrontPlate() => SkipBackPlateIfMissingFrontPlate = true;
+    private void DefaultSkipBackPlateIfMissingFrontPlate() => SkipBackPlateIfMissingFrontPlate = Defaults.PmcBots.SkipBackPlateIfMissingFrontPlate;
     private bool LimitPlateClassToFrontPlateClass
     {
         get => ModConfig.Config.PmcBots.LimitPlateClassToFrontPlateClass;
@@ -743,7 +736,7 @@
         }
     }
     private void UndoLimitPlateClassToFrontPlateClass() => LimitPlateClassToFrontPlateClass = ModConfig.OriginalConfig.PmcBots.LimitPlateClassToFrontPlateClass;
-    private void DefaultLimitPlateClassToFrontPlateClass() => LimitPlateClassToFrontPlateClass = true;
+    private void DefaultLimitPlateClassToFrontPlateClass() => LimitPlateClassToFrontPlateClass = Defaults.PmcBots.LimitPlateClassToFrontPlateClass;
     #endregion
     #region RESOURCE RANDOMIZATION
     private bool PmcResourceRandomizationEnabled
@@ -801,11 +794,11 @@
     }
     private void DefaultResourceRandomization()
     {
-        PmcResourceRandomizationEnabled = true;
-        PmcFoodRateMaxChance = 10;
-        PmcFoodRateUsagePercent = 33;
-        PmcMedRateMaxChance = 10;
-        PmcMedRateUsagePercent = 33;
+        PmcResourceRandomizationEnabled = Defaults.PmcBots.ResourceRandomization.Enable;
+        PmcFoodRateMaxChance = Defaults.PmcBots.ResourceRandomization.FoodRateMaxChance;
+        PmcFoodRateUsagePercent = Defaults.PmcBots.ResourceRandomization.FoodRateUsagePercent;
+        PmcMedRateMaxChance = Defaults.PmcBots.ResourceRandomization.MedRateMaxChance;
+        PmcMedRateUsagePercent = Defaults.PmcBots.ResourceRandomization.MedRateUsagePercent;
     }
     #endregion
     #region DURABILITY
@@ -884,12 +877,12 @@
     }
     private void DefaultWeaponDurability()
     {
-        PmcWeaponDurabilityEnabled = true;
-        PmcWeaponDurabilityMin = 95;
-        PmcWeaponDurabilityMax = 100;
-        PmcWeaponDurabilityMinDelta = 0;
-        PmcWeaponDurabilityMaxDelta = 5;
-        PmcWeaponDurabilityEnhancementChance = 10;
+        PmcWeaponDurabilityEnabled = Defaults.PmcBots.WeaponDurability.Enable;
+        PmcWeaponDurabilityMin = Defaults.PmcBots.WeaponDurability.Min;
+        PmcWeaponDurabilityMax = Defaults.PmcBots.WeaponDurability.Max;
+        PmcWeaponDurabilityMinDelta = Defaults.PmcBots.WeaponDurability.MinDelta;
+        PmcWeaponDurabilityMaxDelta = Defaults.PmcBots.WeaponDurability.MaxDelta;
+        PmcWeaponDurabilityEnhancementChance = Defaults.PmcBots.WeaponDurability.EnhancementChance;
     }
     private bool PmcArmourDurabilityEnabled
     {
@@ -956,11 +949,11 @@
     }
     private void DefaultArmourDurability()
     {
-        PmcArmourDurabilityEnabled = true;
-        PmcArmourDurabilityMin = 95;
-        PmcArmourDurabilityMax = 100;
-        PmcArmourDurabilityMinDelta = 0;
-        PmcArmourDurabilityMaxDelta = 5;
+        PmcArmourDurabilityEnabled = Defaults.PmcBots.ArmourDurability.Enable;
+        PmcArmourDurabilityMin = Defaults.PmcBots.ArmourDurability.Min;
+        PmcArmourDurabilityMax = Defaults.PmcBots.ArmourDurability.Max;
+        PmcArmourDurabilityMinDelta = Defaults.PmcBots.ArmourDurability.MinDelta;
+        PmcArmourDurabilityMaxDelta = Defaults.PmcBots.ArmourDurability.MaxDelta;
     }
     #endregion
     #region PMC-SPECIFIC OPTIONS
@@ -974,7 +967,7 @@
         }
     }
     private void UndoPmcForceArmband() => PmcForceArmband = ModConfig.OriginalConfig.PmcBots.AdditionalOptions.ForceArmband;
-    private void DefaultPmcForceArmband() => PmcForceArmband = false;
+    private void DefaultPmcForceArmband() => PmcForceArmband = Defaults.PmcBots.AdditionalOptions.ForceArmband;
 
     private bool PmcPrestigeEnabled
     {
@@ -986,7 +979,7 @@
         }
     }
     private void UndoPrestiging() => PmcPrestigeEnabled = ModConfig.OriginalConfig.PmcBots.AdditionalOptions.EnablePrestiging;
-    private void DefaultPrestiging() => PmcPrestigeEnabled = true;
+    private void DefaultPrestiging() => PmcPrestigeEnabled = Defaults.PmcBots.AdditionalOptions.EnablePrestiging;
 
     private bool PmcPrestigeAnyLevel
     {
@@ -998,7 +991,7 @@
         }
     }
     private void UndoPrestigeAnyLevel() => PmcPrestigeAnyLevel = ModConfig.OriginalConfig.PmcBots.AdditionalOptions.EnablePrestigeAnyLevel;
-    private void DefaultPrestigeAnyLevel() => PmcPrestigeAnyLevel = true;
+    private void DefaultPrestigeAnyLevel() => PmcPrestigeAnyLevel = Defaults.PmcBots.AdditionalOptions.EnablePrestigeAnyLevel;
 
     private int PmcPrestigeArmbandChance
     {
@@ -1010,7 +1003,7 @@
         }
     }
     private void UndoPrestigeArmbandChance() => PmcPrestigeArmbandChance = ModConfig.OriginalConfig.PmcBots.AdditionalOptions.PrestigeArmbandChance;
-    private void DefaultPrestigeArmbandChance() => PmcPrestigeArmbandChance = 25;
+    private void DefaultPrestigeArmbandChance() => PmcPrestigeArmbandChance = Defaults.PmcBots.AdditionalOptions.PrestigeArmbandChance;
 
     private bool PmcSeasonalAppearanceEnabled
     {
@@ -1022,7 +1015,7 @@
         }
     }
     private void UndoPmcSeasonalAppearance() => PmcSeasonalAppearanceEnabled = ModConfig.OriginalConfig.PmcBots.AdditionalOptions.SeasonalPmcAppearance;
-    private void DefaultPmcSeasonalAppearance() => PmcSeasonalAppearanceEnabled = true;
+    private void DefaultPmcSeasonalAppearance() => PmcSeasonalAppearanceEnabled = Defaults.PmcBots.AdditionalOptions.SeasonalPmcAppearance;
 
     private bool PmcQuestLoadoutEnabled
     {
@@ -1049,8 +1042,8 @@
     }
     private void DefaultPmcQuestLoadouts()
     {
-        PmcQuestLoadoutEnabled = true;
-        PmcQuestLoadoutChance = 5;
+        PmcQuestLoadoutEnabled = Defaults.PmcBots.QuestConfig.Enable;
+        PmcQuestLoadoutChance = Defaults.PmcBots.QuestConfig.Chance;
     }
 
     private bool PmcPovertyEnabled
@@ -1078,8 +1071,8 @@
     }
     private void DefaultPmcPoverty()
     {
-        PmcPovertyEnabled = true;
-        PmcPovertyChance = 5;
+        PmcPovertyEnabled = Defaults.PmcBots.PovertyConfig.Enable;
+        PmcPovertyChance = Defaults.PmcBots.PovertyConfig.Chance;
     }
 
     private bool PmcAmmoTierSlideEnabled
@@ -1117,9 +1110,9 @@
     }
     private void DefaultPmcAmmoTierSliding()
     {
-        PmcAmmoTierSlideEnabled = false;
-        PmcAmmoTierSlideAmount = 1;
-        PmcAmmoTierSlideChance = 33;
+        PmcAmmoTierSlideEnabled = Defaults.PmcBots.AdditionalOptions.AmmoTierSliding.Enable;
+        PmcAmmoTierSlideAmount = Defaults.PmcBots.AdditionalOptions.AmmoTierSliding.SlideAmount;
+        PmcAmmoTierSlideChance = Defaults.PmcBots.AdditionalOptions.AmmoTierSliding.SlideChance;
     }
 
     private int PmcVersionDogtagChance
@@ -1137,7 +1130,7 @@
     }
     private void DefaultPmcDogtagChance()
     {
-        PmcVersionDogtagChance = 50;
+        PmcVersionDogtagChance = Defaults.PmcBots.AdditionalOptions.GameVersionDogtagChance;
     }
 
     private bool PmcVersionWeightingEnabled
@@ -1205,12 +1198,12 @@
     }
     private void DefaultPmcVersionWeighting()
     {
-        PmcVersionWeightingEnabled = false;
-        PmcStandardVersionWeight = 20;
-        PmcLeftBehindVersionWeight = 10;
-        PmcPrepareForEscapeVersionWeight = 10;
-        PmcEdgeOfDarknessVersionWeight = 25;
-        PmcUnheardVersionWeight = 20;
+        PmcVersionWeightingEnabled = Defaults.PmcBots.AdditionalOptions.GameVersionWeighting.Enable;
+        PmcStandardVersionWeight = Defaults.PmcBots.AdditionalOptions.GameVersionWeighting.Standard;
+        PmcLeftBehindVersionWeight = Defaults.PmcBots.AdditionalOptions.GameVersionWeighting.LeftBehind;
+        PmcPrepareForEscapeVersionWeight = Defaults.PmcBots.AdditionalOptions.GameVersionWeighting.PrepareForEscape;
+        PmcEdgeOfDarknessVersionWeight = Defaults.PmcBots.AdditionalOptions.GameVersionWeighting.EdgeOfDarkness;
+        PmcUnheardVersionWeight = Defaults.PmcBots.AdditionalOptions.GameVersionWeighting.UnheardEdition;
     }
 
     private bool PmcUseGroundZeroSplit
@@ -1228,21 +1221,10 @@
     }
     private void DefaultPmcUseGroundZeroSplit()
     {
-        PmcUseGroundZeroSplit = true;
+        PmcUseGroundZeroSplit = Defaults.PmcBots.AdditionalOptions.UseGroundZeroSplit;
     }
     #endregion
     #region PLATE CLASSES
-    private static readonly Dictionary<string, Dictionary<string, double>> PmcTierDefaults = new()
-    {
-        ["Tier 1 (Lv1-10)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 90 }, { "4", 10 }, { "5", 0 }, { "6", 0 } },
-        ["Tier 2 (Lv11-20)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 55 }, { "4", 44 }, { "5", 1 }, { "6", 0 } },
-        ["Tier 3 (Lv21-30)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 5 }, { "4", 60 }, { "5", 34 }, { "6", 1 } },
-        ["Tier 4 (Lv31-40)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 0 }, { "4", 15 }, { "5", 80 }, { "6", 5 } },
-        ["Tier 5 (Lv41-50)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 0 }, { "4", 0 }, { "5", 90 }, { "6", 10 } },
-        ["Tier 6 (Lv51-60)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 0 }, { "4", 0 }, { "5", 85 }, { "6", 15 } },
-        ["Tier 7 (Lv61-79)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 0 }, { "4", 0 }, { "5", 80 }, { "6", 20 } }
-    };
-
     private Dictionary<string, double> ToDict(Dictionary<string, double> source) => new(source);
 
     private void HandlePlateChanged(string keyPrefix, Dictionary<string, Dictionary<string, double>> config, Dictionary<string, Dictionary<string, double>> original, (string position, string classNum, double value) e)
@@ -1259,9 +1241,9 @@
         }
     }
 
-    private void HandlePlateDefault(string keyPrefix, Dictionary<string, Dictionary<string, double>> config, Dictionary<string, Dictionary<string, double>> original, string position, Dictionary<string, double> defaults)
+    private void HandlePlateDefault(string keyPrefix, Dictionary<string, Dictionary<string, double>> config, Dictionary<string, Dictionary<string, double>> original, string position, Dictionary<string, Dictionary<string, double>> defaults)
     {
-        foreach (var (classNum, value) in defaults)
+        foreach (var (classNum, value) in defaults[position])
         {
             HandlePlateChanged(keyPrefix, config, original, (position, classNum, value));
         }
@@ -1312,10 +1294,9 @@
     }
     private void DefaultSecretDeveloperEnabled()
     {
-        PmcSecretDevelopersNameMarkEnabled = true;
+        PmcSecretDevelopersNameMarkEnabled = Defaults.PmcBots.Secrets.DeveloperSettings.DevNames.Enable;
         PmcSecretDevelopersNameList.Clear();
-        foreach (var name in new[] { "Chomp", "Dirtbikercj", "Clodan", "CWX", "DrakiaXYZ", "Kaeno", "Refringe", "Waffle", "AcidPhantasm", "Archangel" })
-            PmcSecretDevelopersNameList.Add(name);
+        PmcSecretDevelopersNameList.AddRange(Defaults.PmcBots.Secrets.DeveloperSettings.DevNames.NameList);
         if (!PresetStateService.PendingChanges.Contains("PmcSecretDevelopersNameMarkEnabled")) PresetStateService.PendingChanges.Add("PmcSecretDevelopersNameMarkEnabled");
         if (!PresetStateService.PendingChanges.Contains("PmcSecretDevelopersNameList")) PresetStateService.PendingChanges.Add("PmcSecretDevelopersNameList");
     }
@@ -1330,7 +1311,7 @@
         }
     }
     private void UndoSecretDeveloperLevelsEnabled() => PmcSecretDeveloperLevelsEnabled = ModConfig.OriginalConfig.PmcBots.Secrets.DeveloperSettings.DevLevels.Enable;
-    private void DefaultSecretDeveloperLevelsEnabled() => PmcSecretDeveloperLevelsEnabled = false;
+    private void DefaultSecretDeveloperLevelsEnabled() => PmcSecretDeveloperLevelsEnabled = Defaults.PmcBots.Secrets.DeveloperSettings.DevLevels.Enable;
 
     private int PmcSecretDeveloperLevelsMin
     {
@@ -1357,8 +1338,8 @@
     }
     private void DefaultSecretDeveloperLevelsMinMax()
     {
-        PmcSecretDeveloperLevelsMin = 30;
-        PmcSecretDeveloperLevelsMax = 79;
+        PmcSecretDeveloperLevelsMin = Defaults.PmcBots.Secrets.DeveloperSettings.DevLevels.Min;
+        PmcSecretDeveloperLevelsMax = Defaults.PmcBots.Secrets.DeveloperSettings.DevLevels.Max;
     }
     #endregion
     #region INPUT HANDLING

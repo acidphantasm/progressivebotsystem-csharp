@@ -1,5 +1,6 @@
 @page "/progressivebotsystem/debug"
 @using Microsoft.AspNetCore.Authorization
+@using ProgressiveBotSystem.Models
 @using ProgressiveBotSystem.Services
 @using ProgressiveBotSystem.Web.Components
 @layout MainLayout
@@ -18,7 +19,7 @@
                     WarningTooltip2=""
                     @bind-Value="DebugLogging"
                     HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DebugLogging"))"
-                    IsNonDefault="@(DebugLogging)"
+                    IsNonDefault="@(DebugLogging != Defaults.Debug.EnableDebugLog)"
                     OnUndo="UndoDebug"
                     OnDefault="DefaultDebug"/>
 
@@ -29,7 +30,7 @@
                     WarningTooltip2=""
                     @bind-Value="BotEquipmentLogging"
                     HasPendingChanges="@(PresetStateService.PendingChanges.Contains("BotEquipmentLogging"))"
-                    IsNonDefault="@(!BotEquipmentLogging)"
+                    IsNonDefault="@(BotEquipmentLogging != Defaults.Debug.EnableBotEquipmentLog)"
                     OnUndo="UndoBotLog"
                     OnDefault="DefaultBotLog"/>
             </MudGrid>
@@ -45,7 +46,7 @@
                     WarningTooltip2=""
                     @bind-Value="ModImportTuningLog"
                     HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModImportTuningLog"))"
-                    IsNonDefault="@(ModImportTuningLog)"
+                    IsNonDefault="@(ModImportTuningLog != Defaults.Debug.ModImportTuning.EnableModImportTuningSuccessLogs)"
                     OnUndo="UndoModImportTuningLog"
                     OnDefault="DefaultModImportTuningLog"/>
 
@@ -57,7 +58,7 @@
                     Items="@_modImportTuningBots"
                     Disabled="@(!ModImportTuningLog)"
                     HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(ModImportTuningBot)))"
-                    IsNonDefault="@(ModImportTuningBot != "pmc")"
+                    IsNonDefault="@(ModImportTuningBot != Defaults.Debug.ModImportTuning.BotTypeToCheck)"
                     OnUndo="UndoModImportTuningBot"
                     OnDefault="DefaultModImportTuningBot"/>
 
@@ -69,15 +70,18 @@
                     Max="7"
                     Disabled="@(!ModImportTuningLog)"
                     HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModImportTuningTier"))"
-                    IsNonDefault="@(ModImportTuningTier != 3)"
+                    IsNonDefault="@(ModImportTuningTier != Defaults.Debug.ModImportTuning.TierToCheck)"
                     OnUndo="UndoModImportTuningTier"
                     OnDefault="DefaultModImportTuningTier"/>
             </MudGrid>
         </MudPaper>
+        <ModdedItemTable/>
     </MudContainer>
 </MudMainContent>
 
 @code {
+    private static readonly ApbsServerConfig Defaults = new();
+
     private bool DebugLogging
     {
         get => ModConfig.Config.Debug.EnableDebugLog;
@@ -88,7 +92,7 @@
         }
     }
     private void UndoDebug() => DebugLogging = ModConfig.OriginalConfig.Debug.EnableDebugLog;
-    private void DefaultDebug() => DebugLogging = false;
+    private void DefaultDebug() => DebugLogging = Defaults.Debug.EnableDebugLog;
 
     private bool BotEquipmentLogging
     {
@@ -100,7 +104,7 @@
         }
     }
     private void UndoBotLog() => BotEquipmentLogging = ModConfig.OriginalConfig.Debug.EnableBotEquipmentLog;
-    private void DefaultBotLog() => BotEquipmentLogging = true;
+    private void DefaultBotLog() => BotEquipmentLogging = Defaults.Debug.EnableBotEquipmentLog;
 
     private bool ModImportTuningLog
     {
@@ -112,12 +116,12 @@
         }
     }
     private void UndoModImportTuningLog() => ModImportTuningLog = ModConfig.OriginalConfig.Debug.ModImportTuning.EnableModImportTuningSuccessLogs;
-    private void DefaultModImportTuningLog() => ModImportTuningLog = false;
+    private void DefaultModImportTuningLog() => ModImportTuningLog = Defaults.Debug.ModImportTuning.EnableModImportTuningSuccessLogs;
 
     private readonly string[] _modImportTuningBots =
-    {
+    [
         "pmc", "scav", "default"
-    };
+    ];
 
     private string ModImportTuningBot
     {
@@ -129,7 +133,7 @@
         }
     }
     private void UndoModImportTuningBot() => ModImportTuningBot = ModConfig.OriginalConfig.Debug.ModImportTuning.BotTypeToCheck;
-    private void DefaultModImportTuningBot() => ModImportTuningBot = "pmc";
+    private void DefaultModImportTuningBot() => ModImportTuningBot = Defaults.Debug.ModImportTuning.BotTypeToCheck;
 
     private int ModImportTuningTier
     {
@@ -141,5 +145,5 @@
         }
     }
     private void UndoModImportTuningTier() => ModImportTuningTier = ModConfig.OriginalConfig.Debug.ModImportTuning.TierToCheck;
-    private void DefaultModImportTuningTier() => ModImportTuningTier = 3;
+    private void DefaultModImportTuningTier() => ModImportTuningTier = Defaults.Debug.ModImportTuning.TierToCheck;
 }

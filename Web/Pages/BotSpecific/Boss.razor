@@ -22,7 +22,7 @@
                             WarningTooltip2="EXCEPTION: Normalize Health is always applied if enabled but not excluded."
                             @bind-Value="BossEnabled"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("BossEnabled"))"
-                            IsNonDefault="@(!BossEnabled)"
+                            IsNonDefault="@(BossEnabled != Defaults.BossBots.Enable)"
                             OnUndo="UndoBossBots"
                             OnDefault="DefaultBossBots"/>
                     </MudGrid>
@@ -40,8 +40,8 @@
                                 @bind-Value="BossLootEnabled"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("BossLootEnabled") ||
                                                    PresetStateService.PendingChanges.Contains("BossLootBlacklist"))"
-                                IsNonDefault="@(!BossLootEnabled ||
-                                              BossLootBlacklist.Count > 0)"
+                                IsNonDefault="@(BossLootEnabled != Defaults.BossBots.LootConfig.Enable ||
+                                              !BossLootBlacklist.SequenceEqual(Defaults.BossBots.LootConfig.Blacklist))"
                                 OnUndo="UndoLoot"
                                 OnDefault="DefaultLoot"/>
 
@@ -65,8 +65,8 @@
                                 @bind-Value="BossWeaponAmmunitionRollEnabled"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("BossWeaponAmmunitionRollEnabled") ||
                                                    PresetStateService.PendingChanges.Contains("BossWeaponAmmunitionRollChance"))"
-                                IsNonDefault="@(!BossWeaponAmmunitionRollEnabled ||
-                                              BossWeaponAmmunitionRollChance != 50)"
+                                IsNonDefault="@(BossWeaponAmmunitionRollEnabled != Defaults.BossBots.RerollConfig.Enable ||
+                                              BossWeaponAmmunitionRollChance != Defaults.BossBots.RerollConfig.Chance)"
                                 OnUndo="UndoRollAmmunitionEnabled"
                                 OnDefault="DefaultRollAmmunitionEnabled"/>
 
@@ -85,9 +85,9 @@
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("BossWeaponToploadEnabled") ||
                                                    PresetStateService.PendingChanges.Contains("BossWeaponToploadChance") ||
                                                    PresetStateService.PendingChanges.Contains("BossWeaponToploadPercent"))"
-                                IsNonDefault="@(BossWeaponToploadEnabled ||
-                                              BossWeaponToploadChance != 30 ||
-                                              BossWeaponToploadPercent != 30)"
+                                IsNonDefault="@(BossWeaponToploadEnabled != Defaults.BossBots.ToploadConfig.Enable ||
+                                              BossWeaponToploadChance != Defaults.BossBots.ToploadConfig.Chance ||
+                                              BossWeaponToploadPercent != Defaults.BossBots.ToploadConfig.Percent)"
                                 OnUndo="UndoToploadEnabled"
                                 OnDefault="DefaultToploadEnabled"/>
 
@@ -118,7 +118,7 @@
                                 TooltipText="Will skip backplates when the front plate is missing, if they had one it would be in the front right?"
                                 @bind-Value="SkipBackPlateIfMissingFrontPlate"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SkipBackPlateIfMissingFrontPlate"))"
-                                IsNonDefault="@(SkipBackPlateIfMissingFrontPlate)"
+                                IsNonDefault="@(SkipBackPlateIfMissingFrontPlate != Defaults.BossBots.SkipBackPlateIfMissingFrontPlate)"
                                 OnUndo="UndoSkipBackPlateIfMissingFrontPlate"
                                 OnDefault="DefaultSkipBackPlateIfMissingFrontPlate"/>
 
@@ -127,7 +127,7 @@
                                 TooltipText="Tries to limit the plate class of all plates to the class of the front plate, if possible."
                                 @bind-Value="LimitPlateClassToFrontPlateClass"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("LimitPlateClassToFrontPlateClass"))"
-                                IsNonDefault="@(LimitPlateClassToFrontPlateClass)"
+                                IsNonDefault="@(LimitPlateClassToFrontPlateClass != Defaults.BossBots.LimitPlateClassToFrontPlateClass)"
                                 OnUndo="UndoLimitPlateClassToFrontPlateClass"
                                 OnDefault="DefaultLimitPlateClassToFrontPlateClass"/>
                         </MudGrid>
@@ -152,11 +152,11 @@
                                                    PresetStateService.PendingChanges.Contains("BossMedRateUsagePercent") ||
                                                    PresetStateService.PendingChanges.Contains("BossFoodRateMaxChance") ||
                                                    PresetStateService.PendingChanges.Contains("BossFoodRateUsagePercent"))"
-                                IsNonDefault="@(!BossResourceRandomizationEnabled ||
-                                              BossMedRateMaxChance != 50 ||
-                                              BossMedRateUsagePercent != 50 ||
-                                              BossFoodRateMaxChance != 50 ||
-                                              BossFoodRateUsagePercent != 50)"
+                                IsNonDefault="@(BossResourceRandomizationEnabled != Defaults.BossBots.ResourceRandomization.Enable ||
+                                              BossMedRateMaxChance != Defaults.BossBots.ResourceRandomization.MedRateMaxChance ||
+                                              BossMedRateUsagePercent != Defaults.BossBots.ResourceRandomization.MedRateUsagePercent ||
+                                              BossFoodRateMaxChance != Defaults.BossBots.ResourceRandomization.FoodRateMaxChance ||
+                                              BossFoodRateUsagePercent != Defaults.BossBots.ResourceRandomization.FoodRateUsagePercent)"
                                 OnUndo="UndoResourceRandomization"
                                 OnDefault="DefaultResourceRandomization"/>
 
@@ -177,12 +177,12 @@
                                                    PresetStateService.PendingChanges.Contains("BossWeaponDurabilityMinDelta") ||
                                                    PresetStateService.PendingChanges.Contains("BossWeaponDurabilityMaxDelta") ||
                                                    PresetStateService.PendingChanges.Contains("BossWeaponDurabilityEnhancementChance"))"
-                                IsNonDefault="@(!BossWeaponDurabilityEnabled ||
-                                              BossWeaponDurabilityMin != 90 ||
-                                              BossWeaponDurabilityMax != 100 ||
-                                              BossWeaponDurabilityMinDelta != 0 ||
-                                              BossWeaponDurabilityMaxDelta != 5 ||
-                                              BossWeaponDurabilityEnhancementChance != 0)"
+                                IsNonDefault="@(BossWeaponDurabilityEnabled != Defaults.BossBots.WeaponDurability.Enable ||
+                                              BossWeaponDurabilityMin != Defaults.BossBots.WeaponDurability.Min ||
+                                              BossWeaponDurabilityMax != Defaults.BossBots.WeaponDurability.Max ||
+                                              BossWeaponDurabilityMinDelta != Defaults.BossBots.WeaponDurability.MinDelta ||
+                                              BossWeaponDurabilityMaxDelta != Defaults.BossBots.WeaponDurability.MaxDelta ||
+                                              BossWeaponDurabilityEnhancementChance != Defaults.BossBots.WeaponDurability.EnhancementChance)"
                                 OnUndo="UndoWeaponDurability"
                                 OnDefault="DefaultWeaponDurability"/>
 
@@ -213,11 +213,11 @@
                                                    PresetStateService.PendingChanges.Contains("BossArmourDurabilityMax") ||
                                                    PresetStateService.PendingChanges.Contains("BossArmourDurabilityMinDelta") ||
                                                    PresetStateService.PendingChanges.Contains("BossArmourDurabilityMaxDelta"))"
-                                IsNonDefault="@(!BossArmourDurabilityEnabled ||
-                                              BossArmourDurabilityMin != 90 ||
-                                              BossArmourDurabilityMax != 100 ||
-                                              BossArmourDurabilityMinDelta != 0 ||
-                                              BossArmourDurabilityMaxDelta != 5)"
+                                IsNonDefault="@(BossArmourDurabilityEnabled != Defaults.BossBots.ArmourDurability.Enable ||
+                                              BossArmourDurabilityMin != Defaults.BossBots.ArmourDurability.Min ||
+                                              BossArmourDurabilityMax != Defaults.BossBots.ArmourDurability.Max ||
+                                              BossArmourDurabilityMinDelta != Defaults.BossBots.ArmourDurability.MinDelta ||
+                                              BossArmourDurabilityMaxDelta != Defaults.BossBots.ArmourDurability.MaxDelta)"
                                 OnUndo="UndoArmourDurability"
                                 OnDefault="DefaultArmourDurability"/>
 
@@ -239,17 +239,17 @@
                         <MudGrid>
                             @foreach (var tier in new[]
                             {
-                                ("Tier 1 (Lv1-10)", "Boss_PlateClass_Tier1", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier1, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier1),
-                                ("Tier 2 (Lv11-20)", "Boss_PlateClass_Tier2", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier2, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier2),
-                                ("Tier 3 (Lv21-30)", "Boss_PlateClass_Tier3", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier3, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier3),
-                                ("Tier 4 (Lv31-40)", "Boss_PlateClass_Tier4", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier4, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier4),
-                                ("Tier 5 (Lv41-50)", "Boss_PlateClass_Tier5", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier5, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier5),
-                                ("Tier 6 (Lv51-60)", "Boss_PlateClass_Tier6", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier6, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier6),
-                                ("Tier 7 (Lv61-79)", "Boss_PlateClass_Tier7", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier7, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier7)
+                                ("Tier 1 (Lv1-10)", "Boss_PlateClass_Tier1", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier1, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier1, Defaults.GeneralConfig.PlateClasses.BossAndSpecial.Tier1),
+                                ("Tier 2 (Lv11-20)", "Boss_PlateClass_Tier2", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier2, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier2, Defaults.GeneralConfig.PlateClasses.BossAndSpecial.Tier2),
+                                ("Tier 3 (Lv21-30)", "Boss_PlateClass_Tier3", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier3, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier3, Defaults.GeneralConfig.PlateClasses.BossAndSpecial.Tier3),
+                                ("Tier 4 (Lv31-40)", "Boss_PlateClass_Tier4", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier4, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier4, Defaults.GeneralConfig.PlateClasses.BossAndSpecial.Tier4),
+                                ("Tier 5 (Lv41-50)", "Boss_PlateClass_Tier5", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier5, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier5, Defaults.GeneralConfig.PlateClasses.BossAndSpecial.Tier5),
+                                ("Tier 6 (Lv51-60)", "Boss_PlateClass_Tier6", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier6, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier6, Defaults.GeneralConfig.PlateClasses.BossAndSpecial.Tier6),
+                                ("Tier 7 (Lv61-79)", "Boss_PlateClass_Tier7", ModConfig.Config.GeneralConfig.PlateClasses.BossAndSpecial.Tier7, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.BossAndSpecial.Tier7, Defaults.GeneralConfig.PlateClasses.BossAndSpecial.Tier7)
                             })
                             {
                                 var tierTooltip = $"Adjust the plate class levels for {tier.Item1}. APBS prefers the selected class, then the highest compatible class below it, or the lowest compatible class above it if needed.";
-                                var tierDefaults = BossTierDefaults[tier.Item1];
+                                var tierDefaults = tier.Item5.ToDictionary(entry => entry.Key, entry => new Dictionary<string, double>(entry.Value));
 
                                 <PlateClassTier
                                     TierLabel="@tier.Item1"
@@ -273,6 +273,8 @@
 </MudMainContent>
 
 @code {
+    private static readonly ApbsServerConfig Defaults = new();
+
     #region ENABLE / DISABLE
     private bool BossEnabled
     {
@@ -284,7 +286,7 @@
         }
     }
     private void UndoBossBots() => BossEnabled = ModConfig.OriginalConfig.BossBots.Enable;
-    private void DefaultBossBots() => BossEnabled = true;
+    private void DefaultBossBots() => BossEnabled = Defaults.BossBots.Enable;
     #endregion
     #region LOOT
     private bool BossLootEnabled
@@ -314,8 +316,9 @@
 
     private void DefaultLoot()
     {
-        BossLootEnabled = true;
+        BossLootEnabled = Defaults.BossBots.LootConfig.Enable;
         BossLootBlacklist.Clear();
+        BossLootBlacklist.AddRange(Defaults.BossBots.LootConfig.Blacklist);
         PresetStateService.PendingChanges.Add("BossLootBlacklist");
     }
     #endregion
@@ -353,11 +356,11 @@
     }
     private void DefaultRollAmmunitionEnabled()
     {
-        BossWeaponAmmunitionRollEnabled = true;
-        BossWeaponAmmunitionRollChance = 50;
-        BossWeaponToploadEnabled = false;
-        BossWeaponToploadChance = 30;
-        BossWeaponToploadPercent = 30;
+        BossWeaponAmmunitionRollEnabled = Defaults.BossBots.RerollConfig.Enable;
+        BossWeaponAmmunitionRollChance = Defaults.BossBots.RerollConfig.Chance;
+        BossWeaponToploadEnabled = Defaults.BossBots.ToploadConfig.Enable;
+        BossWeaponToploadChance = Defaults.BossBots.ToploadConfig.Chance;
+        BossWeaponToploadPercent = Defaults.BossBots.ToploadConfig.Percent;
     }
     #endregion
     #region TOPLOAD
@@ -403,11 +406,11 @@
     }
     private void DefaultToploadEnabled()
     {
-        BossWeaponAmmunitionRollEnabled = true;
-        BossWeaponAmmunitionRollChance = 50;
-        BossWeaponToploadEnabled = false;
-        BossWeaponToploadChance = 30;
-        BossWeaponToploadPercent = 30;
+        BossWeaponAmmunitionRollEnabled = Defaults.BossBots.RerollConfig.Enable;
+        BossWeaponAmmunitionRollChance = Defaults.BossBots.RerollConfig.Chance;
+        BossWeaponToploadEnabled = Defaults.BossBots.ToploadConfig.Enable;
+        BossWeaponToploadChance = Defaults.BossBots.ToploadConfig.Chance;
+        BossWeaponToploadPercent = Defaults.BossBots.ToploadConfig.Percent;
     }
     #endregion
     #region PLATE CLASS SELECTION LIMITER
@@ -421,7 +424,7 @@
         }
     }
     private void UndoSkipBackPlateIfMissingFrontPlate() => SkipBackPlateIfMissingFrontPlate = ModConfig.OriginalConfig.BossBots.SkipBackPlateIfMissingFrontPlate;
-    private void DefaultSkipBackPlateIfMissingFrontPlate() => SkipBackPlateIfMissingFrontPlate = false;
+    private void DefaultSkipBackPlateIfMissingFrontPlate() => SkipBackPlateIfMissingFrontPlate = Defaults.BossBots.SkipBackPlateIfMissingFrontPlate;
     private bool LimitPlateClassToFrontPlateClass
     {
         get => ModConfig.Config.BossBots.LimitPlateClassToFrontPlateClass;
@@ -432,7 +435,7 @@
         }
     }
     private void UndoLimitPlateClassToFrontPlateClass() => LimitPlateClassToFrontPlateClass = ModConfig.OriginalConfig.BossBots.LimitPlateClassToFrontPlateClass;
-    private void DefaultLimitPlateClassToFrontPlateClass() => LimitPlateClassToFrontPlateClass = false;
+    private void DefaultLimitPlateClassToFrontPlateClass() => LimitPlateClassToFrontPlateClass = Defaults.BossBots.LimitPlateClassToFrontPlateClass;
     #endregion
     #region RESOURCE RANDOMIZATION
     private bool BossResourceRandomizationEnabled
@@ -490,11 +493,11 @@
     }
     private void DefaultResourceRandomization()
     {
-        BossResourceRandomizationEnabled = true;
-        BossFoodRateMaxChance = 50;
-        BossFoodRateUsagePercent = 50;
-        BossMedRateMaxChance = 50;
-        BossMedRateUsagePercent = 50;
+        BossResourceRandomizationEnabled = Defaults.BossBots.ResourceRandomization.Enable;
+        BossFoodRateMaxChance = Defaults.BossBots.ResourceRandomization.FoodRateMaxChance;
+        BossFoodRateUsagePercent = Defaults.BossBots.ResourceRandomization.FoodRateUsagePercent;
+        BossMedRateMaxChance = Defaults.BossBots.ResourceRandomization.MedRateMaxChance;
+        BossMedRateUsagePercent = Defaults.BossBots.ResourceRandomization.MedRateUsagePercent;
     }
     #endregion
     #region DURABILITY
@@ -573,12 +576,12 @@
     }
     private void DefaultWeaponDurability()
     {
-        BossWeaponDurabilityEnabled = true;
-        BossWeaponDurabilityMin = 90;
-        BossWeaponDurabilityMax = 100;
-        BossWeaponDurabilityMinDelta = 0;
-        BossWeaponDurabilityMaxDelta = 5;
-        BossWeaponDurabilityEnhancementChance = 0;
+        BossWeaponDurabilityEnabled = Defaults.BossBots.WeaponDurability.Enable;
+        BossWeaponDurabilityMin = Defaults.BossBots.WeaponDurability.Min;
+        BossWeaponDurabilityMax = Defaults.BossBots.WeaponDurability.Max;
+        BossWeaponDurabilityMinDelta = Defaults.BossBots.WeaponDurability.MinDelta;
+        BossWeaponDurabilityMaxDelta = Defaults.BossBots.WeaponDurability.MaxDelta;
+        BossWeaponDurabilityEnhancementChance = Defaults.BossBots.WeaponDurability.EnhancementChance;
     }
     private bool BossArmourDurabilityEnabled
     {
@@ -645,25 +648,14 @@
     }
     private void DefaultArmourDurability()
     {
-        BossArmourDurabilityEnabled = true;
-        BossArmourDurabilityMin = 90;
-        BossArmourDurabilityMax = 100;
-        BossArmourDurabilityMinDelta = 0;
-        BossArmourDurabilityMaxDelta = 5;
+        BossArmourDurabilityEnabled = Defaults.BossBots.ArmourDurability.Enable;
+        BossArmourDurabilityMin = Defaults.BossBots.ArmourDurability.Min;
+        BossArmourDurabilityMax = Defaults.BossBots.ArmourDurability.Max;
+        BossArmourDurabilityMinDelta = Defaults.BossBots.ArmourDurability.MinDelta;
+        BossArmourDurabilityMaxDelta = Defaults.BossBots.ArmourDurability.MaxDelta;
     }
     #endregion
     #region PlateClasses
-    private static readonly Dictionary<string, Dictionary<string, double>> BossTierDefaults = new()
-    {
-        ["Tier 1 (Lv1-10)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 10 }, { "4", 50 }, { "5", 35 }, { "6", 5 } },
-        ["Tier 2 (Lv11-20)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 10 }, { "4", 50 }, { "5", 35 }, { "6", 5 } },
-        ["Tier 3 (Lv21-30)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 10 }, { "4", 50 }, { "5", 35 }, { "6", 5 } },
-        ["Tier 4 (Lv31-40)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 10 }, { "4", 50 }, { "5", 35 }, { "6", 5 } },
-        ["Tier 5 (Lv41-50)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 10 }, { "4", 50 }, { "5", 35 }, { "6", 5 } },
-        ["Tier 6 (Lv51-60)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 10 }, { "4", 50 }, { "5", 35 }, { "6", 5 } },
-        ["Tier 7 (Lv61-79)"] = new Dictionary<string, double> { { "2", 0 }, { "3", 10 }, { "4", 50 }, { "5", 35 }, { "6", 5 } }
-    };
-
     private Dictionary<string, double> ToDict(Dictionary<string, double> source) => new(source);
 
     private void HandlePlateChanged(string keyPrefix, Dictionary<string, Dictionary<string, double>> config, Dictionary<string, Dictionary<string, double>> original, (string position, string classNum, double value) e)
@@ -680,9 +672,9 @@
         }
     }
 
-    private void HandlePlateDefault(string keyPrefix, Dictionary<string, Dictionary<string, double>> config, Dictionary<string, Dictionary<string, double>> original, string position, Dictionary<string, double> defaults)
+    private void HandlePlateDefault(string keyPrefix, Dictionary<string, Dictionary<string, double>> config, Dictionary<string, Dictionary<string, double>> original, string position, Dictionary<string, Dictionary<string, double>> defaults)
     {
-        foreach (var (classNum, value) in defaults)
+        foreach (var (classNum, value) in defaults[position])
         {
             HandlePlateChanged(keyPrefix, config, original, (position, classNum, value));
         }

@@ -11,6 +11,7 @@
 @inject NavigationManager Navigation
 @inject IDialogService DialogService
 @inject PresetStateService PresetStateService
+@inject WeaponImportValidationService ImportValidation
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject IAuthorizationService AuthorizationService
 
@@ -97,7 +98,7 @@
 @code {
 
 
-    private static readonly string[] EditorFontFamily = { "Titillium Web", "sans-serif" };
+    private static readonly string[] EditorFontFamily = ["Titillium Web", "sans-serif"];
 
     readonly MudTheme _apbsThemeAdjustments = new()
     {
@@ -402,6 +403,26 @@
 
             var presetNameChange = ModConfig.Config.UsePreset != ModConfig.OriginalConfig.UsePreset || !string.Equals(ModConfig.Config.PresetName, ModConfig.OriginalConfig.PresetName, StringComparison.Ordinal);
             var hadPendingPresetChanges = PresetStateService.HasPendingPresetChanges();
+
+            var validation = await ImportValidation.ValidateAsync();
+            if (validation.Failures.Count > 0)
+            {
+                var parameters = new DialogParameters<ImportBuildWarningDialog>
+                {
+                    { dialog => dialog.Failures, validation.Failures }
+                };
+                var dialog = await DialogService.ShowAsync<ImportBuildWarningDialog>("Cannot save: missing required attachments or ammunition", parameters,
+                    new DialogOptions { MaxWidth = MaxWidth.Large, FullWidth = true, BackdropClick = false });
+
+                await dialog.Result;
+                return;
+            }
+
+            if (!ImportValidation.IsCurrent(validation))
+            {
+                Snackbar.Add("Settings changed during import validation. Save again to check the latest changes.", Severity.Warning);
+                return;
+            }
 
             var result = await ModConfig.SaveConfig(hadPendingPresetChanges);
 

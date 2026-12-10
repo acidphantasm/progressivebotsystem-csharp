@@ -2,6 +2,7 @@ using System.Reflection;
 using ProgressiveBotSystem.Constants;
 using ProgressiveBotSystem.Generators;
 using ProgressiveBotSystem.Globals;
+using ProgressiveBotSystem.Patches;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Reflection.Patching;
 using SPTarkov.Server.Core.DI;
@@ -13,13 +14,19 @@ using Path = System.IO.Path;
 namespace ProgressiveBotSystem.Services;
 
 [Injectable(TypePriority = OnLoadOrder.Preload + 1)]
-public class StartUpService(IReadOnlyList<SptMod> installedMods, ModHelper modHelper, JsonUtil jsonUtil, IEnumerable<IRuntimePatch> patches)
-    : IOnLoad
+public class StartUpService(
+    IReadOnlyList<SptMod> installedMods,
+    ModHelper modHelper,
+    JsonUtil jsonUtil,
+    IEnumerable<IRuntimePatch> patches,
+    ModItemOwnershipService modItemOwnershipService
+) : IOnLoad
 {
     public Task OnLoadAsync(CancellationToken token)
     {
         CreateLogFiles();
         CheckForMods();
+        modItemOwnershipService.InitializeModOwners();
 
         var releaseNoteGenerator = new ReleaseNoteGenerator(
             modHelper.GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly()),
@@ -30,6 +37,11 @@ public class StartUpService(IReadOnlyList<SptMod> installedMods, ModHelper modHe
 
         foreach (var patch in patches)
         {
+            if (patch is CommonLibItemRegistrationPatch commonLibPatch)
+            {
+                commonLibPatch.EnableIfAvailable();
+                continue;
+            }
             patch.Enable();
         }
 

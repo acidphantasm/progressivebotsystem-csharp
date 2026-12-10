@@ -6,7 +6,7 @@ namespace ProgressiveBotSystem.Models;
 public class ApbsServerConfig
 {
     [JsonPropertyName("usePreset")]
-    public bool UsePreset { get; set; } = false;
+    public bool UsePreset { get; set; }
 
     [JsonPropertyName("presetName")]
     public string PresetName { get; set; } = "";
@@ -30,13 +30,109 @@ public class ApbsServerConfig
     public ScavBotData ScavBots { get; set; } = new();
 
     [JsonPropertyName("bossBots")]
-    public GeneralBotData<BossPlateChanceConfig> BossBots { get; set; } = new();
+    public GeneralBotData<BossPlateChanceConfig> BossBots { get; set; } =
+        new()
+        {
+            ResourceRandomization = new ResourceRandomizationConfig
+            {
+                Enable = true,
+                FoodRateMaxChance = 50,
+                FoodRateUsagePercent = 50,
+                MedRateMaxChance = 50,
+                MedRateUsagePercent = 50,
+            },
+            WeaponDurability = new WeaponDurabilityConfig
+            {
+                Enable = true,
+                Min = 90,
+                Max = 100,
+                MinDelta = 0,
+                MaxDelta = 5,
+                MinLimitPercent = 85,
+                EnhancementChance = 0,
+            },
+            ArmourDurability = new ArmourDurabilityConfig
+            {
+                Enable = true,
+                Min = 90,
+                Max = 100,
+                MinDelta = 0,
+                MaxDelta = 5,
+                MinLimitPercent = 85,
+            },
+            LootConfig = new LootConfig { Enable = true },
+            RerollConfig = new EnableChance { Enable = true, Chance = 50 },
+        };
 
     [JsonPropertyName("followerBots")]
-    public GeneralBotData<PlateChanceConfig> FollowerBots { get; set; } = new();
+    public GeneralBotData<PlateChanceConfig> FollowerBots { get; set; } =
+        new()
+        {
+            ResourceRandomization = new ResourceRandomizationConfig
+            {
+                Enable = true,
+                FoodRateMaxChance = 25,
+                FoodRateUsagePercent = 25,
+                MedRateMaxChance = 25,
+                MedRateUsagePercent = 25,
+            },
+            WeaponDurability = new WeaponDurabilityConfig
+            {
+                Enable = true,
+                Min = 90,
+                Max = 100,
+                MinDelta = 0,
+                MaxDelta = 15,
+                MinLimitPercent = 75,
+                EnhancementChance = 0,
+            },
+            ArmourDurability = new ArmourDurabilityConfig
+            {
+                Enable = true,
+                Min = 90,
+                Max = 100,
+                MinDelta = 0,
+                MaxDelta = 15,
+                MinLimitPercent = 75,
+            },
+            LootConfig = new LootConfig { Enable = true },
+            RerollConfig = new EnableChance { Enable = true, Chance = 50 },
+        };
 
     [JsonPropertyName("specialBots")]
-    public GeneralBotData<PlateChanceConfig> SpecialBots { get; set; } = new();
+    public GeneralBotData<PlateChanceConfig> SpecialBots { get; set; } =
+        new()
+        {
+            ResourceRandomization = new ResourceRandomizationConfig
+            {
+                Enable = true,
+                FoodRateMaxChance = 15,
+                FoodRateUsagePercent = 25,
+                MedRateMaxChance = 15,
+                MedRateUsagePercent = 25,
+            },
+            WeaponDurability = new WeaponDurabilityConfig
+            {
+                Enable = true,
+                Min = 90,
+                Max = 100,
+                MinDelta = 0,
+                MaxDelta = 10,
+                MinLimitPercent = 80,
+                EnhancementChance = 0,
+            },
+            ArmourDurability = new ArmourDurabilityConfig
+            {
+                Enable = true,
+                Min = 90,
+                Max = 100,
+                MinDelta = 0,
+                MaxDelta = 10,
+                MinLimitPercent = 80,
+            },
+            LootConfig = new LootConfig { Enable = true },
+            RerollConfig = new EnableChance { Enable = true, Chance = 50 },
+        };
 
     [JsonPropertyName("levelPickingMode")]
     public BotLevelPickingMode LevelPickingMode { get; set; } = BotLevelPickingMode.Weighted;
@@ -45,7 +141,17 @@ public class ApbsServerConfig
     public CustomLevelDelta CustomLevelDeltas { get; set; } = new();
 
     [JsonPropertyName("customScavLevelDeltas")]
-    public CustomLevelDelta CustomScavLevelDeltas { get; set; } = new();
+    public CustomLevelDelta CustomScavLevelDeltas { get; set; } =
+        new()
+        {
+            Tier1 = new MinMax { Min = 10, Max = 0 },
+            Tier2 = new MinMax { Min = 10, Max = -10 },
+            Tier3 = new MinMax { Min = 15, Max = -10 },
+            Tier4 = new MinMax { Min = 20, Max = -10 },
+            Tier5 = new MinMax { Min = 30, Max = -10 },
+            Tier6 = new MinMax { Min = 40, Max = -10 },
+            Tier7 = new MinMax { Min = 75, Max = -10 },
+        };
 
     [JsonPropertyName("customLevelWeights")]
     public CustomLevelWeight CustomLevelWeights { get; set; } = new();
@@ -68,7 +174,7 @@ public class ApbsServerConfig
             BotRoleGroup.Boss => BossBots.PlateChances,
             BotRoleGroup.Follower => FollowerBots.PlateChances,
             BotRoleGroup.Special => SpecialBots.PlateChances,
-            _ => throw new ArgumentOutOfRangeException(nameof(group))
+            _ => throw new ArgumentOutOfRangeException(nameof(group)),
         };
     }
 }
@@ -79,7 +185,7 @@ public class DebugSettings
     public bool EnableBotEquipmentLog { get; set; } = true;
 
     [JsonPropertyName("enableDebugLog")]
-    public bool EnableDebugLog { get; set; } = false;
+    public bool EnableDebugLog { get; set; }
 
     [JsonPropertyName("modImportTuning")]
     public ModImportTuning ModImportTuning { get; set; } = new();
@@ -88,7 +194,7 @@ public class DebugSettings
 public class ModImportTuning
 {
     [JsonPropertyName("enableModImportTuningSuccessLogs")]
-    public bool EnableModImportTuningSuccessLogs { get; set; } = false;
+    public bool EnableModImportTuningSuccessLogs { get; set; }
 
     [JsonPropertyName("botTypeToCheck")]
     public string BotTypeToCheck { get; set; } = "pmc";
@@ -100,22 +206,22 @@ public class ModImportTuning
 public class PlayerScavConfig
 {
     [JsonPropertyName("enable")]
-    public bool Enable { get; set; } = false;
+    public bool Enable { get; set; }
 
     [JsonPropertyName("usePmcSkills")]
-    public bool UsePmcSkills { get; set; } = false;
+    public bool UsePmcSkills { get; set; }
 
     [JsonPropertyName("writebackSkillsToPmc")]
-    public bool WritebackSkillsToPmc { get; set; } = false;
+    public bool WritebackSkillsToPmc { get; set; }
 
     [JsonPropertyName("allowBossRegeneration")]
-    public bool AllowBossRegeneration { get; set; } = false;
+    public bool AllowBossRegeneration { get; set; }
 
     [JsonPropertyName("chance")]
     public int Chance { get; set; } = 5;
 
     [JsonPropertyName("useBossHealth")]
-    public bool UseBossHealth { get; set; } = false;
+    public bool UseBossHealth { get; set; }
 
     [JsonPropertyName("allowedBosses")]
     public List<string> AllowedBosses { get; set; } = [];
@@ -149,10 +255,10 @@ public class GeneralBotData<TPlateChanceConfig>
     public ToploadConfig ToploadConfig { get; set; } = new();
 
     [JsonPropertyName("skipBackPlateIfMissingFrontPlate")]
-    public bool SkipBackPlateIfMissingFrontPlate { get; set; } = false;
+    public bool SkipBackPlateIfMissingFrontPlate { get; set; }
 
     [JsonPropertyName("limitPlateClassToFrontPlateClass")]
-    public bool LimitPlateClassToFrontPlateClass { get; set; } = false;
+    public bool LimitPlateClassToFrontPlateClass { get; set; }
 }
 
 public class PmcBotData
@@ -171,7 +277,7 @@ public class PmcBotData
             FoodRateMaxChance = 10,
             FoodRateUsagePercent = 33,
             MedRateMaxChance = 10,
-            MedRateUsagePercent = 33
+            MedRateUsagePercent = 33,
         };
 
     [JsonPropertyName("weaponDurability")]
@@ -184,7 +290,7 @@ public class PmcBotData
             MinDelta = 0,
             MaxDelta = 5,
             MinLimitPercent = 90,
-            EnhancementChance = 10
+            EnhancementChance = 10,
         };
 
     [JsonPropertyName("armourDurability")]
@@ -196,22 +302,14 @@ public class PmcBotData
             Max = 100,
             MinDelta = 0,
             MaxDelta = 5,
-            MinLimitPercent = 90
+            MinLimitPercent = 90,
         };
 
     [JsonPropertyName("lootConfig")]
-    public LootConfig LootConfig { get; set; } = new()
-    {
-        Enable = false,
-        Blacklist = []
-    };
+    public LootConfig LootConfig { get; set; } = new() { Enable = false, Blacklist = [] };
 
     [JsonPropertyName("rerollConfig")]
-    public EnableChance RerollConfig { get; set; } = new()
-    {
-        Enable = false,
-        Chance = 50
-    };
+    public EnableChance RerollConfig { get; set; } = new() { Enable = false, Chance = 50 };
 
     [JsonPropertyName("toploadConfig")]
     public ToploadConfig ToploadConfig { get; set; } =
@@ -219,7 +317,7 @@ public class PmcBotData
         {
             Enable = true,
             Chance = 30,
-            Percent = 30
+            Percent = 30,
         };
 
     [JsonPropertyName("skipBackPlateIfMissingFrontPlate")]
@@ -229,18 +327,10 @@ public class PmcBotData
     public bool LimitPlateClassToFrontPlateClass { get; set; } = true;
 
     [JsonPropertyName("questConfig")]
-    public EnableChance QuestConfig { get; set; } = new()
-    {
-        Enable = true,
-        Chance = 5
-    };
+    public EnableChance QuestConfig { get; set; } = new() { Enable = true, Chance = 5 };
 
     [JsonPropertyName("povertyConfig")]
-    public EnableChance PovertyConfig { get; set; } = new()
-    {
-        Enable = true,
-        Chance = 5
-    };
+    public EnableChance PovertyConfig { get; set; } = new() { Enable = true, Chance = 5 };
 
     [JsonPropertyName("additionalOptions")]
     public PmcSpecificConfig AdditionalOptions { get; set; } = new();
@@ -265,7 +355,7 @@ public class ScavBotData
             FoodRateMaxChance = 10,
             FoodRateUsagePercent = 10,
             MedRateMaxChance = 10,
-            MedRateUsagePercent = 10
+            MedRateUsagePercent = 10,
         };
 
     [JsonPropertyName("weaponDurability")]
@@ -278,7 +368,7 @@ public class ScavBotData
             MinDelta = 5,
             MaxDelta = 20,
             MinLimitPercent = 50,
-            EnhancementChance = 1
+            EnhancementChance = 1,
         };
 
     [JsonPropertyName("armourDurability")]
@@ -290,22 +380,14 @@ public class ScavBotData
             Max = 90,
             MinDelta = 5,
             MaxDelta = 20,
-            MinLimitPercent = 50
+            MinLimitPercent = 50,
         };
 
     [JsonPropertyName("lootConfig")]
-    public LootConfig LootConfig { get; set; } = new()
-    {
-        Enable = true,
-        Blacklist = []
-    };
+    public LootConfig LootConfig { get; set; } = new() { Enable = true, Blacklist = [] };
 
     [JsonPropertyName("rerollConfig")]
-    public EnableChance RerollConfig { get; set; } = new()
-    {
-        Enable = true,
-        Chance = 50
-    };
+    public EnableChance RerollConfig { get; set; } = new() { Enable = true, Chance = 50 };
 
     [JsonPropertyName("toploadConfig")]
     public ToploadConfig ToploadConfig { get; set; } =
@@ -313,14 +395,14 @@ public class ScavBotData
         {
             Enable = false,
             Chance = 30,
-            Percent = 30
+            Percent = 30,
         };
 
     [JsonPropertyName("skipBackPlateIfMissingFrontPlate")]
-    public bool SkipBackPlateIfMissingFrontPlate { get; set; } = false;
+    public bool SkipBackPlateIfMissingFrontPlate { get; set; }
 
     [JsonPropertyName("limitPlateClassToFrontPlateClass")]
-    public bool LimitPlateClassToFrontPlateClass { get; set; } = false;
+    public bool LimitPlateClassToFrontPlateClass { get; set; }
 
     [JsonPropertyName("keyConfig")]
     public KeyConfig KeyConfig { get; set; } = new();
@@ -353,7 +435,7 @@ public class ApbsBlacklistConfig
 public class PmcSpecificConfig
 {
     [JsonPropertyName("forceArmband")]
-    public bool ForceArmband { get; set; } = false;
+    public bool ForceArmband { get; set; }
 
     [JsonPropertyName("enablePrestiging")]
     public bool EnablePrestiging { get; set; } = true;
@@ -404,10 +486,10 @@ public class ToploadConfig
 public class ScavSpecificConfig
 {
     [JsonPropertyName("enableScavAttachmentTiering")]
-    public bool EnableScavAttachmentTiering { get; set; } = false;
+    public bool EnableScavAttachmentTiering { get; set; }
 
     [JsonPropertyName("enableScavEqualEquipmentTiering")]
-    public bool EnableScavEqualEquipmentTiering { get; set; } = false;
+    public bool EnableScavEqualEquipmentTiering { get; set; }
 }
 
 public class ResourceRandomizationConfig
@@ -485,13 +567,13 @@ public class LootConfig
 public class KeyConfig
 {
     [JsonPropertyName("addAllKeysToScavs")]
-    public bool AddAllKeysToScavs { get; set; } = false;
+    public bool AddAllKeysToScavs { get; set; }
 
     [JsonPropertyName("addOnlyMechanicalKeysToScavs")]
-    public bool AddOnlyMechanicalKeysToScavs { get; set; } = false;
+    public bool AddOnlyMechanicalKeysToScavs { get; set; }
 
     [JsonPropertyName("addOnlyKeyCardsToScavs")]
-    public bool AddOnlyKeyCardsToScavs { get; set; } = false;
+    public bool AddOnlyKeyCardsToScavs { get; set; }
 
     [JsonPropertyName("keyProbability")]
     public double KeyProbability { get; set; } = 0.15;
@@ -518,25 +600,25 @@ public class GeneralConfig
     public int LargeCapacityMagazineCount { get; set; } = 2;
 
     [JsonPropertyName("forceStock")]
-    public bool ForceStock { get; set; } = false;
+    public bool ForceStock { get; set; }
 
     [JsonPropertyName("stockButtpadChance")]
     public int StockButtpadChance { get; set; } = 50;
 
     [JsonPropertyName("forceDustCover")]
-    public bool ForceDustCover { get; set; } = false;
+    public bool ForceDustCover { get; set; }
 
     [JsonPropertyName("forceScopeSlot")]
-    public bool ForceScopeSlot { get; set; } = false;
+    public bool ForceScopeSlot { get; set; }
 
     [JsonPropertyName("forceMuzzle")]
-    public bool ForceMuzzle { get; set; } = false;
+    public bool ForceMuzzle { get; set; }
 
     [JsonPropertyName("muzzleChance")]
     public List<int> MuzzleChance { get; set; } = [10, 25, 40, 55, 65, 75, 75];
 
     [JsonPropertyName("forceChildrenMuzzle")]
-    public bool ForceChildrenMuzzle { get; set; } = false;
+    public bool ForceChildrenMuzzle { get; set; }
 
     [JsonPropertyName("forceWeaponModLimits")]
     public bool ForceWeaponModLimits { get; set; } = true;
@@ -551,16 +633,16 @@ public class GeneralConfig
     public int TacticalLimit { get; set; } = 1;
 
     [JsonPropertyName("onlyChads")]
-    public bool OnlyChads { get; set; } = false;
+    public bool OnlyChads { get; set; }
 
     [JsonPropertyName("tarkovAndChill")]
-    public bool TarkovAndChill { get; set; } = false;
+    public bool TarkovAndChill { get; set; }
 
     [JsonPropertyName("blickyMode")]
-    public bool BlickyMode { get; set; } = false;
+    public bool BlickyMode { get; set; }
 
     [JsonPropertyName("enableT7Thermals")]
-    public bool EnableT7Thermals { get; set; } = false;
+    public bool EnableT7Thermals { get; set; }
 
     [JsonPropertyName("startTier")]
     public int StartTier { get; set; } = 6;
@@ -575,95 +657,43 @@ public class GeneralConfig
 public class MapRangeWeights
 {
     [JsonPropertyName("bigmap")]
-    public LongShortRange Bigmap { get; set; } = new()
-    {
-        LongRange = 20,
-        ShortRange = 80
-    };
+    public LongShortRange Bigmap { get; set; } = new() { LongRange = 20, ShortRange = 80 };
 
     [JsonPropertyName("RezervBase")]
-    public LongShortRange RezervBase { get; set; } = new()
-    {
-        LongRange = 20,
-        ShortRange = 80
-    };
+    public LongShortRange RezervBase { get; set; } = new() { LongRange = 20, ShortRange = 80 };
 
     [JsonPropertyName("laboratory")]
-    public LongShortRange Laboratory { get; set; } = new()
-    {
-        LongRange = 10,
-        ShortRange = 90
-    };
+    public LongShortRange Laboratory { get; set; } = new() { LongRange = 10, ShortRange = 90 };
 
     [JsonPropertyName("factory4_night")]
-    public LongShortRange Factory4Night { get; set; } = new()
-    {
-        LongRange = 5,
-        ShortRange = 95
-    };
+    public LongShortRange Factory4Night { get; set; } = new() { LongRange = 5, ShortRange = 95 };
 
     [JsonPropertyName("factory4_day")]
-    public LongShortRange Factory4Day { get; set; } = new()
-    {
-        LongRange = 5,
-        ShortRange = 95
-    };
+    public LongShortRange Factory4Day { get; set; } = new() { LongRange = 5, ShortRange = 95 };
 
     [JsonPropertyName("Interchange")]
-    public LongShortRange Interchange { get; set; } = new()
-    {
-        LongRange = 20,
-        ShortRange = 80
-    };
+    public LongShortRange Interchange { get; set; } = new() { LongRange = 20, ShortRange = 80 };
 
     [JsonPropertyName("Sandbox")]
-    public LongShortRange Sandbox { get; set; } = new()
-    {
-        LongRange = 15,
-        ShortRange = 85
-    };
+    public LongShortRange Sandbox { get; set; } = new() { LongRange = 15, ShortRange = 85 };
 
     [JsonPropertyName("Sandbox_high")]
-    public LongShortRange SandboxHigh { get; set; } = new()
-    {
-        LongRange = 15,
-        ShortRange = 85
-    };
+    public LongShortRange SandboxHigh { get; set; } = new() { LongRange = 15, ShortRange = 85 };
 
     [JsonPropertyName("Woods")]
-    public LongShortRange Woods { get; set; } = new()
-    {
-        LongRange = 60,
-        ShortRange = 40
-    };
+    public LongShortRange Woods { get; set; } = new() { LongRange = 60, ShortRange = 40 };
 
     [JsonPropertyName("Shoreline")]
-    public LongShortRange Shoreline { get; set; } = new()
-    {
-        LongRange = 50,
-        ShortRange = 50
-    };
+    public LongShortRange Shoreline { get; set; } = new() { LongRange = 50, ShortRange = 50 };
 
     [JsonPropertyName("Lighthouse")]
-    public LongShortRange Lighthouse { get; set; } = new()
-    {
-        LongRange = 30,
-        ShortRange = 70
-    };
+    public LongShortRange Lighthouse { get; set; } = new() { LongRange = 30, ShortRange = 70 };
 
     [JsonPropertyName("TarkovStreets")]
-    public LongShortRange TarkovStreets { get; set; } = new()
-    {
-        LongRange = 20,
-        ShortRange = 80
-    };
+    public LongShortRange TarkovStreets { get; set; } = new() { LongRange = 20, ShortRange = 80 };
 
     [JsonPropertyName("Labyrinth")]
-    public LongShortRange Labyrinth { get; set; } = new()
-    {
-        LongRange = 5,
-        ShortRange = 95
-    };
+    public LongShortRange Labyrinth { get; set; } = new() { LongRange = 5, ShortRange = 95 };
 
     public LongShortRange this[string key]
     {
@@ -684,7 +714,7 @@ public class MapRangeWeights
                 "Lighthouse" => Lighthouse,
                 "TarkovStreets" => TarkovStreets,
                 "Labyrinth" => Labyrinth,
-                _ => throw new KeyNotFoundException($"Map '{key}' not found.")
+                _ => throw new KeyNotFoundException($"Map '{key}' not found."),
             };
         }
     }
@@ -705,7 +735,7 @@ public class MapRangeWeights
             ["Shoreline"] = Shoreline,
             ["Lighthouse"] = Lighthouse,
             ["TarkovStreets"] = TarkovStreets,
-            ["Labyrinth"] = Labyrinth
+            ["Labyrinth"] = Labyrinth,
         };
     }
 }
@@ -720,11 +750,7 @@ public class LongShortRange
 
     public Dictionary<string, double> ToDictionary()
     {
-        return new Dictionary<string, double>(2)
-        {
-            ["LongRange"] = LongRange,
-            ["ShortRange"] = ShortRange
-        };
+        return new Dictionary<string, double>(2) { ["LongRange"] = LongRange, ["ShortRange"] = ShortRange };
     }
 }
 
@@ -734,13 +760,13 @@ public enum BotRoleGroup
     Scav,
     Boss,
     Follower,
-    Special
+    Special,
 }
 
 public class PlateChanceConfig
 {
     [JsonPropertyName("enable")]
-    public bool Enable { get; set; } = false;
+    public bool Enable { get; set; }
 
     [JsonPropertyName("mainPlateChance")]
     public List<int> MainPlateChance { get; set; } = [75, 75, 75, 75, 75, 75, 75];
@@ -789,7 +815,7 @@ public class PlateClasses
                     ["3"] = 90,
                     ["4"] = 10,
                     ["5"] = 0,
-                    ["6"] = 0
+                    ["6"] = 0,
                 }
             ),
             Tier2 = DefaultPmcTier(
@@ -799,7 +825,7 @@ public class PlateClasses
                     ["3"] = 55,
                     ["4"] = 44,
                     ["5"] = 1,
-                    ["6"] = 0
+                    ["6"] = 0,
                 }
             ),
             Tier3 = DefaultPmcTier(
@@ -809,7 +835,7 @@ public class PlateClasses
                     ["3"] = 5,
                     ["4"] = 60,
                     ["5"] = 34,
-                    ["6"] = 1
+                    ["6"] = 1,
                 }
             ),
             Tier4 = DefaultPmcTier(
@@ -819,7 +845,7 @@ public class PlateClasses
                     ["3"] = 0,
                     ["4"] = 15,
                     ["5"] = 80,
-                    ["6"] = 5
+                    ["6"] = 5,
                 }
             ),
             Tier5 = DefaultPmcTier(
@@ -829,7 +855,7 @@ public class PlateClasses
                     ["3"] = 0,
                     ["4"] = 0,
                     ["5"] = 90,
-                    ["6"] = 10
+                    ["6"] = 10,
                 }
             ),
             Tier6 = DefaultPmcTier(
@@ -839,7 +865,7 @@ public class PlateClasses
                     ["3"] = 0,
                     ["4"] = 0,
                     ["5"] = 85,
-                    ["6"] = 15
+                    ["6"] = 15,
                 }
             ),
             Tier7 = DefaultPmcTier(
@@ -849,9 +875,9 @@ public class PlateClasses
                     ["3"] = 0,
                     ["4"] = 0,
                     ["5"] = 80,
-                    ["6"] = 20
+                    ["6"] = 20,
                 }
-            )
+            ),
         };
 
     [JsonPropertyName("scav")]
@@ -864,7 +890,7 @@ public class PlateClasses
             Tier4 = DefaultScavTier(),
             Tier5 = DefaultScavTier(),
             Tier6 = DefaultScavTier(),
-            Tier7 = DefaultScavTier()
+            Tier7 = DefaultScavTier(),
         };
 
     [JsonPropertyName("bossAndSpecial")]
@@ -877,7 +903,7 @@ public class PlateClasses
             Tier4 = DefaultBossTier(),
             Tier5 = DefaultBossTier(),
             Tier6 = DefaultBossTier(),
-            Tier7 = DefaultBossTier()
+            Tier7 = DefaultBossTier(),
         };
 
     private static Dictionary<string, Dictionary<string, double>> DefaultPmcTier(Dictionary<string, double> weights)
@@ -887,7 +913,7 @@ public class PlateClasses
             ["front_plate"] = weights,
             ["back_plate"] = weights,
             ["left_side_plate"] = weights,
-            ["right_side_plate"] = weights
+            ["right_side_plate"] = weights,
         };
     }
 
@@ -900,7 +926,7 @@ public class PlateClasses
                 ["3"] = 85,
                 ["4"] = 9,
                 ["5"] = 5,
-                ["6"] = 1
+                ["6"] = 1,
             }
         );
     }
@@ -914,7 +940,7 @@ public class PlateClasses
                 ["3"] = 10,
                 ["4"] = 50,
                 ["5"] = 35,
-                ["6"] = 5
+                ["6"] = 5,
             }
         );
     }
@@ -947,7 +973,7 @@ public class PlateClassList
 public class AmmoTierSlideConfig
 {
     [JsonPropertyName("enable")]
-    public bool Enable { get; set; } = false;
+    public bool Enable { get; set; }
 
     [JsonPropertyName("slideAmount")]
     public int SlideAmount { get; set; } = 1;
@@ -959,7 +985,7 @@ public class AmmoTierSlideConfig
 public class GameVersionWeightConfig
 {
     [JsonPropertyName("enable")]
-    public bool Enable { get; set; } = false;
+    public bool Enable { get; set; }
 
     [JsonPropertyName("standard")]
     public int Standard { get; set; } = 20;
@@ -980,7 +1006,7 @@ public class GameVersionWeightConfig
 public class NormalizeHealthConfig
 {
     [JsonPropertyName("enable")]
-    public bool Enable { get; set; } = false;
+    public bool Enable { get; set; }
 
     [JsonPropertyName("setHead")]
     public bool SetHead { get; set; } = true;
@@ -1028,7 +1054,7 @@ public class NormalizeHealthConfig
     public List<string> ExcludedBots { get; set; } = [];
 
     [JsonPropertyName("normalizeSkills")]
-    public bool NormalizeSkills { get; set; } = false;
+    public bool NormalizeSkills { get; set; }
 }
 
 public class TierBlacklistConfig
@@ -1072,26 +1098,17 @@ public class TierBlacklistConfig
             5 => Tier5Blacklist,
             6 => Tier6Blacklist,
             7 => Tier7Blacklist,
-            _ => throw new ArgumentOutOfRangeException(nameof(tier), tier, errorMessage)
+            _ => throw new ArgumentOutOfRangeException(nameof(tier), tier, errorMessage),
         };
     }
 }
 
 public class CustomLevelWeight
 {
-    private static readonly int[][] _weightDefaults =
-    [
-        [100, 40, 10, 0, 0, 0, 0],
-        [40, 100, 40, 10, 0, 0, 0],
-        [10, 40, 100, 40, 10, 0, 0],
-        [0, 10, 40, 100, 40, 10, 0],
-        [0, 0, 10, 40, 100, 40, 10],
-        [0, 0, 0, 10, 40, 100, 40],
-        [0, 0, 0, 0, 10, 40, 100]
-    ];
+    private static readonly int[][] _weightDefaults = TierDefaults.WeightDefaults;
 
     [JsonPropertyName("enable")]
-    public bool Enable { get; set; } = false;
+    public bool Enable { get; set; }
 
     [JsonPropertyName("tier1")]
     public List<WeightedTierChance> Tier1 { get; set; } = BuildDefaultWeights(1);
@@ -1127,7 +1144,7 @@ public class CustomLevelWeight
                 5 => Tier5,
                 6 => Tier6,
                 7 => Tier7,
-                _ => throw new KeyNotFoundException($"Tier '{tier}' not found.")
+                _ => throw new KeyNotFoundException($"Tier '{tier}' not found."),
             };
         }
         set
@@ -1168,11 +1185,7 @@ public class CustomLevelWeight
 
         for (var targetTier = 1; targetTier <= 7; targetTier++)
         {
-            result.Add(new WeightedTierChance
-            {
-                Tier = targetTier,
-                Weight = weights[targetTier - 1]
-            });
+            result.Add(new WeightedTierChance { Tier = targetTier, Weight = weights[targetTier - 1] });
         }
 
         return result;
@@ -1182,56 +1195,28 @@ public class CustomLevelWeight
 public class CustomLevelDelta
 {
     [JsonPropertyName("enable")]
-    public bool Enable { get; set; } = false;
+    public bool Enable { get; set; }
 
     [JsonPropertyName("tier1")]
-    public MinMax Tier1 { get; set; } = new()
-    {
-        Min = 10,
-        Max = 5
-    };
+    public MinMax Tier1 { get; set; } = new() { Min = 10, Max = 5 };
 
     [JsonPropertyName("tier2")]
-    public MinMax Tier2 { get; set; } = new()
-    {
-        Min = 10,
-        Max = 5
-    };
+    public MinMax Tier2 { get; set; } = new() { Min = 10, Max = 5 };
 
     [JsonPropertyName("tier3")]
-    public MinMax Tier3 { get; set; } = new()
-    {
-        Min = 15,
-        Max = 7
-    };
+    public MinMax Tier3 { get; set; } = new() { Min = 15, Max = 7 };
 
     [JsonPropertyName("tier4")]
-    public MinMax Tier4 { get; set; } = new()
-    {
-        Min = 20,
-        Max = 10
-    };
+    public MinMax Tier4 { get; set; } = new() { Min = 20, Max = 10 };
 
     [JsonPropertyName("tier5")]
-    public MinMax Tier5 { get; set; } = new()
-    {
-        Min = 30,
-        Max = 15
-    };
+    public MinMax Tier5 { get; set; } = new() { Min = 30, Max = 15 };
 
     [JsonPropertyName("tier6")]
-    public MinMax Tier6 { get; set; } = new()
-    {
-        Min = 40,
-        Max = 20
-    };
+    public MinMax Tier6 { get; set; } = new() { Min = 40, Max = 20 };
 
     [JsonPropertyName("tier7")]
-    public MinMax Tier7 { get; set; } = new()
-    {
-        Min = 50,
-        Max = 20
-    };
+    public MinMax Tier7 { get; set; } = new() { Min = 75, Max = 20 };
 
     public MinMax this[int tier]
     {
@@ -1246,7 +1231,7 @@ public class CustomLevelDelta
                 5 => Tier5,
                 6 => Tier6,
                 7 => Tier7,
-                _ => throw new KeyNotFoundException($"Tier '{tier}' not found.")
+                _ => throw new KeyNotFoundException($"Tier '{tier}' not found."),
             };
         }
         set
@@ -1292,8 +1277,11 @@ public class MinMax
 
 public class ModCompatibilityConfig
 {
+    [JsonPropertyName("excludedModImports")]
+    public Dictionary<string, HashSet<ModImportCategory>> ExcludedModImports { get; set; } = new();
+
     [JsonPropertyName("enableModdedWeapons")]
-    public bool EnableModdedWeapons { get; set; } = false;
+    public bool EnableModdedWeapons { get; set; }
 
     [JsonPropertyName("useDynamicWeaponWeights")]
     public bool UseDynamicWeaponWeights { get; set; } = true;
@@ -1302,34 +1290,34 @@ public class ModCompatibilityConfig
     public DynamicWeaponWeightConfig DynamicWeaponWeightMultipliers { get; set; } = new();
 
     [JsonPropertyName("pmcWeaponWeights")]
-    public int PmcWeaponWeights { get; set; } = 8;
+    public int PmcWeaponWeights { get; set; } = 800;
 
     [JsonPropertyName("scavWeaponWeights")]
-    public int ScavWeaponWeights { get; set; } = 1;
+    public int ScavWeaponWeights { get; set; } = 100;
 
     [JsonPropertyName("followerWeaponWeights")]
-    public int FollowerWeaponWeights { get; set; } = 6;
+    public int FollowerWeaponWeights { get; set; } = 600;
 
     [JsonPropertyName("enableModdedAmmoForExistingCalibers")]
-    public bool EnableModdedAmmoForExistingCalibers { get; set; } = false;
+    public bool EnableModdedAmmoForExistingCalibers { get; set; }
 
     [JsonPropertyName("useDynamicAmmoWeights")]
     public bool UseDynamicAmmoWeights { get; set; } = true;
 
     [JsonPropertyName("dynamicAmmoWeightMultiplier")]
-    public double DynamicAmmoWeightMultiplier { get; set; } = 1.0;
+    public double DynamicAmmoWeightMultiplier { get; set; } = 0.5;
 
     [JsonPropertyName("moddedAmmoWeight")]
-    public int ModdedAmmoWeight { get; set; } = 1;
+    public int ModdedAmmoWeight { get; set; } = 100;
 
     [JsonPropertyName("enableModdedEquipment")]
-    public bool EnableModdedEquipment { get; set; } = false;
+    public bool EnableModdedEquipment { get; set; }
 
     [JsonPropertyName("forceScavEquipmentWeight")]
-    public bool ForceScavEquipmentWeight { get; set; } = false;
+    public bool ForceScavEquipmentWeight { get; set; } = true;
 
     [JsonPropertyName("forceScavEquipmentWeightValue")]
-    public int ForceScavEquipmentWeightValue { get; set; } = 1;
+    public int ForceScavEquipmentWeightValue { get; set; } = 100;
 
     [JsonPropertyName("useDynamicEquipmentWeights")]
     public bool UseDynamicEquipmentWeights { get; set; } = true;
@@ -1338,49 +1326,49 @@ public class ModCompatibilityConfig
     public DynamicEquipmentWeightConfig DynamicEquipmentWeightMultipliers { get; set; } = new();
 
     [JsonPropertyName("armBandWeight")]
-    public int ArmBandWeight { get; set; } = 4;
+    public int ArmBandWeight { get; set; } = 400;
 
     [JsonPropertyName("armourVestWeight")]
-    public int ArmourVestWeight { get; set; } = 10;
+    public int ArmourVestWeight { get; set; } = 1000;
 
     [JsonPropertyName("armouredRigWeight")]
-    public int ArmouredRigWeight { get; set; } = 7;
+    public int ArmouredRigWeight { get; set; } = 700;
 
     [JsonPropertyName("backpackWeight")]
-    public int BackpackWeight { get; set; } = 5;
+    public int BackpackWeight { get; set; } = 500;
 
     [JsonPropertyName("eyewearWeight")]
-    public int EyewearWeight { get; set; } = 1;
+    public int EyewearWeight { get; set; } = 100;
 
     [JsonPropertyName("earpieceWeight")]
-    public int EarpieceWeight { get; set; } = 5;
+    public int EarpieceWeight { get; set; } = 500;
 
     [JsonPropertyName("faceCoverAc2Weight")]
-    public int FaceCoverAc2Weight { get; set; } = 1;
+    public int FaceCoverAc2Weight { get; set; } = 100;
 
     [JsonPropertyName("faceCoverAc0Weight")]
-    public int FaceCoverAc0Weight { get; set; } = 2;
+    public int FaceCoverAc0Weight { get; set; } = 200;
 
     [JsonPropertyName("faceCoverWeight")]
-    public int FaceCoverWeight { get; set; } = 4;
+    public int FaceCoverWeight { get; set; } = 400;
 
     [JsonPropertyName("headwearESlotWeight")]
-    public int HeadwearESlotWeight { get; set; } = 6;
+    public int HeadwearESlotWeight { get; set; } = 600;
 
     [JsonPropertyName("headwearWeight")]
-    public int HeadwearWeight { get; set; } = 1;
+    public int HeadwearWeight { get; set; } = 100;
 
     [JsonPropertyName("tacticalVestGLengthWeight")]
-    public int TacticalVestGLengthWeight { get; set; } = 10;
+    public int TacticalVestGLengthWeight { get; set; } = 1000;
 
     [JsonPropertyName("tacticalVestWeight")]
-    public int TacticalVestWeight { get; set; } = 1;
+    public int TacticalVestWeight { get; set; } = 100;
 
     [JsonPropertyName("enableModdedClothing")]
-    public bool EnableModdedClothing { get; set; } = false;
+    public bool EnableModdedClothing { get; set; }
 
     [JsonPropertyName("enableModdedAttachments")]
-    public bool EnableModdedAttachments { get; set; } = false;
+    public bool EnableModdedAttachments { get; set; }
 
     [JsonPropertyName("initalTierAppearance")]
     public int InitalTierAppearance { get; set; } = 3;
@@ -1404,7 +1392,7 @@ public class ModCompatibilityConfig
     public bool WttArmouryAddBossVariantsToOthers { get; set; } = true;
 
     [JsonPropertyName("Realism_AddGasMasksToBots")]
-    public bool RealismAddGasMasksToBots { get; set; } = false;
+    public bool RealismAddGasMasksToBots { get; set; }
 
     [JsonPropertyName("General_SecureContainerAmmoStacks")]
     public int GeneralSecureContainerAmmoStacks { get; set; } = 20;
@@ -1416,55 +1404,55 @@ public class ModCompatibilityConfig
 public class DynamicWeaponWeightConfig
 {
     [JsonPropertyName("pmc")]
-    public double Pmc { get; set; } = 1.0;
+    public double Pmc { get; set; } = 0.5;
 
     [JsonPropertyName("scav")]
-    public double Scav { get; set; } = 1.0;
+    public double Scav { get; set; } = 0.1;
 
     [JsonPropertyName("follower")]
-    public double Follower { get; set; } = 1.0;
+    public double Follower { get; set; } = 0.1;
 }
 
 public class DynamicEquipmentWeightConfig
 {
     [JsonPropertyName("headwear")]
-    public double Headwear { get; set; } = 1.0;
+    public double Headwear { get; set; } = 0.4;
 
     [JsonPropertyName("headwearWithSlots")]
-    public double HeadwearWithSlots { get; set; } = 1.0;
+    public double HeadwearWithSlots { get; set; } = 0.5;
 
     [JsonPropertyName("armorVest")]
-    public double ArmorVest { get; set; } = 1.0;
+    public double ArmorVest { get; set; } = 0.8;
 
     [JsonPropertyName("armouredRig")]
-    public double ArmouredRig { get; set; } = 1.0;
+    public double ArmouredRig { get; set; } = 0.6;
 
     [JsonPropertyName("tacticalVest")]
-    public double TacticalVest { get; set; } = 1.0;
+    public double TacticalVest { get; set; } = 0.8;
 
     [JsonPropertyName("tacticalVestLargeGrid")]
-    public double TacticalVestLargeGrid { get; set; } = 1.0;
+    public double TacticalVestLargeGrid { get; set; } = 0.7;
 
     [JsonPropertyName("backpack")]
-    public double Backpack { get; set; } = 1.0;
+    public double Backpack { get; set; } = 0.8;
 
     [JsonPropertyName("faceCover")]
-    public double FaceCover { get; set; } = 1.0;
+    public double FaceCover { get; set; } = 0.5;
 
     [JsonPropertyName("faceCoverAc0")]
-    public double FaceCoverAc0 { get; set; } = 1.0;
+    public double FaceCoverAc0 { get; set; } = 0.4;
 
     [JsonPropertyName("faceCoverAc2")]
-    public double FaceCoverAc2 { get; set; } = 1.0;
+    public double FaceCoverAc2 { get; set; } = 0.4;
 
     [JsonPropertyName("eyewear")]
-    public double Eyewear { get; set; } = 1.0;
+    public double Eyewear { get; set; } = 0.8;
 
     [JsonPropertyName("earpiece")]
-    public double Earpiece { get; set; } = 1.0;
+    public double Earpiece { get; set; } = 0.7;
 
     [JsonPropertyName("armBand")]
-    public double ArmBand { get; set; } = 1.0;
+    public double ArmBand { get; set; } = 0.6;
 }
 
 public class ModSecrets
@@ -1507,13 +1495,13 @@ public class DeveloperNames
 
     [JsonPropertyName("nameList")]
     public List<string> NameList { get; set; } =
-        ["Chomp", "Dirtbikercj", "Clodan", "CWX", "DrakiaXYZ", "Kaeno", "Refringe", "Waffle", "AcidPhantasm", "Archangel"];
+    ["Chomp", "Dirtbikercj", "Clodan", "CWX", "DrakiaXYZ", "Kaeno", "Refringe", "Waffle", "AcidPhantasm", "Archangel"];
 }
 
 public class DeveloperLevels
 {
     [JsonPropertyName("enable")]
-    public bool Enable { get; set; } = false;
+    public bool Enable { get; set; }
 
     [JsonPropertyName("min")]
     public int Min { get; set; } = 30;
@@ -1528,11 +1516,11 @@ public class ConfigAppSettings
     public bool ShowUndo { get; set; } = true;
 
     [JsonPropertyName("showDefault")]
-    public bool ShowDefault { get; set; } = false;
+    public bool ShowDefault { get; set; }
 
     [JsonPropertyName("allowUpdateChecks")]
     public bool AllowUpdateChecks { get; set; } = true;
 
     [JsonPropertyName("reduceAnimation")]
-    public bool ReduceAnimation { get; set; } = false;
+    public bool ReduceAnimation { get; set; }
 }

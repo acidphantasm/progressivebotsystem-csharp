@@ -22,7 +22,7 @@
                             WarningTooltip2="EXCEPTION: Normalize Health is always applied if enabled but not excluded."
                             @bind-Value="ScavEnabled"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavEnabled"))"
-                            IsNonDefault="@(!ScavEnabled)"
+                            IsNonDefault="@(ScavEnabled != Defaults.ScavBots.Enable)"
                             OnUndo="UndoScavBots"
                             OnDefault="DefaultScavBots"/>
                     </MudGrid>
@@ -40,8 +40,8 @@
                                 @bind-Value="ScavLootEnabled"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavLootEnabled") ||
                                                    PresetStateService.PendingChanges.Contains("ScavLootBlacklist"))"
-                                IsNonDefault="@(!ScavLootEnabled ||
-                                              ScavLootBlacklist.Count > 0)"
+                                IsNonDefault="@(ScavLootEnabled != Defaults.ScavBots.LootConfig.Enable ||
+                                              !ScavLootBlacklist.SequenceEqual(Defaults.ScavBots.LootConfig.Blacklist))"
                                 OnUndo="UndoLoot"
                                 OnDefault="DefaultLoot"/>
 
@@ -65,8 +65,8 @@
                                 @bind-Value="ScavWeaponAmmunitionRollEnabled"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavWeaponAmmunitionRollEnabled") ||
                                                    PresetStateService.PendingChanges.Contains("ScavWeaponAmmunitionRollChance"))"
-                                IsNonDefault="@(!ScavWeaponAmmunitionRollEnabled ||
-                                              ScavWeaponAmmunitionRollChance != 50)"
+                                IsNonDefault="@(ScavWeaponAmmunitionRollEnabled != Defaults.ScavBots.RerollConfig.Enable ||
+                                              ScavWeaponAmmunitionRollChance != Defaults.ScavBots.RerollConfig.Chance)"
                                 OnUndo="UndoRollAmmunitionEnabled"
                                 OnDefault="DefaultRollAmmunitionEnabled"/>
 
@@ -85,9 +85,9 @@
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavWeaponToploadEnabled") ||
                                                    PresetStateService.PendingChanges.Contains("ScavWeaponToploadChance") ||
                                                    PresetStateService.PendingChanges.Contains("ScavWeaponToploadPercent"))"
-                                IsNonDefault="@(ScavWeaponToploadEnabled ||
-                                              ScavWeaponToploadChance != 30 ||
-                                              ScavWeaponToploadPercent != 30)"
+                                IsNonDefault="@(ScavWeaponToploadEnabled != Defaults.ScavBots.ToploadConfig.Enable ||
+                                              ScavWeaponToploadChance != Defaults.ScavBots.ToploadConfig.Chance ||
+                                              ScavWeaponToploadPercent != Defaults.ScavBots.ToploadConfig.Percent)"
                                 OnUndo="UndoToploadEnabled"
                                 OnDefault="DefaultToploadEnabled"/>
 
@@ -118,7 +118,7 @@
                                 TooltipText="Will skip backplates when the front plate is missing, if they had one it would be in the front right?"
                                 @bind-Value="SkipBackPlateIfMissingFrontPlate"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("SkipBackPlateIfMissingFrontPlate"))"
-                                IsNonDefault="@(SkipBackPlateIfMissingFrontPlate)"
+                                IsNonDefault="@(SkipBackPlateIfMissingFrontPlate != Defaults.ScavBots.SkipBackPlateIfMissingFrontPlate)"
                                 OnUndo="UndoSkipBackPlateIfMissingFrontPlate"
                                 OnDefault="DefaultSkipBackPlateIfMissingFrontPlate"/>
 
@@ -127,7 +127,7 @@
                                 TooltipText="Tries to limit the plate class of all plates to the class of the front plate, if possible."
                                 @bind-Value="LimitPlateClassToFrontPlateClass"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("LimitPlateClassToFrontPlateClass"))"
-                                IsNonDefault="@(LimitPlateClassToFrontPlateClass)"
+                                IsNonDefault="@(LimitPlateClassToFrontPlateClass != Defaults.ScavBots.LimitPlateClassToFrontPlateClass)"
                                 OnUndo="UndoLimitPlateClassToFrontPlateClass"
                                 OnDefault="DefaultLimitPlateClassToFrontPlateClass"/>
                         </MudGrid>
@@ -152,11 +152,11 @@
                                                    PresetStateService.PendingChanges.Contains("ScavMedRateUsagePercent") ||
                                                    PresetStateService.PendingChanges.Contains("ScavFoodRateMaxChance") ||
                                                    PresetStateService.PendingChanges.Contains("ScavFoodRateUsagePercent"))"
-                                IsNonDefault="@(!ScavResourceRandomizationEnabled ||
-                                              ScavMedRateMaxChance != 10 ||
-                                              ScavMedRateUsagePercent != 10 ||
-                                              ScavFoodRateMaxChance != 10 ||
-                                              ScavFoodRateUsagePercent != 10)"
+                                IsNonDefault="@(ScavResourceRandomizationEnabled != Defaults.ScavBots.ResourceRandomization.Enable ||
+                                              ScavMedRateMaxChance != Defaults.ScavBots.ResourceRandomization.MedRateMaxChance ||
+                                              ScavMedRateUsagePercent != Defaults.ScavBots.ResourceRandomization.MedRateUsagePercent ||
+                                              ScavFoodRateMaxChance != Defaults.ScavBots.ResourceRandomization.FoodRateMaxChance ||
+                                              ScavFoodRateUsagePercent != Defaults.ScavBots.ResourceRandomization.FoodRateUsagePercent)"
                                 OnUndo="UndoResourceRandomization"
                                 OnDefault="DefaultResourceRandomization"/>
 
@@ -177,12 +177,12 @@
                                                    PresetStateService.PendingChanges.Contains("ScavWeaponDurabilityMinDelta") ||
                                                    PresetStateService.PendingChanges.Contains("ScavWeaponDurabilityMaxDelta") ||
                                                    PresetStateService.PendingChanges.Contains("ScavWeaponDurabilityEnhancementChance"))"
-                                IsNonDefault="@(!ScavWeaponDurabilityEnabled ||
-                                              ScavWeaponDurabilityMin != 70 ||
-                                              ScavWeaponDurabilityMax != 90 ||
-                                              ScavWeaponDurabilityMinDelta != 5 ||
-                                              ScavWeaponDurabilityMaxDelta != 20 ||
-                                              ScavWeaponDurabilityEnhancementChance != 1)"
+                                IsNonDefault="@(ScavWeaponDurabilityEnabled != Defaults.ScavBots.WeaponDurability.Enable ||
+                                              ScavWeaponDurabilityMin != Defaults.ScavBots.WeaponDurability.Min ||
+                                              ScavWeaponDurabilityMax != Defaults.ScavBots.WeaponDurability.Max ||
+                                              ScavWeaponDurabilityMinDelta != Defaults.ScavBots.WeaponDurability.MinDelta ||
+                                              ScavWeaponDurabilityMaxDelta != Defaults.ScavBots.WeaponDurability.MaxDelta ||
+                                              ScavWeaponDurabilityEnhancementChance != Defaults.ScavBots.WeaponDurability.EnhancementChance)"
                                 OnUndo="UndoWeaponDurability"
                                 OnDefault="DefaultWeaponDurability"/>
 
@@ -213,11 +213,11 @@
                                                    PresetStateService.PendingChanges.Contains("ScavArmourDurabilityMax") ||
                                                    PresetStateService.PendingChanges.Contains("ScavArmourDurabilityMinDelta") ||
                                                    PresetStateService.PendingChanges.Contains("ScavArmourDurabilityMaxDelta"))"
-                                IsNonDefault="@(!ScavArmourDurabilityEnabled ||
-                                              ScavArmourDurabilityMin != 70 ||
-                                              ScavArmourDurabilityMax != 90 ||
-                                              ScavArmourDurabilityMinDelta != 5 ||
-                                              ScavArmourDurabilityMaxDelta != 20)"
+                                IsNonDefault="@(ScavArmourDurabilityEnabled != Defaults.ScavBots.ArmourDurability.Enable ||
+                                              ScavArmourDurabilityMin != Defaults.ScavBots.ArmourDurability.Min ||
+                                              ScavArmourDurabilityMax != Defaults.ScavBots.ArmourDurability.Max ||
+                                              ScavArmourDurabilityMinDelta != Defaults.ScavBots.ArmourDurability.MinDelta ||
+                                              ScavArmourDurabilityMaxDelta != Defaults.ScavBots.ArmourDurability.MaxDelta)"
                                 OnUndo="UndoArmourDurability"
                                 OnDefault="DefaultArmourDurability"/>
 
@@ -243,7 +243,7 @@
                                 Value="@ScavAddAllKeys"
                                 ValueChanged="@(v => ScavAddAllKeys = v)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavAddAllKeys"))"
-                                IsNonDefault="@(ScavAddAllKeys)"
+                                IsNonDefault="@(ScavAddAllKeys != Defaults.ScavBots.KeyConfig.AddAllKeysToScavs)"
                                 OnUndo="UndoScavAllKeys"
                                 OnDefault="DefaultScavAllKeys"/>
 
@@ -253,7 +253,7 @@
                                 Value="@ScavAddMechanicalKeys"
                                 ValueChanged="@(v => ScavAddMechanicalKeys = v)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavAddMechanicalKeys"))"
-                                IsNonDefault="@(ScavAddMechanicalKeys)"
+                                IsNonDefault="@(ScavAddMechanicalKeys != Defaults.ScavBots.KeyConfig.AddOnlyMechanicalKeysToScavs)"
                                 OnUndo="UndoScavMechanicalKeys"
                                 OnDefault="DefaultScavMechanicalKeys"/>
 
@@ -263,7 +263,7 @@
                                 Value="@ScavAddKeycards"
                                 ValueChanged="@(v => ScavAddKeycards = v)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavAddKeycards"))"
-                                IsNonDefault="@(ScavAddKeycards)"
+                                IsNonDefault="@(ScavAddKeycards != Defaults.ScavBots.KeyConfig.AddOnlyKeyCardsToScavs)"
                                 OnUndo="UndoScavKeyCards"
                                 OnDefault="DefaultScavKeyCards"/>
 
@@ -275,7 +275,7 @@
                                 Max="0.5"
                                 Disabled="@(!ScavAddKeycards && !ScavAddMechanicalKeys && !ScavAddAllKeys)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavKeyProbability"))"
-                                IsNonDefault="@(Math.Abs(ScavKeyProbability - 0.15) > 0.0001)"
+                                IsNonDefault="@(Math.Abs(ScavKeyProbability - Defaults.ScavBots.KeyConfig.KeyProbability) > 0.0001)"
                                 OnUndo="UndoScavKeyProbability"
                                 OnDefault="DefaultScavKeyProbability"/>
 
@@ -284,7 +284,7 @@
                                 TooltipText="Allows Scavs to use tiered attachments."
                                 @bind-Value="ScavAttachmentTieringEnabled"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavAttachmentTieringEnabled"))"
-                                IsNonDefault="@(ScavAttachmentTieringEnabled)"
+                                IsNonDefault="@(ScavAttachmentTieringEnabled != Defaults.ScavBots.AdditionalOptions.EnableScavAttachmentTiering)"
                                 OnUndo="UndoScavAttachmentTiering"
                                 OnDefault="DefaultScavAttachmentTiering"/>
 
@@ -293,7 +293,7 @@
                                 TooltipText="Makes all equipment in the generated Scav's Tier equal chance of being selected."
                                 @bind-Value="ScavEqualEquipmentWeightsEnabled"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavEqualEquipmentWeightsEnabled"))"
-                                IsNonDefault="@(ScavEqualEquipmentWeightsEnabled)"
+                                IsNonDefault="@(ScavEqualEquipmentWeightsEnabled != Defaults.ScavBots.AdditionalOptions.EnableScavEqualEquipmentTiering)"
                                 OnUndo="UndoScavEquipmentTiering"
                                 OnDefault="DefaultScavEquipmentTiering"/>
                         </MudGrid>
@@ -305,17 +305,17 @@
                         <MudGrid>
                             @foreach (var tier in new[]
                             {
-                                ("Tier 1 (Lv1-10)", "Scav_PlateClass_Tier1", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier1, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier1),
-                                ("Tier 2 (Lv11-20)", "Scav_PlateClass_Tier2", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier2, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier2),
-                                ("Tier 3 (Lv21-30)", "Scav_PlateClass_Tier3", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier3, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier3),
-                                ("Tier 4 (Lv31-40)", "Scav_PlateClass_Tier4", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier4, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier4),
-                                ("Tier 5 (Lv41-50)", "Scav_PlateClass_Tier5", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier5, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier5),
-                                ("Tier 6 (Lv51-60)", "Scav_PlateClass_Tier6", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier6, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier6),
-                                ("Tier 7 (Lv61-79)", "Scav_PlateClass_Tier7", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier7, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier7)
+                                ("Tier 1 (Lv1-10)", "Scav_PlateClass_Tier1", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier1, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier1, Defaults.GeneralConfig.PlateClasses.Scav.Tier1),
+                                ("Tier 2 (Lv11-20)", "Scav_PlateClass_Tier2", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier2, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier2, Defaults.GeneralConfig.PlateClasses.Scav.Tier2),
+                                ("Tier 3 (Lv21-30)", "Scav_PlateClass_Tier3", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier3, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier3, Defaults.GeneralConfig.PlateClasses.Scav.Tier3),
+                                ("Tier 4 (Lv31-40)", "Scav_PlateClass_Tier4", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier4, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier4, Defaults.GeneralConfig.PlateClasses.Scav.Tier4),
+                                ("Tier 5 (Lv41-50)", "Scav_PlateClass_Tier5", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier5, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier5, Defaults.GeneralConfig.PlateClasses.Scav.Tier5),
+                                ("Tier 6 (Lv51-60)", "Scav_PlateClass_Tier6", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier6, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier6, Defaults.GeneralConfig.PlateClasses.Scav.Tier6),
+                                ("Tier 7 (Lv61-79)", "Scav_PlateClass_Tier7", ModConfig.Config.GeneralConfig.PlateClasses.Scav.Tier7, ModConfig.OriginalConfig.GeneralConfig.PlateClasses.Scav.Tier7, Defaults.GeneralConfig.PlateClasses.Scav.Tier7)
                             })
                             {
                                 var tierTooltip = $"Adjust the plate class levels for {tier.Item1}. APBS prefers the selected class, then the highest compatible class below it, or the lowest compatible class above it if needed.";
-                                var scavDefaults = new Dictionary<string, double> { { "2", 0 }, { "3", 85 }, { "4", 9 }, { "5", 5 }, { "6", 1 } };
+                                var tierDefaults = tier.Item5.ToDictionary(entry => entry.Key, entry => new Dictionary<string, double>(entry.Value));
 
                                 <PlateClassTier
                                     TierLabel="@tier.Item1"
@@ -325,10 +325,10 @@
                                     BackValues="@ToDict(tier.Item3["back_plate"])"
                                     LeftValues="@ToDict(tier.Item3["left_side_plate"])"
                                     RightValues="@ToDict(tier.Item3["right_side_plate"])"
-                                    Defaults="@scavDefaults"
+                                    Defaults="@tierDefaults"
                                     ValuesChanged="@(e => HandlePlateChanged(tier.Item2, tier.Item3, tier.Item4, e))"
                                     OnUndo="@(pos => HandlePlateUndo(tier.Item2, tier.Item3, tier.Item4, pos))"
-                                    OnDefault="@(pos => HandlePlateDefault(tier.Item2, tier.Item3, tier.Item4, pos, scavDefaults))"/>
+                                    OnDefault="@(pos => HandlePlateDefault(tier.Item2, tier.Item3, tier.Item4, pos, tierDefaults))"/>
                             }
                         </MudGrid>
                     </MudPaper>
@@ -343,7 +343,7 @@
                                 TooltipText="Gives Scavs a 0.5% chance to have a 1m (or max stack size if lower) stack of roubles."
                                 @bind-Value="ScavSecretJackpotRoublesEnabled"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ScavSecretJackpotRoublesEnabled"))"
-                                IsNonDefault="@(!ScavSecretJackpotRoublesEnabled)"
+                                IsNonDefault="@(ScavSecretJackpotRoublesEnabled != Defaults.ScavBots.Secrets.JackpotScavRoubleStack)"
                                 OnUndo="UndoScavSecretJackpotRoubles"
                                 OnDefault="DefaultScavSecretJackpotRoubles"/>
 
@@ -356,6 +356,8 @@
 </MudMainContent>
 
 @code {
+    private static readonly ApbsServerConfig Defaults = new();
+
     #region ENABLE / DISABLE
     private bool ScavEnabled
     {
@@ -367,7 +369,7 @@
         }
     }
     private void UndoScavBots() => ScavEnabled = ModConfig.OriginalConfig.ScavBots.Enable;
-    private void DefaultScavBots() => ScavEnabled = true;
+    private void DefaultScavBots() => ScavEnabled = Defaults.ScavBots.Enable;
     #endregion
     #region LOOT
     private bool ScavLootEnabled
@@ -394,8 +396,9 @@
     }
     private void DefaultLoot()
     {
-        ScavLootEnabled = true;
+        ScavLootEnabled = Defaults.ScavBots.LootConfig.Enable;
         ScavLootBlacklist.Clear();
+        ScavLootBlacklist.AddRange(Defaults.ScavBots.LootConfig.Blacklist);
         PresetStateService.PendingChanges.Add("ScavLootEnabled");
         PresetStateService.PendingChanges.Add("ScavLootBlacklist");
     }
@@ -434,11 +437,11 @@
     }
     private void DefaultRollAmmunitionEnabled()
     {
-        ScavWeaponAmmunitionRollEnabled = true;
-        ScavWeaponAmmunitionRollChance = 50;
-        ScavWeaponToploadEnabled = false;
-        ScavWeaponToploadChance = 30;
-        ScavWeaponToploadPercent = 30;
+        ScavWeaponAmmunitionRollEnabled = Defaults.ScavBots.RerollConfig.Enable;
+        ScavWeaponAmmunitionRollChance = Defaults.ScavBots.RerollConfig.Chance;
+        ScavWeaponToploadEnabled = Defaults.ScavBots.ToploadConfig.Enable;
+        ScavWeaponToploadChance = Defaults.ScavBots.ToploadConfig.Chance;
+        ScavWeaponToploadPercent = Defaults.ScavBots.ToploadConfig.Percent;
     }
     #endregion
     #region TOPLOAD
@@ -484,11 +487,11 @@
     }
     private void DefaultToploadEnabled()
     {
-        ScavWeaponAmmunitionRollEnabled = true;
-        ScavWeaponAmmunitionRollChance = 50;
-        ScavWeaponToploadEnabled = false;
-        ScavWeaponToploadChance = 30;
-        ScavWeaponToploadPercent = 30;
+        ScavWeaponAmmunitionRollEnabled = Defaults.ScavBots.RerollConfig.Enable;
+        ScavWeaponAmmunitionRollChance = Defaults.ScavBots.RerollConfig.Chance;
+        ScavWeaponToploadEnabled = Defaults.ScavBots.ToploadConfig.Enable;
+        ScavWeaponToploadChance = Defaults.ScavBots.ToploadConfig.Chance;
+        ScavWeaponToploadPercent = Defaults.ScavBots.ToploadConfig.Percent;
     }
     #endregion
     #region PLATE CLASS SELECTION LIMITER
@@ -502,7 +505,7 @@
         }
     }
     private void UndoSkipBackPlateIfMissingFrontPlate() => SkipBackPlateIfMissingFrontPlate = ModConfig.OriginalConfig.ScavBots.SkipBackPlateIfMissingFrontPlate;
-    private void DefaultSkipBackPlateIfMissingFrontPlate() => SkipBackPlateIfMissingFrontPlate = false;
+    private void DefaultSkipBackPlateIfMissingFrontPlate() => SkipBackPlateIfMissingFrontPlate = Defaults.ScavBots.SkipBackPlateIfMissingFrontPlate;
     private bool LimitPlateClassToFrontPlateClass
     {
         get => ModConfig.Config.ScavBots.LimitPlateClassToFrontPlateClass;
@@ -513,7 +516,7 @@
         }
     }
     private void UndoLimitPlateClassToFrontPlateClass() => LimitPlateClassToFrontPlateClass = ModConfig.OriginalConfig.ScavBots.LimitPlateClassToFrontPlateClass;
-    private void DefaultLimitPlateClassToFrontPlateClass() => LimitPlateClassToFrontPlateClass = false;
+    private void DefaultLimitPlateClassToFrontPlateClass() => LimitPlateClassToFrontPlateClass = Defaults.ScavBots.LimitPlateClassToFrontPlateClass;
     #endregion
     #region RESOURCE RANDOMIZATION
     private bool ScavResourceRandomizationEnabled
@@ -571,11 +574,11 @@
     }
     private void DefaultResourceRandomization()
     {
-        ScavResourceRandomizationEnabled = true;
-        ScavFoodRateMaxChance = 10;
-        ScavFoodRateUsagePercent = 10;
-        ScavMedRateMaxChance = 10;
-        ScavMedRateUsagePercent = 10;
+        ScavResourceRandomizationEnabled = Defaults.ScavBots.ResourceRandomization.Enable;
+        ScavFoodRateMaxChance = Defaults.ScavBots.ResourceRandomization.FoodRateMaxChance;
+        ScavFoodRateUsagePercent = Defaults.ScavBots.ResourceRandomization.FoodRateUsagePercent;
+        ScavMedRateMaxChance = Defaults.ScavBots.ResourceRandomization.MedRateMaxChance;
+        ScavMedRateUsagePercent = Defaults.ScavBots.ResourceRandomization.MedRateUsagePercent;
     }
     #endregion
     #region DURABILITY
@@ -654,12 +657,12 @@
     }
     private void DefaultWeaponDurability()
     {
-        ScavWeaponDurabilityEnabled = true;
-        ScavWeaponDurabilityMin = 70;
-        ScavWeaponDurabilityMax = 90;
-        ScavWeaponDurabilityMinDelta = 5;
-        ScavWeaponDurabilityMaxDelta = 20;
-        ScavWeaponDurabilityEnhancementChance = 1;
+        ScavWeaponDurabilityEnabled = Defaults.ScavBots.WeaponDurability.Enable;
+        ScavWeaponDurabilityMin = Defaults.ScavBots.WeaponDurability.Min;
+        ScavWeaponDurabilityMax = Defaults.ScavBots.WeaponDurability.Max;
+        ScavWeaponDurabilityMinDelta = Defaults.ScavBots.WeaponDurability.MinDelta;
+        ScavWeaponDurabilityMaxDelta = Defaults.ScavBots.WeaponDurability.MaxDelta;
+        ScavWeaponDurabilityEnhancementChance = Defaults.ScavBots.WeaponDurability.EnhancementChance;
     }
     private bool ScavArmourDurabilityEnabled
     {
@@ -726,11 +729,11 @@
     }
     private void DefaultArmourDurability()
     {
-        ScavArmourDurabilityEnabled = true;
-        ScavArmourDurabilityMin = 70;
-        ScavArmourDurabilityMax = 90;
-        ScavArmourDurabilityMinDelta = 5;
-        ScavArmourDurabilityMaxDelta = 20;
+        ScavArmourDurabilityEnabled = Defaults.ScavBots.ArmourDurability.Enable;
+        ScavArmourDurabilityMin = Defaults.ScavBots.ArmourDurability.Min;
+        ScavArmourDurabilityMax = Defaults.ScavBots.ArmourDurability.Max;
+        ScavArmourDurabilityMinDelta = Defaults.ScavBots.ArmourDurability.MinDelta;
+        ScavArmourDurabilityMaxDelta = Defaults.ScavBots.ArmourDurability.MaxDelta;
     }
     #endregion
     #region KEYS
@@ -749,7 +752,7 @@
         }
     }
     private void UndoScavAllKeys() => ScavAddAllKeys = ModConfig.OriginalConfig.ScavBots.KeyConfig.AddAllKeysToScavs;
-    private void DefaultScavAllKeys() => ScavAddAllKeys = false;
+    private void DefaultScavAllKeys() => ScavAddAllKeys = Defaults.ScavBots.KeyConfig.AddAllKeysToScavs;
 
     private bool ScavAddMechanicalKeys
     {
@@ -766,7 +769,7 @@
         }
     }
     private void UndoScavMechanicalKeys() => ScavAddMechanicalKeys = ModConfig.OriginalConfig.ScavBots.KeyConfig.AddOnlyMechanicalKeysToScavs;
-    private void DefaultScavMechanicalKeys() => ScavAddMechanicalKeys = false;
+    private void DefaultScavMechanicalKeys() => ScavAddMechanicalKeys = Defaults.ScavBots.KeyConfig.AddOnlyMechanicalKeysToScavs;
 
     private bool ScavAddKeycards
     {
@@ -783,7 +786,7 @@
         }
     }
     private void UndoScavKeyCards() => ScavAddKeycards = ModConfig.OriginalConfig.ScavBots.KeyConfig.AddOnlyKeyCardsToScavs;
-    private void DefaultScavKeyCards() => ScavAddKeycards = false;
+    private void DefaultScavKeyCards() => ScavAddKeycards = Defaults.ScavBots.KeyConfig.AddOnlyKeyCardsToScavs;
 
     private double ScavKeyProbability
     {
@@ -795,7 +798,7 @@
         }
     }
     private void UndoScavKeyProbability() => ScavKeyProbability = ModConfig.OriginalConfig.ScavBots.KeyConfig.KeyProbability;
-    private void DefaultScavKeyProbability() => ScavKeyProbability = 0.15;
+    private void DefaultScavKeyProbability() => ScavKeyProbability = Defaults.ScavBots.KeyConfig.KeyProbability;
     #endregion
     #region OTHER
     private bool ScavAttachmentTieringEnabled
@@ -808,7 +811,7 @@
         }
     }
     private void UndoScavAttachmentTiering() => ScavAttachmentTieringEnabled = ModConfig.OriginalConfig.ScavBots.AdditionalOptions.EnableScavAttachmentTiering;
-    private void DefaultScavAttachmentTiering() => ScavAttachmentTieringEnabled = false;
+    private void DefaultScavAttachmentTiering() => ScavAttachmentTieringEnabled = Defaults.ScavBots.AdditionalOptions.EnableScavAttachmentTiering;
 
     private bool ScavEqualEquipmentWeightsEnabled
     {
@@ -820,7 +823,7 @@
         }
     }
     private void UndoScavEquipmentTiering() => ScavEqualEquipmentWeightsEnabled = ModConfig.OriginalConfig.ScavBots.AdditionalOptions.EnableScavEqualEquipmentTiering;
-    private void DefaultScavEquipmentTiering() => ScavEqualEquipmentWeightsEnabled = false;
+    private void DefaultScavEquipmentTiering() => ScavEqualEquipmentWeightsEnabled = Defaults.ScavBots.AdditionalOptions.EnableScavEqualEquipmentTiering;
     #endregion
     #region PLATE CLASSES
     private Dictionary<string, double> ToDict(Dictionary<string, double> source) => new(source);
@@ -839,9 +842,9 @@
         }
     }
 
-    private void HandlePlateDefault(string keyPrefix, Dictionary<string, Dictionary<string, double>> config, Dictionary<string, Dictionary<string, double>> original, string position, Dictionary<string, double> defaults)
+    private void HandlePlateDefault(string keyPrefix, Dictionary<string, Dictionary<string, double>> config, Dictionary<string, Dictionary<string, double>> original, string position, Dictionary<string, Dictionary<string, double>> defaults)
     {
-        foreach (var (classNum, value) in defaults)
+        foreach (var (classNum, value) in defaults[position])
         {
             HandlePlateChanged(keyPrefix, config, original, (position, classNum, value));
         }
@@ -858,7 +861,7 @@
         }
     }
     private void UndoScavSecretJackpotRoubles() => ScavSecretJackpotRoublesEnabled = ModConfig.OriginalConfig.ScavBots.Secrets.JackpotScavRoubleStack;
-    private void DefaultScavSecretJackpotRoubles() => ScavSecretJackpotRoublesEnabled = true;
+    private void DefaultScavSecretJackpotRoubles() => ScavSecretJackpotRoublesEnabled = Defaults.ScavBots.Secrets.JackpotScavRoubleStack;
     #endregion
     #region CASCADING PARAMETERS
     [CascadingParameter] public MainLayout? Layout { get; set; }

@@ -24,66 +24,71 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
         [nameof(TierInnerData.ChancesData)] = "chances_overrides.json",
         [nameof(TierInnerData.AmmoData)] = "ammo_overrides.json",
         [nameof(TierInnerData.AppearanceData)] = "appearance_overrides.json",
-        [nameof(TierInnerData.ModsData)] = "mods_overrides.json"
+        [nameof(TierInnerData.ModsData)] = "mods_overrides.json",
     };
 
     private readonly Dictionary<string, string[]> _expectedPresetStructure = new()
     {
         {
-            "Ammo", [
+            "Ammo",
+            [
                 "Tier1_ammo.json",
                 "Tier2_ammo.json",
                 "Tier3_ammo.json",
                 "Tier4_ammo.json",
                 "Tier5_ammo.json",
                 "Tier6_ammo.json",
-                "Tier7_ammo.json"
+                "Tier7_ammo.json",
             ]
         },
         {
-            "Appearance", [
+            "Appearance",
+            [
                 "Tier1_appearance.json",
                 "Tier2_appearance.json",
                 "Tier3_appearance.json",
                 "Tier4_appearance.json",
                 "Tier5_appearance.json",
                 "Tier6_appearance.json",
-                "Tier7_appearance.json"
+                "Tier7_appearance.json",
             ]
         },
         {
-            "Chances", [
+            "Chances",
+            [
                 "Tier1_chances.json",
                 "Tier2_chances.json",
                 "Tier3_chances.json",
                 "Tier4_chances.json",
                 "Tier5_chances.json",
                 "Tier6_chances.json",
-                "Tier7_chances.json"
+                "Tier7_chances.json",
             ]
         },
         {
-            "Equipment", [
+            "Equipment",
+            [
                 "Tier1_equipment.json",
                 "Tier2_equipment.json",
                 "Tier3_equipment.json",
                 "Tier4_equipment.json",
                 "Tier5_equipment.json",
                 "Tier6_equipment.json",
-                "Tier7_equipment.json"
+                "Tier7_equipment.json",
             ]
         },
         {
-            "Mods", [
+            "Mods",
+            [
                 "Tier1_mods.json",
                 "Tier2_mods.json",
                 "Tier3_mods.json",
                 "Tier4_mods.json",
                 "Tier5_mods.json",
                 "Tier6_mods.json",
-                "Tier7_mods.json"
+                "Tier7_mods.json",
             ]
-        }
+        },
     };
     public required AllTierData AllTierDataClean { get; set; }
     public required AllTierData AllTierDataDirty { get; set; }
@@ -162,6 +167,11 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
         apbsLogger.Success("Database Loaded");
     }
 
+    public Task<AllTierData> LoadDefaultDataForPreview(string pathToMod)
+    {
+        return LoadTierFiles(Path.Combine(pathToMod, "Data"));
+    }
+
     private async Task<AllTierData> LoadTierFiles(string dataRoot, string? legacyPresetRoot = null)
     {
         var tiers = new Dictionary<int, TierInnerData>();
@@ -184,14 +194,11 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
                 EquipmentData = await DeserializeRequired<EquipmentTierData>(Path.Combine(root, "Equipment", $"Tier{tier}_equipment.json")),
                 ModsData = await DeserializeRequired<Dictionary<MongoId, Dictionary<string, HashSet<MongoId>>>>(
                     Path.Combine(root, "Mods", $"Tier{tier}_mods.json")
-                )
+                ),
             };
         }
 
-        var data = new AllTierData
-        {
-            Tiers = tiers
-        };
+        var data = new AllTierData { Tiers = tiers };
         ValidateEditableTierChances(data);
         return data;
     }
@@ -208,7 +215,7 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
             foreach (var (botType, botData) in tierData.ChancesData.GetNamedBots())
             {
                 var location = $"Tier {tier}, bot '{botType}'";
-                if (botData.Chances is not {} chances)
+                if (botData.Chances is not { } chances)
                 {
                     throw new InvalidDataException($"{location} is missing its chance data.");
                 }
@@ -221,7 +228,7 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
                     }
                 }
 
-                if (chances.Generation.Items is not {} generationItems)
+                if (chances.Generation.Items is not { } generationItems)
                 {
                     throw new InvalidDataException($"{location} is missing generation items.");
                 }
@@ -275,7 +282,7 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
         {
             return new PresetEditorSelection(presetName, await LoadTierFiles(dataRoot, presetRoot), PresetType.Replacement)
             {
-                Baseline = await LoadTierFiles(dataRoot)
+                Baseline = await LoadTierFiles(dataRoot),
             };
         }
 
@@ -284,10 +291,7 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
         var overrides = await ReadPresetChanges(presetRoot);
         PresetDelta.Apply(data, overrides);
         ValidateEditableTierChances(data);
-        return new PresetEditorSelection(presetName, data)
-        {
-            Baseline = baseline
-        };
+        return new PresetEditorSelection(presetName, data) { Baseline = baseline };
     }
 
     public void ActivatePreset(PresetEditorSelection preset)
@@ -377,7 +381,7 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
             {
                 PresetName = presetName,
                 Version = presetType == PresetType.Replacement ? PresetManifest.LegacyVersion : PresetManifest.DeltaVersion,
-                PresetType = presetType
+                PresetType = presetType,
             };
             if (presetType == PresetType.Replacement)
             {
@@ -388,10 +392,7 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
                 await WritePresetFiles(stagingRoot, manifest, [], CancellationToken.None);
             }
             Directory.Move(stagingRoot, presetRoot);
-            return new PresetEditorSelection(presetName, data, presetType)
-            {
-                Baseline = ModConfig.DeepClone(data)
-            };
+            return new PresetEditorSelection(presetName, data, presetType) { Baseline = ModConfig.DeepClone(data) };
         }
         catch (IOException) when (Directory.Exists(presetRoot))
         {
@@ -446,7 +447,7 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
         {
             PresetName = presetName,
             Version = presetType == PresetType.Replacement ? PresetManifest.LegacyVersion : PresetManifest.DeltaVersion,
-            PresetType = presetType
+            PresetType = presetType,
         };
         if (presetType == PresetType.Replacement)
         {
@@ -595,11 +596,17 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
                 throw new InvalidDataException("Saved replacement data did not reproduce the edited preset.");
             }
 
-            await File.WriteAllTextAsync(Path.Combine(stagingRoot, "manifest.json"), jsonUtil.Serialize(manifest, true)!,
-                cancellationToken);
+            await File.WriteAllTextAsync(
+                Path.Combine(stagingRoot, "manifest.json"),
+                jsonUtil.Serialize(manifest, true)!,
+                cancellationToken
+            );
             var verifiedManifest = await DeserializeRequired<PresetManifest>(Path.Combine(stagingRoot, "manifest.json"));
-            if (verifiedManifest.PresetType != manifest.PresetType || verifiedManifest.PresetName != manifest.PresetName
-                                                                   || verifiedManifest.Version != manifest.Version)
+            if (
+                verifiedManifest.PresetType != manifest.PresetType
+                || verifiedManifest.PresetName != manifest.PresetName
+                || verifiedManifest.Version != manifest.Version
+            )
             {
                 throw new InvalidDataException("Could not verify the replacement preset manifest.");
             }
@@ -711,8 +718,11 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
             {
                 await File.WriteAllTextAsync(temporaryManifestPath, jsonUtil.Serialize(manifest, true)!, cancellationToken);
                 var writtenManifest = await DeserializeRequired<PresetManifest>(temporaryManifestPath);
-                if (writtenManifest.Version != manifest.Version || writtenManifest.PresetName != manifest.PresetName ||
-                    writtenManifest.PresetType != manifest.PresetType)
+                if (
+                    writtenManifest.Version != manifest.Version
+                    || writtenManifest.PresetName != manifest.PresetName
+                    || writtenManifest.PresetType != manifest.PresetType
+                )
                 {
                     throw new InvalidDataException("Could not verify the preset manifest.");
                 }

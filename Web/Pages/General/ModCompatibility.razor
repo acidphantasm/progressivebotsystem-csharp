@@ -1,5 +1,6 @@
-﻿@page "/progressivebotsystem/modcompatibility"
+@page "/progressivebotsystem/modcompatibility"
 @using Microsoft.AspNetCore.Authorization
+@using ProgressiveBotSystem.Models
 @using ProgressiveBotSystem.Services
 @using ProgressiveBotSystem.Web.Components
 @layout MainLayout
@@ -19,7 +20,7 @@
                             TooltipText="Allows bots to use custom modded weapons."
                             @bind-Value="ModCustomWeaponsEnabled"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModCustomWeaponsEnabled"))"
-                            IsNonDefault="@(ModCustomWeaponsEnabled)"
+                            IsNonDefault="@(ModCustomWeaponsEnabled != Defaults.CompatibilityConfig.EnableModdedWeapons)"
                             OnUndo="UndoCustomWeapons"
                             OnDefault="DefaultCustomWeapons"/>
 
@@ -30,7 +31,7 @@
                             @bind-Value="UseDynamicWeaponWeights"
                             Disabled="@(!ModCustomWeaponsEnabled)"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("UseDynamicWeaponWeights"))"
-                            IsNonDefault="@(!UseDynamicWeaponWeights)"
+                            IsNonDefault="@(UseDynamicWeaponWeights != Defaults.CompatibilityConfig.UseDynamicWeaponWeights)"
                             OnUndo="UndoUseDynamicWeaponWeights"
                             OnDefault="DefaultUseDynamicWeaponWeights"/>
 
@@ -45,7 +46,7 @@
                                 Step="0.05"
                                 Disabled="@(!ModCustomWeaponsEnabled || !UseDynamicWeaponWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicPmcWeaponWeightMultiplier"))"
-                                IsNonDefault="@(Math.Abs(DynamicPmcWeaponWeightMultiplier - 1.0) > 0.001)"
+                                IsNonDefault="@(Math.Abs(DynamicPmcWeaponWeightMultiplier - Defaults.CompatibilityConfig.DynamicWeaponWeightMultipliers.Pmc) > 0.001)"
                                 OnUndo="UndoPmcDynamicWeaponWeightMultiplier"
                                 OnDefault="DefaultPmcDynamicWeaponWeightMultiplier"/>
 
@@ -58,7 +59,7 @@
                                 Step="0.05"
                                 Disabled="@(!ModCustomWeaponsEnabled || !UseDynamicWeaponWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicScavWeaponWeightMultiplier"))"
-                                IsNonDefault="@(Math.Abs(DynamicScavWeaponWeightMultiplier - 1.0) > 0.001)"
+                                IsNonDefault="@(Math.Abs(DynamicScavWeaponWeightMultiplier - Defaults.CompatibilityConfig.DynamicWeaponWeightMultipliers.Scav) > 0.001)"
                                 OnUndo="UndoScavDynamicWeaponWeightMultiplier"
                                 OnDefault="DefaultScavDynamicWeaponWeightMultiplier"/>
 
@@ -71,7 +72,7 @@
                                 Step="0.05"
                                 Disabled="@(!ModCustomWeaponsEnabled || !UseDynamicWeaponWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicGuardWeaponWeightMultiplier"))"
-                                IsNonDefault="@(Math.Abs(DynamicGuardWeaponWeightMultiplier - 1.0) > 0.001)"
+                                IsNonDefault="@(Math.Abs(DynamicGuardWeaponWeightMultiplier - Defaults.CompatibilityConfig.DynamicWeaponWeightMultipliers.Follower) > 0.001)"
                                 OnUndo="UndoGuardDynamicWeaponWeightMultiplier"
                                 OnDefault="DefaultGuardDynamicWeaponWeightMultiplier"/>
                         }
@@ -79,37 +80,37 @@
                         {
                             <MudSliderChildUndoDefaultTT
                                 Label="Pmc Weapon Weights"
-                                TooltipText="Higher number is more common. If you import a lot of custom weapons, and see them often - try a lower number."
+                                TooltipText="Weight per imported weapon. Shipped category pools total 10,000 before imports; lower values make each imported weapon less common."
                                 @bind-Value="ModPmcWeaponWeights"
                                 Min="1"
-                                Max="25"
+                                Max="10000"
                                 Disabled="@(!ModCustomWeaponsEnabled || UseDynamicWeaponWeights)"
-                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModCustomWeaponsEnabled"))"
-                                IsNonDefault="@(ModPmcWeaponWeights != 8)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(ModPmcWeaponWeights)))"
+                                IsNonDefault="@(ModPmcWeaponWeights != Defaults.CompatibilityConfig.PmcWeaponWeights)"
                                 OnUndo="UndoPmcWeaponWeights"
                                 OnDefault="DefaultPmcWeaponWeights"/>
 
                             <MudSliderChildUndoDefaultTT
                                 Label="Scav Weapon Weights"
-                                TooltipText="Higher number is more common. If you import a lot of custom weapons, and see them often - try a lower number."
+                                TooltipText="Weight per imported weapon. Shipped category pools total 10,000 before imports; lower values make each imported weapon less common."
                                 @bind-Value="ModScavWeaponWeights"
                                 Min="1"
-                                Max="25"
+                                Max="10000"
                                 Disabled="@(!ModCustomWeaponsEnabled || UseDynamicWeaponWeights)"
-                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModCustomWeaponsEnabled"))"
-                                IsNonDefault="@(ModScavWeaponWeights != 1)"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(ModScavWeaponWeights)))"
+                                IsNonDefault="@(ModScavWeaponWeights != Defaults.CompatibilityConfig.ScavWeaponWeights)"
                                 OnUndo="UndoScavWeaponWeights"
                                 OnDefault="DefaultScavWeaponWeights"/>
 
                             <MudSliderChildUndoDefaultTT
                                 Label="Guard Weapon Weights"
-                                TooltipText="Higher number is more common. If you import a lot of custom weapons, and see them often - try a lower number."
+                                TooltipText="Weight per imported weapon. Shipped category pools total 10,000 before imports; lower values make each imported weapon less common."
                                 @bind-Value="ModFollowerWeaponWeights"
                                 Min="1"
-                                Max="25"
+                                Max="10000"
                                 Disabled="@(!ModCustomWeaponsEnabled || UseDynamicWeaponWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModFollowerWeaponWeights"))"
-                                IsNonDefault="@(ModFollowerWeaponWeights != 6)"
+                                IsNonDefault="@(ModFollowerWeaponWeights != Defaults.CompatibilityConfig.FollowerWeaponWeights)"
                                 OnUndo="UndoFollowerWeaponWeights"
                                 OnDefault="DefaultFollowerWeaponWeights"/>
                         }
@@ -129,8 +130,8 @@
                                                PresetStateService.PendingChanges.Contains(nameof(ModdedAmmoWeight)) ||
                                                PresetStateService.PendingChanges.Contains(nameof(UseDynamicAmmoWeights)) ||
                                                PresetStateService.PendingChanges.Contains(nameof(DynamicAmmoWeightMultiplier)))"
-                            IsNonDefault="@(ModExistingCaliberAmmoEnabled || ModdedAmmoWeight != 1 || UseDynamicAmmoWeights ||
-                                          Math.Abs(DynamicAmmoWeightMultiplier - 1.0) > 0.001)"
+                            IsNonDefault="@(ModExistingCaliberAmmoEnabled != Defaults.CompatibilityConfig.EnableModdedAmmoForExistingCalibers || ModdedAmmoWeight != Defaults.CompatibilityConfig.ModdedAmmoWeight || UseDynamicAmmoWeights != Defaults.CompatibilityConfig.UseDynamicAmmoWeights ||
+                                          Math.Abs(DynamicAmmoWeightMultiplier - Defaults.CompatibilityConfig.DynamicAmmoWeightMultiplier) > 0.001)"
                             OnUndo="UndoModdedAmmo"
                             OnDefault="DefaultModdedAmmo"/>
 
@@ -142,7 +143,7 @@
                             Disabled="@(!ModExistingCaliberAmmoEnabled)"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(UseDynamicAmmoWeights)) ||
                                                PresetStateService.PendingChanges.Contains(nameof(DynamicAmmoWeightMultiplier)))"
-                            IsNonDefault="@(UseDynamicAmmoWeights || Math.Abs(DynamicAmmoWeightMultiplier - 1.0) > 0.001)"
+                            IsNonDefault="@(UseDynamicAmmoWeights != Defaults.CompatibilityConfig.UseDynamicAmmoWeights || Math.Abs(DynamicAmmoWeightMultiplier - Defaults.CompatibilityConfig.DynamicAmmoWeightMultiplier) > 0.001)"
                             OnUndo="UndoDynamicAmmoWeights"
                             OnDefault="DefaultDynamicAmmoWeights"/>
 
@@ -157,7 +158,7 @@
                                 Max="3.0"
                                 Step="0.05"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(DynamicAmmoWeightMultiplier)))"
-                                IsNonDefault="@(Math.Abs(DynamicAmmoWeightMultiplier - 1.0) > 0.001)"
+                                IsNonDefault="@(Math.Abs(DynamicAmmoWeightMultiplier - Defaults.CompatibilityConfig.DynamicAmmoWeightMultiplier) > 0.001)"
                                 OnUndo="UndoDynamicAmmoMultiplier"
                                 OnDefault="DefaultDynamicAmmoMultiplier"/>
                         }
@@ -169,9 +170,9 @@
                                 @bind-Value="ModdedAmmoWeight"
                                 Disabled="@(!ModExistingCaliberAmmoEnabled)"
                                 Min="1"
-                                Max="25"
+                                Max="10000"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(ModdedAmmoWeight)))"
-                                IsNonDefault="@(ModdedAmmoWeight != 1)"
+                                IsNonDefault="@(ModdedAmmoWeight != Defaults.CompatibilityConfig.ModdedAmmoWeight)"
                                 OnUndo="UndoModdedAmmoWeight"
                                 OnDefault="DefaultModdedAmmoWeight"/>
                         }
@@ -188,7 +189,7 @@
                             TooltipText="Allows bots to use custom modded equipment."
                             @bind-Value="ModCustomEquipmentEnabled"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModCustomEquipmentEnabled"))"
-                            IsNonDefault="@(ModCustomEquipmentEnabled)"
+                            IsNonDefault="@(ModCustomEquipmentEnabled != Defaults.CompatibilityConfig.EnableModdedEquipment)"
                             OnUndo="UndoCustomEquipment"
                             OnDefault="DefaultCustomEquipment"/>
 
@@ -199,19 +200,19 @@
                             @bind-Value="ForceScavEquipmentWeight"
                             Disabled="@(!ModCustomEquipmentEnabled)"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ForceScavEquipmentWeight"))"
-                            IsNonDefault="@(ForceScavEquipmentWeight)"
+                            IsNonDefault="@(ForceScavEquipmentWeight != Defaults.CompatibilityConfig.ForceScavEquipmentWeight)"
                             OnUndo="UndoForceScavEquipmentWeights"
                             OnDefault="DefaultForceScavEquipmentWeights"/>
 
                         <MudSliderChildUndoDefaultTT
                             Label="Force Scav Equipment Weight Value"
-                            TooltipText="Sets the equipment import weight to the specified value for scavs. Most people want this at 1."
+                            TooltipText="Overrides the equipment import weight for scavs. Lower values make each imported item less common."
                             @bind-Value="ForceScavEquipmentWeightValue"
-                            Min="0"
-                            Max="25"
+                            Min="1"
+                            Max="10000"
                             Disabled="@(!ForceScavEquipmentWeight || !ModCustomEquipmentEnabled)"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ForceScavEquipmentWeightValue"))"
-                            IsNonDefault="@(ForceScavEquipmentWeightValue != 1)"
+                            IsNonDefault="@(ForceScavEquipmentWeightValue != Defaults.CompatibilityConfig.ForceScavEquipmentWeightValue)"
                             OnUndo="UndoForceScavEquipmentWeightValue"
                             OnDefault="DefaultForceScavEquipmentWeightValue"/>
 
@@ -222,7 +223,7 @@
                             @bind-Value="UseDynamicEquipmentWeights"
                             Disabled="@(!ModCustomEquipmentEnabled)"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("UseDynamicEquipmentWeights"))"
-                            IsNonDefault="@(!UseDynamicEquipmentWeights)"
+                            IsNonDefault="@(UseDynamicEquipmentWeights != Defaults.CompatibilityConfig.UseDynamicEquipmentWeights)"
                             OnUndo="UndoUseDynamicEquipmentWeights"
                             OnDefault="DefaultUseDynamicEquipmentWeights"/>
 
@@ -237,7 +238,7 @@
                                 Step="0.05"
                                 Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicHeadwearValue"))"
-                                IsNonDefault="@(Math.Abs(DynamicHeadwearValue - 1.0) > 0.001)"
+                                IsNonDefault="@(Math.Abs(DynamicHeadwearValue - Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.Headwear) > 0.001)"
                                 OnUndo="UndoDynamicHeadwear"
                                 OnDefault="DefaultDynamicHeadwear"/>
 
@@ -250,7 +251,7 @@
                                 Step="0.05"
                                 Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicHeadwearWithSlotsValue"))"
-                                IsNonDefault="@(Math.Abs(DynamicHeadwearWithSlotsValue - 1.0) > 0.001)"
+                                IsNonDefault="@(Math.Abs(DynamicHeadwearWithSlotsValue - Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.HeadwearWithSlots) > 0.001)"
                                 OnUndo="UndoDynamicHeadwearWithSlots"
                                 OnDefault="DefaultDynamicHeadwearWithSlots"/>
 
@@ -263,7 +264,7 @@
                                 Step="0.05"
                                 Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicArmourVest"))"
-                                IsNonDefault="@(Math.Abs(DynamicArmourVestValue - 1.0) > 0.001)"
+                                IsNonDefault="@(Math.Abs(DynamicArmourVestValue - Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.ArmorVest) > 0.001)"
                                 OnUndo="UndoDynamicArmourVest"
                                 OnDefault="DefaultDynamicArmourVest"/>
 
@@ -276,7 +277,7 @@
                                 Step="0.05"
                                 Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicArmouredRigValue"))"
-                                IsNonDefault="@(Math.Abs(DynamicArmouredRigValue - 1.0) > 0.001)"
+                                IsNonDefault="@(Math.Abs(DynamicArmouredRigValue - Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.ArmouredRig) > 0.001)"
                                 OnUndo="UndoDynamicArmouredRig"
                                 OnDefault="DefaultDynamicArmouredRig"/>
 
@@ -289,7 +290,7 @@
                                 Step="0.05"
                                 Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicTacticalVestValue"))"
-                                IsNonDefault="@(Math.Abs(DynamicTacticalVestValue - 1.0) > 0.001)"
+                                IsNonDefault="@(Math.Abs(DynamicTacticalVestValue - Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.TacticalVest) > 0.001)"
                                 OnUndo="UndoDynamicTacticalVest"
                                 OnDefault="DefaultDynamicTacticalVest"/>
 
@@ -302,7 +303,7 @@
                                 Step="0.05"
                                 Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicTacticalVestLargeGridValue"))"
-                                IsNonDefault="@(Math.Abs(DynamicTacticalVestLargeGridValue - 1.0) > 0.001)"
+                                IsNonDefault="@(Math.Abs(DynamicTacticalVestLargeGridValue - Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.TacticalVestLargeGrid) > 0.001)"
                                 OnUndo="UndoDynamicTacticalVestLargeGrid"
                                 OnDefault="DefaultDynamicTacticalVestLargeGrid"/>
 
@@ -315,7 +316,7 @@
                                 Step="0.05"
                                 Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicBackpackValue"))"
-                                IsNonDefault="@(Math.Abs(DynamicBackpackValue - 1.0) > 0.001)"
+                                IsNonDefault="@(Math.Abs(DynamicBackpackValue - Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.Backpack) > 0.001)"
                                 OnUndo="UndoDynamicBackpack"
                                 OnDefault="DefaultDynamicBackpack"/>
 
@@ -328,7 +329,7 @@
                                 Step="0.05"
                                 Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicFaceCoverValue"))"
-                                IsNonDefault="@(Math.Abs(DynamicFaceCoverValue - 1.0) > 0.001)"
+                                IsNonDefault="@(Math.Abs(DynamicFaceCoverValue - Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.FaceCover) > 0.001)"
                                 OnUndo="UndoDynamicFaceCover"
                                 OnDefault="DefaultDynamicFaceCover"/>
 
@@ -341,7 +342,7 @@
                                 Step="0.05"
                                 Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicFaceCoverAc0Value"))"
-                                IsNonDefault="@(Math.Abs(DynamicFaceCoverAc0Value - 1.0) > 0.001)"
+                                IsNonDefault="@(Math.Abs(DynamicFaceCoverAc0Value - Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.FaceCoverAc0) > 0.001)"
                                 OnUndo="UndoDynamicFaceCoverAc0"
                                 OnDefault="DefaultDynamicFaceCoverAc0"/>
 
@@ -354,7 +355,7 @@
                                 Step="0.05"
                                 Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicFaceCoverAc3Value"))"
-                                IsNonDefault="@(Math.Abs(DynamicFaceCoverAc3Value - 1.0) > 0.001)"
+                                IsNonDefault="@(Math.Abs(DynamicFaceCoverAc3Value - Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.FaceCoverAc2) > 0.001)"
                                 OnUndo="UndoDynamicFaceCoverAc3"
                                 OnDefault="DefaultDynamicFaceCoverAc3"/>
 
@@ -367,7 +368,7 @@
                                 Step="0.05"
                                 Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicEyewearValue"))"
-                                IsNonDefault="@(Math.Abs(DynamicEyewearValue - 1.0) > 0.001)"
+                                IsNonDefault="@(Math.Abs(DynamicEyewearValue - Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.Eyewear) > 0.001)"
                                 OnUndo="UndoDynamicEyewear"
                                 OnDefault="DefaultDynamicEyewear"/>
 
@@ -380,7 +381,7 @@
                                 Step="0.05"
                                 Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicEarpieceValue"))"
-                                IsNonDefault="@(Math.Abs(DynamicEarpieceValue - 1.0) > 0.001)"
+                                IsNonDefault="@(Math.Abs(DynamicEarpieceValue - Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.Earpiece) > 0.001)"
                                 OnUndo="UndoDynamicEarpiece"
                                 OnDefault="DefaultDynamicEarpiece"/>
 
@@ -393,7 +394,7 @@
                                 Step="0.05"
                                 Disabled="@(!ModCustomEquipmentEnabled || !UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("DynamicArmbandValue"))"
-                                IsNonDefault="@(Math.Abs(DynamicArmbandValue - 1.0) > 0.001)"
+                                IsNonDefault="@(Math.Abs(DynamicArmbandValue - Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.ArmBand) > 0.001)"
                                 OnUndo="UndoDynamicArmband"
                                 OnDefault="DefaultDynamicArmband"/>
                         }
@@ -404,10 +405,10 @@
                                 TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number. Probably not armoured."
                                 @bind-Value="HeadwearWeight"
                                 Min="1"
-                                Max="25"
+                                Max="10000"
                                 Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("HeadwearWeight"))"
-                                IsNonDefault="@(HeadwearWeight != 1)"
+                                IsNonDefault="@(HeadwearWeight != Defaults.CompatibilityConfig.HeadwearWeight)"
                                 OnUndo="UndoHeadwearWeight"
                                 OnDefault="DefaultHeadwearWeight"/>
 
@@ -416,10 +417,10 @@
                                 TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number. With slots means they are probably armoured."
                                 @bind-Value="HeadwearESlotWeight"
                                 Min="1"
-                                Max="25"
+                                Max="10000"
                                 Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("HeadwearESlotWeight"))"
-                                IsNonDefault="@(HeadwearESlotWeight != 6)"
+                                IsNonDefault="@(HeadwearESlotWeight != Defaults.CompatibilityConfig.HeadwearESlotWeight)"
                                 OnUndo="UndoHeadwearESlotWeight"
                                 OnDefault="DefaultHeadwearESlotWeight"/>
 
@@ -428,10 +429,10 @@
                                 TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number."
                                 @bind-Value="ArmourVestWeight"
                                 Min="1"
-                                Max="25"
+                                Max="10000"
                                 Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ArmorVestWeight"))"
-                                IsNonDefault="@(ArmourVestWeight != 10)"
+                                IsNonDefault="@(ArmourVestWeight != Defaults.CompatibilityConfig.ArmourVestWeight)"
                                 OnUndo="UndoArmourVestWeight"
                                 OnDefault="DefaultArmourVestWeight"/>
 
@@ -440,10 +441,10 @@
                                 TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number."
                                 @bind-Value="ArmouredRigWeight"
                                 Min="1"
-                                Max="25"
+                                Max="10000"
                                 Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ArmouredRigWeight"))"
-                                IsNonDefault="@(ArmouredRigWeight != 7)"
+                                IsNonDefault="@(ArmouredRigWeight != Defaults.CompatibilityConfig.ArmouredRigWeight)"
                                 OnUndo="UndoArmouredRigWeight"
                                 OnDefault="DefaultArmouredRigWeight"/>
 
@@ -452,10 +453,10 @@
                                 TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number. Smaller than 10 grid slots."
                                 @bind-Value="TacticalVestWeight"
                                 Min="1"
-                                Max="25"
+                                Max="10000"
                                 Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("TacticalVestWeight"))"
-                                IsNonDefault="@(TacticalVestWeight != 1)"
+                                IsNonDefault="@(TacticalVestWeight != Defaults.CompatibilityConfig.TacticalVestWeight)"
                                 OnUndo="UndoTacticalVestWeight"
                                 OnDefault="DefaultTacticalVestWeight"/>
 
@@ -464,10 +465,10 @@
                                 TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number. Larger than 10 grid slots."
                                 @bind-Value="TacticalVestGLengthWeight"
                                 Min="1"
-                                Max="25"
+                                Max="10000"
                                 Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("TacticalVestGLengthWeight"))"
-                                IsNonDefault="@(TacticalVestGLengthWeight != 10)"
+                                IsNonDefault="@(TacticalVestGLengthWeight != Defaults.CompatibilityConfig.TacticalVestGLengthWeight)"
                                 OnUndo="UndoTacticalVestGLengthWeight"
                                 OnDefault="DefaultTacticalVestGLengthWeight"/>
 
@@ -476,10 +477,10 @@
                                 TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number."
                                 @bind-Value="BackpackWeight"
                                 Min="1"
-                                Max="25"
+                                Max="10000"
                                 Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("BackpackWeight"))"
-                                IsNonDefault="@(BackpackWeight != 5)"
+                                IsNonDefault="@(BackpackWeight != Defaults.CompatibilityConfig.BackpackWeight)"
                                 OnUndo="UndoBackpackWeight"
                                 OnDefault="DefaultBackpackWeight"/>
 
@@ -488,10 +489,10 @@
                                 TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number. Not armoured."
                                 @bind-Value="FaceCoverWeight"
                                 Min="1"
-                                Max="25"
+                                Max="10000"
                                 Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FaceCoverWeight"))"
-                                IsNonDefault="@(FaceCoverWeight != 4)"
+                                IsNonDefault="@(FaceCoverWeight != Defaults.CompatibilityConfig.FaceCoverWeight)"
                                 OnUndo="UndoFaceCoverWeight"
                                 OnDefault="DefaultFaceCoverWeight"/>
 
@@ -500,10 +501,10 @@
                                 TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number. Armour Class 0-2."
                                 @bind-Value="FaceCoverAc0Weight"
                                 Min="1"
-                                Max="25"
+                                Max="10000"
                                 Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FaceCoverAc0Weight"))"
-                                IsNonDefault="@(FaceCoverAc0Weight != 2)"
+                                IsNonDefault="@(FaceCoverAc0Weight != Defaults.CompatibilityConfig.FaceCoverAc0Weight)"
                                 OnUndo="UndoFaceCoverAc0Weight"
                                 OnDefault="DefaultFaceCoverAc0Weight"/>
 
@@ -512,10 +513,10 @@
                                 TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number. Armour Class 3+."
                                 @bind-Value="FaceCoverAc3Weight"
                                 Min="1"
-                                Max="25"
+                                Max="10000"
                                 Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("FaceCoverAc3Weight"))"
-                                IsNonDefault="@(FaceCoverAc3Weight != 1)"
+                                IsNonDefault="@(FaceCoverAc3Weight != Defaults.CompatibilityConfig.FaceCoverAc2Weight)"
                                 OnUndo="UndoFaceCoverAc3Weight"
                                 OnDefault="DefaultFaceCoverAc3Weight"/>
 
@@ -524,10 +525,10 @@
                                 TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number."
                                 @bind-Value="EyewearWeight"
                                 Min="1"
-                                Max="25"
+                                Max="10000"
                                 Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("EyewearWeight"))"
-                                IsNonDefault="@(EyewearWeight != 1)"
+                                IsNonDefault="@(EyewearWeight != Defaults.CompatibilityConfig.EyewearWeight)"
                                 OnUndo="UndoEyewearWeight"
                                 OnDefault="DefaultEyewearWeight"/>
 
@@ -536,10 +537,10 @@
                                 TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number."
                                 @bind-Value="EarpieceWeight"
                                 Min="1"
-                                Max="25"
+                                Max="10000"
                                 Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("EarpieceWeight"))"
-                                IsNonDefault="@(EarpieceWeight != 5)"
+                                IsNonDefault="@(EarpieceWeight != Defaults.CompatibilityConfig.EarpieceWeight)"
                                 OnUndo="UndoEarpieceWeight"
                                 OnDefault="DefaultEarpieceWeight"/>
 
@@ -548,10 +549,10 @@
                                 TooltipText="Higher number is more common. If you import a lot of custom equipment, and see them often - try a lower number."
                                 @bind-Value="ArmBandWeight"
                                 Min="1"
-                                Max="25"
+                                Max="10000"
                                 Disabled="@(!ModCustomEquipmentEnabled || UseDynamicEquipmentWeights)"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ArmBandWeight"))"
-                                IsNonDefault="@(ArmBandWeight != 4)"
+                                IsNonDefault="@(ArmBandWeight != Defaults.CompatibilityConfig.ArmBandWeight)"
                                 OnUndo="UndoArmBandWeight"
                                 OnDefault="DefaultArmBandWeight"/>
                         }
@@ -572,7 +573,7 @@
                             Disabled="@(EnableSeasonalPmcAppearance)"
                             ShowWhenDisabled="true"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModCustomClothingEnabled"))"
-                            IsNonDefault="@(ModCustomClothingEnabled)"
+                            IsNonDefault="@(ModCustomClothingEnabled != Defaults.CompatibilityConfig.EnableModdedClothing)"
                             OnUndo="UndoCustomClothing"
                             OnDefault="DefaultCustomClothing"/>
 
@@ -590,7 +591,7 @@
                             WarningTooltip2=""
                             @bind-Value="ModCustomAttachmentsEnabled"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModCustomAttachmentsEnabled"))"
-                            IsNonDefault="@(ModCustomAttachmentsEnabled)"
+                            IsNonDefault="@(ModCustomAttachmentsEnabled != Defaults.CompatibilityConfig.EnableModdedAttachments)"
                             OnUndo="UndoCustomAttachments"
                             OnDefault="DefaultCustomAttachments"/>
 
@@ -609,7 +610,7 @@
                             Max="7"
                             Disabled="@(!ModCustomWeaponsEnabled && !ModCustomEquipmentEnabled)"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModInitialTierAppearance"))"
-                            IsNonDefault="@(ModInitialTierAppearance != 3)"
+                            IsNonDefault="@(ModInitialTierAppearance != Defaults.CompatibilityConfig.InitalTierAppearance)"
                             OnUndo="UndoInitialTierAppearance"
                             OnDefault="DefaultInitialTierAppearance"/>
 
@@ -626,7 +627,7 @@
                             TooltipText="Prevents vanilla mods being added to vanilla attachments due to custom item filters."
                             @bind-Value="ModSafeGuardEnabled"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModSafeGuardEnabled"))"
-                            IsNonDefault="@(!ModSafeGuardEnabled)"
+                            IsNonDefault="@(ModSafeGuardEnabled != Defaults.CompatibilityConfig.EnableSafeGuard)"
                             OnUndo="UndoSafeGuard"
                             OnDefault="DefaultSafeGuard"/>
 
@@ -637,7 +638,7 @@
                             WarningTooltip2=""
                             @bind-Value="ModMprSafeGuardEnabled"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModMprSafeGuardEnabled"))"
-                            IsNonDefault="@(!ModMprSafeGuardEnabled)"
+                            IsNonDefault="@(ModMprSafeGuardEnabled != Defaults.CompatibilityConfig.EnableMprSafeGuard)"
                             OnUndo="UndoMprSafeGuard"
                             OnDefault="DefaultMprSafeGuard"/>
 
@@ -648,7 +649,7 @@
                             WarningTooltip2=""
                             @bind-Value="ModPackNStrapCompatibility"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModPackNStrapCompatibility"))"
-                            IsNonDefault="@(!ModPackNStrapCompatibility)"
+                            IsNonDefault="@(ModPackNStrapCompatibility != Defaults.CompatibilityConfig.PackNStrapUnlootablePmcArmbandBelts)"
                             OnUndo="UndoPackNStrap"
                             OnDefault="DefaultPackNStrap"/>
 
@@ -659,7 +660,7 @@
                             WarningTooltip2=""
                             @bind-Value="ModWttBackportDogtags"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModWttBackportDogtags"))"
-                            IsNonDefault="@(!ModWttBackportDogtags)"
+                            IsNonDefault="@(ModWttBackportDogtags != Defaults.CompatibilityConfig.WttBackPortAllowDogtags)"
                             OnUndo="UndoWttBackportDogtags"
                             OnDefault="DefaultWttBackportDogtags"/>
 
@@ -670,7 +671,7 @@
                             WarningTooltip2=""
                             @bind-Value="ModWttArmouryBossVariantsOnBosses"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModWttArmouryBossVariantsOnBosses"))"
-                            IsNonDefault="@(!ModWttArmouryBossVariantsOnBosses)"
+                            IsNonDefault="@(ModWttArmouryBossVariantsOnBosses != Defaults.CompatibilityConfig.WttArmouryAddBossVariantsToBosses)"
                             OnUndo="UndoWttArmouryBosses"
                             OnDefault="DefaultArmouryBosses"/>
 
@@ -681,7 +682,7 @@
                             WarningTooltip2=""
                             @bind-Value="ModWttArmouryBossVariantsOnOthers"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModWttArmouryBossVariantsOnOthers"))"
-                            IsNonDefault="@(!ModWttArmouryBossVariantsOnOthers)"
+                            IsNonDefault="@(ModWttArmouryBossVariantsOnOthers != Defaults.CompatibilityConfig.WttArmouryAddBossVariantsToOthers)"
                             OnUndo="UndoWttArmouryOthers"
                             OnDefault="DefaultWttArmouryOthers"/>
 
@@ -692,7 +693,7 @@
                             WarningTooltip2=""
                             @bind-Value="ModRealismCompatibility"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModRealismCompatibility"))"
-                            IsNonDefault="@(ModRealismCompatibility)"
+                            IsNonDefault="@(ModRealismCompatibility != Defaults.CompatibilityConfig.RealismAddGasMasksToBots)"
                             OnUndo="UndoRealism"
                             OnDefault="DefaultRealism"/>
 
@@ -700,7 +701,8 @@
                                     Description="Number of ammo stacks added to bot secure containers."
                                     Details="If another mod increases the stack size tenfold, reduce the stack count to a tenth. For example, use 2 stacks of 600 instead of 20. Setting the count too low can leave bots without ammo."
                                     HasPendingChanges="@(PresetStateService.PendingChanges.Contains("ModAmmoStackCount"))"
-                                    IsNonDefault="@(ModAmmoStackCount != 20)" OnUndo="UndoAmmoStackCount" OnDefault="DefaultAmmoStackCount">
+                                    IsNonDefault="@(ModAmmoStackCount != Defaults.CompatibilityConfig.GeneralSecureContainerAmmoStacks)"
+                                    OnUndo="UndoAmmoStackCount" OnDefault="DefaultAmmoStackCount">
                             <div class="apbs-slider-control">
                                 <span class="apbs-slider-value">@ModAmmoStackCount</span>
                                 <MudSlider @bind-Value="ModAmmoStackCount" ValueLabel="true" Min="1" Max="30"
@@ -709,6 +711,10 @@
                         </SettingRow>
                     </MudGrid>
                 </MudPaper>
+            </MudTabPanel>
+
+            <MudTabPanel Text="Mod Exclusions" PanelClass="apbs-section-panel">
+                <ModImportExclusions/>
             </MudTabPanel>
 
             <MudTabPanel Text="Seasonal Events" PanelClass="apbs-section-panel">
@@ -720,7 +726,7 @@
                             TooltipText="Active: April 1. It inverts the tiering."
                             @bind-Value="EventsAprilFools"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("EventsAprilFools"))"
-                            IsNonDefault="@(!EventsAprilFools)"
+                            IsNonDefault="@(EventsAprilFools != Defaults.CompatibilityConfig.Secrets.AprilFoolsEvent)"
                             OnUndo="UndoAprilFools"
                             OnDefault="DefaultAprilFools"/>
 
@@ -729,7 +735,7 @@
                             TooltipText="Active: October 31. All bots get pumpkin heads."
                             @bind-Value="EventsHalloween"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("EventsHalloween"))"
-                            IsNonDefault="@(!EventsHalloween)"
+                            IsNonDefault="@(EventsHalloween != Defaults.CompatibilityConfig.Secrets.HalloweenEvent)"
                             OnUndo="UndoHalloween"
                             OnDefault="DefaultHalloween"/>
 
@@ -738,7 +744,7 @@
                             TooltipText="Active: December 24-25. All bots get Killa's Christmas Helmet and Armour."
                             @bind-Value="EventsChristmas"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("EventsChristmas"))"
-                            IsNonDefault="@(!EventsChristmas)"
+                            IsNonDefault="@(EventsChristmas != Defaults.CompatibilityConfig.Secrets.ChristmasEvent)"
                             OnUndo="UndoChristmas"
                             OnDefault="DefaultChristmas"/>
 
@@ -750,6 +756,8 @@
 </MudMainContent>
 
 @code {
+    private static readonly ApbsServerConfig Defaults = new();
+
     #region ENABLE/DISABLE TYPES
     private bool ModCustomWeaponsEnabled
     {
@@ -761,7 +769,7 @@
         }
     }
     private void UndoCustomWeapons() => ModCustomWeaponsEnabled = ModConfig.OriginalConfig.CompatibilityConfig.EnableModdedWeapons;
-    private void DefaultCustomWeapons() => ModCustomWeaponsEnabled = false;
+    private void DefaultCustomWeapons() => ModCustomWeaponsEnabled = Defaults.CompatibilityConfig.EnableModdedWeapons;
 
     private bool ModExistingCaliberAmmoEnabled
     {
@@ -793,14 +801,14 @@
 
     private void DefaultModdedAmmo()
     {
-        ModExistingCaliberAmmoEnabled = false;
+        ModExistingCaliberAmmoEnabled = Defaults.CompatibilityConfig.EnableModdedAmmoForExistingCalibers;
         DefaultModdedAmmoWeight();
         DefaultDynamicAmmoWeights();
     }
 
     private void UndoModdedAmmoWeight() => ModdedAmmoWeight = ModConfig.OriginalConfig.CompatibilityConfig.ModdedAmmoWeight;
 
-    private void DefaultModdedAmmoWeight() => ModdedAmmoWeight = 1;
+    private void DefaultModdedAmmoWeight() => ModdedAmmoWeight = Defaults.CompatibilityConfig.ModdedAmmoWeight;
 
     private bool UseDynamicAmmoWeights
     {
@@ -830,14 +838,14 @@
 
     private void DefaultDynamicAmmoWeights()
     {
-        UseDynamicAmmoWeights = false;
+        UseDynamicAmmoWeights = Defaults.CompatibilityConfig.UseDynamicAmmoWeights;
         DefaultDynamicAmmoMultiplier();
     }
 
     private void UndoDynamicAmmoMultiplier() =>
         DynamicAmmoWeightMultiplier = ModConfig.OriginalConfig.CompatibilityConfig.DynamicAmmoWeightMultiplier;
 
-    private void DefaultDynamicAmmoMultiplier() => DynamicAmmoWeightMultiplier = 1.0;
+    private void DefaultDynamicAmmoMultiplier() => DynamicAmmoWeightMultiplier = Defaults.CompatibilityConfig.DynamicAmmoWeightMultiplier;
 
     private bool ModCustomEquipmentEnabled
     {
@@ -849,7 +857,7 @@
         }
     }
     private void UndoCustomEquipment() => ModCustomEquipmentEnabled = ModConfig.OriginalConfig.CompatibilityConfig.EnableModdedEquipment;
-    private void DefaultCustomEquipment() => ModCustomEquipmentEnabled = false;
+    private void DefaultCustomEquipment() => ModCustomEquipmentEnabled = Defaults.CompatibilityConfig.EnableModdedEquipment;
 
     private bool ModCustomClothingEnabled
     {
@@ -861,7 +869,7 @@
         }
     }
     private void UndoCustomClothing() => ModCustomClothingEnabled = ModConfig.OriginalConfig.CompatibilityConfig.EnableModdedClothing;
-    private void DefaultCustomClothing() => ModCustomClothingEnabled = false;
+    private void DefaultCustomClothing() => ModCustomClothingEnabled = Defaults.CompatibilityConfig.EnableModdedClothing;
 
     private bool ModCustomAttachmentsEnabled
     {
@@ -873,7 +881,7 @@
         }
     }
     private void UndoCustomAttachments() => ModCustomAttachmentsEnabled = ModConfig.OriginalConfig.CompatibilityConfig.EnableModdedAttachments;
-    private void DefaultCustomAttachments() => ModCustomAttachmentsEnabled = false;
+    private void DefaultCustomAttachments() => ModCustomAttachmentsEnabled = Defaults.CompatibilityConfig.EnableModdedAttachments;
     #endregion
 
     #region DYNAMIC WEIGHTS
@@ -887,7 +895,7 @@
         }
     }
     private void UndoUseDynamicWeaponWeights() => UseDynamicWeaponWeights = ModConfig.OriginalConfig.CompatibilityConfig.UseDynamicWeaponWeights;
-    private void DefaultUseDynamicWeaponWeights() => UseDynamicWeaponWeights = true;
+    private void DefaultUseDynamicWeaponWeights() => UseDynamicWeaponWeights = Defaults.CompatibilityConfig.UseDynamicWeaponWeights;
 
     private double DynamicPmcWeaponWeightMultiplier
     {
@@ -899,7 +907,7 @@
         }
     }
     private void UndoPmcDynamicWeaponWeightMultiplier() => DynamicPmcWeaponWeightMultiplier = ModConfig.OriginalConfig.CompatibilityConfig.DynamicWeaponWeightMultipliers.Pmc;
-    private void DefaultPmcDynamicWeaponWeightMultiplier() => DynamicPmcWeaponWeightMultiplier = 1.0;
+    private void DefaultPmcDynamicWeaponWeightMultiplier() => DynamicPmcWeaponWeightMultiplier = Defaults.CompatibilityConfig.DynamicWeaponWeightMultipliers.Pmc;
 
     private double DynamicScavWeaponWeightMultiplier
     {
@@ -911,7 +919,7 @@
         }
     }
     private void UndoScavDynamicWeaponWeightMultiplier() => DynamicScavWeaponWeightMultiplier = ModConfig.OriginalConfig.CompatibilityConfig.DynamicWeaponWeightMultipliers.Scav;
-    private void DefaultScavDynamicWeaponWeightMultiplier() => DynamicScavWeaponWeightMultiplier = 1.0;
+    private void DefaultScavDynamicWeaponWeightMultiplier() => DynamicScavWeaponWeightMultiplier = Defaults.CompatibilityConfig.DynamicWeaponWeightMultipliers.Scav;
 
     private double DynamicGuardWeaponWeightMultiplier
     {
@@ -923,7 +931,7 @@
         }
     }
     private void UndoGuardDynamicWeaponWeightMultiplier() => DynamicGuardWeaponWeightMultiplier = ModConfig.OriginalConfig.CompatibilityConfig.DynamicWeaponWeightMultipliers.Follower;
-    private void DefaultGuardDynamicWeaponWeightMultiplier() => DynamicGuardWeaponWeightMultiplier = 1.0;
+    private void DefaultGuardDynamicWeaponWeightMultiplier() => DynamicGuardWeaponWeightMultiplier = Defaults.CompatibilityConfig.DynamicWeaponWeightMultipliers.Follower;
 
     private bool UseDynamicEquipmentWeights
     {
@@ -935,7 +943,7 @@
         }
     }
     private void UndoUseDynamicEquipmentWeights() => UseDynamicEquipmentWeights = ModConfig.OriginalConfig.CompatibilityConfig.UseDynamicEquipmentWeights;
-    private void DefaultUseDynamicEquipmentWeights() => UseDynamicEquipmentWeights = true;
+    private void DefaultUseDynamicEquipmentWeights() => UseDynamicEquipmentWeights = Defaults.CompatibilityConfig.UseDynamicEquipmentWeights;
 
     private bool ForceScavEquipmentWeight
     {
@@ -947,7 +955,7 @@
         }
     }
     private void UndoForceScavEquipmentWeights() => ForceScavEquipmentWeight = ModConfig.OriginalConfig.CompatibilityConfig.ForceScavEquipmentWeight;
-    private void DefaultForceScavEquipmentWeights() => ForceScavEquipmentWeight = false;
+    private void DefaultForceScavEquipmentWeights() => ForceScavEquipmentWeight = Defaults.CompatibilityConfig.ForceScavEquipmentWeight;
 
     private int ForceScavEquipmentWeightValue
     {
@@ -959,7 +967,7 @@
         }
     }
     private void UndoForceScavEquipmentWeightValue() => ForceScavEquipmentWeightValue = ModConfig.OriginalConfig.CompatibilityConfig.ForceScavEquipmentWeightValue;
-    private void DefaultForceScavEquipmentWeightValue() => ForceScavEquipmentWeightValue = 1;
+    private void DefaultForceScavEquipmentWeightValue() => ForceScavEquipmentWeightValue = Defaults.CompatibilityConfig.ForceScavEquipmentWeightValue;
 
     private double DynamicHeadwearValue
     {
@@ -971,7 +979,7 @@
         }
     }
     private void UndoDynamicHeadwear() => DynamicHeadwearValue = ModConfig.OriginalConfig.CompatibilityConfig.DynamicEquipmentWeightMultipliers.Headwear;
-    private void DefaultDynamicHeadwear() => DynamicHeadwearValue = 1.0;
+    private void DefaultDynamicHeadwear() => DynamicHeadwearValue = Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.Headwear;
 
     private double DynamicHeadwearWithSlotsValue
     {
@@ -983,7 +991,7 @@
         }
     }
     private void UndoDynamicHeadwearWithSlots() => DynamicHeadwearWithSlotsValue = ModConfig.OriginalConfig.CompatibilityConfig.DynamicEquipmentWeightMultipliers.HeadwearWithSlots;
-    private void DefaultDynamicHeadwearWithSlots() => DynamicHeadwearWithSlotsValue = 1.0;
+    private void DefaultDynamicHeadwearWithSlots() => DynamicHeadwearWithSlotsValue = Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.HeadwearWithSlots;
 
     private double DynamicArmourVestValue
     {
@@ -995,7 +1003,7 @@
         }
     }
     private void UndoDynamicArmourVest() => DynamicArmourVestValue = ModConfig.OriginalConfig.CompatibilityConfig.DynamicEquipmentWeightMultipliers.ArmorVest;
-    private void DefaultDynamicArmourVest() => DynamicArmourVestValue = 1.0;
+    private void DefaultDynamicArmourVest() => DynamicArmourVestValue = Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.ArmorVest;
 
     private double DynamicArmouredRigValue
     {
@@ -1007,7 +1015,7 @@
         }
     }
     private void UndoDynamicArmouredRig() => DynamicArmouredRigValue = ModConfig.OriginalConfig.CompatibilityConfig.DynamicEquipmentWeightMultipliers.ArmouredRig;
-    private void DefaultDynamicArmouredRig() => DynamicArmouredRigValue = 1.0;
+    private void DefaultDynamicArmouredRig() => DynamicArmouredRigValue = Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.ArmouredRig;
 
     private double DynamicTacticalVestValue
     {
@@ -1019,7 +1027,7 @@
         }
     }
     private void UndoDynamicTacticalVest() => DynamicTacticalVestValue = ModConfig.OriginalConfig.CompatibilityConfig.DynamicEquipmentWeightMultipliers.TacticalVest;
-    private void DefaultDynamicTacticalVest() => DynamicTacticalVestValue = 1.0;
+    private void DefaultDynamicTacticalVest() => DynamicTacticalVestValue = Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.TacticalVest;
 
     private double DynamicTacticalVestLargeGridValue
     {
@@ -1031,7 +1039,7 @@
         }
     }
     private void UndoDynamicTacticalVestLargeGrid() => DynamicTacticalVestLargeGridValue = ModConfig.OriginalConfig.CompatibilityConfig.DynamicEquipmentWeightMultipliers.TacticalVestLargeGrid;
-    private void DefaultDynamicTacticalVestLargeGrid() => DynamicTacticalVestLargeGridValue = 1.0;
+    private void DefaultDynamicTacticalVestLargeGrid() => DynamicTacticalVestLargeGridValue = Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.TacticalVestLargeGrid;
 
     private double DynamicBackpackValue
     {
@@ -1043,7 +1051,7 @@
         }
     }
     private void UndoDynamicBackpack() => DynamicBackpackValue = ModConfig.OriginalConfig.CompatibilityConfig.DynamicEquipmentWeightMultipliers.Backpack;
-    private void DefaultDynamicBackpack() => DynamicBackpackValue = 1.0;
+    private void DefaultDynamicBackpack() => DynamicBackpackValue = Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.Backpack;
 
     private double DynamicFaceCoverValue
     {
@@ -1055,7 +1063,7 @@
         }
     }
     private void UndoDynamicFaceCover() => DynamicFaceCoverValue = ModConfig.OriginalConfig.CompatibilityConfig.DynamicEquipmentWeightMultipliers.FaceCover;
-    private void DefaultDynamicFaceCover() => DynamicFaceCoverValue = 1.0;
+    private void DefaultDynamicFaceCover() => DynamicFaceCoverValue = Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.FaceCover;
 
     private double DynamicFaceCoverAc0Value
     {
@@ -1067,7 +1075,7 @@
         }
     }
     private void UndoDynamicFaceCoverAc0() => DynamicFaceCoverAc0Value = ModConfig.OriginalConfig.CompatibilityConfig.DynamicEquipmentWeightMultipliers.FaceCoverAc0;
-    private void DefaultDynamicFaceCoverAc0() => DynamicFaceCoverAc0Value = 1.0;
+    private void DefaultDynamicFaceCoverAc0() => DynamicFaceCoverAc0Value = Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.FaceCoverAc0;
 
     private double DynamicFaceCoverAc3Value
     {
@@ -1079,7 +1087,7 @@
         }
     }
     private void UndoDynamicFaceCoverAc3() => DynamicFaceCoverAc3Value = ModConfig.OriginalConfig.CompatibilityConfig.DynamicEquipmentWeightMultipliers.FaceCoverAc2;
-    private void DefaultDynamicFaceCoverAc3() => DynamicFaceCoverAc3Value = 1.0;
+    private void DefaultDynamicFaceCoverAc3() => DynamicFaceCoverAc3Value = Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.FaceCoverAc2;
 
     private double DynamicEyewearValue
     {
@@ -1091,7 +1099,7 @@
         }
     }
     private void UndoDynamicEyewear() => DynamicEyewearValue = ModConfig.OriginalConfig.CompatibilityConfig.DynamicEquipmentWeightMultipliers.Eyewear;
-    private void DefaultDynamicEyewear() => DynamicEyewearValue = 1.0;
+    private void DefaultDynamicEyewear() => DynamicEyewearValue = Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.Eyewear;
 
     private double DynamicEarpieceValue
     {
@@ -1103,7 +1111,7 @@
         }
     }
     private void UndoDynamicEarpiece() => DynamicEarpieceValue = ModConfig.OriginalConfig.CompatibilityConfig.DynamicEquipmentWeightMultipliers.Earpiece;
-    private void DefaultDynamicEarpiece() => DynamicEarpieceValue = 1.0;
+    private void DefaultDynamicEarpiece() => DynamicEarpieceValue = Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.Earpiece;
 
     private double DynamicArmbandValue
     {
@@ -1115,7 +1123,7 @@
         }
     }
     private void UndoDynamicArmband() => DynamicArmbandValue = ModConfig.OriginalConfig.CompatibilityConfig.DynamicEquipmentWeightMultipliers.ArmBand;
-    private void DefaultDynamicArmband() => DynamicArmbandValue = 1.0;
+    private void DefaultDynamicArmband() => DynamicArmbandValue = Defaults.CompatibilityConfig.DynamicEquipmentWeightMultipliers.ArmBand;
     #endregion
 
     #region WEIGHTS / APPEARANCE
@@ -1129,7 +1137,7 @@
         }
     }
     private void UndoPmcWeaponWeights() => ModPmcWeaponWeights = ModConfig.OriginalConfig.CompatibilityConfig.PmcWeaponWeights;
-    private void DefaultPmcWeaponWeights() => ModPmcWeaponWeights = 8;
+    private void DefaultPmcWeaponWeights() => ModPmcWeaponWeights = Defaults.CompatibilityConfig.PmcWeaponWeights;
 
     private int ModScavWeaponWeights
     {
@@ -1141,7 +1149,7 @@
         }
     }
     private void UndoScavWeaponWeights() => ModScavWeaponWeights = ModConfig.OriginalConfig.CompatibilityConfig.ScavWeaponWeights;
-    private void DefaultScavWeaponWeights() => ModScavWeaponWeights = 1;
+    private void DefaultScavWeaponWeights() => ModScavWeaponWeights = Defaults.CompatibilityConfig.ScavWeaponWeights;
 
     private int ModFollowerWeaponWeights
     {
@@ -1153,7 +1161,7 @@
         }
     }
     private void UndoFollowerWeaponWeights() => ModFollowerWeaponWeights = ModConfig.OriginalConfig.CompatibilityConfig.FollowerWeaponWeights;
-    private void DefaultFollowerWeaponWeights() => ModFollowerWeaponWeights = 6;
+    private void DefaultFollowerWeaponWeights() => ModFollowerWeaponWeights = Defaults.CompatibilityConfig.FollowerWeaponWeights;
 
     private int ArmBandWeight
     {
@@ -1165,7 +1173,7 @@
         }
     }
     private void UndoArmBandWeight() => ArmBandWeight = ModConfig.OriginalConfig.CompatibilityConfig.ArmBandWeight;
-    private void DefaultArmBandWeight() => ArmBandWeight = 4;
+    private void DefaultArmBandWeight() => ArmBandWeight = Defaults.CompatibilityConfig.ArmBandWeight;
 
     private int ArmourVestWeight
     {
@@ -1177,7 +1185,7 @@
         }
     }
     private void UndoArmourVestWeight() => ArmourVestWeight = ModConfig.OriginalConfig.CompatibilityConfig.ArmourVestWeight;
-    private void DefaultArmourVestWeight() => ArmourVestWeight = 10;
+    private void DefaultArmourVestWeight() => ArmourVestWeight = Defaults.CompatibilityConfig.ArmourVestWeight;
 
     private int ArmouredRigWeight
     {
@@ -1189,7 +1197,7 @@
         }
     }
     private void UndoArmouredRigWeight() => ArmouredRigWeight = ModConfig.OriginalConfig.CompatibilityConfig.ArmouredRigWeight;
-    private void DefaultArmouredRigWeight() => ArmouredRigWeight = 7;
+    private void DefaultArmouredRigWeight() => ArmouredRigWeight = Defaults.CompatibilityConfig.ArmouredRigWeight;
 
     private int BackpackWeight
     {
@@ -1201,7 +1209,7 @@
         }
     }
     private void UndoBackpackWeight() => BackpackWeight = ModConfig.OriginalConfig.CompatibilityConfig.BackpackWeight;
-    private void DefaultBackpackWeight() => BackpackWeight = 5;
+    private void DefaultBackpackWeight() => BackpackWeight = Defaults.CompatibilityConfig.BackpackWeight;
 
     private int EyewearWeight
     {
@@ -1213,7 +1221,7 @@
         }
     }
     private void UndoEyewearWeight() => EyewearWeight = ModConfig.OriginalConfig.CompatibilityConfig.EyewearWeight;
-    private void DefaultEyewearWeight() => EyewearWeight = 1;
+    private void DefaultEyewearWeight() => EyewearWeight = Defaults.CompatibilityConfig.EyewearWeight;
 
     private int EarpieceWeight
     {
@@ -1225,7 +1233,7 @@
         }
     }
     private void UndoEarpieceWeight() => EarpieceWeight = ModConfig.OriginalConfig.CompatibilityConfig.EarpieceWeight;
-    private void DefaultEarpieceWeight() => EarpieceWeight = 5;
+    private void DefaultEarpieceWeight() => EarpieceWeight = Defaults.CompatibilityConfig.EarpieceWeight;
 
     private int FaceCoverAc3Weight
     {
@@ -1237,7 +1245,7 @@
         }
     }
     private void UndoFaceCoverAc3Weight() => FaceCoverAc3Weight = ModConfig.OriginalConfig.CompatibilityConfig.FaceCoverAc2Weight;
-    private void DefaultFaceCoverAc3Weight() => FaceCoverAc3Weight = 1;
+    private void DefaultFaceCoverAc3Weight() => FaceCoverAc3Weight = Defaults.CompatibilityConfig.FaceCoverAc2Weight;
 
     private int FaceCoverAc0Weight
     {
@@ -1249,7 +1257,7 @@
         }
     }
     private void UndoFaceCoverAc0Weight() => FaceCoverAc0Weight = ModConfig.OriginalConfig.CompatibilityConfig.FaceCoverAc0Weight;
-    private void DefaultFaceCoverAc0Weight() => FaceCoverAc0Weight = 2;
+    private void DefaultFaceCoverAc0Weight() => FaceCoverAc0Weight = Defaults.CompatibilityConfig.FaceCoverAc0Weight;
 
     private int FaceCoverWeight
     {
@@ -1261,7 +1269,7 @@
         }
     }
     private void UndoFaceCoverWeight() => FaceCoverWeight = ModConfig.OriginalConfig.CompatibilityConfig.FaceCoverWeight;
-    private void DefaultFaceCoverWeight() => FaceCoverWeight = 4;
+    private void DefaultFaceCoverWeight() => FaceCoverWeight = Defaults.CompatibilityConfig.FaceCoverWeight;
 
     private int HeadwearESlotWeight
     {
@@ -1273,7 +1281,7 @@
         }
     }
     private void UndoHeadwearESlotWeight() => HeadwearESlotWeight = ModConfig.OriginalConfig.CompatibilityConfig.HeadwearESlotWeight;
-    private void DefaultHeadwearESlotWeight() => HeadwearESlotWeight = 6;
+    private void DefaultHeadwearESlotWeight() => HeadwearESlotWeight = Defaults.CompatibilityConfig.HeadwearESlotWeight;
 
     private int HeadwearWeight
     {
@@ -1285,7 +1293,7 @@
         }
     }
     private void UndoHeadwearWeight() => HeadwearWeight = ModConfig.OriginalConfig.CompatibilityConfig.HeadwearWeight;
-    private void DefaultHeadwearWeight() => HeadwearWeight = 1;
+    private void DefaultHeadwearWeight() => HeadwearWeight = Defaults.CompatibilityConfig.HeadwearWeight;
 
     private int TacticalVestGLengthWeight
     {
@@ -1297,7 +1305,7 @@
         }
     }
     private void UndoTacticalVestGLengthWeight() => TacticalVestGLengthWeight = ModConfig.OriginalConfig.CompatibilityConfig.TacticalVestGLengthWeight;
-    private void DefaultTacticalVestGLengthWeight() => TacticalVestGLengthWeight = 10;
+    private void DefaultTacticalVestGLengthWeight() => TacticalVestGLengthWeight = Defaults.CompatibilityConfig.TacticalVestGLengthWeight;
 
     private int TacticalVestWeight
     {
@@ -1309,7 +1317,7 @@
         }
     }
     private void UndoTacticalVestWeight() => TacticalVestWeight = ModConfig.OriginalConfig.CompatibilityConfig.TacticalVestWeight;
-    private void DefaultTacticalVestWeight() => TacticalVestWeight = 1;
+    private void DefaultTacticalVestWeight() => TacticalVestWeight = Defaults.CompatibilityConfig.TacticalVestWeight;
 
     private int ModInitialTierAppearance
     {
@@ -1321,7 +1329,7 @@
         }
     }
     private void UndoInitialTierAppearance() => ModInitialTierAppearance = ModConfig.OriginalConfig.CompatibilityConfig.InitalTierAppearance;
-    private void DefaultInitialTierAppearance() => ModInitialTierAppearance = 3;
+    private void DefaultInitialTierAppearance() => ModInitialTierAppearance = Defaults.CompatibilityConfig.InitalTierAppearance;
     #endregion
 
     #region COMPATIBILITY SETTINGS
@@ -1335,7 +1343,7 @@
         }
     }
     private void UndoSafeGuard() => ModSafeGuardEnabled = ModConfig.OriginalConfig.CompatibilityConfig.EnableSafeGuard;
-    private void DefaultSafeGuard() => ModSafeGuardEnabled = true;
+    private void DefaultSafeGuard() => ModSafeGuardEnabled = Defaults.CompatibilityConfig.EnableSafeGuard;
 
     private bool ModMprSafeGuardEnabled
     {
@@ -1347,7 +1355,7 @@
         }
     }
     private void UndoMprSafeGuard() => ModMprSafeGuardEnabled = ModConfig.OriginalConfig.CompatibilityConfig.EnableMprSafeGuard;
-    private void DefaultMprSafeGuard() => ModMprSafeGuardEnabled = true;
+    private void DefaultMprSafeGuard() => ModMprSafeGuardEnabled = Defaults.CompatibilityConfig.EnableMprSafeGuard;
 
     private bool ModPackNStrapCompatibility
     {
@@ -1359,7 +1367,7 @@
         }
     }
     private void UndoPackNStrap() => ModPackNStrapCompatibility = ModConfig.OriginalConfig.CompatibilityConfig.PackNStrapUnlootablePmcArmbandBelts;
-    private void DefaultPackNStrap() => ModPackNStrapCompatibility = true;
+    private void DefaultPackNStrap() => ModPackNStrapCompatibility = Defaults.CompatibilityConfig.PackNStrapUnlootablePmcArmbandBelts;
 
     private bool ModWttBackportDogtags
     {
@@ -1371,7 +1379,7 @@
         }
     }
     private void UndoWttBackportDogtags() => ModWttBackportDogtags = ModConfig.OriginalConfig.CompatibilityConfig.WttBackPortAllowDogtags;
-    private void DefaultWttBackportDogtags() => ModWttBackportDogtags = true;
+    private void DefaultWttBackportDogtags() => ModWttBackportDogtags = Defaults.CompatibilityConfig.WttBackPortAllowDogtags;
 
     private bool ModWttArmouryBossVariantsOnBosses
     {
@@ -1383,7 +1391,7 @@
         }
     }
     private void UndoWttArmouryBosses() => ModWttArmouryBossVariantsOnBosses = ModConfig.OriginalConfig.CompatibilityConfig.WttArmouryAddBossVariantsToBosses;
-    private void DefaultArmouryBosses() => ModWttArmouryBossVariantsOnBosses = true;
+    private void DefaultArmouryBosses() => ModWttArmouryBossVariantsOnBosses = Defaults.CompatibilityConfig.WttArmouryAddBossVariantsToBosses;
 
     private bool ModWttArmouryBossVariantsOnOthers
     {
@@ -1395,7 +1403,7 @@
         }
     }
     private void UndoWttArmouryOthers() => ModWttArmouryBossVariantsOnOthers = ModConfig.OriginalConfig.CompatibilityConfig.WttArmouryAddBossVariantsToOthers;
-    private void DefaultWttArmouryOthers() => ModWttArmouryBossVariantsOnOthers = true;
+    private void DefaultWttArmouryOthers() => ModWttArmouryBossVariantsOnOthers = Defaults.CompatibilityConfig.WttArmouryAddBossVariantsToOthers;
 
     private bool ModRealismCompatibility
     {
@@ -1407,7 +1415,7 @@
         }
     }
     private void UndoRealism() => ModRealismCompatibility = ModConfig.OriginalConfig.CompatibilityConfig.RealismAddGasMasksToBots;
-    private void DefaultRealism() => ModRealismCompatibility = false;
+    private void DefaultRealism() => ModRealismCompatibility = Defaults.CompatibilityConfig.RealismAddGasMasksToBots;
 
     private int ModAmmoStackCount
     {
@@ -1419,7 +1427,7 @@
         }
     }
     private void UndoAmmoStackCount() => ModAmmoStackCount = ModConfig.OriginalConfig.CompatibilityConfig.GeneralSecureContainerAmmoStacks;
-    private void DefaultAmmoStackCount() => ModAmmoStackCount = 20;
+    private void DefaultAmmoStackCount() => ModAmmoStackCount = Defaults.CompatibilityConfig.GeneralSecureContainerAmmoStacks;
     #endregion
 
     #region SECRETS
@@ -1433,7 +1441,7 @@
         }
     }
     private void UndoAprilFools() => EventsAprilFools = ModConfig.OriginalConfig.CompatibilityConfig.Secrets.AprilFoolsEvent;
-    private void DefaultAprilFools() => EventsAprilFools = true;
+    private void DefaultAprilFools() => EventsAprilFools = Defaults.CompatibilityConfig.Secrets.AprilFoolsEvent;
 
     private bool EventsHalloween
     {
@@ -1445,7 +1453,7 @@
         }
     }
     private void UndoHalloween() => EventsHalloween = ModConfig.OriginalConfig.CompatibilityConfig.Secrets.HalloweenEvent;
-    private void DefaultHalloween() => EventsHalloween = true;
+    private void DefaultHalloween() => EventsHalloween = Defaults.CompatibilityConfig.Secrets.HalloweenEvent;
 
     private bool EventsChristmas
     {
@@ -1457,7 +1465,7 @@
         }
     }
     private void UndoChristmas() => EventsChristmas = ModConfig.OriginalConfig.CompatibilityConfig.Secrets.ChristmasEvent;
-    private void DefaultChristmas() => EventsChristmas = true;
+    private void DefaultChristmas() => EventsChristmas = Defaults.CompatibilityConfig.Secrets.ChristmasEvent;
     #endregion
 
     #region GETTER FOR DELEGATES NOT HERE

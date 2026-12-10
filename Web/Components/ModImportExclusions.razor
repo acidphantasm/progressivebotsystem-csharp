@@ -1,0 +1,185 @@
+@using ProgressiveBotSystem.Models.Enums
+@using ProgressiveBotSystem.Services
+@using SPTarkov.Server.Core.Models.Common
+@using SPTarkov.Server.Core.Services.Locales
+@implements IDisposable
+@inject ModItemOwnershipService Ownership
+@inject PresetStateService PresetState
+@inject LocaleService LocaleService
+
+@{
+    var mods = Ownership.GetTrackedMods().ToList();
+    var blockedDependencies = Ownership.GetBlockedDependencyDetails().ToList();
+}
+
+<MudPaper Elevation="0" Class="apbs-panel">
+    <div class="mb-4">
+        <p class="apbs-setting-description">Choose which content APBS imports from each mod. Enable the corresponding import category to use
+            its exclusion controls.</p>
+        <details class="apbs-more">
+            <summary>More information</summary>
+            <p>Exclusions only affect APBS importing. They do not remove items from the game or change other mods' bot settings.</p>
+            <p>Ammunition exclusions apply to rounds added to existing calibers. Imported weapons still include ammunition for new
+                calibers, subject to the blacklists.</p>
+            <p>Only items registered through WTT CommonLib are covered. Clothing and other registration paths are not covered.</p>
+            <p>For finer control over individual items, use the blacklists.</p>
+        </details>
+    </div>
+    <MudExpansionPanels MultiExpansion="true">
+        @foreach (var mod in mods)
+        {
+            var dependencies = Ownership.GetBlockedDependencies(mod.Guid).ToList();
+            <MudExpansionPanel @key="mod.Guid">
+                <TitleContent>
+                    <div>
+                        <div class="d-flex align-center" style="gap:0.5rem;">
+                            <MudText Typo="Typo.h6">@mod.Name</MudText>
+                            <MudText Typo="Typo.body2">(@mod.ExcludedCount excluded)</MudText>
+                        </div>
+                        @if (dependencies.Count > 0)
+                        {
+                            <MudText
+                                Color="Color.Warning">@dependencies.Count dependency @(dependencies.Count == 1 ? "warning" : "warnings")</MudText>
+                        }
+                    </div>
+                </TitleContent>
+                <ChildContent>
+                    <MudText Typo="Typo.caption">@mod.Guid</MudText>
+                    <MudGrid>
+                        @foreach (var category in Enum.GetValues<ModImportCategory>())
+                        {
+                            <MudSwitchTT
+                                Label="@($"Exclude {category.ToString().ToLowerInvariant()} ({mod.CategoryCounts[category]} items)")"
+                                Value="@IsExcluded(mod.Guid, category)"
+                                ValueChanged="@(value => SetExcluded(mod.Guid, category, value))"
+                                Disabled="@(!Ownership.TrackingAvailable || !IsImportEnabled(category))"
+                                HasPendingChanges="@PresetState.PendingChanges.Contains(GetKey(mod.Guid, category))"
+                                IsNonDefault="@IsExcluded(mod.Guid, category)"
+                                OnUndo="@(() => SetExcluded(mod.Guid, category, WasExcluded(mod.Guid, category)))"
+                                OnDefault="@(() => SetExcluded(mod.Guid, category, false))"/>
+                        }
+                    </MudGrid>
+                    @foreach (var dependency in dependencies)
+                    {
+                        <MudAlert Severity="Severity.Warning" Class="mt-2">Some compatible builds use required parts
+                            from @Ownership.GetModName(dependency.TargetGuid), whose @dependency.Category.ToString().ToLowerInvariant() are
+                            excluded. Some weapons or equipment may fail to generate. Alternative parts may still allow a build.
+                        </MudAlert>
+                    }
+                </ChildContent>
+            </MudExpansionPanel>
+        }
+    </MudExpansionPanels>
+    @if (mods.Count == 0)
+    {
+        <MudText>No CommonLib item ownership was captured. There are no per-mod exclusions available for this server session.</MudText>
+    }
+    <MudExpansionPanels Class="mt-4">
+        <MudExpansionPanel Text="@($"Dependency debug details ({blockedDependencies.Count})")" @bind-Expanded="_showDependencyDetails">
+            <ChildContent>
+                @if (_showDependencyDetails)
+                {
+                    <MudText Class="mb-2">Required-slot and chamber candidates affected by the current exclusions. These are possible build
+                        paths; an allowed alternative may still exist.
+                    </MudText>
+                    @if (blockedDependencies.Count == 0)
+                    {
+                        <MudText>No dependency flags are active.</MudText>
+                    }
+                    else
+                    {
+                        <MudSimpleTable Dense="true" Class="overflow-auto">
+                            <thead>
+                            <tr>
+                                <th>Dependent mod GUID</th>
+                                <th>Parent item ID</th>
+                                <th>Parent name</th>
+                                <th>Slot</th>
+                                <th>Excluded item ID</th>
+                                <th>Item name</th>
+                                <th>Item source mod GUID</th>
+                                <th>Excluded category</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var dependency in blockedDependencies)
+                            {
+                                <tr>
+                                    <td>@dependency.SourceGuid</td>
+                                    <td>@dependency.ParentId</td>
+                                    <td>@GetItemName(dependency.ParentId)</td>
+                                    <td>@dependency.Slot</td>
+                                    <td>@dependency.ItemId</td>
+                                    <td>@GetItemName(dependency.ItemId)</td>
+                                    <td>@dependency.TargetGuid</td>
+                                    <td>@dependency.Category</td>
+                                </tr>
+                            }
+                            </tbody>
+                        </MudSimpleTable>
+                    }
+                }
+            </ChildContent>
+        </MudExpansionPanel>
+    </MudExpansionPanels>
+</MudPaper>
+
+@code {
+    private bool _showDependencyDetails;
+
+    protected override void OnInitialized()
+    {
+        PresetState.OnPendingChangesUpdated += HandlePendingChangesUpdated;
+    }
+
+    private void HandlePendingChangesUpdated() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        PresetState.OnPendingChangesUpdated -= HandlePendingChangesUpdated;
+    }
+
+    private static bool IsImportEnabled(ModImportCategory category)
+    {
+        var config = ModConfig.Config.CompatibilityConfig;
+        return category switch
+        {
+            ModImportCategory.Weapons => config.EnableModdedWeapons,
+            ModImportCategory.Equipment => config.EnableModdedEquipment,
+            ModImportCategory.Attachments => config.EnableModdedAttachments,
+            ModImportCategory.Ammunition => config.EnableModdedAmmoForExistingCalibers,
+            _ => false
+        };
+    }
+
+    private string GetItemName(MongoId itemId) => LocaleService.GetLocaleDb().GetValueOrDefault($"{itemId} Name", Ownership.GetItemName(itemId));
+
+    private static string GetKey(string guid, ModImportCategory category) => $"ModImportExclusion_{guid}_{category}";
+
+    private static bool IsExcluded(string guid, ModImportCategory category) => ModConfig.Config.CompatibilityConfig.ExcludedModImports.TryGetValue(guid, out var excluded) && excluded.Contains(category);
+
+    private static bool WasExcluded(string guid, ModImportCategory category) => ModConfig.OriginalConfig.CompatibilityConfig.ExcludedModImports.TryGetValue(guid, out var excluded) && excluded.Contains(category);
+
+    private static void SetExcluded(string guid, ModImportCategory category, bool value)
+    {
+        var exclusions = ModConfig.Config.CompatibilityConfig.ExcludedModImports;
+        if (!exclusions.TryGetValue(guid, out var excluded))
+        {
+            excluded = new HashSet<ModImportCategory>();
+            exclusions[guid] = excluded;
+        }
+        if (value)
+        {
+            excluded.Add(category);
+        }
+        else
+        {
+            excluded.Remove(category);
+            if (excluded.Count == 0)
+            {
+                exclusions.Remove(guid);
+            }
+        }
+        Utils.UpdateView(value, WasExcluded(guid, category), GetKey(guid, category));
+    }
+}

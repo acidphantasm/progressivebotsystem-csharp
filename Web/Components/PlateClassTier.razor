@@ -7,21 +7,21 @@
 
 <PlateClassRow Label="Front Plate" TooltipText="@TooltipText" Values="@FrontValues"
                ValuesChanged="@(e => OnChanged("front_plate", e))"
-               HasPendingChanges="@HasPendingChanges("front_plate")" IsNonDefault="@IsNonDefault(FrontValues)"
+               HasPendingChanges="@HasPendingChanges("front_plate")" IsNonDefault="@IsNonDefault(FrontValues, "front_plate")"
                OnUndo="@(() => OnUndo.InvokeAsync("front_plate"))"
                OnDefault="@(() => OnDefault.InvokeAsync("front_plate"))"/>
 <PlateClassRow Label="Back Plate" TooltipText="@TooltipText" Values="@BackValues"
                ValuesChanged="@(e => OnChanged("back_plate", e))" HasPendingChanges="@HasPendingChanges("back_plate")"
-               IsNonDefault="@IsNonDefault(BackValues)" OnUndo="@(() => OnUndo.InvokeAsync("back_plate"))"
+               IsNonDefault="@IsNonDefault(BackValues, "back_plate")" OnUndo="@(() => OnUndo.InvokeAsync("back_plate"))"
                OnDefault="@(() => OnDefault.InvokeAsync("back_plate"))"/>
 <PlateClassRow Label="Left Side Plate" TooltipText="@TooltipText" Values="@LeftValues"
                ValuesChanged="@(e => OnChanged("left_side_plate", e))"
-               HasPendingChanges="@HasPendingChanges("left_side_plate")" IsNonDefault="@IsNonDefault(LeftValues)"
+               HasPendingChanges="@HasPendingChanges("left_side_plate")" IsNonDefault="@IsNonDefault(LeftValues, "left_side_plate")"
                OnUndo="@(() => OnUndo.InvokeAsync("left_side_plate"))"
                OnDefault="@(() => OnDefault.InvokeAsync("left_side_plate"))"/>
 <PlateClassRow Label="Right Side Plate" TooltipText="@TooltipText" Values="@RightValues"
                ValuesChanged="@(e => OnChanged("right_side_plate", e))"
-               HasPendingChanges="@HasPendingChanges("right_side_plate")" IsNonDefault="@IsNonDefault(RightValues)"
+               HasPendingChanges="@HasPendingChanges("right_side_plate")" IsNonDefault="@IsNonDefault(RightValues, "right_side_plate")"
                OnUndo="@(() => OnUndo.InvokeAsync("right_side_plate"))"
                OnDefault="@(() => OnDefault.InvokeAsync("right_side_plate"))"/>
 
@@ -36,14 +36,14 @@
     [Parameter] public EventCallback<(string position, string classNum, double value)> ValuesChanged { get; set; }
     [Parameter] public EventCallback<string> OnUndo { get; set; }
     [Parameter] public EventCallback<string> OnDefault { get; set; }
-    [Parameter] public Dictionary<string, double> Defaults { get; set; } = new();
+    [Parameter] public Dictionary<string, Dictionary<string, double>> Defaults { get; set; } = new();
 
     private bool HasPendingChanges(string position) => Enumerable.Range(2, 5).Any(c => PresetStateService.PendingChanges.Contains($"{ChangeKeyPrefix}_{position}_Class{c}"));
 
-    private bool IsNonDefault(Dictionary<string, double> values)
+    private bool IsNonDefault(Dictionary<string, double> values, string position)
     {
         return values.Any(kvp =>
-            Defaults.TryGetValue(kvp.Key, out var defaults) &&
+            Defaults[position].TryGetValue(kvp.Key, out var defaults) &&
             Math.Abs(kvp.Value - defaults) > 0.0001);
     }
 

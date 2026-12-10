@@ -1,0 +1,148 @@
+@using ProgressiveBotSystem.Models.Enums
+@using ProgressiveBotSystem.Services
+@using SPTarkov.Server.Core.Services.Locales
+@inject ModItemOwnershipService Ownership
+@inject LocaleService LocaleService
+@inject IJSRuntime JsRuntime
+@inject ISnackbar Snackbar
+
+<MudPaper Elevation="0" Class="apbs-panel mb-4">
+    <MudExpansionPanels>
+        <MudExpansionPanel Text="Modded Items" Expanded="@_expanded" ExpandedChanged="SetExpanded">
+            <ChildContent>
+                @if (_expanded)
+                {
+                    <p class="apbs-setting-description mb-3">Find items registered through WTT CommonLib and copy their IDs into a
+                        blacklist. Filter by mod and item type, or search by ID, name or mod GUID. Select filtered includes every matching
+                        page. Selections stay selected when you change filters; use Clear selection to start a new group.</p>
+                    <MudGrid Class="mb-3">
+                        <MudItem xs="12" sm="4">
+                            <MudSelect T="string" Label="Mod" @bind-Value="_modGuid" Variant="Variant.Outlined">
+                                <MudSelectItem T="string" Value="@string.Empty">All mods</MudSelectItem>
+                                @foreach (var guid in _items.Select(item => item.ModGuid).Distinct().OrderBy(Ownership.GetModName))
+                                {
+                                    <MudSelectItem T="string" Value="@guid">@Ownership.GetModName(guid) (@guid)</MudSelectItem>
+                                }
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" sm="3">
+                            <MudSelect T="int" Label="Item type" @bind-Value="_itemType" Variant="Variant.Outlined">
+                                <MudSelectItem T="int" Value="-1">All types</MudSelectItem>
+                                @foreach (var category in Enum.GetValues<ModImportCategory>())
+                                {
+                                    <MudSelectItem T="int" Value="@((int)category)">@category</MudSelectItem>
+                                }
+                                <MudSelectItem T="int" Value="-2">Other</MudSelectItem>
+                            </MudSelect>
+                        </MudItem>
+                        <MudItem xs="12" sm="5">
+                            <MudTextField T="string" Label="Search modded items" @bind-Value="_search" Immediate="true" Clearable="true"
+                                          Variant="Variant.Outlined"/>
+                        </MudItem>
+                    </MudGrid>
+                    <div class="d-flex flex-wrap align-center mb-3" style="gap:0.5rem;">
+                        <MudButton Variant="Variant.Outlined" OnClick="SelectFiltered" Disabled="@(!FilteredItems.Any())">Select filtered
+                        </MudButton>
+                        <MudButton Variant="Variant.Outlined" OnClick="ClearSelection" Disabled="@(_selected.Count == 0)">Clear selection
+                        </MudButton>
+                        <MudButton Variant="Variant.Filled" Color="Color.Tertiary" OnClick="CopySelectedIds"
+                                   Disabled="@(_selected.Count == 0)">Copy selected IDs
+                        </MudButton>
+                        <MudText Typo="Typo.body2">@_selected.Count selected · @FilteredItems.Count matching</MudText>
+                    </div>
+                    @if (!string.IsNullOrEmpty(_copyFallback))
+                    {
+                        <MudTextField T="string" Label="Copy these IDs manually" Value="@_copyFallback" ReadOnly="true" Lines="5"
+                                      Variant="Variant.Outlined" Class="mb-3"/>
+                    }
+                    <MudTable T="ModdedItemRow" Items="@FilteredItems" MultiSelection="true" @bind-SelectedItems="_selected"
+                              Dense="true" Hover="true" FixedHeader="true" Height="400px" RowsPerPage="25">
+                        <HeaderContent>
+                            <MudTh>ID</MudTh>
+                            <MudTh>Name</MudTh>
+                            <MudTh>Mod GUID</MudTh>
+                        </HeaderContent>
+                        <RowTemplate>
+                            <MudTd DataLabel="ID">@context.Id</MudTd>
+                            <MudTd DataLabel="Name">@context.Name</MudTd>
+                            <MudTd DataLabel="Mod GUID">@context.ModGuid</MudTd>
+                        </RowTemplate>
+                        <NoRecordsContent>
+                            <MudText>No matching CommonLib-registered items.</MudText>
+                        </NoRecordsContent>
+                        <PagerContent>
+                            <MudTablePager PageSizeOptions="@([25, 50, 100])"/>
+                        </PagerContent>
+                    </MudTable>
+                }
+            </ChildContent>
+        </MudExpansionPanel>
+    </MudExpansionPanels>
+</MudPaper>
+
+@code {
+    private bool _expanded;
+    private bool _loaded;
+    private string? _search;
+    private string _modGuid = string.Empty;
+    private int _itemType = -1;
+    private string? _copyFallback;
+    private List<ModdedItemRow> _items = [];
+    private HashSet<ModdedItemRow> _selected = [];
+
+    private List<ModdedItemRow> FilteredItems
+    {
+        get => _items.Where(item =>
+            (string.IsNullOrEmpty(_modGuid) || item.ModGuid == _modGuid)
+            && (_itemType == -1 || (_itemType == -2 ? item.CategoryMask == 0 : (item.CategoryMask & 1 << _itemType) != 0))
+            && (string.IsNullOrWhiteSpace(_search)
+                || item.Id.Contains(_search, StringComparison.OrdinalIgnoreCase)
+                || item.Name.Contains(_search, StringComparison.OrdinalIgnoreCase)
+                || item.ModGuid.Contains(_search, StringComparison.OrdinalIgnoreCase))).ToList();
+    }
+
+    private void SetExpanded(bool expanded)
+    {
+        _expanded = expanded;
+        if (!expanded || _loaded)
+        {
+            return;
+        }
+        var locale = LocaleService.GetLocaleDb();
+        _items = Ownership.GetTrackedItems().Select(item => new ModdedItemRow(item.Id.ToString(),
+                locale.GetValueOrDefault($"{item.Id} Name", Ownership.GetItemName(item.Id)), item.ModGuid, item.CategoryMask))
+            .OrderBy(item => item.Name, StringComparer.OrdinalIgnoreCase).ThenBy(item => item.Id).ToList();
+        _loaded = true;
+    }
+
+    private void SelectFiltered() => _selected.UnionWith(FilteredItems);
+
+    private void ClearSelection()
+    {
+        _selected.Clear();
+        _copyFallback = null;
+    }
+
+    private async Task CopySelectedIds()
+    {
+        if (_selected.Count == 0)
+        {
+            return;
+        }
+        var ids = string.Join(Environment.NewLine, _selected.Select(item => item.Id).Distinct().Order());
+        try
+        {
+            await JsRuntime.InvokeVoidAsync("navigator.clipboard.writeText", ids);
+            _copyFallback = null;
+            Snackbar.Add($"Copied {_selected.Count} item IDs.", Severity.Success);
+        }
+        catch (JSException)
+        {
+            _copyFallback = ids;
+            Snackbar.Add("Clipboard access is unavailable. Copy the IDs from the text box instead.", Severity.Warning);
+        }
+    }
+
+    private sealed record ModdedItemRow(string Id, string Name, string ModGuid, int CategoryMask);
+
+}

@@ -1,7 +1,9 @@
-﻿using System.Collections.Concurrent;
+using System.Collections.Concurrent;
 using System.Collections.Frozen;
 using ProgressiveBotSystem.Globals;
+using ProgressiveBotSystem.Models;
 using ProgressiveBotSystem.Models.Enums;
+using ProgressiveBotSystem.Services;
 using ProgressiveBotSystem.Utils;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.Helpers.Items;
@@ -24,9 +26,41 @@ public class ItemImportHelper(
     TemplateTable templateTable,
     BotBlacklistHelper botBlacklistHelper,
     DateHelper dateHelper,
-    ItemImportTierHelper itemImportTierHelper
+    ItemImportTierHelper itemImportTierHelper,
+    ModItemOwnershipService modItemOwnershipService
 )
 {
+    private static readonly (string FileName, string Caliber)[] _vanillaAmmoFiles =
+    [
+        ("Caliber9x18PM.json", "Caliber9x18PM"),
+        ("Caliber9x19PARA.json", "Caliber9x19PARA"),
+        ("Caliber9x21.json", "Caliber9x21"),
+        ("Caliber9x33R.json", "Caliber9x33R"),
+        ("Caliber9x39.json", "Caliber9x39"),
+        ("Caliber12g.json", "Caliber12g"),
+        ("Caliber20g.json", "Caliber20g"),
+        ("Caliber23x75.json", "Caliber23x75"),
+        ("Caliber40mmRU.json", "Caliber40mmRU"),
+        ("Caliber40x46.json", "Caliber40x46"),
+        ("Caliber46x30.json", "Caliber46x30"),
+        ("Caliber57x28.json", "Caliber57x28"),
+        ("Caliber68x51.json", "Caliber68x51"),
+        ("Caliber86x70.json", "Caliber86x70"),
+        ("Caliber127x33.json", "Caliber127x33"),
+        ("Caliber127x55.json", "Caliber127x55"),
+        ("Caliber127x99.json", "Caliber127x99"),
+        ("Caliber366TKM.json", "Caliber366TKM"),
+        ("Caliber545x39.json", "Caliber545x39"),
+        ("Caliber556x45NATO.json", "Caliber556x45NATO"),
+        ("Caliber725.json", "Caliber725"),
+        ("Caliber762x25TT.json", "Caliber762x25TT"),
+        ("Caliber762x35.json", "Caliber762x35"),
+        ("Caliber762x39.json", "Caliber762x39"),
+        ("Caliber762x51.json", "Caliber762x51"),
+        ("Caliber762x54R.json", "Caliber762x54R"),
+        ("Caliber1143x23ACP.json", "Caliber1143x23ACP"),
+    ];
+
     // Custom Base classes
     private static readonly MongoId _baseClassPackNStrapBelt = "6815465859b8c6ff13f94026";
 
@@ -169,6 +203,7 @@ public class ItemImportHelper(
         ItemTpl.ASSAULTRIFLE_MASTER_HAND,
         ItemTpl.BACKPACK_MYSTERY_RANCH_TERRAPLANE,
         ItemTpl.MACHINEGUN_NSV_UTYOS_127X108_HEAVY_MACHINE_GUN,
+        ItemTpl.MACHINEGUN_AGS30_30X29MM_AUTOMATIC_GRENADE_LAUNCHER,
         ItemTpl.MACHINEGUN_KALASHNIKOV_PKTM_762X54R_MODERNIZED_TANK_MACHINE_GUN,
         ItemTpl.SIGNALPISTOL_ZID_SP81_26X75_SIGNAL_PISTOL,
         ItemTpl.FLARE_RSP30_REACTIVE_SIGNAL_CARTRIDGE_BLUE,
@@ -267,12 +302,6 @@ public class ItemImportHelper(
         ApbsEquipmentSlots.SecondPrimaryWeapon_LongRange,
     ];
 
-    private readonly FrozenSet<MongoId> _primaryModScope000Parents =
-    [
-        "696e43e31a038d893a04a424", // MSBS Grot receiver
-        "696fe281cf7469bf3805173d", // MSBS Grot receiver (FDE)
-    ];
-
     private readonly FrozenSet<MongoId> _modScope000Whitelist =
     [
         "5b2388675acfc4771e1be0be",
@@ -283,6 +312,12 @@ public class ItemImportHelper(
         "6567e7681265c8a131069b0f",
         "67617ec9ea1e82ea5e103054",
         "672e37d19f3e60fb0cbbe568",
+    ];
+
+    private readonly FrozenSet<MongoId> _primaryModScope000Parents =
+    [
+        "696e43e31a038d893a04a424", // MSBS Grot receiver
+        "696fe281cf7469bf3805173d", // MSBS Grot receiver (FDE)
     ];
 
     private readonly FrozenSet<MongoId> _shortRangeBaseClasses =
@@ -321,51 +356,34 @@ public class ItemImportHelper(
         "672e37d19f3e60fb0cbbe568",
         "5649a2464bdc2d91118b45a8",
     ];
-    private bool _alreadyRan;
-
-    private Dictionary<int, HashSet<MongoId>> _fullModConfigBlacklist = new();
-
-    private Dictionary<string, HashSet<MongoId>> _vanillaAmmoDictionary = new();
-    private HashSet<MongoId> _vanillaAmmoLookup = new();
-    private HashSet<MongoId> _vanillaAttachmentLookup = new();
-    private Dictionary<int, HashSet<MongoId>> _vanillaAttachmentsByTier = new();
-    private Dictionary<string, Dictionary<string, HashSet<MongoId>>> _vanillaClothingBotSlotDictionary = new();
-    private HashSet<MongoId> _vanillaClothingLookup = new();
-
-    private HashSet<MongoId> _vanillaEquipmentLookup = new();
-
-    private Dictionary<ApbsEquipmentSlots, HashSet<MongoId>> _vanillaEquipmentSlotDictionary = new();
 
     /// <summary>
     ///     Helper to skip importing entirely
     /// </summary>
-    public bool ShouldSkipImport()
+    public bool ShouldSkipImport(ImportRunContext run)
     {
-        return !ModConfig.Config.CompatibilityConfig.EnableModdedEquipment
-            && !ModConfig.Config.CompatibilityConfig.EnableModdedAttachments
-            && !ModConfig.Config.CompatibilityConfig.EnableModdedWeapons
-            && !ModConfig.Config.CompatibilityConfig.EnableModdedAmmoForExistingCalibers
-            && (
-                !ModConfig.Config.CompatibilityConfig.EnableModdedClothing
-                || ModConfig.Config.PmcBots.AdditionalOptions.SeasonalPmcAppearance
-            );
+        return !run.Config.CompatibilityConfig.EnableModdedEquipment
+            && !run.Config.CompatibilityConfig.EnableModdedAttachments
+            && !run.Config.CompatibilityConfig.EnableModdedWeapons
+            && !run.Config.CompatibilityConfig.EnableModdedAmmoForExistingCalibers
+            && (!run.Config.CompatibilityConfig.EnableModdedClothing || run.Config.PmcBots.AdditionalOptions.SeasonalPmcAppearance);
     }
 
     /// <summary>
     ///     Validates any configuration options, corrects them if needed and logs if they're invalid
     /// </summary>
-    public void ValidateConfig()
+    public void ValidateConfig(ImportRunContext run)
     {
-        if (ModConfig.Config.CompatibilityConfig.InitalTierAppearance < 1 || ModConfig.Config.CompatibilityConfig.InitalTierAppearance > 7)
+        if (run.Config.CompatibilityConfig.InitalTierAppearance < 1 || run.Config.CompatibilityConfig.InitalTierAppearance > 7)
         {
-            ModConfig.Config.CompatibilityConfig.InitalTierAppearance = 3;
+            run.Config.CompatibilityConfig.InitalTierAppearance = 3;
             apbsLogger.Error("Compatibility Config -> InitialTierAppearance is invalid. Defaulting to 3. Fix your config in the WebApp.");
         }
 
-        _fullModConfigBlacklist = BuildFullModConfigBlacklistByTier();
+        run._fullModConfigBlacklist = BuildFullModConfigBlacklistByTier(run);
     }
 
-    private Dictionary<int, HashSet<MongoId>> BuildFullModConfigBlacklistByTier()
+    private Dictionary<int, HashSet<MongoId>> BuildFullModConfigBlacklistByTier(ImportRunContext run)
     {
         var result = new Dictionary<int, HashSet<MongoId>>();
 
@@ -373,11 +391,11 @@ public class ItemImportHelper(
         {
             var tierSet = new HashSet<MongoId>();
 
-            Add(tierSet, botBlacklistHelper.GetWeaponBlacklistTierData(tier));
-            Add(tierSet, botBlacklistHelper.GetAmmoBlacklistTierData(tier));
-            Add(tierSet, botBlacklistHelper.GetAttachmentBlacklistTierData(tier));
-            Add(tierSet, botBlacklistHelper.GetClothingBlacklistTierData(tier));
-            Add(tierSet, botBlacklistHelper.GetEquipmentBlacklistTierData(tier));
+            Add(tierSet, botBlacklistHelper.GetWeaponBlacklistTierData(tier, run.Blacklist));
+            Add(tierSet, botBlacklistHelper.GetAmmoBlacklistTierData(tier, run.Blacklist));
+            Add(tierSet, botBlacklistHelper.GetAttachmentBlacklistTierData(tier, run.Blacklist));
+            Add(tierSet, botBlacklistHelper.GetClothingBlacklistTierData(tier, run.Blacklist));
+            Add(tierSet, botBlacklistHelper.GetEquipmentBlacklistTierData(tier, run.Blacklist));
 
             result[tier] = tierSet;
         }
@@ -402,9 +420,9 @@ public class ItemImportHelper(
     ///     Build the vanilla dictionaries that get generated the first time you run the server after installing APBS
     ///     This is the dictionary that contains all vanilla items that live in the same types of data APBS can import
     /// </summary>
-    public async Task BuildVanillaDictionaries()
+    public async Task BuildVanillaDictionaries(ImportRunContext run)
     {
-        if (_alreadyRan)
+        if (run._alreadyRan)
         {
             return;
         }
@@ -416,18 +434,18 @@ public class ItemImportHelper(
 
         await Task.WhenAll(equipmentTask, ammoTask, attachmentTask);
 
-        _vanillaEquipmentSlotDictionary = equipmentTask.Result;
-        _vanillaAmmoDictionary = ammoTask.Result;
-        _vanillaAttachmentLookup = attachmentTask.Result;
-        _vanillaClothingBotSlotDictionary = clothingTask.Result;
+        run._vanillaEquipmentSlotDictionary = equipmentTask.Result;
+        run._vanillaAmmoDictionary = ammoTask.Result;
+        run._vanillaAttachmentLookup = attachmentTask.Result;
+        run._vanillaClothingBotSlotDictionary = clothingTask.Result;
 
-        _vanillaEquipmentLookup = _vanillaEquipmentSlotDictionary.SelectMany(x => x.Value).ToHashSet();
+        run._vanillaEquipmentLookup = run._vanillaEquipmentSlotDictionary.SelectMany(x => x.Value).ToHashSet();
 
-        _vanillaAmmoLookup = _vanillaAmmoDictionary.SelectMany(x => x.Value).ToHashSet();
+        run._vanillaAmmoLookup = run._vanillaAmmoDictionary.SelectMany(x => x.Value).ToHashSet();
 
-        _vanillaClothingLookup = _vanillaClothingBotSlotDictionary.SelectMany(x => x.Value).SelectMany(x => x.Value).ToHashSet();
+        run._vanillaClothingLookup = run._vanillaClothingBotSlotDictionary.SelectMany(x => x.Value).SelectMany(x => x.Value).ToHashSet();
 
-        _alreadyRan = true;
+        run._alreadyRan = true;
     }
 
     /// <summary>
@@ -511,6 +529,12 @@ public class ItemImportHelper(
         }
     }
 
+    public static bool IsExistingAmmoCaliber(string? caliber)
+    {
+        var normalized = caliber == "Caliber9x18PMM" ? "Caliber9x18PM" : caliber;
+        return _vanillaAmmoFiles.Any(file => file.Caliber == normalized);
+    }
+
     /// <summary>
     ///     Deserializes all the ammo JSON's from the VanillaMappings and adds those items to the dictionary
     ///     We probably don't need these, but it's very quick to build this dictionary so we might as well
@@ -519,38 +543,7 @@ public class ItemImportHelper(
     {
         var returnDictionary = new Dictionary<string, HashSet<MongoId>>();
 
-        var ammoFiles = new (string FileName, string Caliber)[]
-        {
-            ("Caliber9x18PM.json", "Caliber9x18PM"),
-            ("Caliber9x19PARA.json", "Caliber9x19PARA"),
-            ("Caliber9x21.json", "Caliber9x21"),
-            ("Caliber9x33R.json", "Caliber9x33R"),
-            ("Caliber9x39.json", "Caliber9x39"),
-            ("Caliber12g.json", "Caliber12g"),
-            ("Caliber20g.json", "Caliber20g"),
-            ("Caliber23x75.json", "Caliber23x75"),
-            ("Caliber40mmRU.json", "Caliber40mmRU"),
-            ("Caliber40x46.json", "Caliber40x46"),
-            ("Caliber46x30.json", "Caliber46x30"),
-            ("Caliber57x28.json", "Caliber57x28"),
-            ("Caliber68x51.json", "Caliber68x51"),
-            ("Caliber86x70.json", "Caliber86x70"),
-            ("Caliber127x33.json", "Caliber127x33"),
-            ("Caliber127x55.json", "Caliber127x55"),
-            ("Caliber127x99.json", "Caliber127x99"),
-            ("Caliber366TKM.json", "Caliber366TKM"),
-            ("Caliber545x39.json", "Caliber545x39"),
-            ("Caliber556x45NATO.json", "Caliber556x45NATO"),
-            ("Caliber725.json", "Caliber725"),
-            ("Caliber762x25TT.json", "Caliber762x25TT"),
-            ("Caliber762x35.json", "Caliber762x35"),
-            ("Caliber762x39.json", "Caliber762x39"),
-            ("Caliber762x51.json", "Caliber762x51"),
-            ("Caliber762x54R.json", "Caliber762x54R"),
-            ("Caliber1143x23ACP.json", "Caliber1143x23ACP"),
-        };
-
-        foreach (var (fileName, caliber) in ammoFiles)
+        foreach (var (fileName, caliber) in _vanillaAmmoFiles)
         {
             await AddAmmoToCaliberAsync(returnDictionary, fileName, caliber);
         }
@@ -583,7 +576,7 @@ public class ItemImportHelper(
 
             if (!dictionary.TryGetValue(caliber, out var list))
             {
-                list = new HashSet<MongoId>();
+                list = [];
                 dictionary[caliber] = list;
             }
             list.Add(itemId);
@@ -685,7 +678,7 @@ public class ItemImportHelper(
 
         if (!slotDict.TryGetValue(slot, out var items))
         {
-            items = new HashSet<MongoId>();
+            items = [];
             slotDict[slot] = items;
         }
 
@@ -799,29 +792,32 @@ public class ItemImportHelper(
     ///     If either of them pass, go ahead and check if the vanilla dictionary contains that item, if it does then skip it
     ///     If all checks are completed, go ahead and mark the item for import
     /// </summary>
-    public bool EquipmentNeedsImporting(MongoId itemId)
+    public bool EquipmentNeedsImporting(ImportRunContext run, MongoId itemId)
     {
         if (_bannedItems.Contains(itemId))
         {
             return false;
         }
 
-        if (_vanillaEquipmentLookup.Contains(itemId))
+        if (run._vanillaEquipmentLookup.Contains(itemId))
         {
             var isVanillaWeapon = itemHelper.IsOfBaseclasses(itemId, _allImportableWeaponBaseClasses);
             return isVanillaWeapon
                 && (
-                    ModConfig.Config.CompatibilityConfig.EnableModdedAttachments
-                    || ModConfig.Config.CompatibilityConfig.EnableModdedAmmoForExistingCalibers
+                    run.Config.CompatibilityConfig.EnableModdedAttachments
+                    || run.Config.CompatibilityConfig.EnableModdedAmmoForExistingCalibers
                 );
         }
 
         var isWeapon =
-            ModConfig.Config.CompatibilityConfig.EnableModdedWeapons && itemHelper.IsOfBaseclasses(itemId, _allImportableWeaponBaseClasses);
+            run.Config.CompatibilityConfig.EnableModdedWeapons
+            && itemHelper.IsOfBaseclasses(itemId, _allImportableWeaponBaseClasses)
+            && !modItemOwnershipService.IsExcluded(itemId, ModImportCategory.Weapons, run.Config.CompatibilityConfig);
 
         var isEquipment =
-            ModConfig.Config.CompatibilityConfig.EnableModdedEquipment
-            && itemHelper.IsOfBaseclasses(itemId, _allImportableEquipmentBaseClasses);
+            run.Config.CompatibilityConfig.EnableModdedEquipment
+            && itemHelper.IsOfBaseclasses(itemId, _allImportableEquipmentBaseClasses)
+            && !modItemOwnershipService.IsExcluded(itemId, ModImportCategory.Equipment, run.Config.CompatibilityConfig);
 
         if (itemHelper.IsOfBaseclass(itemId, BaseClasses.HEADWEAR) && dateHelper.IsHalloweenEnabled())
         {
@@ -835,7 +831,7 @@ public class ItemImportHelper(
     ///     Check if the item is banned from import
     ///     If it's a customization and also enabled return that
     /// </summary>
-    public bool CustomizationNeedsImporting(CustomizationItem templateItem)
+    public bool CustomizationNeedsImporting(ImportRunContext run, CustomizationItem templateItem)
     {
         if (_bannedItems.Contains(templateItem.Id))
         {
@@ -851,9 +847,9 @@ public class ItemImportHelper(
         };
 
         var isCustomization =
-            ModConfig.Config.CompatibilityConfig.EnableModdedClothing
-            && !ModConfig.Config.PmcBots.AdditionalOptions.SeasonalPmcAppearance
-            && !_vanillaClothingLookup.Contains(templateItem.Id)
+            run.Config.CompatibilityConfig.EnableModdedClothing
+            && !run.Config.PmcBots.AdditionalOptions.SeasonalPmcAppearance
+            && !run._vanillaClothingLookup.Contains(templateItem.Id)
             && allowedParents.Contains(templateItem.Parent);
 
         if (!isCustomization)
@@ -872,9 +868,9 @@ public class ItemImportHelper(
     /// <summary>
     ///     Check if the weapon is vanilla
     /// </summary>
-    public bool WeaponOrEquipmentIsVanilla(MongoId itemId)
+    public bool WeaponOrEquipmentIsVanilla(ImportRunContext run, MongoId itemId)
     {
-        return _vanillaEquipmentLookup.Contains(itemId);
+        return run._vanillaEquipmentLookup.Contains(itemId);
     }
 
     /// <summary>
@@ -886,8 +882,16 @@ public class ItemImportHelper(
     ///     If all of these pass, go ahead and check if the vanilla dictionary contains the item, if it does then skip it
     ///     If all checks are completed, go ahead and mark the item for import
     /// </summary>
-    public bool AmmoNeedsImporting(MongoId itemId, string caliber)
+    public bool AmmoNeedsImporting(ImportRunContext run, MongoId itemId, string caliber)
     {
+        if (
+            !AmmoCaliberNeedsAdded(run, caliber)
+            && modItemOwnershipService.IsExcluded(itemId, ModImportCategory.Ammunition, run.Config.CompatibilityConfig, caliber)
+        )
+        {
+            return false;
+        }
+
         if (_bannedItems.Contains(itemId))
         {
             return false;
@@ -912,7 +916,7 @@ public class ItemImportHelper(
             return false;
         }
 
-        if (_vanillaAmmoLookup.Contains(itemId))
+        if (run._vanillaAmmoLookup.Contains(itemId))
         {
             return false;
         }
@@ -929,9 +933,9 @@ public class ItemImportHelper(
     ///     If all of these pass, go ahead and check if the vanilla dictionary contains the item, if it does then skip it
     ///     If all checks are completed, go ahead and mark the item for import
     /// </summary>
-    public bool AmmoCaliberNeedsAdded(string caliber)
+    public bool AmmoCaliberNeedsAdded(ImportRunContext run, string caliber)
     {
-        return !_vanillaAmmoDictionary.ContainsKey(caliber);
+        return !run._vanillaAmmoDictionary.ContainsKey(caliber);
     }
 
     public string GetAmmoCaliber(TemplateItem weaponTemplate)
@@ -969,8 +973,8 @@ public class ItemImportHelper(
         }
 
         var cartridges =
-            magazineTemplate.Value.Properties.Slots.FirstOrDefault()?.Properties?.Filters?.FirstOrDefault()?.Filter
-            ?? magazineTemplate.Value.Properties.Cartridges.FirstOrDefault()?.Properties?.Filters?.FirstOrDefault()?.Filter;
+            magazineTemplate.Value.Properties.Slots?.FirstOrDefault()?.Properties?.Filters?.FirstOrDefault()?.Filter
+            ?? magazineTemplate.Value.Properties.Cartridges?.FirstOrDefault()?.Properties?.Filters?.FirstOrDefault()?.Filter;
 
         return cartridges ?? [];
     }
@@ -1137,11 +1141,17 @@ public class ItemImportHelper(
     ///     At multiplier 1.0 each modded weapon has the same individual selection chance as the average vanilla weapon.
     ///     Below 1.0 = modded less likely than average vanilla, above 1.0 = modded more likely than average vanilla.
     /// </summary>
-    public double GetWeaponSlotWeight(ApbsEquipmentSlots slot, string botType, double vanillaWeightSum = 0, int vanillaCount = 0)
+    public double GetWeaponSlotWeight(
+        ImportRunContext run,
+        ApbsEquipmentSlots slot,
+        string botType,
+        double vanillaWeightSum = 0,
+        int vanillaCount = 0
+    )
     {
-        var staticWeight = IsPrimary(slot) ? GetPrimaryWeaponWeight(botType) : GetStaticNonPrimaryWeight(slot, botType);
+        var staticWeight = IsPrimary(slot) ? GetPrimaryWeaponWeight(run, botType) : GetStaticNonPrimaryWeight(slot, botType);
 
-        if (!ModConfig.Config.CompatibilityConfig.UseDynamicWeaponWeights || vanillaCount == 0 || vanillaWeightSum == 0)
+        if (!run.Config.CompatibilityConfig.UseDynamicWeaponWeights || vanillaCount == 0 || vanillaWeightSum == 0)
         {
             return staticWeight;
         }
@@ -1149,9 +1159,9 @@ public class ItemImportHelper(
         var averageVanillaWeight = vanillaWeightSum / vanillaCount;
         var multiplier = botType.ToLowerInvariant() switch
         {
-            "pmc" => ModConfig.Config.CompatibilityConfig.DynamicWeaponWeightMultipliers.Pmc,
-            "scav" => ModConfig.Config.CompatibilityConfig.DynamicWeaponWeightMultipliers.Scav,
-            _ => ModConfig.Config.CompatibilityConfig.DynamicWeaponWeightMultipliers.Follower,
+            "pmc" => run.Config.CompatibilityConfig.DynamicWeaponWeightMultipliers.Pmc,
+            "scav" => run.Config.CompatibilityConfig.DynamicWeaponWeightMultipliers.Scav,
+            _ => run.Config.CompatibilityConfig.DynamicWeaponWeightMultipliers.Follower,
         };
         return Math.Max(1, Math.Round(averageVanillaWeight * multiplier, 2));
     }
@@ -1195,13 +1205,13 @@ public class ItemImportHelper(
     ///     Returns the Mod Config values for the imported weapon weights
     ///     This is a shortcut helper method for GetWeaponSlotWeight so we don't need additional logic there
     /// </summary>
-    private int GetPrimaryWeaponWeight(string botType)
+    private int GetPrimaryWeaponWeight(ImportRunContext run, string botType)
     {
         return botType switch
         {
-            "pmc" => ModConfig.Config.CompatibilityConfig.PmcWeaponWeights,
-            "scav" => ModConfig.Config.CompatibilityConfig.ScavWeaponWeights,
-            "default" => ModConfig.Config.CompatibilityConfig.FollowerWeaponWeights,
+            "pmc" => run.Config.CompatibilityConfig.PmcWeaponWeights,
+            "scav" => run.Config.CompatibilityConfig.ScavWeaponWeights,
+            "default" => run.Config.CompatibilityConfig.FollowerWeaponWeights,
             _ => 1,
         };
     }
@@ -1212,6 +1222,7 @@ public class ItemImportHelper(
     ///     weight for that slot.
     /// </summary>
     public double GetGearSlotWeight(
+        ImportRunContext run,
         ApbsEquipmentSlots slot,
         TemplateItem templateItem,
         bool isScav = false,
@@ -1219,53 +1230,53 @@ public class ItemImportHelper(
         int vanillaCount = 0
     )
     {
-        if (isScav && ModConfig.Config.CompatibilityConfig.ForceScavEquipmentWeight)
+        if (isScav && run.Config.CompatibilityConfig.ForceScavEquipmentWeight)
         {
-            return ModConfig.Config.CompatibilityConfig.ForceScavEquipmentWeightValue;
+            return run.Config.CompatibilityConfig.ForceScavEquipmentWeightValue;
         }
 
-        if (!ModConfig.Config.CompatibilityConfig.UseDynamicEquipmentWeights || vanillaCount == 0 || vanillaWeightSum == 0)
+        if (!run.Config.CompatibilityConfig.UseDynamicEquipmentWeights || vanillaCount == 0 || vanillaWeightSum == 0)
         {
-            return GetStaticGearSlotWeight(slot, templateItem);
+            return GetStaticGearSlotWeight(run, slot, templateItem);
         }
 
-        var multiplier = GetEquipmentSlotMultiplier(slot, templateItem);
+        var multiplier = GetEquipmentSlotMultiplier(run, slot, templateItem);
         var averageVanillaWeight = vanillaWeightSum / vanillaCount;
         return Math.Max(1, Math.Round(averageVanillaWeight * multiplier, 2));
     }
 
-    private int GetStaticGearSlotWeight(ApbsEquipmentSlots slot, TemplateItem templateItem)
+    private int GetStaticGearSlotWeight(ImportRunContext run, ApbsEquipmentSlots slot, TemplateItem templateItem)
     {
         var gridLength = templateItem.Properties?.Grids?.Count() ?? 0;
         var equipmentSlotsLength = templateItem.Properties?.Slots?.Count() ?? 0;
         var armorClass = templateItem.Properties?.ArmorClass ?? 0;
         return slot switch
         {
-            ApbsEquipmentSlots.ArmBand => ModConfig.Config.CompatibilityConfig.ArmBandWeight,
-            ApbsEquipmentSlots.ArmorVest => ModConfig.Config.CompatibilityConfig.ArmourVestWeight,
-            ApbsEquipmentSlots.ArmouredRig => ModConfig.Config.CompatibilityConfig.ArmouredRigWeight,
-            ApbsEquipmentSlots.Backpack => ModConfig.Config.CompatibilityConfig.BackpackWeight,
-            ApbsEquipmentSlots.Eyewear => ModConfig.Config.CompatibilityConfig.EyewearWeight,
-            ApbsEquipmentSlots.Earpiece => ModConfig.Config.CompatibilityConfig.EarpieceWeight,
-            ApbsEquipmentSlots.FaceCover when armorClass > 2 => ModConfig.Config.CompatibilityConfig.FaceCoverAc2Weight,
-            ApbsEquipmentSlots.FaceCover when armorClass > 0 => ModConfig.Config.CompatibilityConfig.FaceCoverAc0Weight,
-            ApbsEquipmentSlots.FaceCover => ModConfig.Config.CompatibilityConfig.FaceCoverWeight,
-            ApbsEquipmentSlots.Headwear when equipmentSlotsLength > 0 => ModConfig.Config.CompatibilityConfig.HeadwearESlotWeight,
-            ApbsEquipmentSlots.Headwear => ModConfig.Config.CompatibilityConfig.HeadwearWeight,
-            ApbsEquipmentSlots.TacticalVest when gridLength > 10 => ModConfig.Config.CompatibilityConfig.TacticalVestGLengthWeight,
-            ApbsEquipmentSlots.TacticalVest => ModConfig.Config.CompatibilityConfig.TacticalVestWeight,
+            ApbsEquipmentSlots.ArmBand => run.Config.CompatibilityConfig.ArmBandWeight,
+            ApbsEquipmentSlots.ArmorVest => run.Config.CompatibilityConfig.ArmourVestWeight,
+            ApbsEquipmentSlots.ArmouredRig => run.Config.CompatibilityConfig.ArmouredRigWeight,
+            ApbsEquipmentSlots.Backpack => run.Config.CompatibilityConfig.BackpackWeight,
+            ApbsEquipmentSlots.Eyewear => run.Config.CompatibilityConfig.EyewearWeight,
+            ApbsEquipmentSlots.Earpiece => run.Config.CompatibilityConfig.EarpieceWeight,
+            ApbsEquipmentSlots.FaceCover when armorClass > 2 => run.Config.CompatibilityConfig.FaceCoverAc2Weight,
+            ApbsEquipmentSlots.FaceCover when armorClass > 0 => run.Config.CompatibilityConfig.FaceCoverAc0Weight,
+            ApbsEquipmentSlots.FaceCover => run.Config.CompatibilityConfig.FaceCoverWeight,
+            ApbsEquipmentSlots.Headwear when equipmentSlotsLength > 0 => run.Config.CompatibilityConfig.HeadwearESlotWeight,
+            ApbsEquipmentSlots.Headwear => run.Config.CompatibilityConfig.HeadwearWeight,
+            ApbsEquipmentSlots.TacticalVest when gridLength > 10 => run.Config.CompatibilityConfig.TacticalVestGLengthWeight,
+            ApbsEquipmentSlots.TacticalVest => run.Config.CompatibilityConfig.TacticalVestWeight,
             _ => 15,
         };
     }
 
-    public double GetEquipmentSlotMultiplierPublic(ApbsEquipmentSlots slot, TemplateItem? templateItem = null)
+    public double GetEquipmentSlotMultiplierPublic(ImportRunContext run, ApbsEquipmentSlots slot, TemplateItem? templateItem = null)
     {
-        return GetEquipmentSlotMultiplier(slot, templateItem);
+        return GetEquipmentSlotMultiplier(run, slot, templateItem);
     }
 
-    private double GetEquipmentSlotMultiplier(ApbsEquipmentSlots slot, TemplateItem? templateItem = null)
+    private double GetEquipmentSlotMultiplier(ImportRunContext run, ApbsEquipmentSlots slot, TemplateItem? templateItem = null)
     {
-        var config = ModConfig.Config.CompatibilityConfig.DynamicEquipmentWeightMultipliers;
+        var config = run.Config.CompatibilityConfig.DynamicEquipmentWeightMultipliers;
 
         return slot switch
         {
@@ -1290,34 +1301,51 @@ public class ItemImportHelper(
     }
 
     /// <summary>
-    ///     Check if the item has an armour class or armour plate slots
-    ///     If it isn't armoured, bail out and don't skip it
-    ///     If it is armoured, check if it should be skipped by armour class
+    ///     Tier imported helmets by their highest supported armour class, including inserts.
+    ///     Non-armoured headwear keeps its existing tier availability.
     /// </summary>
     public bool IfArmouredHelmetAndShouldSkip(TemplateItem templateItem, int currentTier)
     {
-        if (currentTier >= 4)
-        {
-            return false;
-        }
         if (!itemHelper.IsOfBaseclass(templateItem.Id, BaseClasses.HEADWEAR))
         {
             return false;
         }
 
-        foreach (var slot in templateItem.Properties?.Slots ?? [])
+        var armorClass = templateItem.Properties?.ArmorClass ?? 0;
+        var visited = new HashSet<MongoId> { templateItem.Id };
+        var pending = new Queue<TemplateItem>();
+        pending.Enqueue(templateItem);
+
+        while (pending.TryDequeue(out var parent))
         {
-            foreach (var filter in slot.Properties?.Filters ?? [])
+            foreach (var slot in parent.Properties?.Slots ?? [])
             {
-                foreach (var itemId in filter.Filter ?? [])
+                foreach (var itemId in slot.Properties?.Filters?.SelectMany(filter => filter.Filter ?? []) ?? [])
                 {
-                    var childArmorClass = itemHelper.GetItem(itemId).Value?.Properties?.ArmorClass ?? 0;
-                    if (childArmorClass >= 4)
+                    if (!visited.Add(itemId) || !templateTable.Items.TryGetValue(itemId, out var child))
                     {
-                        return true;
+                        continue;
                     }
+
+                    armorClass = Math.Max(armorClass, child.Properties?.ArmorClass ?? 0);
+                    pending.Enqueue(child);
                 }
             }
+        }
+
+        if (armorClass >= 4)
+        {
+            return currentTier < 3;
+        }
+
+        if (armorClass == 3)
+        {
+            return currentTier > 4;
+        }
+
+        if (armorClass > 0)
+        {
+            return currentTier > 2;
         }
 
         return false;
@@ -1328,24 +1356,38 @@ public class ItemImportHelper(
         return headphoneTemplateItem.Properties?.BlocksEarpiece != null && (bool)headphoneTemplateItem.Properties?.BlocksEarpiece.Value;
     }
 
-    public bool AttachmentNeedsImporting(TemplateItem parentItem, TemplateItem itemToAdd, string slot)
+    public bool AttachmentNeedsImporting(ImportRunContext run, TemplateItem parentItem, TemplateItem itemToAdd, string slot)
     {
+        var category = itemHelper.IsOfBaseclass(itemToAdd.Id, BaseClasses.AMMO)
+            ? ModImportCategory.Ammunition
+            : ModImportCategory.Attachments;
+        if (
+            (category != ModImportCategory.Ammunition || !AmmoCaliberNeedsAdded(run, GetAmmoCaliber(itemToAdd)))
+            && modItemOwnershipService.IsExcluded(itemToAdd.Id, category, run.Config.CompatibilityConfig)
+        )
+        {
+            return false;
+        }
+
         if (_bannedAttachments.Contains(itemToAdd.Id))
         {
             return false;
         }
 
         if (
-            !ModConfig.Config.CompatibilityConfig.EnableModdedAttachments
-            && (IsVanillaAttachment(parentItem.Id) || WeaponOrEquipmentIsVanilla(parentItem.Id))
+            !run.Config.CompatibilityConfig.EnableModdedAttachments
+            && (IsVanillaAttachment(run, parentItem.Id) || WeaponOrEquipmentIsVanilla(run, parentItem.Id))
         )
         {
             return false;
         }
 
-        if (ModConfig.Config.CompatibilityConfig.EnableSafeGuard)
+        if (run.Config.CompatibilityConfig.EnableSafeGuard)
         {
-            if ((IsVanillaAttachment(parentItem.Id) || WeaponOrEquipmentIsVanilla(parentItem.Id)) && IsVanillaAttachment(itemToAdd.Id))
+            if (
+                (IsVanillaAttachment(run, parentItem.Id) || WeaponOrEquipmentIsVanilla(run, parentItem.Id))
+                && IsVanillaAttachment(run, itemToAdd.Id)
+            )
             {
                 return false;
             }
@@ -1361,12 +1403,25 @@ public class ItemImportHelper(
             return false;
         }
 
+        if (parentItem.Id == "66839591f4d0cba7b041b2af") // Patriot M4A1 - specific compat since it always has a blocking front sight for mod_scope slots
+        {
+            if (slot == "mod_scope")
+            {
+                return false;
+            }
+
+            if (slot == "mod_sight_rear")
+            {
+                return itemToAdd.Id == "6683957f2e516f6146af483d"; // Patriot carry handle - always allow this because its the only thing in the slot that allows visibility over the front sight
+            }
+        }
+
         if (MagazineWithNoCount(itemToAdd, slot))
         {
             return false;
         }
 
-        if (IsFrontOrRearSightAndVanillaItem(parentItem, slot))
+        if (IsFrontOrRearSightAndVanillaItem(run, parentItem, slot))
         {
             return false;
         }
@@ -1384,9 +1439,9 @@ public class ItemImportHelper(
         return true;
     }
 
-    public bool IsVanillaAttachment(MongoId itemId)
+    public bool IsVanillaAttachment(ImportRunContext run, MongoId itemId)
     {
-        return _vanillaAttachmentLookup.Contains(itemId);
+        return run._vanillaAttachmentLookup.Contains(itemId);
     }
 
     private bool VssValCheck(TemplateItem parentItem, string slot)
@@ -1408,9 +1463,9 @@ public class ItemImportHelper(
         return slot == "mod_magazine" && !(itemToAdd.Properties?.Cartridges?.FirstOrDefault()?.MaxCount.HasValue ?? false);
     }
 
-    private bool IsFrontOrRearSightAndVanillaItem(TemplateItem parentItem, string slot)
+    private bool IsFrontOrRearSightAndVanillaItem(ImportRunContext run, TemplateItem parentItem, string slot)
     {
-        return slot.StartsWith("mod_sight_") && _vanillaAttachmentLookup.Contains(parentItem.Id);
+        return slot.StartsWith("mod_sight_") && run._vanillaAttachmentLookup.Contains(parentItem.Id);
     }
 
     private bool IsBannedModScope000(TemplateItem parentItem, TemplateItem itemToAdd, string slot)
@@ -1440,9 +1495,9 @@ public class ItemImportHelper(
         return true;
     }
 
-    public void BuildVanillaAttachmentTierLookup()
+    public void BuildVanillaAttachmentTierLookup(ImportRunContext run)
     {
-        _vanillaAttachmentsByTier = Enumerable
+        run._vanillaAttachmentsByTier = Enumerable
             .Range(1, 7)
             .ToDictionary(
                 tier => tier,
@@ -1451,20 +1506,20 @@ public class ItemImportHelper(
                         .GetModsTierData(tier, true)
                         .Values.SelectMany(slots => slots.Values)
                         .SelectMany(items => items)
-                        .Where(IsVanillaAttachment)
+                        .Where(id => IsVanillaAttachment(run, id))
                         .ToHashSet()
             );
     }
 
-    public bool AttachmentShouldBeInTier(TemplateItem parentItem, TemplateItem itemToAdd, string slot, int tier)
+    public bool AttachmentShouldBeInTier(ImportRunContext run, TemplateItem parentItem, TemplateItem itemToAdd, string slot, int tier)
     {
         var isScopeSlot = slot.StartsWith("mod_scope");
         var isOpticMount =
             itemHelper.IsOfBaseclass(itemToAdd.Id, BaseClasses.MOUNT)
             && (itemToAdd.Properties?.Slots?.Any(childSlot => childSlot.Name?.StartsWith("mod_scope") == true) ?? false);
-        if (IsVanillaAttachment(itemToAdd.Id) && (isScopeSlot || isOpticMount))
+        if (IsVanillaAttachment(run, itemToAdd.Id) && (isScopeSlot || isOpticMount))
         {
-            return _vanillaAttachmentsByTier.TryGetValue(tier, out var attachments) && attachments.Contains(itemToAdd.Id);
+            return run._vanillaAttachmentsByTier.TryGetValue(tier, out var attachments) && attachments.Contains(itemToAdd.Id);
         }
 
         var isRequired = parentItem.Properties?.Slots?.FirstOrDefault(x => x.Name == slot)?.Required ?? false;
@@ -1527,7 +1582,7 @@ public class ItemImportHelper(
             return true;
         }
 
-        var sortedValues = GetSortedErgoValues(parentItem, slot);
+        var sortedValues = GetSortedErgoValues(run, parentItem, slot);
         if (!ErgoPoolCoversAllTiers(sortedValues))
         {
             return true;
@@ -1610,9 +1665,9 @@ public class ItemImportHelper(
         return true;
     }
 
-    private List<double> GetSortedErgoValues(TemplateItem parentItem, string slot)
+    private List<double> GetSortedErgoValues(ImportRunContext run, TemplateItem parentItem, string slot)
     {
-        if (VssValCheck(parentItem, slot) || Ar15Mod1Check(parentItem, slot) || IsFrontOrRearSightAndVanillaItem(parentItem, slot))
+        if (VssValCheck(parentItem, slot) || Ar15Mod1Check(parentItem, slot) || IsFrontOrRearSightAndVanillaItem(run, parentItem, slot))
         {
             return [];
         }
@@ -1715,9 +1770,9 @@ public class ItemImportHelper(
         };
     }
 
-    public void LogErgoSlotSummary(TemplateItem parentItem, string slot)
+    public void LogErgoSlotSummary(ImportRunContext run, TemplateItem parentItem, string slot)
     {
-        var sortedValues = GetSortedErgoValues(parentItem, slot);
+        var sortedValues = GetSortedErgoValues(run, parentItem, slot);
         if (!ErgoPoolCoversAllTiers(sortedValues))
         {
             return;
@@ -1743,14 +1798,14 @@ public class ItemImportHelper(
     /// <summary>
     ///     Check if the item is banned from import
     /// </summary>
-    public bool IsBlacklistedViaModConfig(MongoId itemId, int tier)
+    public bool IsBlacklistedViaModConfig(ImportRunContext run, MongoId itemId, int tier)
     {
-        return _fullModConfigBlacklist[tier].Contains(itemId);
+        return run._fullModConfigBlacklist[tier].Contains(itemId);
     }
 
-    public bool IsWttBossWeapon(MongoId itemId)
+    public bool IsWttBossWeapon(ImportRunContext run, MongoId itemId)
     {
-        return ModConfig.Config.CompatibilityConfig.WttArmouryAddBossVariantsToBosses && _armouryBossVariantWeapons.Contains(itemId);
+        return run.Config.CompatibilityConfig.WttArmouryAddBossVariantsToBosses && _armouryBossVariantWeapons.Contains(itemId);
     }
 
     public string[] BossAssignmentPerWtt(MongoId itemId)
