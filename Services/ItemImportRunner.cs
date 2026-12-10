@@ -23,27 +23,35 @@ public class ItemImportRunner(
     ModItemOwnershipService modItemOwnershipService
 )
 {
+    /// <summary>Run item importing.</summary>
+    /// <param name="run">Settings, target pools and state for this import run.</param>
+    /// <param name="cancellationToken">Cancellation token for the import run.</param>
     public async Task RunAsync(ImportRunContext run, CancellationToken cancellationToken)
     {
         using var loggingScope = run.IsPreview ? apbsLogger.SuppressLogging() : null;
+        apbsLogger.Debug("[IMPORT] Starting import run and building mod dependency information.");
         if (!run.IsPreview)
         {
             modItemOwnershipService.BuildDependencies();
         }
         if (itemImportHelper.ShouldSkipImport(run))
         {
+            apbsLogger.Debug("[IMPORT] Skipped: all applicable import categories are disabled.");
             return;
         }
 
         var stopwatch = Stopwatch.StartNew();
 
+        apbsLogger.Debug("[IMPORT] Validating settings and loading vanilla mappings.");
         itemImportHelper.ValidateConfig(run);
         await itemImportHelper.BuildVanillaDictionaries(run);
+        apbsLogger.Debug("[IMPORT] Building per-tier vanilla attachment availability.");
         itemImportHelper.BuildVanillaAttachmentTierLookup(run);
 
         ImportEquipmentBySlot(run);
 
         stopwatch.Stop();
+        apbsLogger.Debug($"[IMPORT] Import phases finished in {stopwatch.ElapsedMilliseconds:N0}ms.");
         if (!run.IsPreview)
         {
             LogImportSummary(run, stopwatch.ElapsedMilliseconds);
@@ -54,6 +62,7 @@ public class ItemImportRunner(
     ///     Log a summary of all imported content, including counts for weapons,
     ///     equipment, calibers, clothing and attachment combinations.
     /// </summary>
+    /// <param name="run">Settings, target pools and state for this import run.</param>
     /// <param name="elapsedMs">Total import duration in milliseconds.</param>
     private void LogImportSummary(ImportRunContext run, long elapsedMs)
     {
@@ -104,10 +113,13 @@ public class ItemImportRunner(
     ///     Discover all importable equipment and customization items, build
     ///     baseline weighting data when enabled, and begin the import process.
     /// </summary>
+    /// <param name="run">Settings, target pools and state for this import run.</param>
     private void ImportEquipmentBySlot(ImportRunContext run)
     {
+        apbsLogger.Debug("[IMPORT] Discovering eligible weapons and equipment.");
         var allItems = templateTable.Items;
         var itemsToImport = allItems.Values.Where(item => itemImportHelper.EquipmentNeedsImporting(run, item.Id)).ToList();
+        apbsLogger.Debug($"[IMPORT] Found {itemsToImport.Count:N0} eligible weapon/equipment candidates from {allItems.Count:N0} item templates.");
 
         foreach (var item in itemsToImport)
         {
@@ -137,25 +149,30 @@ public class ItemImportRunner(
 
         if (run.Config.CompatibilityConfig.UseDynamicWeaponWeights || run.Config.CompatibilityConfig.UseDynamicEquipmentWeights)
         {
+            apbsLogger.Debug("[IMPORT] Building baseline equipment weights for dynamic importing.");
             BuildBaselineWeights(run);
         }
 
+        apbsLogger.Debug("[IMPORT] Importing weapons, equipment, compatible ammunition and attachment trees.");
         Parallel.ForEach(
             itemsToImport,
             new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2) },
             item => SortAndStartEquipmentImport(run, item)
         );
 
+        apbsLogger.Debug("[IMPORT] Weapon and equipment processing finished. Discovering eligible clothing.");
         var customizationItems = templateTable.Customization;
         var customizationToImport = customizationItems
             .Values.Where(item => itemImportHelper.CustomizationNeedsImporting(run, item))
             .ToList();
 
+        apbsLogger.Debug($"[IMPORT] Importing {customizationToImport.Count:N0} eligible clothing templates.");
         foreach (var item in customizationToImport)
         {
             SortAndStartCustomizationImport(run, item);
         }
 
+        apbsLogger.Debug("[IMPORT] Clothing processing finished. Preparing import summaries.");
         LogPoolComposition(run);
     }
 
@@ -163,6 +180,7 @@ public class ItemImportRunner(
     ///     Log a dynamic weighting summary showing the expected vanilla versus
     ///     modded item distribution for each slot.
     /// </summary>
+    /// <param name="run">Settings, target pools and state for this import run.</param>
     private void LogPoolComposition(ImportRunContext run)
     {
         if (!run.Config.Debug.ModImportTuning.EnableModImportTuningSuccessLogs)
@@ -258,6 +276,8 @@ public class ItemImportRunner(
         }
     }
 
+    /// <summary>Log ammunition pool weighting.</summary>
+    /// <param name="run">Settings, target pools and state for this import run.</param>
     private void LogAmmoPoolComposition(ImportRunContext run)
     {
         var tuning = run.Config.Debug.ModImportTuning;
@@ -334,6 +354,7 @@ public class ItemImportRunner(
     ///     Build baseline slot weight statistics from existing vanilla equipment
     ///     pools for use by dynamic weighting calculations.
     /// </summary>
+    /// <param name="run">Settings, target pools and state for this import run.</param>
     private void BuildBaselineWeights(ImportRunContext run)
     {
         var baseline = new Dictionary<(ApbsEquipmentSlots, int, string), (double, int)>();
@@ -379,6 +400,7 @@ public class ItemImportRunner(
     ///     Classify an importable item into its appropriate APBS equipment slot
     ///     and start the corresponding weapon or equipment import process.
     /// </summary>
+    /// <param name="run">Settings, target pools and state for this import run.</param>
     /// <param name="templateItem">Item being evaluated for import.</param>
     private void SortAndStartEquipmentImport(ImportRunContext run, TemplateItem templateItem)
     {
@@ -401,7 +423,6 @@ public class ItemImportRunner(
 
         if (itemHelper.IsOfBaseclass(itemId, BaseClasses.WEAPON))
         {
-            apbsLogger.Debug($"[IMPORT] Skipping weapon {itemId}: not allowed in Holster or either primary inventory slot.");
             return;
         }
 
@@ -488,6 +509,7 @@ public class ItemImportRunner(
     ///     Import a clothing customization item into all eligible appearance tiers
     ///     for pmc bots.
     /// </summary>
+    /// <param name="run">Settings, target pools and state for this import run.</param>
     /// <param name="templateItem">Customization item to import.</param>
     private void SortAndStartCustomizationImport(ImportRunContext run, CustomizationItem templateItem)
     {
@@ -537,6 +559,7 @@ public class ItemImportRunner(
     ///     tiers, import compatible ammunition, and recursively process supported
     ///     weapon attachments.
     /// </summary>
+    /// <param name="run">Settings, target pools and state for this import run.</param>
     /// <param name="slot">Equipment slot the weapon belongs to.</param>
     /// <param name="templateItem">Weapon being imported.</param>
     private void AddWeaponToBotData(ImportRunContext run, ApbsEquipmentSlots slot, TemplateItem templateItem)
@@ -556,7 +579,6 @@ public class ItemImportRunner(
         {
             if (itemImportHelper.IsBlacklistedViaModConfig(run, templateItem.Id, tier))
             {
-                apbsLogger.Debug($"[IMPORT] {templateItem.Id}: Blacklisted Via Mod Config in Tier{tier}");
                 continue;
             }
 
@@ -608,16 +630,13 @@ public class ItemImportRunner(
             }
         }
 
-        if (run._uniqueWeapons.ContainsKey(templateItem.Id))
-        {
-            apbsLogger.Debug($"[IMPORT][{slot}] Completed mod import: {templateItem.Id}");
-        }
     }
 
     /// <summary>
     ///     Assign a WTT boss weapon to the equipment pools of all configured boss
     ///     types and optionally add it to standard equipment pools.
     /// </summary>
+    /// <param name="run">Settings, target pools and state for this import run.</param>
     /// <param name="slot">Equipment slot the weapon belongs to.</param>
     /// <param name="itemId">Weapon template id.</param>
     /// <param name="equipmentData">Tier data receiving the weapon.</param>
@@ -664,6 +683,7 @@ public class ItemImportRunner(
     ///     Assign a weapon to the default PMC, Scav and default equipment pools
     ///     using slot weights.
     /// </summary>
+    /// <param name="run">Settings, target pools and state for this import run.</param>
     /// <param name="slot">Equipment slot the weapon belongs to.</param>
     /// <param name="itemId">Weapon template id.</param>
     /// <param name="equipmentData">Tier data receiving the weapon.</param>
@@ -708,6 +728,7 @@ public class ItemImportRunner(
     ///     Discover and import compatible ammunition for a weapon into the
     ///     appropriate ammunition pools.
     /// </summary>
+    /// <param name="run">Settings, target pools and state for this import run.</param>
     /// <param name="templateItem">Weapon being evaluated.</param>
     /// <param name="ammoCaliber">Caliber used by the weapon.</param>
     /// <param name="tier">Tier currently being processed.</param>
@@ -758,7 +779,6 @@ public class ItemImportRunner(
                 Interlocked.Increment(ref run._caliberCounter);
             }
 
-            apbsLogger.Debug($"[IMPORT][T{tier}] Added ammo {ammoId} ({ammoCaliber}) to {addedEntries} bot ammo pool(s).");
         }
     }
 
@@ -766,6 +786,7 @@ public class ItemImportRunner(
     ///     Recursively import modded attachments that can be mounted to a vanilla
     ///     weapon while preventing duplicate processing and recursive loops.
     /// </summary>
+    /// <param name="run">Settings, target pools and state for this import run.</param>
     /// <param name="parentItem">Current parent item being evaluated.</param>
     /// <param name="tier">Tier currently being processed.</param>
     /// <param name="context">Recursive import state and ancestry tracking.</param>
@@ -869,6 +890,7 @@ public class ItemImportRunner(
     ///     Add an ammunition item to all supported bot ammunition pools for the
     ///     specified caliber and tier.
     /// </summary>
+    /// <param name="run">Settings, target pools and state for this import run.</param>
     /// <param name="itemId">Ammunition template id.</param>
     /// <param name="caliber">Caliber the ammunition belongs to.</param>
     /// <param name="tier">Tier currently being processed.</param>
@@ -928,6 +950,7 @@ public class ItemImportRunner(
     ///     Add an equipment item to the appropriate bot equipment pools across all
     ///     eligible tiers and recursively process compatible attachments.
     /// </summary>
+    /// <param name="run">Settings, target pools and state for this import run.</param>
     /// <param name="slot">Equipment slot the item belongs to.</param>
     /// <param name="templateItem">Equipment item being imported.</param>
     private void AddEquipmentToBotData(ImportRunContext run, ApbsEquipmentSlots slot, TemplateItem templateItem)
@@ -939,12 +962,10 @@ public class ItemImportRunner(
         {
             if (itemImportHelper.IsBlacklistedViaModConfig(run, templateItem.Id, tier))
             {
-                apbsLogger.Debug($"[IMPORT] {templateItem.Id}: Blacklisted Via Mod Config in Tier{tier}");
                 continue;
             }
             if (itemImportHelper.IfArmouredHelmetAndShouldSkip(templateItem, tier))
             {
-                apbsLogger.Debug($"[IMPORT][{slot}][T{tier}] Skipping item in tier: {templateItem.Id} due to helmet or insert armour class");
                 continue;
             }
 
@@ -1018,16 +1039,13 @@ public class ItemImportRunner(
             }
         }
 
-        if (run._uniqueEquipment.ContainsKey(templateItem.Id))
-        {
-            apbsLogger.Debug($"[IMPORT][{slot}] Completed mod import: {templateItem.Id}");
-        }
     }
 
     /// <summary>
     ///     Recursively process slot filters for an item and import all compatible
     ///     child attachments into APBS mod pools while preventing recursive loops.
     /// </summary>
+    /// <param name="run">Settings, target pools and state for this import run.</param>
     /// <param name="parentItem">Current parent item being processed.</param>
     /// <param name="context">Recursive import state and ancestry tracking.</param>
     /// <param name="weaponImport">True when processing weapon attachments; otherwise equipment attachments.</param>
@@ -1107,11 +1125,6 @@ public class ItemImportRunner(
                     }
                 }
 
-                // This is behind debug log but is logging in warning so I can isolate those logs to the warning logs
-                if (run.Config.Debug.EnableDebugLog)
-                {
-                    itemImportHelper.LogErgoSlotSummary(run, parentItem, slotName);
-                }
             }
         }
         finally
@@ -1124,6 +1137,7 @@ public class ItemImportRunner(
     ///     Add a compatible attachment to the APBS mod pool for a parent item and
     ///     slot after validating import rules and tier restrictions.
     /// </summary>
+    /// <param name="run">Settings, target pools and state for this import run.</param>
     /// <param name="parentItem">Item attachment slots into.</param>
     /// <param name="itemToAdd">Attachment being imported.</param>
     /// <param name="slot">Parent slot the attachment belongs to.</param>
@@ -1165,7 +1179,6 @@ public class ItemImportRunner(
                 }
                 else
                 {
-                    apbsLogger.Debug($"[IMPORT] Item: {itemToAdd.Id} is not mountable headphones but some mod says it is");
                     return false;
                 }
                 break;
@@ -1187,10 +1200,7 @@ public class ItemImportRunner(
                 knownItemData[slot] = knownAttachmentIds = new HashSet<MongoId>();
             }
 
-            if (knownAttachmentIds.Add(itemToAdd.Id))
-            {
-                apbsLogger.Debug($"[IMPORT][T{tier}] Added mod {itemToAdd.Id} to {parentItem.Id} in {slot}");
-            }
+            knownAttachmentIds.Add(itemToAdd.Id);
         }
 
         if (isFromVanilla)

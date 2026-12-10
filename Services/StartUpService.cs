@@ -24,7 +24,7 @@ public class StartUpService(
 {
     public Task OnLoadAsync(CancellationToken token)
     {
-        CreateLogFiles();
+        DeleteLegacyBotLogs();
         CheckForMods();
         modItemOwnershipService.InitializeModOwners();
 
@@ -46,35 +46,6 @@ public class StartUpService(
         }
 
         return Task.CompletedTask;
-    }
-
-    private void CreateLogFiles()
-    {
-        var version = new ModMetadata().Version;
-        CreateLogFile(LoggingFolders.Debug, $"Debug Log Start - Acid's Progressive Bot System - Version: {version}\n");
-        CreateLogFile(LoggingFolders.Warning, $"Warning Log Start - Acid's Progressive Bot System - Version: {version}\n");
-        CreateLogFile(LoggingFolders.Error, $"Error Log Start - Acid's Progressive Bot System - Version: {version}\n");
-        CreateLogFile(LoggingFolders.Success, $"Success Log Start - Acid's Progressive Bot System - Version: {version}\n");
-        DeleteLegacyBotLogs();
-    }
-
-    private void CreateLogFile(string logType, string logData)
-    {
-        var filePath = $"{Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)}/logs/{logType}.txt";
-        var directoryName = Path.GetDirectoryName(filePath);
-
-        if (!Directory.Exists(directoryName))
-        {
-            Directory.CreateDirectory(directoryName);
-        }
-
-        if (!File.Exists(filePath))
-        {
-            var stream = File.Create(filePath);
-            stream.Close();
-        }
-
-        File.WriteAllText(filePath, logData);
     }
 
     private void DeleteLegacyBotLogs()

@@ -19,6 +19,7 @@ public class ModConfig : IOnLoad
     private static JsonUtil _jsonUtil = null!;
     private static FileUtil _fileUtil = null!;
     private static BotConfigHelper _botConfigHelper = null!;
+    private static BotEventService _botEventService = null!;
     private static DataLoader _dataLoader = null!;
     private static PresetApplicationService _presetApplicationService = null!;
     private static BotBlacklistService _botBlacklistService = null!;
@@ -41,6 +42,7 @@ public class ModConfig : IOnLoad
         JsonUtil jsonUtil,
         FileUtil fileUtil,
         BotConfigHelper botConfigHelper,
+        BotEventService botEventService,
         DataLoader dataLoader,
         PresetApplicationService presetApplicationService,
         BotBlacklistService botBlacklistService,
@@ -54,6 +56,7 @@ public class ModConfig : IOnLoad
         _jsonUtil = jsonUtil;
         _fileUtil = fileUtil;
         _botConfigHelper = botConfigHelper;
+        _botEventService = botEventService;
         _dataLoader = dataLoader;
         _presetApplicationService = presetApplicationService;
         _botBlacklistService = botBlacklistService;
@@ -151,10 +154,10 @@ public class ModConfig : IOnLoad
             _dataLoader.AllTierDataDirty = DeepClone(_dataLoader.AllTierDataClean);
 
             await Task.Run(() => _dateHelper.OnLoadAsync(cancellationToken), cancellationToken);
-            await Task.Run(() => _botConfigHelper.ReapplyConfig(), cancellationToken);
             await _itemImportService.OnLoadAsync(cancellationToken);
+            await Task.Run(() => _botConfigHelper.ReapplyConfig(), cancellationToken);
             await Task.Run(() => _botBlacklistService.RunBlacklisting(), cancellationToken);
-            await Task.Run(() => _botConfigHelper.ApplyEvents(), cancellationToken);
+            await Task.Run(() => _botEventService.ApplyEvents(), cancellationToken);
             _customBotLootCacheService.ClearApbsCache();
 
             _apbsLogger.Success("ModConfig reloaded successfully.");
@@ -289,10 +292,10 @@ public class ModConfig : IOnLoad
             _dataLoader.AllTierDataDirty = DeepClone(_dataLoader.AllTierDataClean);
 
             await Task.Run(() => _dateHelper.OnLoadAsync(cancellationToken), cancellationToken);
-            await Task.Run(() => _botConfigHelper.ReapplyConfig(), cancellationToken);
             await _itemImportService.OnLoadAsync(cancellationToken);
+            await Task.Run(() => _botConfigHelper.ReapplyConfig(), cancellationToken);
             await Task.Run(() => _botBlacklistService.RunBlacklisting(), cancellationToken);
-            await Task.Run(() => _botConfigHelper.ApplyEvents(), cancellationToken);
+            await Task.Run(() => _botEventService.ApplyEvents(), cancellationToken);
             _customBotLootCacheService.ClearApbsCache();
 
             // Update 'Original' config stuff since we've saved so the 'Undo' function works

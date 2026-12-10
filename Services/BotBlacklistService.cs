@@ -9,7 +9,7 @@ using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 
 namespace ProgressiveBotSystem.Services;
 
-[Injectable(InjectionType.Singleton, TypePriority = OnLoadOrder.PostLoad + 70)]
+[Injectable(InjectionType.Singleton, TypePriority = OnLoadOrder.PostLoad + 90011)]
 public class BotBlacklistService(ApbsLogger apbsLogger, BotBlacklistHelper botBlacklistHelper, ItemImportTierHelper itemImportTierHelper)
     : IOnLoad
 {

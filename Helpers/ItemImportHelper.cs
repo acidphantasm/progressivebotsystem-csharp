@@ -432,7 +432,7 @@ public class ItemImportHelper(
         var attachmentTask = ValidateVanillaAttachmentDatabase();
         var clothingTask = ValidateVanillaClothingDatabase();
 
-        await Task.WhenAll(equipmentTask, ammoTask, attachmentTask);
+        await Task.WhenAll(equipmentTask, ammoTask, attachmentTask, clothingTask);
 
         run._vanillaEquipmentSlotDictionary = equipmentTask.Result;
         run._vanillaAmmoDictionary = ammoTask.Result;
@@ -446,6 +446,7 @@ public class ItemImportHelper(
         run._vanillaClothingLookup = run._vanillaClothingBotSlotDictionary.SelectMany(x => x.Value).SelectMany(x => x.Value).ToHashSet();
 
         run._alreadyRan = true;
+        apbsLogger.Debug($"[IMPORT] Vanilla mappings loaded: {run._vanillaEquipmentLookup.Count:N0} equipment, {run._vanillaAmmoDictionary.Count:N0} calibers, {run._vanillaAmmoLookup.Count:N0} rounds, {run._vanillaAttachmentLookup.Count:N0} attachments, {run._vanillaClothingLookup.Count:N0} clothing items.");
     }
 
     /// <summary>
@@ -495,10 +496,6 @@ public class ItemImportHelper(
             await AddEquipmentToSlotAsync(returnDictionary, fileName, slot);
         }
 
-        foreach (var (slot, items) in returnDictionary)
-        {
-            apbsLogger.Debug($"[VANILLA] Equipment slot: {slot} contains {items.Count} items");
-        }
 
         return returnDictionary;
     }
@@ -548,10 +545,6 @@ public class ItemImportHelper(
             await AddAmmoToCaliberAsync(returnDictionary, fileName, caliber);
         }
 
-        foreach (var (caliber, items) in returnDictionary)
-        {
-            apbsLogger.Debug($"[VANILLA] Ammo Caliber: {caliber} contains {items.Count} items");
-        }
 
         return returnDictionary;
     }
@@ -594,7 +587,6 @@ public class ItemImportHelper(
         await AddAttachmentsToModAsync(hashSet, "ArmourPlates.json");
 
         // Debug Logging
-        apbsLogger.Debug($"[VANILLA] Mods contains {hashSet.Count} items");
         return hashSet;
     }
 
@@ -642,14 +634,6 @@ public class ItemImportHelper(
         foreach (var (fileName, side, slot) in clothingFiles)
         {
             await AddClothingToModAsync(returnDictionary, fileName, side, slot);
-        }
-
-        foreach (var (side, slotDict) in returnDictionary)
-        {
-            foreach (var (slot, items) in slotDict)
-            {
-                apbsLogger.Debug($"[VANILLA] Clothing Side: {side}, Slot: {slot} contains {items.Count} items");
-            }
         }
 
         return returnDictionary;
@@ -1768,31 +1752,6 @@ public class ItemImportHelper(
             <= 45 => 5,
             _ => 7,
         };
-    }
-
-    public void LogErgoSlotSummary(ImportRunContext run, TemplateItem parentItem, string slot)
-    {
-        var sortedValues = GetSortedErgoValues(run, parentItem, slot);
-        if (!ErgoPoolCoversAllTiers(sortedValues))
-        {
-            return;
-        }
-
-        var tierBands = new Dictionary<int, List<double>>();
-        for (var tier = 1; tier <= 7; tier++)
-        {
-            var t = tier;
-            tierBands[tier] = sortedValues.Where(v => IsInPercentileBandForTier(GetPercentile(sortedValues, v), t)).ToList();
-        }
-
-        var bandSummary = string.Join(
-            " | ",
-            tierBands.Select(kv => $"T{kv.Key}:{kv.Value.Count}({(kv.Value.Count > 0 ? $"{kv.Value.Min()}-{kv.Value.Max()}" : "empty")})")
-        );
-
-        apbsLogger.Warning(
-            $"[TIER][ERGO] POOL | parent: {parentItem.Id} | slot: {slot} | range: {sortedValues.First()}-{sortedValues.Last()} | {bandSummary}"
-        );
     }
 
     /// <summary>
