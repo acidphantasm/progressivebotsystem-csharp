@@ -12,6 +12,7 @@
 @inject IDialogService DialogService
 @inject PresetStateService PresetStateService
 @inject WeaponImportValidationService ImportValidation
+@inject WebBackgroundService WebBackground
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject IAuthorizationService AuthorizationService
 
@@ -28,7 +29,7 @@
 <MudSnackbarProvider/>
 <MudDialogProvider/>
 
-<div class="@(AppReduceAnimation ? "apbs-shell apbs-reduced-motion" : "apbs-shell")">
+<div class="@(AppReduceAnimation ? "apbs-shell apbs-reduced-motion" : "apbs-shell")" style="@BackgroundStyle">
     <header class="apbs-topbar">
         <div class="apbs-brand">
             <MudButton Class="apbs-menu-toggle" Variant="Variant.Outlined" Color="Color.Inherit"
@@ -96,6 +97,7 @@
 </div>
 
 @code {
+    private string? BackgroundStyle => WebBackground.ImageUrl is { } url ? $"--apbs-background-image: url('{url}');" : null;
 
 
     private static readonly string[] EditorFontFamily = ["Titillium Web", "sans-serif"];

@@ -68,6 +68,10 @@
     --apbs-toolbar-height: 4rem;
     color: var(--apbs-text);
     background: var(--apbs-background);
+    background-image: linear-gradient(rgba(12, 14, 16, .75), rgba(12, 14, 16, .75)), var(--apbs-background-image, none);
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
     font-family: "Titillium Web", sans-serif;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr) auto;
