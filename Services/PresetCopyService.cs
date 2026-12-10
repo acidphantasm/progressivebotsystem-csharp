@@ -332,10 +332,6 @@ public class PresetCopyService(DataLoader dataLoader, PresetStateService presetS
 
     public int CopyChancesBotType(int sourceTier, string sourceBotType, int targetTier, string targetBotType)
     {
-        if (targetBotType != sourceBotType)
-        {
-            return -1;
-        }
         var targetBotData = GetBotChancesData(targetTier, targetBotType);
         if (targetBotData?.Chances == null)
         {
@@ -392,10 +388,6 @@ public class PresetCopyService(DataLoader dataLoader, PresetStateService presetS
 
     public int CopyChancesBotTypeToAllTiers(int sourceTier, string sourceBotType, string targetBotType)
     {
-        if (targetBotType != sourceBotType)
-        {
-            return -1;
-        }
         var total = 0;
         for (var tier = 1; tier <= 7; tier++)
         {

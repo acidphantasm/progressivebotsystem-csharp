@@ -39,9 +39,14 @@ else
                             <MudSelectItem Value="@tierValue">Tier @tierValue</MudSelectItem>
                         }
                     </MudSelect>
-                    <MudText Typo="Typo.body2" Class="apbs-copy-label">
-                        @botType
-                    </MudText>
+                    <MudSelect T="string" @bind-Value="_copyTargetBotType[botType]" Dense="true"
+                               Margin="Margin.Dense" FullWidth="false" Label="Destination bot type" Variant="Variant.Outlined"
+                               Class="apbs-copy-type">
+                        @foreach (var target in _botTypes.Keys)
+                        {
+                            <MudSelectItem Value="@target">@target</MudSelectItem>
+                        }
+                    </MudSelect>
                     <MudButton Variant="Variant.Outlined" Color="Color.Warning" Size="Size.Small"
                                OnClick="@(() => ConfirmAndCopy(botType))">
                         Copy
@@ -289,6 +294,7 @@ else
     private readonly Dictionary<string, Dictionary<string, Dictionary<double, double>>> _generationSlotRanges = new();
 
     private readonly Dictionary<string, int> _copyTargetTier = new();
+    private readonly Dictionary<string, string> _copyTargetBotType = new();
 
     private Action? _dataReloadedHandler;
 
@@ -459,6 +465,7 @@ else
                 {
                     _copyTargetTier[botTypeName] = int.Parse(Tier);
                 }
+                _copyTargetBotType.TryAdd(botTypeName, botTypeName);
             }
         }
         catch (Exception ex)
@@ -544,44 +551,51 @@ else
     private async Task ConfirmAndCopy(string sourceBotType)
     {
         var targetTier = _copyTargetTier[sourceBotType];
+        var targetBotType = _copyTargetBotType[sourceBotType];
         var sourceTier = int.Parse(Tier);
 
         if (targetTier == 0)
         {
-            await CopyToAllTiers(sourceBotType, sourceTier);
+            await CopyToAllTiers(sourceBotType, sourceTier, targetBotType);
             return;
         }
 
-        if (targetTier == sourceTier)
+        if (targetTier == sourceTier && targetBotType == sourceBotType)
         {
-            Snackbar.Add("Source and target tier can't be the same.", Severity.Warning, cfg => cfg.ShowCloseIcon = false);
+            Snackbar.Add("Source and target can't be the same bot type and tier.", Severity.Warning, cfg => cfg.ShowCloseIcon = false);
             return;
         }
 
         var confirmed = await DialogService.ShowMessageBoxAsync(
             "Copy Chances",
-            $"This replaces ALL of {sourceBotType}'s chances, spawn weights, and generation whitelist on Tier {targetTier} with Tier {sourceTier}'s. This can't be undone except by discarding unsaved changes. Continue?",
+            $"This replaces ALL of {targetBotType}'s chances, spawn weights, and generation whitelist (Tier {targetTier}) with {sourceBotType}'s chances, spawn weights, and generation whitelist (Tier {sourceTier}). This can't be undone except by discarding unsaved changes. Continue?",
             "Copy", cancelText: "Cancel");
 
         if (confirmed != true) return;
 
-        var changeCount = PresetCopyService.CopyChancesBotType(sourceTier, sourceBotType, targetTier, sourceBotType);
+        var changeCount = PresetCopyService.CopyChancesBotType(sourceTier, sourceBotType, targetTier, targetBotType);
 
-        Snackbar.Add($"Copied {sourceBotType} (Tier {sourceTier}) to Tier {targetTier} — {changeCount} pending changes. Not yet saved.", Severity.Success, cfg => cfg.ShowCloseIcon = false);
+        Snackbar.Add($"Copied {sourceBotType} (Tier {sourceTier}) to {targetBotType} (Tier {targetTier}) — {changeCount} pending changes. Not yet saved.", Severity.Success, cfg => cfg.ShowCloseIcon = false);
+
+        if (targetTier == sourceTier)
+        {
+            await LoadDataAsync();
+        }
     }
 
-    private async Task CopyToAllTiers(string sourceBotType, int sourceTier)
+    private async Task CopyToAllTiers(string sourceBotType, int sourceTier, string targetBotType)
     {
+        var sourceTierNotice = targetBotType == sourceBotType ? $"(Tier {sourceTier} itself is left untouched). " : string.Empty;
         var confirmed = await DialogService.ShowMessageBoxAsync(
             "Copy Chances to All Tiers",
-            $"This replaces ALL of {sourceBotType}'s chances, spawn weights, and generation whitelist on every other tier (1–7) with Tier {sourceTier}'s. Tier {sourceTier} itself is left untouched. This can't be undone except by discarding unsaved changes. Continue?",
+            $"This replaces ALL of {targetBotType}'s chances, spawn weights, and generation whitelist across every tier (1–7) with {sourceBotType}'s chances, spawn weights, and generation whitelist from Tier {sourceTier} {sourceTierNotice}This can't be undone except by discarding unsaved changes. Continue?",
             "Copy", cancelText: "Cancel");
 
         if (confirmed != true) return;
 
-        var changeCount = PresetCopyService.CopyChancesBotTypeToAllTiers(sourceTier, sourceBotType, sourceBotType);
+        var changeCount = PresetCopyService.CopyChancesBotTypeToAllTiers(sourceTier, sourceBotType, targetBotType);
 
-        Snackbar.Add($"Copied {sourceBotType} (Tier {sourceTier}) to all other tiers — {changeCount} pending changes. Not yet saved.", Severity.Success, cfg => cfg.ShowCloseIcon = false);
+        Snackbar.Add($"Copied {sourceBotType} (Tier {sourceTier}) to {targetBotType} across all tiers — {changeCount} pending changes. Not yet saved.", Severity.Success, cfg => cfg.ShowCloseIcon = false);
 
         await LoadDataAsync();
     }
