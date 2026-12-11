@@ -1943,7 +1943,7 @@ public class ItemImportHelper(
 
     public bool IsWttBossWeapon(ImportRunContext run, MongoId itemId)
     {
-        return run.Config.CompatibilityConfig.WttArmouryAddBossVariantsToBosses && _armouryBossVariantWeapons.Contains(itemId);
+        return _armouryBossVariantWeapons.Contains(itemId);
     }
 
     public string[] BossAssignmentPerWtt(MongoId itemId)

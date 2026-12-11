@@ -651,34 +651,37 @@ public class ItemImportRunner(
     /// <param name="tier">Tier currently being processed.</param>
     private void AssignBossWeapon(ImportRunContext run, ApbsEquipmentSlots slot, MongoId itemId, EquipmentTierData equipmentData, int tier)
     {
-        var assignedBosses = itemImportHelper.BossAssignmentPerWtt(itemId);
-        foreach (var boss in assignedBosses)
+        if (run.Config.CompatibilityConfig.WttArmouryAddBossVariantsToBosses)
         {
-            var data = boss switch
+            var assignedBosses = itemImportHelper.BossAssignmentPerWtt(itemId);
+            foreach (var boss in assignedBosses)
             {
-                "bossbully" => equipmentData.BossBully,
-                "bossgluhar" => equipmentData.BossGluhar,
-                "bosskilla" => equipmentData.BossKilla,
-                "bossknight" => equipmentData.BossKnight,
-                "followerbigpipe" => equipmentData.FollowerBigPipe,
-                "followerbirdeye" => equipmentData.FollowerBirdeye,
-                "bosskojaniy" => equipmentData.BossKojaniy,
-                "bosspartisan" => equipmentData.BossPartisan,
-                "bosszryachiy" => equipmentData.BossZryachiy,
-                _ => throw new InvalidOperationException($"Unknown boss {boss}"),
-            };
+                var data = boss switch
+                {
+                    "bossbully" => equipmentData.BossBully,
+                    "bossgluhar" => equipmentData.BossGluhar,
+                    "bosskilla" => equipmentData.BossKilla,
+                    "bossknight" => equipmentData.BossKnight,
+                    "followerbigpipe" => equipmentData.FollowerBigPipe,
+                    "followerbirdeye" => equipmentData.FollowerBirdeye,
+                    "bosskojaniy" => equipmentData.BossKojaniy,
+                    "bosspartisan" => equipmentData.BossPartisan,
+                    "bosszryachiy" => equipmentData.BossZryachiy,
+                    _ => throw new InvalidOperationException($"Unknown boss {boss}"),
+                };
 
-            if (!data.Equipment.TryGetValue(slot, out var slotDictionary))
-            {
-                slotDictionary = new Dictionary<MongoId, double>();
-                data.Equipment[slot] = slotDictionary;
+                if (!data.Equipment.TryGetValue(slot, out var slotDictionary))
+                {
+                    slotDictionary = new Dictionary<MongoId, double>();
+                    data.Equipment[slot] = slotDictionary;
+                }
+
+                var existingCount = slotDictionary.Count;
+                var totalWeight = slotDictionary.Values.Sum();
+                var averageWeight = existingCount > 0 ? Math.Round(totalWeight / existingCount) : 1.0;
+
+                slotDictionary[itemId] = averageWeight;
             }
-
-            var existingCount = slotDictionary.Count;
-            var totalWeight = slotDictionary.Values.Sum();
-            var averageWeight = existingCount > 0 ? Math.Round(totalWeight / existingCount) : 1.0;
-
-            slotDictionary[itemId] = averageWeight;
         }
 
         if (run.Config.CompatibilityConfig.WttArmouryAddBossVariantsToOthers)
