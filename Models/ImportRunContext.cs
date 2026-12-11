@@ -32,6 +32,7 @@ public sealed class ImportRunContext(
     internal Dictionary<MongoId, HashSet<MongoId>> _equipmentVariantMatches = new();
     internal Dictionary<MongoId, (ApbsEquipmentSlots Slot, string Name)> _equipmentVariantFamilies = new();
     internal readonly ConcurrentDictionary<MongoId, byte> _splitEquipmentVariants = new();
+    internal readonly ConcurrentDictionary<(MongoId Weapon, MongoId Parent, string Slot, int Tier), HashSet<MongoId>> _magazineProfiles = new();
     internal readonly bool _testMode = false;
     internal readonly ConcurrentDictionary<MongoId, byte> _uniqueAmmo = new();
     internal readonly ConcurrentDictionary<string, byte> _uniqueCalibers = new();

@@ -27,7 +27,8 @@ public class ItemImportHelper(
     BotBlacklistHelper botBlacklistHelper,
     DateHelper dateHelper,
     ItemImportTierHelper itemImportTierHelper,
-    ModItemOwnershipService modItemOwnershipService
+    ModItemOwnershipService modItemOwnershipService,
+    InventoryMagGenHelper inventoryMagGenHelper
 )
 {
     private static readonly (string FileName, string Caliber)[] _vanillaAmmoFiles =
@@ -318,6 +319,7 @@ public class ItemImportHelper(
     [
         "696e43e31a038d893a04a424", // MSBS Grot receiver
         "696fe281cf7469bf3805173d", // MSBS Grot receiver (FDE)
+        "69555be939fb0a1a6f0ad12e", // A-545 primary optic rail
     ];
 
     private readonly FrozenSet<MongoId> _shortRangeBaseClasses =
@@ -1515,6 +1517,11 @@ public class ItemImportHelper(
         return slot.Required == true || slot.Name?.StartsWith("mod_magazine", StringComparison.OrdinalIgnoreCase) == true;
     }
 
+    public bool IsBannedAttachment(MongoId itemId)
+    {
+        return _bannedAttachments.Contains(itemId);
+    }
+
     public bool AttachmentNeedsImporting(ImportRunContext run, TemplateItem parentItem, TemplateItem itemToAdd, string slot)
     {
         var category = itemHelper.IsOfBaseclass(itemToAdd.Id, BaseClasses.AMMO)
@@ -1623,7 +1630,7 @@ public class ItemImportHelper(
 
     private bool MagazineWithNoCount(TemplateItem itemToAdd, string slot)
     {
-        return slot == "mod_magazine" && !(itemToAdd.Properties?.Cartridges?.FirstOrDefault()?.MaxCount.HasValue ?? false);
+        return slot.StartsWith("mod_magazine", StringComparison.OrdinalIgnoreCase) && GetMagazineCapacity(itemToAdd) <= 0;
     }
 
     private bool IsFrontOrRearSightAndVanillaItem(ImportRunContext run, TemplateItem parentItem, string slot)
@@ -1674,7 +1681,14 @@ public class ItemImportHelper(
             );
     }
 
-    public bool AttachmentShouldBeInTier(ImportRunContext run, TemplateItem parentItem, TemplateItem itemToAdd, string slot, int tier)
+    public bool AttachmentShouldBeInTier(
+        ImportRunContext run,
+        TemplateItem parentItem,
+        TemplateItem itemToAdd,
+        string slot,
+        int tier,
+        TemplateItem? weaponTemplate = null
+    )
     {
         var isScopeSlot = slot.StartsWith("mod_scope");
         var isOpticMount =
@@ -1685,26 +1699,15 @@ public class ItemImportHelper(
             return run._vanillaAttachmentsByTier.TryGetValue(tier, out var attachments) && attachments.Contains(itemToAdd.Id);
         }
 
+        if (slot.StartsWith("mod_magazine", StringComparison.OrdinalIgnoreCase))
+        {
+            return GetMagazinePoolForTier(run, parentItem, slot, tier, weaponTemplate).Contains(itemToAdd.Id);
+        }
+
         var isRequired = parentItem.Properties?.Slots?.FirstOrDefault(x => x.Name == slot)?.Required ?? false;
         if (isRequired)
         {
             return true;
-        }
-
-        if (slot.StartsWith("mod_magazine"))
-        {
-            var maxCount = itemToAdd.Properties?.Cartridges?.FirstOrDefault()?.MaxCount;
-            if (!maxCount.HasValue)
-            {
-                return true;
-            }
-            if (!MagazinePoolCoversAllTiers(parentItem, slot))
-            {
-                return true;
-            }
-
-            var magTier = GetMagazineTierForCount((int)maxCount.Value);
-            return tier >= magTier;
         }
 
         if (slot.StartsWith("mod_scope"))
@@ -1789,43 +1792,93 @@ public class ItemImportHelper(
         return hasZeroErgo && hasPositiveErgo;
     }
 
-    private bool MagazinePoolCoversAllTiers(TemplateItem parentItem, string slot)
+    public static int GetMagazineCapacity(TemplateItem magazine)
     {
-        var bracketItems = new Dictionary<int, int>();
+        var chambers =
+            magazine.Properties?.Slots?.Count(slot => slot.Name?.StartsWith("camora", StringComparison.OrdinalIgnoreCase) == true) ?? 0;
+        return chambers > 0
+            ? chambers
+            : (int)(magazine.Properties?.Cartridges?.Select(slot => slot.MaxCount ?? 0).DefaultIfEmpty(0).Max() ?? 0);
+    }
 
-        foreach (var itemId in GetItemFilters(parentItem, slot))
-        {
-            var itemData = itemHelper.GetItem(itemId).Value;
-            if (itemData == null || _bannedAttachments.Contains(itemData.Id))
+    public HashSet<MongoId> GetMagazinePoolForTier(
+        ImportRunContext run,
+        TemplateItem parentItem,
+        string slot,
+        int tier,
+        TemplateItem? weaponTemplate = null
+    )
+    {
+        var weapon = weaponTemplate ?? parentItem;
+        return run._magazineProfiles.GetOrAdd(
+            (weapon.Id, parentItem.Id, slot, tier),
+            _ =>
             {
-                continue;
+                var candidates = new Dictionary<MongoId, int>();
+                var filters =
+                    parentItem
+                        .Properties?.Slots?.FirstOrDefault(parentSlot => parentSlot.Name == slot)
+                        ?.Properties?.Filters?.SelectMany(filter => filter.Filter ?? [])
+                        .Distinct()
+                    ?? [];
+                foreach (var id in filters)
+                {
+                    var magazine = itemHelper.GetItem(id).Value;
+                    if (magazine is null || _bannedAttachments.Contains(id) || IsBlacklistedViaModConfig(run, id, tier))
+                    {
+                        continue;
+                    }
+
+                    var capacity = GetMagazineCapacity(magazine);
+                    if (
+                        capacity <= 0
+                        || !IsVanillaAttachment(run, id) && !AttachmentNeedsImporting(run, parentItem, magazine, slot)
+                        || !inventoryMagGenHelper
+                            .GetCompatibleAmmo(weapon, magazine)
+                            .Any(ammo => !IsBlacklistedViaModConfig(run, ammo, tier))
+                    )
+                    {
+                        continue;
+                    }
+                    candidates[id] = capacity;
+                }
+
+                if (candidates.Count == 0)
+                {
+                    return [];
+                }
+
+                var maximum = candidates.Values.Max();
+                IEnumerable<KeyValuePair<MongoId, int>> selected;
+                if (tier <= 2)
+                {
+                    selected =
+                        maximum <= 30
+                            ? candidates.Where(magazine => magazine.Value < 30)
+                            : candidates.Where(magazine => magazine.Value <= 30);
+                    if (!selected.Any())
+                    {
+                        var smallest = candidates.Values.Min();
+                        selected = candidates.Where(magazine => magazine.Value == smallest);
+                    }
+                }
+                else if (maximum <= 30)
+                {
+                    selected = candidates.Where(magazine => magazine.Value == maximum);
+                }
+                else if (tier == 3)
+                {
+                    var target = candidates.Values.Where(capacity => capacity <= 30).DefaultIfEmpty(candidates.Values.Min()).Max();
+                    selected = candidates.Where(magazine => magazine.Value == target);
+                }
+                else
+                {
+                    selected = candidates.Where(magazine => magazine.Value >= 30);
+                }
+
+                return selected.Select(magazine => magazine.Key).ToHashSet();
             }
-
-            var count = itemData.Properties?.Cartridges?.FirstOrDefault()?.MaxCount;
-            if (!count.HasValue)
-            {
-                continue;
-            }
-
-            var bracket = GetMagazineTierForCount((int)count.Value);
-            bracketItems[bracket] = bracketItems.GetValueOrDefault(bracket) + 1;
-        }
-
-        if (bracketItems.Count < 2)
-        {
-            return false;
-        }
-
-        for (var tier = 1; tier <= 7; tier++)
-        {
-            var itemsAvailable = bracketItems.Where(kv => kv.Key <= tier).Sum(kv => kv.Value);
-            if (itemsAvailable < 1)
-            {
-                return false;
-            }
-        }
-
-        return true;
+        );
     }
 
     private List<double> GetSortedErgoValues(ImportRunContext run, TemplateItem parentItem, string slot)
@@ -1918,18 +1971,6 @@ public class ItemImportHelper(
             6 => percentile >= 0.55, // top 45%
             7 => percentile >= 0.70, // top 30%
             _ => true,
-        };
-    }
-
-    private int GetMagazineTierForCount(int count)
-    {
-        return count switch
-        {
-            <= 10 => 1,
-            <= 20 => 2,
-            <= 30 => 4,
-            <= 45 => 5,
-            _ => 7,
         };
     }
 

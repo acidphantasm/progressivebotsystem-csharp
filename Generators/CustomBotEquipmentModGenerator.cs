@@ -3,6 +3,7 @@ using System.Collections.Frozen;
 using System.Globalization;
 using ProgressiveBotSystem.Constants;
 using ProgressiveBotSystem.Globals;
+using ProgressiveBotSystem.Helpers;
 using ProgressiveBotSystem.Models;
 using SPTarkov.Common.Models.Logging;
 using SPTarkov.DI.Annotations;
@@ -699,11 +700,14 @@ public class CustomBotEquipmentModGenerator(
                 continue;
             }
 
+            // The A-545 uses mod_scope_000 for its primary optic rail.
+            var chanceSlot = modSlot == ModScope000Key && request.ParentTemplate.Id == "69555be939fb0a1a6f0ad12e" ? ModScopeKey : modSlot;
+
             // Check spawn chance of mod
             var modSpawnResult =
                 forceMountedOptic && modSlot.StartsWith(ModScopeKey, StringComparison.OrdinalIgnoreCase)
                     ? ModSpawn.SPAWN
-                    : ShouldModBeSpawned(modsParentSlot, modSlot, request.ModSpawnChances, botEquipConfig);
+                    : ShouldModBeSpawned(modsParentSlot, chanceSlot, request.ModSpawnChances, botEquipConfig);
 
             if (questData is not null && !itemHelper.IsOfBaseclasses(weaponTpl, [BaseClasses.PISTOL, BaseClasses.REVOLVER]))
             {
@@ -746,7 +750,7 @@ public class CustomBotEquipmentModGenerator(
                 ConflictingItemTpls = request.ConflictingItemTpls,
                 BotData = request.BotData,
             };
-            var modToAdd = ChooseModToPutIntoSlot(modToSpawnRequest, questData, weaponTpl);
+            var modToAdd = ChooseModToPutIntoSlot(modToSpawnRequest, questData, weaponTpl, weaponMods: request.ModPool, attachmentParentId: request.WeaponId);
 
             // Compatible mod not found
             if (modToAdd is null)
@@ -1060,7 +1064,7 @@ public class CustomBotEquipmentModGenerator(
                     ConflictingItemTpls = conflicts,
                     BotData = request.BotData,
                 };
-                var optic = ChooseModToPutIntoSlot(modRequest, null, request.ParentTemplate.Id, true);
+                var optic = ChooseModToPutIntoSlot(modRequest, null, request.ParentTemplate.Id, true, request.ModPool, handguard.Id);
                 if (
                     optic is not { } selected
                     || selected.Value is null
@@ -1162,7 +1166,7 @@ public class CustomBotEquipmentModGenerator(
                 .All(parent => parent.Template != ItemTpl.MOUNT_NCSTAR_MPR45_BACKUP && !IsWeaponOptic(parent.Template));
     }
 
-    private static IEnumerable<Item> GetWeaponAttachmentAncestors(List<Item> weapon, string? parentId)
+    private static IEnumerable<Item> GetWeaponAttachmentAncestors(IEnumerable<Item> weapon, string? parentId)
     {
         while (parentId is not null && weapon.FirstOrDefault(item => item.Id == parentId) is { } parent)
         {
@@ -1446,11 +1450,22 @@ public class CustomBotEquipmentModGenerator(
     /// </summary>
     /// <param name="request">Data used to choose an appropriate mod with</param>
     /// <returns>itemHelper.getItem() result</returns>
+    private bool IsPrimaryOpticPath(ModToSpawnRequest request, string? attachmentParentId)
+    {
+        return OpticHelper.IsPrimaryOpticSlot(request.ModSlot, request.ParentTemplate)
+            && request.ParentTemplate.Id != ItemTpl.MOUNT_NCSTAR_MPR45_BACKUP
+            && !IsWeaponOptic(request.ParentTemplate.Id)
+            && GetWeaponAttachmentAncestors(request.Weapon, attachmentParentId)
+                .All(parent => parent.Template != ItemTpl.MOUNT_NCSTAR_MPR45_BACKUP && !IsWeaponOptic(parent.Template));
+    }
+
     private KeyValuePair<bool, TemplateItem>? ChooseModToPutIntoSlot(
         ModToSpawnRequest request,
         QuestData? questData,
         string weaponTpl,
-        bool allowHandguardOptic = false
+        bool allowHandguardOptic = false,
+        Dictionary<MongoId, Dictionary<string, HashSet<MongoId>>>? weaponMods = null,
+        string? attachmentParentId = null
     )
     {
         // Slot mod will fill
@@ -1478,8 +1493,27 @@ public class CustomBotEquipmentModGenerator(
             return null;
         }
 
+        var primaryOpticPath = IsPrimaryOpticPath(request, attachmentParentId);
+        var preferMagnified = weaponMods is not null
+            && OpticHelper.IsLongRangeWeapon(itemHelper, weaponTemplate.Id)
+            && primaryOpticPath
+            && !(questData?.RequiredWeaponMods.Count > 0);
+        HashSet<MongoId> PreferMagnified(HashSet<MongoId> pool)
+        {
+            if (!preferMagnified)
+            {
+                return pool;
+            }
+
+            var preferred = pool.Where(id => OpticHelper.HasMagnifiedOpticPath(
+                itemHelper, id, weaponMods!, candidate => !IsModBanned(candidate, request.BotData.Role, questData)
+            )).ToHashSet();
+            return preferred.Count > 0 ? preferred : pool;
+        }
+        modPool = PreferMagnified(modPool ?? []);
+
         // Filter out non-whitelisted scopes, use the full mod pool if filtered pool would have no elements
-        if (request.ModSlot.Contains(ModScopeKey) && request.BotWeaponSightWhitelist is not null)
+        if (primaryOpticPath && request.ModSlot.Contains(ModScopeKey) && request.BotWeaponSightWhitelist is not null)
         // scope pool has more than one scope
         {
             if (modPool.Count > 1)
@@ -1582,6 +1616,11 @@ public class CustomBotEquipmentModGenerator(
         }
 
         modPool = ApplyGlobalModBlacklist(modPool ?? [], request.BotData.Role, questData);
+
+        modPool = PreferMagnified(modPool);
+        var magnifiedOnly = preferMagnified && modPool.Any(id => OpticHelper.HasMagnifiedOpticPath(
+            itemHelper, id, weaponMods!, candidate => !IsModBanned(candidate, request.BotData.Role, questData)
+        ));
 
         // Pick random mod that's compatible
         var chosenModResult = GetCompatibleWeaponModTplForSlotFromPool(
@@ -2351,11 +2390,12 @@ public class CustomBotEquipmentModGenerator(
         string modSlot,
         IEnumerable<Item> items,
         string? botRole = null,
-        QuestData? questData = null
+        QuestData? questData = null,
+        HashSet<MongoId>? allowedPool = null
     )
     {
         // Find compatible mods and make an array of them
-        var allowedItems = ApplyGlobalModBlacklist(parentSlot.Properties.Filters.First().Filter.ToHashSet(), botRole, questData);
+        var allowedItems = ApplyGlobalModBlacklist(allowedPool ?? parentSlot.Properties.Filters.First().Filter.ToHashSet(), botRole, questData);
 
         // Find mod item that fits slot from sorted mod array
         var exhaustableModPool = CreateExhaustableArray(allowedItems);

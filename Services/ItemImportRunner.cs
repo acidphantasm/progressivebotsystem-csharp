@@ -168,6 +168,8 @@ public class ItemImportRunner(
             item => SortAndStartEquipmentImport(run, item)
         );
 
+        PreferMagnifiedOptics(run);
+
         itemImportHelper.LogEquipmentVariantSummary(run);
 
         apbsLogger.Debug("[IMPORT] Weapon and equipment processing finished. Discovering eligible clothing.");
@@ -184,6 +186,60 @@ public class ItemImportRunner(
 
         apbsLogger.Debug("[IMPORT] Clothing processing finished. Preparing import summaries.");
         LogPoolComposition(run);
+    }
+
+    /// <summary>
+    ///     Prefer primary optic options with a magnified path on long range weapons
+    /// </summary>
+    /// <param name="run">Settings, target pools and state for this import run.</param>
+    private void PreferMagnifiedOptics(ImportRunContext run)
+    {
+        var weapons = run
+            ._uniqueWeapons.Keys.Concat(run._vanillaEquipmentLookup)
+            .Where(id => OpticHelper.IsLongRangeWeapon(itemHelper, id))
+            .Distinct()
+            .ToList();
+        for (var tier = 1; tier <= 7; tier++)
+        {
+            var mods = run.Data.Tiers[tier].ModsData;
+            foreach (var weapon in weapons)
+            {
+                if (!mods.TryGetValue(weapon, out var slots))
+                {
+                    continue;
+                }
+
+                var template = itemHelper.GetItem(weapon).Value;
+                if (template is null)
+                {
+                    continue;
+                }
+
+                foreach (var slot in slots.Keys.Where(slot => OpticHelper.IsPrimaryOpticSlot(slot, template)).ToList())
+                {
+                    var preferred = slots[slot]
+                        .Where(id =>
+                            OpticHelper.HasMagnifiedOpticPath(
+                                itemHelper,
+                                id,
+                                mods,
+                                candidate =>
+                                    !itemImportHelper.IsBlacklistedViaModConfig(run, candidate, tier)
+                                    && !itemImportHelper.IsBannedAttachment(candidate)
+                            )
+                        )
+                        .ToHashSet();
+
+                    if (preferred.Count == 0)
+                    {
+                        continue;
+                    }
+
+                    var original = run.CleanData.Tiers[tier].ModsData.GetValueOrDefault(weapon)?.GetValueOrDefault(slot) ?? [];
+                    slots[slot] = slots[slot].Where(id => original.Contains(id) || preferred.Contains(id)).ToHashSet();
+                }
+            }
+        }
     }
 
     /// <summary>
@@ -605,6 +661,20 @@ public class ItemImportRunner(
                 continue;
             }
 
+            var magazineSlot = templateItem.Properties?.Slots?.FirstOrDefault(weaponSlot =>
+                weaponSlot.Name?.StartsWith("mod_magazine", StringComparison.OrdinalIgnoreCase) == true
+            );
+            if (
+                magazineSlot?.Name is { } magazineSlotName
+                && itemImportHelper.GetMagazinePoolForTier(run, templateItem, magazineSlotName, tier).Count == 0
+            )
+            {
+                apbsLogger.Warning(
+                    $"[IMPORT] Skipped weapon {templateItem.Id} in Tier {tier}: no usable magazine remains after import restrictions."
+                );
+                continue;
+            }
+
             var equipmentData = itemImportTierHelper.GetEquipmentTierData(tier, run);
             lock (run._equipmentLock)
             {
@@ -869,7 +939,18 @@ public class ItemImportRunner(
                             continue;
                         }
 
-                        if (AddModsToBotData(run, parentItem, childItem, slotName, true, tier, true))
+                        if (
+                            AddModsToBotData(
+                                run,
+                                parentItem,
+                                childItem,
+                                slotName,
+                                true,
+                                tier,
+                                true,
+                                itemHelper.GetItem(context.RootItemId).Value
+                            )
+                        )
                         {
                             if (run._uniqueVanillaWeaponModAttachment.TryAdd(childItem.Id, 0))
                             {
@@ -1132,7 +1213,17 @@ public class ItemImportRunner(
                             continue;
                         }
 
-                        if (AddModsToBotData(run, parentItem, childItem, slotName, weaponImport, tier))
+                        if (
+                            AddModsToBotData(
+                                run,
+                                parentItem,
+                                childItem,
+                                slotName,
+                                weaponImport,
+                                tier,
+                                weaponTemplate: itemHelper.GetItem(context.RootItemId).Value
+                            )
+                        )
                         {
                             StartEquipmentFilterItemImport(run, childItem, context, weaponImport, tier);
                         }
@@ -1162,6 +1253,7 @@ public class ItemImportRunner(
     /// <param name="weaponImport">True when importing weapon attachments; otherwise equipment attachments.</param>
     /// <param name="tier">Tier currently being processed.</param>
     /// <param name="isFromVanilla">True when the attachment originates from a vanilla weapon import path.</param>
+    /// <param name="weaponTemplate">Root weapon used to validate magazine ammunition.</param>
     /// <returns>
     ///     True if the attachment was successfully added and may be processed
     ///     recursively; otherwise false.
@@ -1173,7 +1265,8 @@ public class ItemImportRunner(
         string slot,
         bool weaponImport,
         int tier,
-        bool isFromVanilla = false
+        bool isFromVanilla = false,
+        TemplateItem? weaponTemplate = null
     )
     {
         if (itemImportHelper.IsBlacklistedViaModConfig(run, itemToAdd.Id, tier))
@@ -1206,7 +1299,7 @@ public class ItemImportRunner(
                 }
                 break;
             }
-            case true when !itemImportHelper.AttachmentShouldBeInTier(run, parentItem, itemToAdd, slot, tier):
+            case true when !itemImportHelper.AttachmentShouldBeInTier(run, parentItem, itemToAdd, slot, tier, weaponTemplate):
                 return false;
         }
 
