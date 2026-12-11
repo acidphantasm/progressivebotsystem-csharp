@@ -1,7 +1,7 @@
 ﻿[
   {
     "Version": "2.5.0",
-    "ReleaseDate": "December 10, 2026",
+    "ReleaseDate": "December 11, 2026",
     "IsLatest": true,
     "NewFeatures": [
       "WebConfig toggles for per mod import exclusions - only supports mods utilizing WTT CommonLib",
@@ -49,7 +49,8 @@
       "Resolved various incompatible attachments in mods data",
       "Resolved various preset handling issues",
       "Resolved various web config handling issues",
-      "Resolved Loot toggles on bots not enabling if disabled first"
+      "Resolved Loot toggles on bots not enabling if disabled first",
+      "Resolved ForceChildrenMuzzle setting chance to 95 instead of 100"
     ],
     "KnownIssues": []
   },

@@ -74,10 +74,6 @@ public class CustomBotEquipmentModGenerator(
         "patron_in_weapon_001",
         "cartridges",
     ];
-    private readonly ConcurrentDictionary<MongoId, HashSet<MongoId>> _barrelModsCache = new();
-
-    private readonly ConcurrentDictionary<MongoId, bool> _canHoldSilencerCache = new();
-    private readonly ConcurrentDictionary<MongoId, HashSet<MongoId>> _muzzleModsCache = new();
 
     private readonly FrozenSet<MongoId> GloballyBlacklistedMods =
     [
@@ -150,6 +146,10 @@ public class CustomBotEquipmentModGenerator(
         "564ca9df4bdc2d35148b4569",
         "61a4cda622af7f4f6a3ce617", // Rhino speedloader
     ];
+    private readonly ConcurrentDictionary<MongoId, HashSet<MongoId>> _barrelModsCache = new();
+
+    private readonly ConcurrentDictionary<MongoId, bool> _canHoldSilencerCache = new();
+    private readonly ConcurrentDictionary<MongoId, HashSet<MongoId>> _muzzleModsCache = new();
 
     /// <summary>
     ///     Check mods are compatible and add to array
@@ -800,7 +800,7 @@ public class CustomBotEquipmentModGenerator(
                 if (ModSlotCanHoldMuzzleDevices(modSlot, modToAddTemplate.Parent))
                 {
                     // Make chance of muzzle devices 95%, nearly certain but not guaranteed
-                    AdjustSlotSpawnChances(request.ModSpawnChances, _modMuzzleSlots, 95);
+                    AdjustSlotSpawnChances(request.ModSpawnChances, _modMuzzleSlots, 100);
                 }
             }
 
