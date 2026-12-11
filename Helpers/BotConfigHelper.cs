@@ -1,6 +1,7 @@
 ﻿using ProgressiveBotSystem.Constants;
 using ProgressiveBotSystem.Globals;
 using ProgressiveBotSystem.Models;
+using ProgressiveBotSystem.Services;
 using ProgressiveBotSystem.Utils;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.DI;
@@ -23,7 +24,8 @@ public class BotConfigHelper(
     ItemHelper itemHelper,
     TierInformation tierInformation,
     DataLoader dataLoader,
-    DateHelper dateHelper
+    DateHelper dateHelper,
+    ConfigBaselineService configBaselineService
 ) : IOnLoad
 {
     private readonly Dictionary<MongoId, double> _pmcItemLimits = new()
@@ -57,6 +59,7 @@ public class BotConfigHelper(
     public Task OnLoadAsync(CancellationToken cancellationToken)
     {
         apbsLogger.Debug("BotConfigHelper.OnLoad()");
+        configBaselineService.CaptureBotBaseline();
         PmcConfigs();
         ScavConfigs();
         BossConfigs();

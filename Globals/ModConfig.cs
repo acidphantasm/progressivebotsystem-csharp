@@ -26,6 +26,7 @@ public class ModConfig : IOnLoad
     private static ItemImportService _itemImportService = null!;
     private static DateHelper _dateHelper = null!;
     private static CustomBotLootCacheService _customBotLootCacheService = null!;
+    private static ConfigBaselineService _configBaselineService = null!;
 
     private static int _isActivelyProcessingFlag;
     public static string ModPath = string.Empty;
@@ -48,7 +49,8 @@ public class ModConfig : IOnLoad
         BotBlacklistService botBlacklistService,
         ItemImportService itemImportService,
         DateHelper dateHelper,
-        CustomBotLootCacheService customBotLootCacheService
+        CustomBotLootCacheService customBotLootCacheService,
+        ConfigBaselineService configBaselineService
     )
     {
         _apbsLogger = apbsLogger;
@@ -63,6 +65,7 @@ public class ModConfig : IOnLoad
         _itemImportService = itemImportService;
         _dateHelper = dateHelper;
         _customBotLootCacheService = customBotLootCacheService;
+        _configBaselineService = configBaselineService;
         ModPath = _modHelper.GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly());
     }
 
@@ -140,6 +143,7 @@ public class ModConfig : IOnLoad
             Blacklist = blacklistTask.Result ?? throw new ArgumentNullException(nameof(Blacklist));
             OriginalBlacklist = DeepClone(Blacklist);
 
+            _configBaselineService.Restore();
             await _dataLoader.AssignTierData(ModPath);
 
             if (Config.UsePreset)
@@ -278,6 +282,7 @@ public class ModConfig : IOnLoad
             var writeBlacklistTask = _fileUtil.WriteFileAsync(blacklistPath, serializedBlacklistTask.Result!, cancellationToken);
             await Task.WhenAll(writeConfigTask, writeBlacklistTask);
 
+            _configBaselineService.Restore();
             await _dataLoader.AssignTierData(ModPath);
 
             if (!Config.UsePreset)
