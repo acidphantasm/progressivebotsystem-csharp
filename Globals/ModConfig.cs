@@ -118,7 +118,6 @@ public class ModConfig : IOnLoad
         }
 
         OriginalBlacklist = DeepClone(Blacklist);
-
     }
 
     public static async Task<ConfigOperationResult> ReloadConfig(CancellationToken cancellationToken = default)
@@ -179,8 +178,12 @@ public class ModConfig : IOnLoad
         }
     }
 
-    public static async Task<bool> StagePresetSelection(bool enabled, string presetName, bool create = false,
-        PresetType presetType = PresetType.Override)
+    public static async Task<bool> StagePresetSelection(
+        bool enabled,
+        string presetName,
+        bool create = false,
+        PresetType presetType = PresetType.Override
+    )
     {
         if (Interlocked.CompareExchange(ref _isActivelyProcessingFlag, 1, 0) != 0)
         {
@@ -253,9 +256,13 @@ public class ModConfig : IOnLoad
             var preset = _dataLoader.EditorPreset;
             savePresetToDisk = savePresetToDisk || PresetStateService.Instance.HasPendingPresetChanges();
 
-            var presetActivationNeeded = Config.UsePreset
-                                         && (savePresetToDisk || presetNameChange || !string.Equals(_dataLoader.ActivePresetName,
-                                             Config.PresetName, StringComparison.Ordinal));
+            var presetActivationNeeded =
+                Config.UsePreset
+                && (
+                    savePresetToDisk
+                    || presetNameChange
+                    || !string.Equals(_dataLoader.ActivePresetName, Config.PresetName, StringComparison.Ordinal)
+                );
 
             if (savePresetToDisk || Config.UsePreset)
             {
@@ -267,8 +274,7 @@ public class ModConfig : IOnLoad
                 if (savePresetToDisk)
                 {
                     var edited = _presetApplicationService.ApplyPresetChanges(preset.Data);
-                    await _dataLoader.SavePresetChangesToDisk(pathToMod, preset.Name, edited, cancellationToken,
-                        preset.PresetType);
+                    await _dataLoader.SavePresetChangesToDisk(pathToMod, preset.Name, edited, cancellationToken, preset.PresetType);
                     preset = await _dataLoader.LoadPresetForEditing(pathToMod, preset.Name);
                     _dataLoader.EditorPreset = preset;
                 }
