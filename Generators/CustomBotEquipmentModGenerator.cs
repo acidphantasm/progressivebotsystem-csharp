@@ -75,8 +75,32 @@ public class CustomBotEquipmentModGenerator(
         "cartridges",
     ];
 
-    private readonly FrozenSet<MongoId> GloballyBlacklistedMods =
+    private static readonly FrozenSet<MongoId> _questRestrictedOptics =
     [
+        "5a1eaa87fcdbcb001865f75e", // REAP-IR
+        "5a1ead28fcdbcb001912fa9f", // DLOC-IRD
+        "5a7c74b3e899ef0014332c29", // NSPU-M
+        "5b3b6dc75acfc47a8773fb1e", // Vulcan base
+        "5d1b5e94d7ad1a2b865a96b0", // FLIR
+        "609bab8b455afd752b2e6138", // T12W
+        "63fc449f5bd61c6cf3784a88", // Zeus base
+        "63fc44e2429a8a166c7f61e6", // Zeus-Pro
+    ];
+
+    private static readonly FrozenSet<MongoId> _thermalQuestOptics =
+    [
+        "5a1eaa87fcdbcb001865f75e", // REAP-IR
+        "5d1b5e94d7ad1a2b865a96b0", // FLIR
+        "609bab8b455afd752b2e6138", // T12W
+        "63fc44e2429a8a166c7f61e6", // Zeus-Pro
+    ];
+    private readonly ConcurrentDictionary<MongoId, HashSet<MongoId>> _barrelModsCache = new();
+
+    private readonly ConcurrentDictionary<MongoId, bool> _canHoldSilencerCache = new();
+
+    private readonly FrozenSet<MongoId> _globallyBlacklistedMods =
+    [
+        .. _questRestrictedOptics,
         "686a5a6247c881f613196f91", // canted aiming attachment from echos of tarkov
         "b098f4d751ddc6246acdf160", // B-22 Attachment from EpicRangeTime-Weapons
         "b2d57758abe9bb9345c58e4a", // 34mm gieselle mount from EpicRangeTime-Weapons
@@ -146,9 +170,6 @@ public class CustomBotEquipmentModGenerator(
         "564ca9df4bdc2d35148b4569",
         "61a4cda622af7f4f6a3ce617", // Rhino speedloader
     ];
-    private readonly ConcurrentDictionary<MongoId, HashSet<MongoId>> _barrelModsCache = new();
-
-    private readonly ConcurrentDictionary<MongoId, bool> _canHoldSilencerCache = new();
     private readonly ConcurrentDictionary<MongoId, HashSet<MongoId>> _muzzleModsCache = new();
 
     /// <summary>
@@ -344,6 +365,7 @@ public class CustomBotEquipmentModGenerator(
             // Choose random mod from pool and check its compatibility
             MongoId? modTpl = null;
             var found = false;
+            modPoolToChooseFrom = ApplyGlobalModBlacklist(modPoolToChooseFrom);
             var exhaustableModPool = CreateExhaustableArray(modPoolToChooseFrom);
             while (exhaustableModPool.HasValues())
             {
@@ -369,6 +391,11 @@ public class CustomBotEquipmentModGenerator(
 
             // Compatible item not found + not required - skip
             if (!(found || itemSlotTemplate.Required.GetValueOrDefault(false)))
+            {
+                continue;
+            }
+
+            if (modTpl is null || modTpl.Value.IsEmpty)
             {
                 continue;
             }
@@ -1012,7 +1039,7 @@ public class CustomBotEquipmentModGenerator(
                 }
 
                 var pool = items
-                    .Where(id => IsWeaponOptic(id) && !GloballyBlacklistedMods.Contains(id))
+                    .Where(id => IsWeaponOptic(id) && !_globallyBlacklistedMods.Contains(id))
                     .Where(id => !(itemHelper.GetItem(id).Value?.Properties?.Slots?.Any(s => s.Required == true) ?? false))
                     .ToHashSet();
                 var slotTemplate = GetModItemSlotFromDbTemplate(slot, handguardTemplate);
@@ -1387,15 +1414,31 @@ public class CustomBotEquipmentModGenerator(
         return spawnMod ? ModSpawn.SPAWN : ModSpawn.SKIP;
     }
 
-    private HashSet<MongoId> ApplyGlobalModBlacklist(HashSet<MongoId> pool)
+    private bool IsModBanned(MongoId itemId, string? botRole = null, QuestData? questData = null)
     {
-        if (GloballyBlacklistedMods.Count == 0)
+        if (!_globallyBlacklistedMods.Contains(itemId))
         {
-            return pool;
+            return false;
         }
 
-        pool.ExceptWith(GloballyBlacklistedMods);
-        return pool;
+        if (
+            !_questRestrictedOptics.Contains(itemId)
+            || botRole is null
+            || !PmcBots.Roles.Contains(botRole)
+            || questData is null
+            || !questData.RequiredWeaponMods.Any(id => _thermalQuestOptics.Contains(id))
+        )
+        {
+            return true;
+        }
+
+        var template = itemHelper.GetItem(itemId).Value;
+        return template is null || !ContainsRequiredMod(template, questData);
+    }
+
+    private HashSet<MongoId> ApplyGlobalModBlacklist(HashSet<MongoId> pool, string? botRole = null, QuestData? questData = null)
+    {
+        return pool.Where(id => !IsModBanned(id, botRole, questData)).ToHashSet();
     }
 
     /// <summary>
@@ -1487,7 +1530,7 @@ public class CustomBotEquipmentModGenerator(
                     && (questData.RequiredWeaponModSlots.Contains(request.ModSlot) || request.ModSlot.Contains("mod_scope_"))
                 )
                 {
-                    var newModPool = GetModPoolForSpecificSlots(request.ParentTemplate, questData, request.ModSlot);
+                    var newModPool = GetModPoolForSpecificSlots(request.ParentTemplate, questData, request.ModSlot, request.BotData.Role);
                     if (newModPool.Count != 0)
                     {
                         modPool = newModPool;
@@ -1538,6 +1581,8 @@ public class CustomBotEquipmentModGenerator(
             modPool = modPool?.Where(id => !IsWeaponOptic(id)).ToHashSet();
         }
 
+        modPool = ApplyGlobalModBlacklist(modPool ?? [], request.BotData.Role, questData);
+
         // Pick random mod that's compatible
         var chosenModResult = GetCompatibleWeaponModTplForSlotFromPool(
             request,
@@ -1567,8 +1612,15 @@ public class CustomBotEquipmentModGenerator(
         // Get random mod to attach from items db for required slots if none found above
         if (!(chosenModResult.Found ?? false) && parentSlot != null && (parentSlot.Required ?? false))
         {
-            chosenModResult.ChosenTemplate = GetRandomModTplFromItemDb(MongoId.Empty(), parentSlot, request.ModSlot, request.Weapon);
-            chosenModResult.Found = true;
+            chosenModResult.ChosenTemplate = GetRandomModTplFromItemDb(
+                MongoId.Empty(),
+                parentSlot,
+                request.ModSlot,
+                request.Weapon,
+                request.BotData.Role,
+                questData
+            );
+            chosenModResult.Found = chosenModResult.ChosenTemplate.HasValue && !chosenModResult.ChosenTemplate.Value.IsEmpty;
         }
 
         // Compatible item not found + not required
@@ -1752,7 +1804,12 @@ public class CustomBotEquipmentModGenerator(
         );
     }
 
-    private HashSet<MongoId> GetModPoolForSpecificSlots(TemplateItem requestParentTemplate, QuestData questData, string requestModSlot)
+    private HashSet<MongoId> GetModPoolForSpecificSlots(
+        TemplateItem requestParentTemplate,
+        QuestData questData,
+        string requestModSlot,
+        string? botRole = null
+    )
     {
         // Determine banned slots
         var bannedSlots = new List<string>();
@@ -1847,7 +1904,7 @@ public class CustomBotEquipmentModGenerator(
             }
         }
 
-        return ApplyGlobalModBlacklist(modPoolToReturn.ToHashSet());
+        return ApplyGlobalModBlacklist(modPoolToReturn.ToHashSet(), botRole, questData);
     }
 
     private bool ContainsRequiredMod(TemplateItem item, QuestData questData, int callCount = 0)
@@ -2288,10 +2345,17 @@ public class CustomBotEquipmentModGenerator(
     /// <param name="modSlot">Slot to get mod to fill</param>
     /// <param name="items">Items to ensure picked mod is compatible with</param>
     /// <returns>Item tpl</returns>
-    public MongoId? GetRandomModTplFromItemDb(MongoId fallbackModTpl, Slot parentSlot, string modSlot, IEnumerable<Item> items)
+    public MongoId? GetRandomModTplFromItemDb(
+        MongoId fallbackModTpl,
+        Slot parentSlot,
+        string modSlot,
+        IEnumerable<Item> items,
+        string? botRole = null,
+        QuestData? questData = null
+    )
     {
         // Find compatible mods and make an array of them
-        var allowedItems = parentSlot.Properties.Filters.First().Filter;
+        var allowedItems = ApplyGlobalModBlacklist(parentSlot.Properties.Filters.First().Filter.ToHashSet(), botRole, questData);
 
         // Find mod item that fits slot from sorted mod array
         var exhaustableModPool = CreateExhaustableArray(allowedItems);
@@ -2306,6 +2370,11 @@ public class CustomBotEquipmentModGenerator(
         }
 
         // No mod found, return fallback
+        if (tmpModTpl.IsEmpty || IsModBanned(tmpModTpl, botRole, questData))
+        {
+            return null;
+        }
+
         return tmpModTpl;
     }
 
