@@ -1293,13 +1293,13 @@ public class ModCompatibilityConfig
     public DynamicWeaponWeightConfig DynamicWeaponWeightMultipliers { get; set; } = new();
 
     [JsonPropertyName("pmcWeaponWeights")]
-    public int PmcWeaponWeights { get; set; } = 800;
+    public int PmcWeaponWeights { get; set; } = 80;
 
     [JsonPropertyName("scavWeaponWeights")]
-    public int ScavWeaponWeights { get; set; } = 100;
+    public int ScavWeaponWeights { get; set; } = 10;
 
     [JsonPropertyName("followerWeaponWeights")]
-    public int FollowerWeaponWeights { get; set; } = 600;
+    public int FollowerWeaponWeights { get; set; } = 60;
 
     [JsonPropertyName("enableModdedAmmoForExistingCalibers")]
     public bool EnableModdedAmmoForExistingCalibers { get; set; }
@@ -1316,11 +1316,14 @@ public class ModCompatibilityConfig
     [JsonPropertyName("enableModdedEquipment")]
     public bool EnableModdedEquipment { get; set; }
 
+    [JsonPropertyName("balanceVariantEquipment")]
+    public bool BalanceVariantEquipment { get; set; } = true;
+
     [JsonPropertyName("forceScavEquipmentWeight")]
     public bool ForceScavEquipmentWeight { get; set; } = true;
 
     [JsonPropertyName("forceScavEquipmentWeightValue")]
-    public int ForceScavEquipmentWeightValue { get; set; } = 100;
+    public int ForceScavEquipmentWeightValue { get; set; } = 25;
 
     [JsonPropertyName("useDynamicEquipmentWeights")]
     public bool UseDynamicEquipmentWeights { get; set; } = true;
@@ -1419,7 +1422,7 @@ public class DynamicWeaponWeightConfig
 public class DynamicEquipmentWeightConfig
 {
     [JsonPropertyName("headwear")]
-    public double Headwear { get; set; } = 0.4;
+    public double Headwear { get; set; } = 0.1;
 
     [JsonPropertyName("headwearWithSlots")]
     public double HeadwearWithSlots { get; set; } = 0.5;

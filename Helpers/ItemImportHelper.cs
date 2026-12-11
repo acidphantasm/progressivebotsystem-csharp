@@ -1211,22 +1211,191 @@ public class ItemImportHelper(
         TemplateItem templateItem,
         bool isScav = false,
         double vanillaWeightSum = 0,
-        int vanillaCount = 0
+        int vanillaCount = 0,
+        int tier = 0,
+        Dictionary<MongoId, double>? vanillaPool = null
     )
     {
+        double weight;
         if (isScav && run.Config.CompatibilityConfig.ForceScavEquipmentWeight)
         {
-            return run.Config.CompatibilityConfig.ForceScavEquipmentWeightValue;
+            weight = run.Config.CompatibilityConfig.ForceScavEquipmentWeightValue;
         }
-
-        if (!run.Config.CompatibilityConfig.UseDynamicEquipmentWeights || vanillaCount == 0 || vanillaWeightSum == 0)
+        else if (!run.Config.CompatibilityConfig.UseDynamicEquipmentWeights || vanillaCount == 0 || vanillaWeightSum == 0)
         {
-            return GetStaticGearSlotWeight(run, slot, templateItem);
+            weight = GetStaticGearSlotWeight(run, slot, templateItem);
+        }
+        else
+        {
+            var multiplier = GetEquipmentSlotMultiplier(run, slot, templateItem);
+            var averageVanillaWeight = vanillaWeightSum / vanillaCount;
+
+            weight = Math.Max(1, Math.Round(averageVanillaWeight * multiplier, 2));
         }
 
-        var multiplier = GetEquipmentSlotMultiplier(run, slot, templateItem);
-        var averageVanillaWeight = vanillaWeightSum / vanillaCount;
-        return Math.Max(1, Math.Round(averageVanillaWeight * multiplier, 2));
+        if (!run.Config.CompatibilityConfig.EnableModdedEquipment || !run.Config.CompatibilityConfig.BalanceVariantEquipment)
+        {
+            return weight;
+        }
+
+        var variantCount = run._equipmentVariantCounts.GetValueOrDefault((templateItem.Id, tier), 1);
+        var splitWeight = variantCount > 1 ? Math.Max(1, Math.Round(weight / variantCount)) : weight;
+        if (splitWeight < weight)
+        {
+            run._splitEquipmentVariants.TryAdd(templateItem.Id, 0);
+        }
+
+        if (vanillaPool is not null && run._equipmentVariantMatches.TryGetValue(templateItem.Id, out var matches))
+        {
+            var vanillaWeight = matches
+                .Where(id => !IsBlacklistedViaModConfig(run, id, tier))
+                .Select(id => vanillaPool.GetValueOrDefault(id))
+                .Where(value => double.IsFinite(value) && value > 0)
+                .DefaultIfEmpty(0)
+                .Min();
+            if (vanillaWeight > 0)
+            {
+                return Math.Min(splitWeight, Math.Abs(vanillaWeight - 1) < 0.001 ? 1 : vanillaWeight / 2);
+            }
+        }
+
+        return splitWeight;
+    }
+
+    private static string GetEquipmentVariantName(string name)
+    {
+        name = name.Trim();
+        var suffixStart = name.LastIndexOf('(');
+        if (suffixStart < 0 || !name.EndsWith(')'))
+        {
+            return name;
+        }
+
+        var suffix = name[(suffixStart + 1)..^1];
+        var separator = suffix.LastIndexOf(',');
+        var baseName = name[..suffixStart].TrimEnd();
+        return separator < 0 ? baseName : $"{baseName} ({suffix[..separator].Trim()})";
+    }
+
+    public void BuildEquipmentVariantCounts(ImportRunContext run, IEnumerable<TemplateItem> candidates)
+    {
+        if (!run.Config.CompatibilityConfig.EnableModdedEquipment || !run.Config.CompatibilityConfig.BalanceVariantEquipment)
+        {
+            return;
+        }
+
+        var vanillaNames = run._vanillaEquipmentSlotDictionary.ToDictionary(
+            entry => entry.Key,
+            entry =>
+                entry
+                    .Value.Select(id => GetEquipmentVariantName(itemHelper.GetItemName(id)))
+                    .Where(name => !string.IsNullOrWhiteSpace(name))
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .OrderByDescending(name => name.Length)
+                    .ToList()
+        );
+
+        var variants = new List<(MongoId ItemId, ApbsEquipmentSlots Slot, string Name)>();
+        foreach (var item in candidates)
+        {
+            if (WeaponOrEquipmentIsVanilla(run, item.Id) || GetWeaponSlots(item.Id).Count > 0 || IsScabbard(item.Id))
+            {
+                continue;
+            }
+
+            var slot = ClassifyEquipmentSlot(item, run._mountedHeadphones);
+            if (slot is null)
+            {
+                continue;
+            }
+
+            var itemName = GetEquipmentVariantName(itemHelper.GetItemName(item.Id));
+            if (!string.IsNullOrWhiteSpace(itemName))
+            {
+                variants.Add((item.Id, slot.Value, itemName));
+            }
+        }
+
+        var families = variants
+            .Select(variant =>
+            {
+                var vanillaName = vanillaNames
+                    .GetValueOrDefault(variant.Slot)
+                    ?.FirstOrDefault(name => variant.Name.Contains(name, StringComparison.OrdinalIgnoreCase));
+                var familyName =
+                    vanillaName
+                    ?? variants
+                        .Where(other => other.Slot == variant.Slot && variant.Name.Contains(other.Name, StringComparison.OrdinalIgnoreCase))
+                        .OrderBy(other => other.Name.Length)
+                        .First()
+                        .Name;
+                if (vanillaName is not null)
+                {
+                    run._equipmentVariantMatches[variant.ItemId] = run._vanillaEquipmentSlotDictionary[variant.Slot]
+                        .Where(id =>
+                            string.Equals(
+                                GetEquipmentVariantName(itemHelper.GetItemName(id)),
+                                vanillaName,
+                                StringComparison.OrdinalIgnoreCase
+                            )
+                        )
+                        .ToHashSet();
+                }
+                run._equipmentVariantFamilies[variant.ItemId] = (variant.Slot, familyName.ToUpperInvariant());
+                return variant with { Name = familyName.ToUpperInvariant() };
+            })
+            .ToList();
+
+        var startTier = Math.Clamp(run.Config.CompatibilityConfig.InitalTierAppearance, 1, 7);
+        for (var tier = startTier; tier <= 7; tier++)
+        {
+            var innerTier = tier;
+            var groups = families
+                .Where(variant =>
+                    !IsBlacklistedViaModConfig(run, variant.ItemId, innerTier)
+                    && !IfArmouredHelmetAndShouldSkip(itemHelper.GetItem(variant.ItemId).Value, innerTier)
+                )
+                .GroupBy(variant => (variant.Slot, variant.Name));
+
+            foreach (var group in groups)
+            {
+                var count = group.Count();
+                foreach (var variant in group)
+                {
+                    run._equipmentVariantCounts[(variant.ItemId, tier)] = count;
+                }
+            }
+        }
+    }
+
+    /// <summary>Summarise matched equipment variants and actual weight splits once per import run.</summary>
+    public void LogEquipmentVariantSummary(ImportRunContext run)
+    {
+        if (
+            run.IsPreview
+            || !run.Config.CompatibilityConfig.EnableModdedEquipment
+            || !run.Config.CompatibilityConfig.BalanceVariantEquipment
+        )
+        {
+            return;
+        }
+
+        var imported = run._uniqueEquipment.Keys.ToHashSet();
+        var vanillaMatched = run._equipmentVariantMatches.Keys.Where(imported.Contains).ToHashSet();
+
+        var variants = run
+            ._equipmentVariantCounts.Where(entry => entry.Value > 1 && imported.Contains(entry.Key.ItemId))
+            .Select(entry => entry.Key.ItemId)
+            .ToHashSet();
+        variants.UnionWith(vanillaMatched);
+
+        var groupCount = variants.Select(id => run._equipmentVariantFamilies[id]).Distinct().Count();
+        var splitItems = run._splitEquipmentVariants.Keys.Where(imported.Contains).ToList();
+        var splitGroups = splitItems.Select(id => run._equipmentVariantFamilies[id]).Distinct().Count();
+        apbsLogger.Debug(
+            $"[IMPORT] Equipment variants: {groupCount:N0} groups containing {variants.Count:N0} items ({vanillaMatched.Count:N0} matched to vanilla)."
+        );
+        apbsLogger.Debug($"[IMPORT] Equipment variant weight splits: {splitGroups:N0} groups containing {splitItems.Count:N0} items.");
     }
 
     private int GetStaticGearSlotWeight(ImportRunContext run, ApbsEquipmentSlots slot, TemplateItem templateItem)

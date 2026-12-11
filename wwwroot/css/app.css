@@ -1783,3 +1783,120 @@ body:has(.apbs-reduced-motion) .apbs-dialog * {
 .apbs-log-menu :is(button, input, select, textarea) {
     font-family: inherit;
 }
+
+.apbs-preset-global-search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.apbs-preset-global-search > .mud-input-control {
+    flex: 1;
+    min-width: 0;
+}
+
+.apbs-preset-search-hint,
+.apbs-preset-search-item small {
+    color: var(--mud-palette-text-secondary);
+    font-size: .85rem;
+}
+
+.apbs-preset-search-hint {
+    margin: 8px 0 16px;
+}
+
+.apbs-preset-search-results {
+    display: grid;
+    grid-template-columns: minmax(200px, 1fr) minmax(0, 2fr);
+    gap: 20px;
+    height: min(60vh, 620px);
+}
+
+.apbs-preset-search-items,
+.apbs-preset-search-locations {
+    min-width: 0;
+    overflow: auto;
+}
+
+.apbs-preset-search-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.apbs-preset-search-item:hover {
+    background: rgba(255, 255, 255, .04);
+}
+
+.apbs-preset-search-item[aria-pressed="true"] {
+    border-color: #a98546;
+    background: rgba(169, 133, 70, .08);
+}
+
+.apbs-preset-search-item:focus-visible {
+    outline: 2px solid #a98546;
+    outline-offset: -2px;
+}
+
+.apbs-preset-search-bot {
+    margin-bottom: 20px;
+}
+
+.apbs-preset-search-bot h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0 0 8px;
+}
+
+.apbs-preset-search-pool {
+    padding: 10px 0;
+    border-top: 1px solid var(--mud-palette-lines-default);
+}
+
+.apbs-preset-search-tiers {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.apbs-preset-item-row.apbs-preset-search-highlight {
+    position: relative;
+    animation: apbs-search-result 2s ease-out both;
+}
+
+@keyframes apbs-search-result {
+    0%, 70% {
+        box-shadow: inset 3px 0 #a98546;
+        background: rgba(169, 133, 70, .1);
+    }
+    100% {
+        box-shadow: none;
+        background: transparent;
+    }
+}
+
+.apbs-preset-search-anchor {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    outline: none;
+}
+
+@media (max-width: 700px) {
+    .apbs-preset-search-results {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(100px, 1fr) minmax(160px, 2fr);
+        gap: 16px;
+    }
+}

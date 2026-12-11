@@ -15,6 +15,7 @@ public sealed class ImportRunContext(
     internal readonly Lock _ammoLock = new();
 
     internal readonly Lock _equipmentLock = new();
+    internal readonly Dictionary<(MongoId ItemId, int Tier), int> _equipmentVariantCounts = new();
 
     internal readonly ConcurrentDictionary<MongoId, byte> _loggedRecursiveItems = new();
     internal readonly Lock _modsLock = new();
@@ -28,6 +29,9 @@ public sealed class ImportRunContext(
     > _processedVanillaWeaponModCombos = new();
 
     internal readonly ConcurrentDictionary<ApbsEquipmentSlots, int> _slotImportCounts = new();
+    internal Dictionary<MongoId, HashSet<MongoId>> _equipmentVariantMatches = new();
+    internal Dictionary<MongoId, (ApbsEquipmentSlots Slot, string Name)> _equipmentVariantFamilies = new();
+    internal readonly ConcurrentDictionary<MongoId, byte> _splitEquipmentVariants = new();
     internal readonly bool _testMode = false;
     internal readonly ConcurrentDictionary<MongoId, byte> _uniqueAmmo = new();
     internal readonly ConcurrentDictionary<string, byte> _uniqueCalibers = new();

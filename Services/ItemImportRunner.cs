@@ -127,6 +127,8 @@ public class ItemImportRunner(
             $"[IMPORT] Found {itemsToImport.Count:N0} eligible weapon/equipment candidates from {allItems.Count:N0} item templates."
         );
 
+        itemImportHelper.BuildEquipmentVariantCounts(run, itemsToImport);
+
         foreach (var item in itemsToImport)
         {
             if (itemImportHelper.WeaponOrEquipmentIsVanilla(run, item.Id))
@@ -165,6 +167,8 @@ public class ItemImportRunner(
             new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2) },
             item => SortAndStartEquipmentImport(run, item)
         );
+
+        itemImportHelper.LogEquipmentVariantSummary(run);
 
         apbsLogger.Debug("[IMPORT] Weapon and equipment processing finished. Discovering eligible clothing.");
         var customizationItems = templateTable.Customization;
@@ -974,6 +978,7 @@ public class ItemImportRunner(
             }
 
             var equipmentData = itemImportTierHelper.GetEquipmentTierData(tier, run);
+            var baseline = run.CleanData.Tiers[tier].EquipmentData;
             lock (run._equipmentLock)
             {
                 var testId = "694706dd0144198d74a266ff";
@@ -998,7 +1003,9 @@ public class ItemImportRunner(
                         templateItem,
                         false,
                         pmcWeightSum,
-                        pmcCount
+                        pmcCount,
+                        tier,
+                        baseline.PmcUsec.Equipment.GetValueOrDefault(slot)
                     );
                     equipmentData.PmcBear.Equipment[slot][templateItem.Id] = itemImportHelper.GetGearSlotWeight(
                         run,
@@ -1006,7 +1013,9 @@ public class ItemImportRunner(
                         templateItem,
                         false,
                         pmcWeightSum,
-                        pmcCount
+                        pmcCount,
+                        tier,
+                        baseline.PmcBear.Equipment.GetValueOrDefault(slot)
                     );
                     equipmentData.Scav.Equipment[slot][templateItem.Id] = itemImportHelper.GetGearSlotWeight(
                         run,
@@ -1014,7 +1023,9 @@ public class ItemImportRunner(
                         templateItem,
                         true,
                         scavWeightSum,
-                        scavCount
+                        scavCount,
+                        tier,
+                        baseline.Scav.Equipment.GetValueOrDefault(slot)
                     );
                     equipmentData.Default.Equipment[slot][templateItem.Id] = itemImportHelper.GetGearSlotWeight(
                         run,
@@ -1022,7 +1033,9 @@ public class ItemImportRunner(
                         templateItem,
                         false,
                         defaultWeightSum,
-                        defaultCount
+                        defaultCount,
+                        tier,
+                        baseline.Default.Equipment.GetValueOrDefault(slot)
                     );
                 }
             }

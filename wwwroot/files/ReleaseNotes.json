@@ -6,8 +6,10 @@
     "NewFeatures": [
       "WebConfig toggles for per mod import exclusions - only supports mods utilizing WTT CommonLib",
       "WebConfig toggle for Importing Modded Ammo for existing calibers - can use dynamic or static weights like the other mod imports",
-      "WebConfig slider for chance to allow bots to use optics on handguard, when applicable - finally we can have optics on the handguard while preventing stacked inline optics",
+      "WebConfig toggle for dynamically lowering equipment `Variant` weight - multiple duplicate items with just colour changes",
       "WebConfig toggle for forcing armbands on Pmcs",
+      "WebConfig slider for allowing Scavs to use a tactical rig instead of armoured rig if they have no armour vest",
+      "WebConfig slider for chance to allow bots to use optics on handguard, when applicable - finally we can have optics on the handguard while preventing stacked inline optics",
       "WebConfig slider for chance to replace Pmc armbands with the prestige version, if the Pmc is prestiged",
       "WebConfig debug section for viewing all items that would be imported if enabled - made easy to copy and paste IDs for fine tuned blacklisting",
       "Boring preset stuff below nobody cares about because nobody makes presets, booo",
@@ -26,15 +28,19 @@
       "Adjusted NVG handling, they should more reliably use them at night if possible",
       "Adjusted exclusive upper bound for large magazine limit to 36",
       "Adjusted order of applying APBS event changes",
+      "Improved optic logic on imported weapons",
+      "Improved logger handling",
       "Added missing equipment to Pmcs and scavs",
       "Added missing attachments",
       "Added some compatibility checks to headwear & earphones to help ensure if both roll to generate, a valid pairing is found",
       "Added specific compatibility for the WTT Patriot M4A1 & MSBS so it can use optics correctly after importing",
       "Added more details to the bot generation logs, like what attachments they selected for their weapons",
       "Added weapon generation retrying for another valid build before falling back to a preset default",
-      "Removed a bunch of legacy reflection for APBS vs non APBS controlled bots"
+      "Removed a bunch of legacy reflection for APBS vs non APBS controlled bots",
+      "Removed or summarized multiple debug logs for you heathens that run debug logging on"
     ],
     "BugFixes": [
+      "Resolved holster weapons not importing correctly with weapon importing",
       "Resolved Pmc Armour Durability not toggling off correctly",
       "Resolved Ammo Reroll not applying correctly",
       "Resolved various config defaults not being matched between config and web config",

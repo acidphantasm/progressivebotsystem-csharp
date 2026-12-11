@@ -194,6 +194,16 @@
                             OnDefault="DefaultCustomEquipment"/>
 
                         <MudSwitchTTDisabledWarning
+                            Label="Balance Variant Equipment"
+                            TooltipText="Balances variant weights and caps vanilla variants at half the original weight."
+                            @bind-Value="BalanceVariantEquipment"
+                            Disabled="@(!ModCustomEquipmentEnabled)"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains("BalanceVariantEquipment"))"
+                            IsNonDefault="@(BalanceVariantEquipment != Defaults.CompatibilityConfig.BalanceVariantEquipment)"
+                            OnUndo="UndoBalanceVariantEquipment"
+                            OnDefault="DefaultBalanceVariantEquipment"/>
+
+                        <MudSwitchTTDisabledWarning
                             Label="Force Scav Equipment Weight"
                             TooltipText="Whether or not you want to use the existing value for scav equipment weights or a force value."
                             WarningTooltip1="If this is not enabled, scavs will get equipment at the defined slot values below."
@@ -858,6 +868,18 @@
     }
     private void UndoCustomEquipment() => ModCustomEquipmentEnabled = ModConfig.OriginalConfig.CompatibilityConfig.EnableModdedEquipment;
     private void DefaultCustomEquipment() => ModCustomEquipmentEnabled = Defaults.CompatibilityConfig.EnableModdedEquipment;
+
+    private bool BalanceVariantEquipment
+    {
+        get => ModConfig.Config.CompatibilityConfig.BalanceVariantEquipment;
+        set
+        {
+            Utils.UpdateView(value, ModConfig.OriginalConfig.CompatibilityConfig.BalanceVariantEquipment, nameof(BalanceVariantEquipment));
+            ModConfig.Config.CompatibilityConfig.BalanceVariantEquipment = value;
+        }
+    }
+    private void UndoBalanceVariantEquipment() => BalanceVariantEquipment = ModConfig.OriginalConfig.CompatibilityConfig.BalanceVariantEquipment;
+    private void DefaultBalanceVariantEquipment() => BalanceVariantEquipment = Defaults.CompatibilityConfig.BalanceVariantEquipment;
 
     private bool ModCustomClothingEnabled
     {
