@@ -25,6 +25,7 @@ else
     <PresetBotTypeLayout BotTypes="@_botTypes.Keys" SelectedBotType="@SelectedBotType" SelectedBotTypeChanged="@SelectedBotTypeChanged"
                          BodyKey="@ActiveEquipmentGroup">
         <HeaderContent Context="botType">
+            <PresetGlobalSearch LocationSelected="@LocationSelected"/>
             <div class="apbs-copy-area">
                 <MudPaper Elevation="0" Class="apbs-copy-controls">
                     <MudText Typo="Typo.body2" Class="apbs-copy-label">
@@ -72,6 +73,8 @@ else
                 var label = DescribeCategory(category).Label;
                 <h2 class="apbs-preset-pool-heading">@label</h2>
                 <PresetItemPool @key="(botType, category, _botTypes[botType])" Category="@label"
+                                SearchTarget="@(SearchTarget?.BotType == botType && SearchTarget.Category == category ? SearchTarget : null)"
+                                MatchParents="true"
                                 IsItemOverride="@((item, assigned) => IsItemOverride(botType, category, item, assigned))"
                                 IsWeightOverride="@(item => IsWeightOverride(botType, category, item))"
                                 AssignedItems="@(_botTypes[botType].Where(i => i.Category == category))"
@@ -87,6 +90,8 @@ else
 @code {
     [Parameter] [EditorRequired] public EquipmentTierData EquipmentData { get; set; }
     [Parameter] [EditorRequired] public string Tier { get; set; }
+    [Parameter] public EventCallback<PresetItemLocation> LocationSelected { get; set; }
+    [Parameter] public PresetItemLocation? SearchTarget { get; set; }
     [Parameter] public string SelectedGroup { get; set; } = string.Empty;
     [Parameter] public EventCallback<string> SelectedGroupChanged { get; set; }
 
@@ -104,27 +109,7 @@ else
         get => EquipmentGroups.Contains(SelectedGroup) ? SelectedGroup : WeaponsGroup;
     }
 
-    private static (string Group, string Label) DescribeCategory(string category)
-    {
-        return category switch
-        {
-            nameof(ApbsEquipmentSlots.FirstPrimaryWeapon_LongRange) => (WeaponsGroup, "Primary weapon · Long range"),
-            nameof(ApbsEquipmentSlots.FirstPrimaryWeapon_ShortRange) => (WeaponsGroup, "Primary weapon · Short range"),
-            nameof(ApbsEquipmentSlots.SecondPrimaryWeapon_LongRange) => (WeaponsGroup, "Secondary weapon · Long range"),
-            nameof(ApbsEquipmentSlots.SecondPrimaryWeapon_ShortRange) => (WeaponsGroup, "Secondary weapon · Short range"),
-            nameof(ApbsEquipmentSlots.Holster) => (WeaponsGroup, "Holster"),
-            nameof(ApbsEquipmentSlots.Scabbard) => (WeaponsGroup, "Scabbard"),
-            nameof(ApbsEquipmentSlots.Pockets) => (StorageGroup, "Pockets"),
-            nameof(ApbsEquipmentSlots.Backpack) => (StorageGroup, "Backpack"),
-            nameof(ApbsEquipmentSlots.SecuredContainer) => (StorageGroup, "Secure container"),
-            nameof(ApbsEquipmentSlots.TacticalVest) => (StorageGroup, "Tactical vest"),
-            nameof(ApbsEquipmentSlots.ArmorVest) => (ArmourAndGearGroup, "Armour vest"),
-            nameof(ApbsEquipmentSlots.ArmouredRig) => (ArmourAndGearGroup, "Armoured rig"),
-            nameof(ApbsEquipmentSlots.FaceCover) => (ArmourAndGearGroup, "Face cover"),
-            nameof(ApbsEquipmentSlots.ArmBand) => (ArmourAndGearGroup, "Armband"),
-            _ => (ArmourAndGearGroup, category)
-        };
-    }
+    private static (string Group, string Label) DescribeCategory(string category) => PresetSearchService.DescribeEquipmentCategory(category);
 
     private static readonly HashSet<string> ExcludedCategories = [nameof(ApbsEquipmentSlots.SecuredContainer)];
 

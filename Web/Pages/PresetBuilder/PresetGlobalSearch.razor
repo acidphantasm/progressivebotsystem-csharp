@@ -1,0 +1,59 @@
+@using ProgressiveBotSystem.Models
+@using ProgressiveBotSystem.Services
+@inject PresetSearchService PresetSearch
+@inject IDialogService DialogService
+
+<div class="apbs-preset-global-search">
+    <MudTextField T="string" @bind-Value="_query" Label="Find item in preset" Placeholder="Item name or ID · all bots and tiers"
+                  Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true" Clearable="true"
+                  Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" OnKeyDown="HandleKeyDown"/>
+    <MudButton Variant="Variant.Outlined" Color="Color.Inherit" OnClick="FindItem" Disabled="@string.IsNullOrWhiteSpace(_query)">
+        Find
+    </MudButton>
+</div>
+
+@code {
+    [Parameter] public EventCallback<PresetItemLocation> LocationSelected { get; set; }
+
+    private string? _query;
+    private bool _searching;
+
+    private async Task HandleKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key == "Enter")
+        {
+            await FindItem();
+        }
+    }
+
+    private async Task FindItem()
+    {
+        if (_searching || string.IsNullOrWhiteSpace(_query))
+        {
+            return;
+        }
+
+        _searching = true;
+        try
+        {
+            var parameters = new DialogParameters
+            {
+                [nameof(PresetItemSearchDialog.Items)] = PresetSearch.GetItems(),
+                [nameof(PresetItemSearchDialog.Query)] = _query.Trim()
+            };
+
+            var options = new DialogOptions { FullWidth = true, MaxWidth = MaxWidth.Large, CloseButton = true, CloseOnEscapeKey = true };
+            var dialog = await DialogService.ShowAsync<PresetItemSearchDialog>("Find item in preset", parameters, options);
+            var result = await dialog.Result;
+
+            if (result is { Canceled: false, Data: PresetItemLocation location })
+            {
+                await LocationSelected.InvokeAsync(location);
+            }
+        }
+        finally
+        {
+            _searching = false;
+        }
+    }
+}

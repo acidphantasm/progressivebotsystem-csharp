@@ -1,4 +1,7 @@
+@using System.Globalization
 @using ProgressiveBotSystem.Models
+@using ProgressiveBotSystem.Services
+@inject PresetSearchService PresetSearch
 @{
     var assigned = _assignedOrder.ToArray();
     var available = AvailableItems.OrderBy(item => item.DisplayName, StringComparer.OrdinalIgnoreCase).ToArray();
@@ -14,7 +17,9 @@
         var filter = search?.Trim() ?? string.Empty;
         var visible = filter.Length == 0
             ? items
-            : items.Where(item => item.DisplayName.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToArray();
+            : items.Where(item => MatchParents
+                ? PresetSearch.Matches(item, filter)
+                : item.DisplayName.Contains(filter, StringComparison.OrdinalIgnoreCase) || item.Id.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToArray();
 
         <section class="apbs-list-column" aria-label="@($"{name} {Category}")">
             <div class="apbs-preset-list-heading">
@@ -38,7 +43,14 @@
                 {
                     @foreach (var item in visible)
                     {
-                        <div class="apbs-row apbs-preset-item-row" @key="item">
+                        <div
+                            class="apbs-row apbs-preset-item-row @(SearchTarget?.ItemId == item.Id ? "apbs-preset-search-highlight" : null)"
+                            @key="item">
+                            @if (SearchTarget?.ItemId == item.Id)
+                            {
+                                <span @ref="_searchResult" tabindex="-1" class="apbs-preset-search-anchor"
+                                      aria-label="Search result"></span>
+                            }
                             @if (!isAssigned)
                             {
                                 <MudIconButton Icon="@Icons.Material.Filled.Add" Size="Size.Small" Color="Color.Primary"
@@ -68,7 +80,7 @@
                                                  aria-label="@($"Weight for {item.DisplayName}")"/>
 
                                 <span class="apbs-preset-item-share" title="Share of total assigned weight">
-                                    @(totalWeight > 0 ? (item.Weight / totalWeight).ToString("0.#%") : "—")
+                                    @(totalWeight > 0 ? (item.Weight / totalWeight).ToString("0.#%", CultureInfo.InvariantCulture) : "—")
                                 </span>
 
                                 <MudIconButton Icon="@Icons.Material.Filled.Remove" Size="Size.Small" Color="Color.Default"
@@ -95,6 +107,13 @@
     [Parameter] public Func<PresetItemView, bool, bool>? IsItemOverride { get; set; }
     [Parameter] public Func<PresetItemView, bool>? IsWeightOverride { get; set; }
 
+    [Parameter] public bool MatchParents { get; set; }
+    [Parameter] public PresetItemLocation? SearchTarget { get; set; }
+
+    private PresetItemLocation? _previousSearchTarget;
+    private ElementReference _searchResult;
+    private bool _focusSearchResult;
+
     private readonly List<PresetItemView> _assignedOrder = new();
 
     protected override void OnInitialized()
@@ -104,10 +123,31 @@
 
     protected override void OnParametersSet()
     {
+        if (!ReferenceEquals(SearchTarget, _previousSearchTarget))
+        {
+            _previousSearchTarget = SearchTarget;
+            _focusSearchResult = SearchTarget != null && (AssignedItems.Any(item => item.Id == SearchTarget.ItemId) || AvailableItems.Any(item => item.Id == SearchTarget.ItemId));
+
+            if (_focusSearchResult)
+            {
+                _assignedSearch = string.Empty;
+                _availableSearch = string.Empty;
+            }
+        }
+
         var assigned = AssignedItems.ToHashSet();
         _assignedOrder.RemoveAll(item => !assigned.Contains(item));
         assigned.ExceptWith(_assignedOrder);
         _assignedOrder.AddRange(assigned);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focusSearchResult)
+        {
+            _focusSearchResult = false;
+            await _searchResult.FocusAsync();
+        }
     }
 
     private string? _assignedSearch;

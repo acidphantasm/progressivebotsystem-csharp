@@ -1,0 +1,96 @@
+@using ProgressiveBotSystem.Models
+@using ProgressiveBotSystem.Services
+<MudDialog Class="apbs-dialog apbs-preset-search-dialog">
+    <DialogContent>
+        <MudTextField T="string" Value="@Query" ValueChanged="ChangeQuery" Label="Item name or ID"
+                      Variant="Variant.Outlined" Margin="Margin.Dense" Immediate="true" Clearable="true"
+                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"/>
+        <p class="apbs-preset-search-hint">Assigned Equipment and Ammo in this preset, including unsaved changes.</p>
+        <div class="apbs-preset-search-results">
+            <section class="apbs-preset-search-items" aria-label="Matching items">
+                @if (_matches.Length == 0)
+                {
+                    <p class="apbs-preset-list-empty">No assigned items match this search.</p>
+                }
+                @foreach (var item in _matches.Take(100))
+                {
+                    <button type="button" class="apbs-preset-search-item" aria-pressed="@(item == _selected ? "true" : "false")"
+                            @onclick="@(() => _selected = item)">
+                        <span>@item.Name</span>
+                        <small>@item.Id</small>
+                    </button>
+                }
+                @if (_matches.Length > 100)
+                {
+                    <p class="apbs-preset-search-hint">Showing 100 of @_matches.Length items. Refine the name or enter an ID.</p>
+                }
+            </section>
+            <section class="apbs-preset-search-locations" aria-label="Item locations">
+                @if (_selected is {} selected)
+                {
+                    <h2 class="apbs-preset-pool-heading">@selected.Name</h2>
+                    <p class="apbs-preset-search-hint">@selected.Id · @selected.Locations.Count pool locations</p>
+                    @foreach (var bot in selected.Locations.GroupBy(location => location.BotType))
+                    {
+                        <div class="apbs-preset-search-bot">
+                            <h3>@bot.Key</h3>
+                            @foreach (var pool in bot.GroupBy(location => (location.Section, location.Category)))
+                            {
+                                <div class="apbs-preset-search-pool">
+                                    <span>@PresetSearchService.PoolLabel(pool.Key.Section, pool.Key.Category)</span>
+                                    <div class="apbs-preset-search-tiers">
+                                        @foreach (var location in pool.OrderBy(location => location.Tier))
+                                        {
+                                            <MudButton Variant="Variant.Outlined" Color="Color.Inherit" Size="Size.Small"
+                                                       OnClick="@(() => Go(location))"
+                                                       aria-label="@($"Go to {bot.Key}, Tier {location.Tier}, {PresetSearchService.PoolLabel(location.Section, location.Category)}")">
+                                                Tier @location.Tier · Go
+                                            </MudButton>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="apbs-preset-list-empty">Select an item to see its bots, tiers, and pools.</p>
+                }
+            </section>
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton Variant="Variant.Outlined" Color="Color.Inherit" OnClick="Close">Close</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [CascadingParameter] private IMudDialogInstance? MudDialog { get; set; }
+    [Parameter] public IReadOnlyList<PresetSearchItem> Items { get; set; } = [];
+    [Parameter] public string Query { get; set; } = string.Empty;
+
+    private PresetSearchItem[] _matches = [];
+    private PresetSearchItem? _selected;
+
+    protected override void OnInitialized()
+    {
+        ChangeQuery(Query);
+    }
+
+    private void ChangeQuery(string? query)
+    {
+        Query = query ?? string.Empty;
+        var filter = Query.Trim();
+        _matches = filter.Length == 0
+            ? []
+            : Items.Where(item => item.Name.Contains(filter, StringComparison.OrdinalIgnoreCase)
+                                  || item.Id.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToArray();
+        _selected = _matches.FirstOrDefault(item => item.Id.Equals(filter, StringComparison.OrdinalIgnoreCase))
+                    ?? (_matches.Length == 1 ? _matches[0] : null);
+    }
+
+    private void Go(PresetItemLocation location) => MudDialog?.Close(DialogResult.Ok(location));
+
+    private void Close() => MudDialog?.Cancel();
+}

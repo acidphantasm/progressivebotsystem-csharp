@@ -62,11 +62,13 @@
         {
             case "equipment":
                 <TierEquipmentEditorComponent @key="editorKey" EquipmentData="@tierData.EquipmentData" Tier="@tier"
-                                              @bind-SelectedGroup="_equipmentGroup" @bind-SelectedBotType="_equipmentBotType"/>
+                                              @bind-SelectedGroup="_equipmentGroup" @bind-SelectedBotType="_equipmentBotType"
+                                              LocationSelected="GoToItem" SearchTarget="@ActiveSearchTarget"/>
                 break;
             case "ammo":
                 <TierAmmoEditorComponent @key="editorKey" AmmoData="@tierData.AmmoData" Tier="@tier"
-                                         @bind-Caliber="_ammoCaliber" @bind-SelectedBotType="_ammoBotType"/>
+                                         @bind-Caliber="_ammoCaliber" @bind-SelectedBotType="_ammoBotType"
+                                         LocationSelected="GoToItem" SearchTarget="@ActiveSearchTarget"/>
                 break;
             case "appearance":
                 <TierAppearanceEditorComponent @key="editorKey" AppearanceData="@tierData.AppearanceData" Tier="@tier"
@@ -89,6 +91,30 @@
         ("appearance", "Appearance"),
         ("chances", "Spawn chances")
     ];
+
+    private PresetItemLocation? _searchTarget;
+    private PresetItemLocation? ActiveSearchTarget
+    {
+        get => _searchTarget?.Tier == _tierNumber && _searchTarget.Section == _section ? _searchTarget : null;
+    }
+
+    private void GoToItem(PresetItemLocation location)
+    {
+        _searchTarget = location with {};
+        _tierNumber = location.Tier;
+        _section = location.Section;
+
+        if (location.Section == "equipment")
+        {
+            _equipmentBotType = location.BotType;
+            _equipmentGroup = PresetSearchService.DescribeEquipmentCategory(location.Category).Group;
+        }
+        else
+        {
+            _ammoBotType = location.BotType;
+            _ammoCaliber = location.Category;
+        }
+    }
 
     private int _tierNumber = 1;
     private string _section = "equipment";
@@ -137,6 +163,7 @@
 
     private void RefreshView()
     {
+        _searchTarget = null;
         _ = InvokeAsync(StateHasChanged);
     }
 }
