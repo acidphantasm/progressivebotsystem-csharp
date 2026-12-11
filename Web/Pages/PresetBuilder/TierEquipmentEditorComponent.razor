@@ -74,7 +74,7 @@ else
                 <h2 class="apbs-preset-pool-heading">@label</h2>
                 <PresetItemPool @key="(botType, category, _botTypes[botType])" Category="@label"
                                 SearchTarget="@(SearchTarget?.BotType == botType && SearchTarget.Category == category ? SearchTarget : null)"
-                                MatchParents="true"
+                                MatchParents="true" ShowSearchHelp="@(category == categories[0])"
                                 IsItemOverride="@((item, assigned) => IsItemOverride(botType, category, item, assigned))"
                                 IsWeightOverride="@(item => IsWeightOverride(botType, category, item))"
                                 AssignedItems="@(_botTypes[botType].Where(i => i.Category == category))"

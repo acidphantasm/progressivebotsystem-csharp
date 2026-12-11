@@ -45,6 +45,13 @@ public class PresetSearchService(DataLoader dataLoader, PresetStateService prese
 
     public bool Matches(PresetItemView item, string query)
     {
+        if (query.StartsWith("parent:", StringComparison.OrdinalIgnoreCase))
+        {
+            var parents = query["parent:".Length..].Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+            var parentNames = _parentNames.GetOrAdd(item.Id, ResolveParentNames);
+            return parents.Any(parent => parentNames.Contains(parent, StringComparison.OrdinalIgnoreCase));
+        }
+
         return item.Id.Contains(query, StringComparison.OrdinalIgnoreCase)
             || item.DisplayName.Contains(query, StringComparison.OrdinalIgnoreCase)
             || _parentNames.GetOrAdd(item.Id, ResolveParentNames).Contains(query, StringComparison.OrdinalIgnoreCase);
