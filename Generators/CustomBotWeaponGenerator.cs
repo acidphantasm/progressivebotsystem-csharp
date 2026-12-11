@@ -817,7 +817,6 @@ public class CustomBotWeaponGenerator(
             return;
         }
 
-        //var isInternalMag = magTemplate.Properties.ReloadMagType == ReloadMode.InternalMagazine;
         var ammoTemplate = itemHelper.GetItem(generatedWeaponResult.ChosenAmmoTemplate);
         if (!ammoTemplate.Key)
         {
@@ -825,7 +824,15 @@ public class CustomBotWeaponGenerator(
 
             return;
         }
-        if (ModConfig.Config.GeneralConfig.EnableLooseAmmoOnBots && randomUtil.GetChance100(ModConfig.Config.GeneralConfig.LooseAmmoChance))
+        var weaponSlot = weaponAndMods.FirstOrDefault()?.SlotId;
+        var isPrimaryWeapon = weaponSlot is nameof(EquipmentSlots.FirstPrimaryWeapon) or nameof(EquipmentSlots.SecondPrimaryWeapon);
+        if (
+            isPrimaryWeapon
+            && magTemplate.Properties.ReloadMagType == ReloadMode.ExternalMagazine
+            && weaponTemplate.Properties.ReloadMode != ReloadMode.OnlyBarrel
+            && ModConfig.Config.GeneralConfig.EnableLooseAmmoOnBots
+            && randomUtil.GetChance100(ModConfig.Config.GeneralConfig.LooseAmmoChance)
+        )
         {
             AddAmmoStackToInventory(
                 botId,

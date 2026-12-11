@@ -273,7 +273,7 @@
 
                         <MudSwitchTT
                             Label="Loose Ammo On Bots"
-                            TooltipText="Allows bots to have loose ammo in their pockets or rig."
+                            TooltipText="Allows extra loose ammo for primary weapons with external magazines."
                             @bind-Value="AllLooseAmmoEnable"
                             HasPendingChanges="@(PresetStateService.PendingChanges.Contains("AllLooseAmmoEnable"))"
                             IsNonDefault="@(AllLooseAmmoEnable != Defaults.GeneralConfig.EnableLooseAmmoOnBots)"
@@ -282,7 +282,7 @@
 
                         <MudSliderChildUndoDefaultTT
                             Label="Chance"
-                            TooltipText="The chance that a bot may have loose ammo in pockets or rig."
+                            TooltipText="Chance per first or second primary weapon with an external magazine."
                             @bind-Value="AllLooseAmmoChance"
                             Min="1"
                             Max="100"
@@ -294,7 +294,7 @@
 
                         <MudSliderChildUndoDefaultTT
                             Label="Stack Limit"
-                            TooltipText="The maximum loose ammo stack size that can be found on a bot."
+                            TooltipText="Maximum bonus stack size. Internal-magazine reserves are unchanged."
                             @bind-Value="AllLooseAmmoStackLimit"
                             Min="1"
                             Max="100"
