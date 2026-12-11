@@ -464,28 +464,28 @@ public class CustomBotWeaponGenerator(
             .ToList();
 
         var weaponEnhancementChance = 0;
-        if (PmcBots.Roles.Contains(botGenerationDetails.RoleLowercase))
+        if (PmcBots.Roles.Contains(botGenerationDetails.RoleLowercase) && ModConfig.Config.PmcBots.WeaponDurability.Enable)
         {
             weaponEnhancementChance = ModConfig.Config.PmcBots.WeaponDurability.EnhancementChance;
         }
-        if (ScavBots.Roles.Contains(botGenerationDetails.RoleLowercase))
+        if (ScavBots.Roles.Contains(botGenerationDetails.RoleLowercase) && ModConfig.Config.ScavBots.WeaponDurability.Enable)
         {
             weaponEnhancementChance = ModConfig.Config.ScavBots.WeaponDurability.EnhancementChance;
         }
-        if (BossBots.Roles.Contains(botGenerationDetails.RoleLowercase))
+        if (BossBots.Roles.Contains(botGenerationDetails.RoleLowercase) && ModConfig.Config.BossBots.WeaponDurability.Enable)
         {
             weaponEnhancementChance = ModConfig.Config.BossBots.WeaponDurability.EnhancementChance;
         }
-        if (FollowerBots.Roles.Contains(botGenerationDetails.RoleLowercase))
+        if (FollowerBots.Roles.Contains(botGenerationDetails.RoleLowercase) && ModConfig.Config.FollowerBots.WeaponDurability.Enable)
         {
             weaponEnhancementChance = ModConfig.Config.FollowerBots.WeaponDurability.EnhancementChance;
         }
-        if (SpecialBots.Roles.Contains(botGenerationDetails.RoleLowercase))
+        if (SpecialBots.Roles.Contains(botGenerationDetails.RoleLowercase) && ModConfig.Config.SpecialBots.WeaponDurability.Enable)
         {
             weaponEnhancementChance = ModConfig.Config.SpecialBots.WeaponDurability.EnhancementChance;
         }
 
-        if (randomUtil.GetChance100(weaponEnhancementChance))
+        if (weaponEnhancementChance > 0 && randomUtil.GetChance100(weaponEnhancementChance))
         {
             repairService.AddBuff(repairConfig.RepairKit.Weapon, weaponWithModsArray[0]);
         }
