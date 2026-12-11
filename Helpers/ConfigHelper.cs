@@ -110,6 +110,10 @@ public static class ConfigHelper
 
             switch (property.Value.ValueKind)
             {
+                case JsonValueKind.Object when propertyPath == "compatibilityConfig.excludedModImports":
+                    keyPaths.Add(propertyPath);
+                    break;
+
                 case JsonValueKind.Object:
                     ParseJsonElement(property.Value, propertyPath, keyPaths, arrayLengths);
                     break;
