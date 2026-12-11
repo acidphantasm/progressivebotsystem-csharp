@@ -23,6 +23,7 @@ public class ModItemOwnershipService(IReadOnlyList<SptMod> installedMods, Templa
     private HashSet<MongoId> _attachmentCandidates = [];
     private ModImportDependencyDetail[] _dependencyDetails = [];
     private int _trackingWarning;
+    private HashSet<MongoId> _vanillaItems = [];
 
     public bool TrackingAvailable { get; private set; }
     public string TrackingStatus { get; private set; } = "WTT CommonLib is not installed. Per-mod exclusions are unavailable.";
@@ -102,6 +103,28 @@ public class ModItemOwnershipService(IReadOnlyList<SptMod> installedMods, Templa
         }
     }
 
+    public void SetVanillaItems(IEnumerable<MongoId> items)
+    {
+        _vanillaItems = items.ToHashSet();
+    }
+
+    public bool IsVanillaItem(MongoId itemId)
+    {
+        return _vanillaItems.Contains(itemId);
+    }
+
+    public static bool IsImportEnabled(ModImportCategory category, ModCompatibilityConfig config)
+    {
+        return category switch
+        {
+            ModImportCategory.Weapons => config.EnableModdedWeapons,
+            ModImportCategory.Equipment => config.EnableModdedEquipment,
+            ModImportCategory.Attachments => config.EnableModdedAttachments,
+            ModImportCategory.Ammunition => config.EnableModdedAmmoForExistingCalibers,
+            _ => false,
+        };
+    }
+
     public bool IsExcluded(MongoId itemId, ModImportCategory category, ModCompatibilityConfig? config = null, string? ammoCaliber = null)
     {
         if (
@@ -120,7 +143,9 @@ public class ModItemOwnershipService(IReadOnlyList<SptMod> installedMods, Templa
 
     private bool IsModExcluded(string guid, ModImportCategory category, ModCompatibilityConfig? config = null)
     {
-        return (config ?? ModConfig.Config.CompatibilityConfig).ExcludedModImports.TryGetValue(guid, out var excluded)
+        var settings = config ?? ModConfig.Config.CompatibilityConfig;
+        return IsImportEnabled(category, settings)
+            && settings.ExcludedModImports.TryGetValue(guid, out var excluded)
             && excluded.Contains(category);
     }
 
@@ -133,7 +158,7 @@ public class ModItemOwnershipService(IReadOnlyList<SptMod> installedMods, Templa
     {
         return _owners
             .Select(item => (Id: item.Key, ModGuid: item.Value, CategoryMask: GetCategoryMask(item.Key)))
-            .OrderBy(item => item.Id.ToString())
+            .OrderBy(item => item.Id.ToString(), StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
 
@@ -144,19 +169,22 @@ public class ModItemOwnershipService(IReadOnlyList<SptMod> installedMods, Templa
 
     public IEnumerable<ModImportSummary> GetTrackedMods()
     {
+        var importedParts = GetImportedAttachments().Items;
         return _owners
             .GroupBy(item => item.Value)
             .Select(group =>
             {
-                var items = group.Select(item => GetExcludableCategoryMask(item.Key)).ToList();
+                var items = group.Select(item => GetExcludableCategoryMask(item.Key, importedParts)).ToList();
                 var categories = Enum.GetValues<ModImportCategory>();
                 var counts = categories.ToDictionary(
                     category => category,
                     category => items.Count(mask => (mask & 1 << (int)category) != 0)
                 );
+
                 var excludedMask = categories
                     .Where(category => IsModExcluded(group.Key, category))
                     .Aggregate(0, (mask, category) => mask | 1 << (int)category);
+
                 return new ModImportSummary(
                     group.Key,
                     GetModName(group.Key),
@@ -212,7 +240,7 @@ public class ModItemOwnershipService(IReadOnlyList<SptMod> installedMods, Templa
         return mask;
     }
 
-    private int GetExcludableCategoryMask(MongoId itemId)
+    private int GetExcludableCategoryMask(MongoId itemId, HashSet<MongoId> importedParts)
     {
         var mask = GetCategoryMask(itemId);
         if (
@@ -225,7 +253,55 @@ public class ModItemOwnershipService(IReadOnlyList<SptMod> installedMods, Templa
             return 0;
         }
 
-        return mask;
+        return importedParts.Contains(itemId) ? mask & ~(1 << (int)ModImportCategory.Attachments) : mask;
+    }
+
+    private (HashSet<MongoId> Items, HashSet<(MongoId Parent, string Slot, MongoId Child)> Edges) GetImportedAttachments()
+    {
+        var parts = new HashSet<MongoId>();
+        var edges = new HashSet<(MongoId Parent, string Slot, MongoId Child)>();
+
+        var config = ModConfig.Config.CompatibilityConfig;
+        if (!config.EnableModdedWeapons && !config.EnableModdedEquipment)
+        {
+            return (parts, edges);
+        }
+
+        var pending = new Queue<MongoId>(
+            _owners.Keys.Where(id =>
+                config.EnableModdedWeapons && IsBaseClass(id, BaseClasses.WEAPON) && !IsExcluded(id, ModImportCategory.Weapons, config)
+                || config.EnableModdedEquipment
+                    && (GetCategoryMask(id) & 1 << (int)ModImportCategory.Equipment) != 0
+                    && !IsExcluded(id, ModImportCategory.Equipment, config)
+            )
+        );
+
+        var visited = new HashSet<MongoId>();
+        while (pending.TryDequeue(out var parent))
+        {
+            if (!visited.Add(parent) || _vanillaItems.Contains(parent) || !_templateTable.Items.TryGetValue(parent, out var item))
+            {
+                continue;
+            }
+
+            foreach (var slot in item.Properties?.Slots ?? [])
+            {
+                var children = slot.Properties?.Filters?.FirstOrDefault(filter => filter.Filter is { Count: > 0 })?.Filter;
+                foreach (var child in children ?? [])
+                {
+                    if (IsBaseClass(child, BaseClasses.AMMO))
+                    {
+                        continue;
+                    }
+
+                    parts.Add(child);
+                    edges.Add((parent, slot.Name ?? "Unknown slot", child));
+                    pending.Enqueue(child);
+                }
+            }
+        }
+
+        return (parts, edges);
     }
 
     public void BuildDependencies()
@@ -259,8 +335,9 @@ public class ModItemOwnershipService(IReadOnlyList<SptMod> installedMods, Templa
                 }
 
                 var slots = (item.Properties?.Slots ?? [])
-                    .Select(slot => (Slot: slot, Required: slot.Required == true))
+                    .Select(slot => (Slot: slot, Required: ItemImportHelper.IsRequiredWeaponSlot(slot)))
                     .Concat((item.Properties?.Chambers ?? []).Select(slot => (Slot: slot, Required: true)));
+
                 foreach (var (slot, required) in slots)
                 {
                     foreach (var child in slot.Properties?.Filters?.SelectMany(filter => filter.Filter ?? []) ?? [])
@@ -281,11 +358,11 @@ public class ModItemOwnershipService(IReadOnlyList<SptMod> installedMods, Templa
         }
 
         _dependencyDetails = dependencies
-            .OrderBy(dependency => dependency.SourceGuid)
-            .ThenBy(dependency => dependency.TargetGuid)
-            .ThenBy(dependency => dependency.ParentId.ToString())
-            .ThenBy(dependency => dependency.Slot)
-            .ThenBy(dependency => dependency.ItemId.ToString())
+            .OrderBy(dependency => dependency.SourceGuid, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(dependency => dependency.TargetGuid, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(dependency => dependency.ParentId.ToString(), StringComparer.OrdinalIgnoreCase)
+            .ThenBy(dependency => dependency.Slot, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(dependency => dependency.ItemId.ToString(), StringComparer.OrdinalIgnoreCase)
             .ToArray();
     }
 
@@ -298,9 +375,68 @@ public class ModItemOwnershipService(IReadOnlyList<SptMod> installedMods, Templa
             .ToList();
     }
 
+    private HashSet<(string SourceGuid, MongoId ParentId)> GetActiveImportParents()
+    {
+        var config = ModConfig.Config.CompatibilityConfig;
+        var parents = new HashSet<(string SourceGuid, MongoId ParentId)>();
+        var pending = new Queue<(string SourceGuid, MongoId ParentId)>();
+
+        foreach (var (id, guid) in _owners)
+        {
+            if (
+                config.EnableModdedWeapons && IsBaseClass(id, BaseClasses.WEAPON) && !IsExcluded(id, ModImportCategory.Weapons, config)
+                || config.EnableModdedEquipment
+                    && (GetCategoryMask(id) & 1 << (int)ModImportCategory.Equipment) != 0
+                    && !IsExcluded(id, ModImportCategory.Equipment, config)
+            )
+            {
+                pending.Enqueue((guid, id));
+            }
+        }
+
+        while (pending.TryDequeue(out var entry))
+        {
+            if (!parents.Add(entry) || !_templateTable.Items.TryGetValue(entry.ParentId, out var item))
+            {
+                continue;
+            }
+
+            foreach (
+                var child in (item.Properties?.Slots ?? [])
+                    .SelectMany(slot => slot.Properties?.Filters ?? [])
+                    .SelectMany(filter => filter.Filter ?? [])
+            )
+            {
+                if (
+                    IsBaseClass(child, BaseClasses.AMMO)
+                    || _vanillaItems.Contains(entry.ParentId)
+                        && (!config.EnableModdedAttachments || IsExcluded(child, ModImportCategory.Attachments, config))
+                )
+                {
+                    continue;
+                }
+                pending.Enqueue((entry.SourceGuid, child));
+            }
+        }
+
+        return parents;
+    }
+
     public IEnumerable<ModImportDependencyDetail> GetBlockedDependencyDetails()
     {
-        return _dependencyDetails.Where(dependency => IsExcluded(dependency.ItemId, dependency.Category)).ToList();
+        var importedParts = GetImportedAttachments().Edges;
+        var activeParents = GetActiveImportParents();
+
+        return _dependencyDetails
+            .Where(dependency =>
+                activeParents.Contains((dependency.SourceGuid, dependency.ParentId))
+                && IsExcluded(dependency.ItemId, dependency.Category)
+                && !(
+                    dependency.Category == ModImportCategory.Attachments
+                    && importedParts.Contains((dependency.ParentId, dependency.Slot, dependency.ItemId))
+                )
+            )
+            .ToList();
     }
 
     private bool IsBaseClass(MongoId id, MongoId baseClass)

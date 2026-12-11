@@ -45,6 +45,10 @@ public class ItemImportRunner(
         apbsLogger.Debug("[IMPORT] Validating settings and loading vanilla mappings.");
         itemImportHelper.ValidateConfig(run);
         await itemImportHelper.BuildVanillaDictionaries(run);
+        if (!run.IsPreview)
+        {
+            modItemOwnershipService.SetVanillaItems(run._vanillaEquipmentLookup.Concat(run._vanillaAttachmentLookup));
+        }
         apbsLogger.Debug("[IMPORT] Building per-tier vanilla attachment availability.");
         itemImportHelper.BuildVanillaAttachmentTierLookup(run);
 
@@ -341,8 +345,7 @@ public class ItemImportRunner(
             reportedCalibers++;
             var importedShare = importedWeight / (baseWeight + importedWeight);
             apbsLogger.Success(
-                $"[IMPORT][AMMO] {caliber} | Base: {baseCount} rounds, weight {baseWeight:0.##} | "
-                    + $"Imported: {importedCount} rounds, weight {importedWeight:0.##} | Imported share: {importedShare:P1}"
+                $"[IMPORT][AMMO] {caliber} | Base: {baseCount} rounds, weight {baseWeight:0.##} | Imported: {importedCount} rounds, weight {importedWeight:0.##} | Imported share: {importedShare:P1}"
             );
         }
 
@@ -917,6 +920,7 @@ public class ItemImportRunner(
                 .Select(round => round.Value)
                 .DefaultIfEmpty(0)
                 .Average();
+
             return average > 0 ? average * multiplier : weight;
         }
 
@@ -1156,6 +1160,11 @@ public class ItemImportRunner(
         bool isFromVanilla = false
     )
     {
+        if (itemImportHelper.IsBlacklistedViaModConfig(run, itemToAdd.Id, tier))
+        {
+            return false;
+        }
+
         if (!itemImportHelper.AttachmentNeedsImporting(run, parentItem, itemToAdd, slot))
         {
             return false;

@@ -384,6 +384,58 @@
     cursor: pointer;
 }
 
+.apbs-import-help-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin-top: .75rem;
+}
+
+.apbs-import-help-section {
+    padding: 1rem;
+    border: 1px solid var(--apbs-border);
+    border-radius: .45rem;
+    background: var(--apbs-inset);
+}
+
+.apbs-import-help-title {
+    margin: 0 0 .65rem;
+    color: var(--apbs-text);
+    font-size: .95rem;
+    font-weight: 700;
+}
+
+.apbs-import-help-section dl {
+    margin: 0;
+}
+
+.apbs-import-help-section dt {
+    margin-top: .65rem;
+    color: var(--apbs-text);
+    font-weight: 600;
+}
+
+.apbs-import-help-section dt:first-child {
+    margin-top: 0;
+}
+
+.apbs-import-help-section dd {
+    margin: .15rem 0 0;
+    color: var(--apbs-muted);
+    font-size: .9rem;
+    line-height: 1.45;
+}
+
+.apbs-import-help-notes {
+    margin-top: .75rem;
+}
+
+@media (max-width: 48rem) {
+    .apbs-import-help-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 .apbs-setting-control {
     display: flex;
     flex-wrap: wrap;

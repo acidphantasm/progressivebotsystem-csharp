@@ -14,16 +14,42 @@
 
 <MudPaper Elevation="0" Class="apbs-panel">
     <div class="mb-4">
-        <p class="apbs-setting-description">Choose which content APBS imports from each mod. Enable the corresponding import category to use
-            its exclusion controls.</p>
-        <details class="apbs-more">
-            <summary>More information</summary>
-            <p>Exclusions only affect APBS importing. They do not remove items from the game or change other mods' bot settings.</p>
-            <p>Ammunition exclusions apply to rounds added to existing calibers. Imported weapons still include ammunition for new
-                calibers, subject to the blacklists.</p>
-            <p>Only items registered through WTT CommonLib are covered. Clothing and other registration paths are not covered.</p>
-            <p>For finer control over individual items, use the blacklists.</p>
-        </details>
+        <p class="apbs-setting-description">Exclude selected content from each mod. Enable an import setting to use its exclusion controls.</p>
+        <div class="apbs-more apbs-import-help">
+            <div class="apbs-import-help-grid">
+                <section class="apbs-import-help-section" aria-labelledby="apbs-import-settings-heading">
+                    <h3 id="apbs-import-settings-heading" class="apbs-import-help-title">Import settings</h3>
+                    <dl>
+                        <dt>Weapons</dt>
+                        <dd>Imports modded weapons, their compatible attachments, and ammo for new calibers. Attachment importing is not required. Modded parts are not added to vanilla parents unless attachment importing allows them.</dd>
+                        <dt>Equipment</dt>
+                        <dd>Imports wearable equipment and processes its compatible parts and inserts.</dd>
+                        <dt>Attachments</dt>
+                        <dd>Adds modded attachments to vanilla weapons. It does not enable the attachment processing included with weapon importing.</dd>
+                        <dt>Ammunition</dt>
+                        <dd>Adds modded rounds to existing calibers. Weapon importing handles new-caliber ammo.</dd>
+                    </dl>
+                </section>
+                <section class="apbs-import-help-section" aria-labelledby="apbs-import-exclusions-heading">
+                    <h3 id="apbs-import-exclusions-heading" class="apbs-import-help-title">Per-mod exclusions</h3>
+                    <dl>
+                        <dt>Weapons</dt>
+                        <dd>Blocks this mod's weapons. Its other categories have their own exclusions.</dd>
+                        <dt>Equipment</dt>
+                        <dd>Blocks this mod's wearable equipment. Its parts can still be used elsewhere if permitted.</dd>
+                        <dt>Attachments</dt>
+                        <dd>Stops this mod's attachments being added to vanilla weapons and their vanilla parts. Allowed modded weapons still import their compatible attachments, including magazines and cylinders.</dd>
+                        <dt>Ammunition</dt>
+                        <dd>Blocks extra rounds for existing calibers. Ammo for new calibers needed by allowed weapons remains eligible.</dd>
+                    </dl>
+                </section>
+            </div>
+            <div class="apbs-import-help-notes">
+                <p>Excluded counts omit parts retained through allowed weapon or equipment imports. Compatibility, tier and blacklist rules still apply. Saving checks for exclusion-related missing required attachment paths and caliber ammo pools.</p>
+                <p>Only WTT CommonLib item registrations are covered. Clothing and other registration paths are not covered.</p>
+                <p>Exclusions affect APBS importing, not existing preset entries, game items or other mods' bot settings. For finer control over individual items, use the blacklists.</p>
+            </div>
+        </div>
     </div>
     <MudExpansionPanels MultiExpansion="true">
         @foreach (var mod in mods)
@@ -142,14 +168,7 @@
     private static bool IsImportEnabled(ModImportCategory category)
     {
         var config = ModConfig.Config.CompatibilityConfig;
-        return category switch
-        {
-            ModImportCategory.Weapons => config.EnableModdedWeapons,
-            ModImportCategory.Equipment => config.EnableModdedEquipment,
-            ModImportCategory.Attachments => config.EnableModdedAttachments,
-            ModImportCategory.Ammunition => config.EnableModdedAmmoForExistingCalibers,
-            _ => false
-        };
+        return ModItemOwnershipService.IsImportEnabled(category, config);
     }
 
     private string GetItemName(MongoId itemId) => LocaleService.GetLocaleDb().GetValueOrDefault($"{itemId} Name", Ownership.GetItemName(itemId));

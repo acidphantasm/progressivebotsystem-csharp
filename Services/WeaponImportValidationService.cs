@@ -27,7 +27,9 @@ public class WeaponImportValidationService(
         var fingerprint = GetFingerprint();
         var config = Clone(ModConfig.Config);
         var blacklist = Clone(ModConfig.Blacklist);
-        if (!config.CompatibilityConfig.ExcludedModImports.Values.Any(excluded => excluded.Count > 0))
+        if (!config.CompatibilityConfig.ExcludedModImports.Values.Any(excluded =>
+                excluded.Any(category => ModItemOwnershipService.IsImportEnabled(category, config.CompatibilityConfig))
+            ))
         {
             return new WeaponImportValidationResult(fingerprint, []);
         }
@@ -55,6 +57,7 @@ public class WeaponImportValidationService(
 
                 var unrestrictedConfig = Clone(config);
                 unrestrictedConfig.CompatibilityConfig.ExcludedModImports.Clear();
+
                 var unrestricted = await BuildPreview(clean, unrestrictedConfig, blacklist, cancellationToken);
                 var owners = modItemOwnershipService.GetTrackedItems().ToDictionary(item => item.Id, item => item.ModGuid);
                 var failures = new List<WeaponImportBuildFailure>();
@@ -79,7 +82,13 @@ public class WeaponImportValidationService(
                         .Distinct()
                         .ToList();
 
-                    var candidateFailures = FindRequiredSlotFailures(weapons, tierData.ModsData, out var candidateViable, cancellationToken);
+                    var candidateFailures = FindRequiredSlotFailures(
+                        weapons,
+                        tierData.ModsData,
+                        out var candidateViable,
+                        cancellationToken
+                    );
+
                     var baselineFailures = FindRequiredSlotFailures(
                         candidateFailures.Keys,
                         unrestricted.Tiers[tier].ModsData,
@@ -89,33 +98,37 @@ public class WeaponImportValidationService(
 
                     foreach (var (weapon, failure) in candidateFailures)
                     {
-                        if (!baselineFailures.ContainsKey(weapon))
+                        if (baselineFailures.ContainsKey(weapon))
                         {
-                            var excludedMods = FindExcludedMods(
-                                weapon,
-                                tierData.ModsData,
-                                unrestricted.Tiers[tier].ModsData,
-                                candidateViable,
-                                baselineViable,
-                                owners,
-                                config.CompatibilityConfig,
-                                cancellationToken
-                            );
-                            failures.Add(new WeaponImportBuildFailure(weapon, tier, failure.ParentId, failure.Slot)
-                            {
-                                ExcludedModGuids = excludedMods,
-                            });
+                            continue;
                         }
+
+                        var excludedMods = FindExcludedMods(
+                            weapon,
+                            tierData.ModsData,
+                            unrestricted.Tiers[tier].ModsData,
+                            candidateViable,
+                            baselineViable,
+                            owners,
+                            config.CompatibilityConfig,
+                            cancellationToken
+                        );
+
+                        failures.Add(
+                            new WeaponImportBuildFailure(weapon, tier, failure.ParentId, failure.Slot) { ExcludedModGuids = excludedMods }
+                        );
                     }
 
-                    failures.AddRange(FindAmmunitionFailures(
-                        tierData,
-                        unrestricted.Tiers[tier],
-                        tier,
-                        owners,
-                        config.CompatibilityConfig,
-                        cancellationToken
-                    ));
+                    failures.AddRange(
+                        FindAmmunitionFailures(
+                            tierData,
+                            unrestricted.Tiers[tier],
+                            tier,
+                            owners,
+                            config.CompatibilityConfig,
+                            cancellationToken
+                        )
+                    );
                 }
 
                 return new WeaponImportValidationResult(fingerprint, failures);
@@ -205,7 +218,7 @@ public class WeaponImportValidationService(
                 continue;
             }
 
-            foreach (var slot in item.Properties?.Slots?.Where(slot => slot.Required == true) ?? [])
+            foreach (var slot in item.Properties?.Slots?.Where(ItemImportHelper.IsRequiredWeaponSlot) ?? [])
             {
                 var name = slot.Name ?? "Unknown slot";
                 var candidates =
@@ -301,13 +314,15 @@ public class WeaponImportValidationService(
                 continue;
             }
 
-            foreach (var slot in item.Properties?.Slots?.Where(slot => slot.Required == true) ?? [])
+            foreach (var slot in item.Properties?.Slots?.Where(ItemImportHelper.IsRequiredWeaponSlot) ?? [])
             {
                 var name = slot.Name ?? "Unknown slot";
                 var available = candidate.GetValueOrDefault(parent)?.GetValueOrDefault(name) ?? [];
-                bool Compatible(MongoId child) => slot.Properties?.Filters?.Any(filter =>
-                    filter.Filter?.Any(allowed => IsAllowed(child, allowed)) == true
-                ) == true;
+                bool Compatible(MongoId child)
+                {
+                    return slot.Properties?.Filters?.Any(filter => filter.Filter?.Any(allowed => IsAllowed(child, allowed)) == true)
+                        == true;
+                }
 
                 if (available.Any(child => candidateViable.Contains(child) && Compatible(child)))
                 {
@@ -323,6 +338,7 @@ public class WeaponImportValidationService(
 
                     if (
                         !available.Contains(child)
+                        && modItemOwnershipService.IsVanillaItem(parent)
                         && modItemOwnershipService.IsExcluded(child, ModImportCategory.Attachments, config)
                         && owners.TryGetValue(child, out var guid)
                     )
@@ -346,23 +362,31 @@ public class WeaponImportValidationService(
         CancellationToken cancellationToken
     )
     {
-        var botGroups = candidate.EquipmentData.GetNamedBots().GroupBy(bot => bot.Name switch
-        {
-            nameof(EquipmentTierData.PmcUsec) or nameof(EquipmentTierData.PmcBear) => nameof(AmmoTierData.PmcAmmo),
-            nameof(EquipmentTierData.Scav) => nameof(AmmoTierData.ScavAmmo),
-            _ => nameof(AmmoTierData.BossAmmo),
-        });
+        var botGroups = candidate
+            .EquipmentData.GetNamedBots()
+            .GroupBy(bot =>
+                bot.Name switch
+                {
+                    nameof(EquipmentTierData.PmcUsec) or nameof(EquipmentTierData.PmcBear) => nameof(AmmoTierData.PmcAmmo),
+                    nameof(EquipmentTierData.Scav) => nameof(AmmoTierData.ScavAmmo),
+                    _ => nameof(AmmoTierData.BossAmmo),
+                }
+            );
 
         foreach (var group in botGroups)
         {
             var candidateAmmo = candidate.AmmoData.GetAmmo(group.Key)!;
             var baselineAmmo = baseline.AmmoData.GetAmmo(group.Key)!;
-            var weapons = group.SelectMany(bot => bot.Data.Equipment)
-                .Where(slot => slot.Key is ApbsEquipmentSlots.FirstPrimaryWeapon_LongRange
-                    or ApbsEquipmentSlots.FirstPrimaryWeapon_ShortRange
-                    or ApbsEquipmentSlots.SecondPrimaryWeapon_LongRange
-                    or ApbsEquipmentSlots.SecondPrimaryWeapon_ShortRange
-                    or ApbsEquipmentSlots.Holster)
+            var weapons = group
+                .SelectMany(bot => bot.Data.Equipment)
+                .Where(slot =>
+                    slot.Key
+                        is ApbsEquipmentSlots.FirstPrimaryWeapon_LongRange
+                            or ApbsEquipmentSlots.FirstPrimaryWeapon_ShortRange
+                            or ApbsEquipmentSlots.SecondPrimaryWeapon_LongRange
+                            or ApbsEquipmentSlots.SecondPrimaryWeapon_ShortRange
+                            or ApbsEquipmentSlots.Holster
+                )
                 .SelectMany(slot => slot.Value.Where(item => double.IsFinite(item.Value) && item.Value > 0).Select(item => item.Key))
                 .Distinct();
 
@@ -387,6 +411,7 @@ public class WeaponImportValidationService(
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .Order(StringComparer.OrdinalIgnoreCase)
                     .ToList();
+
                 if (excludedMods.Count > 0)
                 {
                     yield return new WeaponImportBuildFailure(weapon, tier, weapon, "Ammunition")
@@ -402,7 +427,8 @@ public class WeaponImportValidationService(
     private IEnumerable<MongoId> GetUsableRounds(Dictionary<string, Dictionary<MongoId, double>> ammo, string caliber)
     {
         return ammo.TryGetValue(caliber, out var rounds)
-            ? rounds.Where(round => double.IsFinite(round.Value) && round.Value > 0 && templateTable.Items.ContainsKey(round.Key))
+            ? rounds
+                .Where(round => double.IsFinite(round.Value) && round.Value > 0 && templateTable.Items.ContainsKey(round.Key))
                 .Select(round => round.Key)
             : [];
     }

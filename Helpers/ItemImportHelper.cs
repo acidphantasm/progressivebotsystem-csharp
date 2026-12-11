@@ -446,7 +446,9 @@ public class ItemImportHelper(
         run._vanillaClothingLookup = run._vanillaClothingBotSlotDictionary.SelectMany(x => x.Value).SelectMany(x => x.Value).ToHashSet();
 
         run._alreadyRan = true;
-        apbsLogger.Debug($"[IMPORT] Vanilla mappings loaded: {run._vanillaEquipmentLookup.Count:N0} equipment, {run._vanillaAmmoDictionary.Count:N0} calibers, {run._vanillaAmmoLookup.Count:N0} rounds, {run._vanillaAttachmentLookup.Count:N0} attachments, {run._vanillaClothingLookup.Count:N0} clothing items.");
+        apbsLogger.Debug(
+            $"[IMPORT] Vanilla mappings loaded: {run._vanillaEquipmentLookup.Count:N0} equipment, {run._vanillaAmmoDictionary.Count:N0} calibers, {run._vanillaAmmoLookup.Count:N0} rounds, {run._vanillaAttachmentLookup.Count:N0} attachments, {run._vanillaClothingLookup.Count:N0} clothing items."
+        );
     }
 
     /// <summary>
@@ -496,7 +498,6 @@ public class ItemImportHelper(
             await AddEquipmentToSlotAsync(returnDictionary, fileName, slot);
         }
 
-
         return returnDictionary;
     }
 
@@ -544,7 +545,6 @@ public class ItemImportHelper(
         {
             await AddAmmoToCaliberAsync(returnDictionary, fileName, caliber);
         }
-
 
         return returnDictionary;
     }
@@ -1340,13 +1340,20 @@ public class ItemImportHelper(
         return headphoneTemplateItem.Properties?.BlocksEarpiece != null && (bool)headphoneTemplateItem.Properties?.BlocksEarpiece.Value;
     }
 
+    /// <summary>Includes magazines and cylinders needed to feed bot weapons, even when marked optional.</summary>
+    public static bool IsRequiredWeaponSlot(Slot slot)
+    {
+        return slot.Required == true || slot.Name?.StartsWith("mod_magazine", StringComparison.OrdinalIgnoreCase) == true;
+    }
+
     public bool AttachmentNeedsImporting(ImportRunContext run, TemplateItem parentItem, TemplateItem itemToAdd, string slot)
     {
         var category = itemHelper.IsOfBaseclass(itemToAdd.Id, BaseClasses.AMMO)
             ? ModImportCategory.Ammunition
             : ModImportCategory.Attachments;
         if (
-            (category != ModImportCategory.Ammunition || !AmmoCaliberNeedsAdded(run, GetAmmoCaliber(itemToAdd)))
+            category == ModImportCategory.Ammunition
+            && !AmmoCaliberNeedsAdded(run, GetAmmoCaliber(itemToAdd))
             && modItemOwnershipService.IsExcluded(itemToAdd.Id, category, run.Config.CompatibilityConfig)
         )
         {
@@ -1359,8 +1366,11 @@ public class ItemImportHelper(
         }
 
         if (
-            !run.Config.CompatibilityConfig.EnableModdedAttachments
-            && (IsVanillaAttachment(run, parentItem.Id) || WeaponOrEquipmentIsVanilla(run, parentItem.Id))
+            (IsVanillaAttachment(run, parentItem.Id) || WeaponOrEquipmentIsVanilla(run, parentItem.Id))
+            && (
+                !run.Config.CompatibilityConfig.EnableModdedAttachments
+                || modItemOwnershipService.IsExcluded(itemToAdd.Id, ModImportCategory.Attachments, run.Config.CompatibilityConfig)
+            )
         )
         {
             return false;
