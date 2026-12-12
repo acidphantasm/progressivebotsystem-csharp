@@ -29,33 +29,34 @@ public class ItemImportRunner(
     public async Task RunAsync(ImportRunContext run, CancellationToken cancellationToken)
     {
         using var loggingScope = run.IsPreview ? apbsLogger.SuppressLogging() : null;
-        apbsLogger.Debug("[IMPORT] Starting import run and building mod dependency information.");
+        var stopwatch = Stopwatch.StartNew();
+        var phaseStopwatch = Stopwatch.StartNew();
         if (!run.IsPreview)
         {
             modItemOwnershipService.BuildDependencies();
         }
+        apbsLogger.Debug($"[IMPORT] [{phaseStopwatch.ElapsedMilliseconds}ms] Dependency information finished.");
         if (itemImportHelper.ShouldSkipImport(run))
         {
-            apbsLogger.Debug("[IMPORT] Skipped: all applicable import categories are disabled.");
+            apbsLogger.Debug($"[IMPORT] [{stopwatch.ElapsedMilliseconds}ms] Skipped: all applicable import categories are disabled.");
             return;
         }
 
-        var stopwatch = Stopwatch.StartNew();
-
-        apbsLogger.Debug("[IMPORT] Validating settings and loading vanilla mappings.");
+        phaseStopwatch.Restart();
         itemImportHelper.ValidateConfig(run);
         await itemImportHelper.BuildVanillaDictionaries(run);
         if (!run.IsPreview)
         {
             modItemOwnershipService.SetVanillaItems(run._vanillaEquipmentLookup.Concat(run._vanillaAttachmentLookup));
         }
-        apbsLogger.Debug("[IMPORT] Building per-tier vanilla attachment availability.");
+        apbsLogger.Debug($"[IMPORT] [{phaseStopwatch.ElapsedMilliseconds}ms] Settings and vanilla mappings loaded.");
+        phaseStopwatch.Restart();
         itemImportHelper.BuildVanillaAttachmentTierLookup(run);
+        apbsLogger.Debug($"[IMPORT] [{phaseStopwatch.ElapsedMilliseconds}ms] Per-tier vanilla attachment availability finished.");
 
         ImportEquipmentBySlot(run);
 
         stopwatch.Stop();
-        apbsLogger.Debug($"[IMPORT] Import phases finished in {stopwatch.ElapsedMilliseconds:N0}ms.");
         if (!run.IsPreview)
         {
             LogImportSummary(run, stopwatch.ElapsedMilliseconds);
@@ -86,7 +87,7 @@ public class ItemImportRunner(
             .Where(x => x.Count > 0)
             .ToList();
 
-        apbsLogger.Success($"[IMPORT] Completed in {elapsedMs:N0}ms");
+        apbsLogger.Success($"[IMPORT] [{elapsedMs}ms] Completed");
 
         if (rows.Count > 0)
         {
@@ -120,14 +121,17 @@ public class ItemImportRunner(
     /// <param name="run">Settings, target pools and state for this import run.</param>
     private void ImportEquipmentBySlot(ImportRunContext run)
     {
-        apbsLogger.Debug("[IMPORT] Discovering eligible weapons and equipment.");
+        var phaseStopwatch = Stopwatch.StartNew();
         var allItems = templateTable.Items;
         var itemsToImport = allItems.Values.Where(item => itemImportHelper.EquipmentNeedsImporting(run, item.Id)).ToList();
         apbsLogger.Debug(
-            $"[IMPORT] Found {itemsToImport.Count:N0} eligible weapon/equipment candidates from {allItems.Count:N0} item templates."
+            $"[IMPORT] [{phaseStopwatch.ElapsedMilliseconds}ms] Found {itemsToImport.Count:N0} eligible weapon/equipment candidates from {allItems.Count:N0} item templates."
         );
 
+        phaseStopwatch.Restart();
         itemImportHelper.BuildEquipmentVariantCounts(run, itemsToImport);
+        apbsLogger.Debug($"[IMPORT] [{phaseStopwatch.ElapsedMilliseconds}ms] Equipment variant grouping finished.");
+        phaseStopwatch.Restart();
 
         foreach (var item in itemsToImport)
         {
@@ -155,37 +159,49 @@ public class ItemImportRunner(
             run._slotImportCounts.AddOrUpdate(slot.Value, 1, (_, count) => count + 1);
         }
 
+        apbsLogger.Debug($"[IMPORT] [{phaseStopwatch.ElapsedMilliseconds}ms] Import slot counts finished.");
         if (run.Config.CompatibilityConfig.UseDynamicWeaponWeights || run.Config.CompatibilityConfig.UseDynamicEquipmentWeights)
         {
-            apbsLogger.Debug("[IMPORT] Building baseline equipment weights for dynamic importing.");
+            phaseStopwatch.Restart();
             BuildBaselineWeights(run);
+            apbsLogger.Debug($"[IMPORT] [{phaseStopwatch.ElapsedMilliseconds}ms] Baseline equipment weights finished.");
         }
 
-        apbsLogger.Debug("[IMPORT] Importing weapons, equipment, compatible ammunition and attachment trees.");
+        phaseStopwatch.Restart();
         Parallel.ForEach(
             itemsToImport,
             new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2) },
             item => SortAndStartEquipmentImport(run, item)
         );
 
+        apbsLogger.Debug(
+            $"[IMPORT] [{phaseStopwatch.ElapsedMilliseconds}ms] Weapons, equipment, ammunition and attachment trees finished."
+        );
+        phaseStopwatch.Restart();
         PreferMagnifiedOptics(run);
+        apbsLogger.Debug($"[IMPORT] [{phaseStopwatch.ElapsedMilliseconds}ms] Primary optic filtering finished.");
 
         itemImportHelper.LogEquipmentVariantSummary(run);
 
-        apbsLogger.Debug("[IMPORT] Weapon and equipment processing finished. Discovering eligible clothing.");
+        phaseStopwatch.Restart();
         var customizationItems = templateTable.Customization;
         var customizationToImport = customizationItems
             .Values.Where(item => itemImportHelper.CustomizationNeedsImporting(run, item))
             .ToList();
 
-        apbsLogger.Debug($"[IMPORT] Importing {customizationToImport.Count:N0} eligible clothing templates.");
+        apbsLogger.Debug(
+            $"[IMPORT] [{phaseStopwatch.ElapsedMilliseconds}ms] Found {customizationToImport.Count:N0} eligible clothing templates."
+        );
+        phaseStopwatch.Restart();
         foreach (var item in customizationToImport)
         {
             SortAndStartCustomizationImport(run, item);
         }
 
-        apbsLogger.Debug("[IMPORT] Clothing processing finished. Preparing import summaries.");
+        apbsLogger.Debug($"[IMPORT] [{phaseStopwatch.ElapsedMilliseconds}ms] Clothing processing finished.");
+        phaseStopwatch.Restart();
         LogPoolComposition(run);
+        apbsLogger.Debug($"[IMPORT] [{phaseStopwatch.ElapsedMilliseconds}ms] Pool summaries finished.");
     }
 
     /// <summary>

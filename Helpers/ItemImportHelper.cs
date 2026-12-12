@@ -448,9 +448,6 @@ public class ItemImportHelper(
         run._vanillaClothingLookup = run._vanillaClothingBotSlotDictionary.SelectMany(x => x.Value).SelectMany(x => x.Value).ToHashSet();
 
         run._alreadyRan = true;
-        apbsLogger.Debug(
-            $"[IMPORT] Vanilla mappings loaded: {run._vanillaEquipmentLookup.Count:N0} equipment, {run._vanillaAmmoDictionary.Count:N0} calibers, {run._vanillaAmmoLookup.Count:N0} rounds, {run._vanillaAttachmentLookup.Count:N0} attachments, {run._vanillaClothingLookup.Count:N0} clothing items."
-        );
     }
 
     /// <summary>
@@ -1382,6 +1379,7 @@ public class ItemImportHelper(
             return;
         }
 
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
         var imported = run._uniqueEquipment.Keys.ToHashSet();
         var vanillaMatched = run._equipmentVariantMatches.Keys.Where(imported.Contains).ToHashSet();
 
@@ -1395,9 +1393,8 @@ public class ItemImportHelper(
         var splitItems = run._splitEquipmentVariants.Keys.Where(imported.Contains).ToList();
         var splitGroups = splitItems.Select(id => run._equipmentVariantFamilies[id]).Distinct().Count();
         apbsLogger.Debug(
-            $"[IMPORT] Equipment variants: {groupCount:N0} groups containing {variants.Count:N0} items ({vanillaMatched.Count:N0} matched to vanilla)."
+            $"[IMPORT] [{stopwatch.ElapsedMilliseconds}ms] Equipment variants: {groupCount:N0} groups containing {variants.Count:N0} items ({vanillaMatched.Count:N0} matched to vanilla); {splitGroups:N0} groups containing {splitItems.Count:N0} items had weights split."
         );
-        apbsLogger.Debug($"[IMPORT] Equipment variant weight splits: {splitGroups:N0} groups containing {splitItems.Count:N0} items.");
     }
 
     private int GetStaticGearSlotWeight(ImportRunContext run, ApbsEquipmentSlots slot, TemplateItem templateItem)

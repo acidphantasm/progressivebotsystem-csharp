@@ -1,7 +1,9 @@
+using System.Diagnostics;
 using ProgressiveBotSystem.Globals;
 using ProgressiveBotSystem.Helpers;
 using ProgressiveBotSystem.Models;
 using ProgressiveBotSystem.Models.Enums;
+using ProgressiveBotSystem.Utils;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Spt.Tables;
@@ -19,11 +21,14 @@ public class WeaponImportValidationService(
     TemplateTable templateTable,
     ModItemOwnershipService modItemOwnershipService,
     ItemImportHelper itemImportHelper,
-    JsonUtil jsonUtil
+    JsonUtil jsonUtil,
+    ApbsLogger apbsLogger
 )
 {
     public async Task<WeaponImportValidationResult> ValidateAsync(CancellationToken cancellationToken = default)
     {
+        var stopwatch = Stopwatch.StartNew();
+        var phaseStopwatch = Stopwatch.StartNew();
         var fingerprint = GetFingerprint();
         var config = Clone(ModConfig.Config);
         var blacklist = Clone(ModConfig.Blacklist);
@@ -34,6 +39,8 @@ public class WeaponImportValidationService(
             )
         )
         {
+            var reason = config.Debug.BypassModImportValidation ? "debug bypass enabled" : "no active import exclusions";
+            apbsLogger.Debug($"[IMPORT VALIDATION] [{stopwatch.ElapsedMilliseconds}ms] Skipped: {reason}.");
             return new WeaponImportValidationResult(fingerprint, []);
         }
 
@@ -52,16 +59,22 @@ public class WeaponImportValidationService(
             clean = await dataLoader.LoadDefaultDataForPreview(ModConfig.ModPath);
         }
 
+        apbsLogger.Debug($"[IMPORT VALIDATION] [{phaseStopwatch.ElapsedMilliseconds}ms] Settings and source data prepared.");
         return await Task.Run(
             async () =>
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                phaseStopwatch.Restart();
                 var candidate = await BuildPreview(clean, config, blacklist, cancellationToken);
+                apbsLogger.Debug($"[IMPORT VALIDATION] [{phaseStopwatch.ElapsedMilliseconds}ms] Current exclusions preview finished.");
+                phaseStopwatch.Restart();
 
                 var unrestrictedConfig = Clone(config);
                 unrestrictedConfig.CompatibilityConfig.ExcludedModImports.Clear();
 
                 var unrestricted = await BuildPreview(clean, unrestrictedConfig, blacklist, cancellationToken);
+                apbsLogger.Debug($"[IMPORT VALIDATION] [{phaseStopwatch.ElapsedMilliseconds}ms] Without exclusions preview finished.");
+                phaseStopwatch.Restart();
                 var owners = modItemOwnershipService.GetTrackedItems().ToDictionary(item => item.Id, item => item.ModGuid);
                 var failures = new List<WeaponImportBuildFailure>();
 
@@ -134,6 +147,8 @@ public class WeaponImportValidationService(
                     );
                 }
 
+                apbsLogger.Debug($"[IMPORT VALIDATION] [{phaseStopwatch.ElapsedMilliseconds}ms] Attachment and ammunition checks finished; {failures.Count:N0} failures.");
+                apbsLogger.Debug($"[IMPORT VALIDATION] [{stopwatch.ElapsedMilliseconds}ms] Completed.");
                 return new WeaponImportValidationResult(fingerprint, failures);
             },
             cancellationToken
