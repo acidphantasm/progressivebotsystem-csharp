@@ -125,16 +125,16 @@ public class GenerateInventoryPatch : AbstractPatch
         {
             EquipmentChances = new Dictionary<string, double>(chancesData.EquipmentChances),
             EquipmentModsChances = new Dictionary<string, double>(chancesData.EquipmentModsChances),
-            WeaponModsChances = new Dictionary<string, double>(chancesData.WeaponModsChances),
-            AssaultCarbineChances = new Dictionary<string, double>(chancesData.AssaultCarbineChances),
-            SniperRifleChances = new Dictionary<string, double>(chancesData.SniperRifleChances),
-            MarksmanRifleChances = new Dictionary<string, double>(chancesData.MarksmanRifleChances),
-            AssaultRifleChances = new Dictionary<string, double>(chancesData.AssaultRifleChances),
-            MachineGunChances = new Dictionary<string, double>(chancesData.MachineGunChances),
-            SubmachineGunChances = new Dictionary<string, double>(chancesData.SubmachineGunChances),
-            HandgunChances = new Dictionary<string, double>(chancesData.HandgunChances),
-            RevolverChances = new Dictionary<string, double>(chancesData.RevolverChances),
-            ShotgunChances = new Dictionary<string, double>(chancesData.ShotgunChances),
+            WeaponModsChances = chancesData.WeaponModsChances,
+            AssaultCarbineChances = chancesData.AssaultCarbineChances,
+            SniperRifleChances = chancesData.SniperRifleChances,
+            MarksmanRifleChances = chancesData.MarksmanRifleChances,
+            AssaultRifleChances = chancesData.AssaultRifleChances,
+            MachineGunChances = chancesData.MachineGunChances,
+            SubmachineGunChances = chancesData.SubmachineGunChances,
+            HandgunChances = chancesData.HandgunChances,
+            RevolverChances = chancesData.RevolverChances,
+            ShotgunChances = chancesData.ShotgunChances,
             Generation = chancesData.Generation, // shared reference
         };
         _botConfigHelper.ApplyPlateChances(botGroup, chancesTier, chances.EquipmentModsChances);

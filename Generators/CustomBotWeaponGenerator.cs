@@ -374,30 +374,8 @@ public class CustomBotWeaponGenerator(
         return null;
     }
 
-    private GenerateWeaponResult? TryGenerateWeaponByTpl(
-        MongoId sessionId,
-        MongoId weaponTpl,
-        string slotName,
-        BotTypeInventory botTemplateInventory,
-        MongoId weaponParentId,
-        ApbsChances modChances,
-        BotGenerationDetails botGenerationDetails,
-        int tierNumber,
-        int botLevel,
-        bool hasBothPrimary,
-        QuestData? questData
-    )
+    private Dictionary<string, double> GetWeaponModChances(ApbsChances modChances, TemplateItem weaponItemTemplate)
     {
-        var modPool = botEquipmentHelper.GetModsByBotRole(botGenerationDetails.RoleLowercase, tierNumber);
-        var weaponItemTemplate = itemHelper.GetItem(weaponTpl).Value;
-        if (weaponItemTemplate is null)
-        {
-            logger.Error(serverLocalisationService.GetText("bot-missing_item_template", weaponTpl));
-            logger.Error($"WeaponSlot -> {slotName}");
-
-            return null;
-        }
-
         var weaponChances = modChances.WeaponModsChances;
 
         if (ModConfig.Config.GeneralConfig.EnablePerWeaponTypeAttachmentChances)
@@ -437,7 +415,34 @@ public class CustomBotWeaponGenerator(
             }
         }
 
-        weaponChances = new Dictionary<string, double>(weaponChances);
+        return new Dictionary<string, double>(weaponChances ?? modChances.WeaponModsChances);
+    }
+
+    private GenerateWeaponResult? TryGenerateWeaponByTpl(
+        MongoId sessionId,
+        MongoId weaponTpl,
+        string slotName,
+        BotTypeInventory botTemplateInventory,
+        MongoId weaponParentId,
+        ApbsChances modChances,
+        BotGenerationDetails botGenerationDetails,
+        int tierNumber,
+        int botLevel,
+        bool hasBothPrimary,
+        QuestData? questData
+    )
+    {
+        var modPool = botEquipmentHelper.GetModsByBotRole(botGenerationDetails.RoleLowercase, tierNumber);
+        var weaponItemTemplate = itemHelper.GetItem(weaponTpl).Value;
+        if (weaponItemTemplate is null)
+        {
+            logger.Error(serverLocalisationService.GetText("bot-missing_item_template", weaponTpl));
+            logger.Error($"WeaponSlot -> {slotName}");
+
+            return null;
+        }
+
+        var weaponChances = GetWeaponModChances(modChances, weaponItemTemplate);
 
         // Find ammo to use when filling magazines/chamber
         if (botTemplateInventory.Ammo is null)
