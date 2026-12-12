@@ -120,6 +120,26 @@ public class ModConfig : IOnLoad
         OriginalBlacklist = DeepClone(Blacklist);
     }
 
+    private static Action CaptureRollback()
+    {
+        var config = DeepClone(OriginalConfig);
+        var blacklist = DeepClone(OriginalBlacklist);
+        var restoreBaseline = _configBaselineService.CaptureRollback();
+        var restoreData = _dataLoader.CaptureRollback();
+        var restoreDate = _dateHelper.CaptureRollback();
+        return () =>
+        {
+            restoreBaseline();
+            restoreData();
+            restoreDate();
+            Config = config;
+            OriginalConfig = DeepClone(config);
+            Blacklist = blacklist;
+            OriginalBlacklist = DeepClone(blacklist);
+            _customBotLootCacheService.ClearApbsCache();
+        };
+    }
+
     public static async Task<ConfigOperationResult> ReloadConfig(CancellationToken cancellationToken = default)
     {
         if (Interlocked.CompareExchange(ref _isActivelyProcessingFlag, 1, 0) != 0)
@@ -127,8 +147,10 @@ public class ModConfig : IOnLoad
             return ConfigOperationResult.ActiveProcess;
         }
 
+        Action? rollback = null;
         try
         {
+            rollback = CaptureRollback();
             var configPath = Path.Combine(ModPath, "config.json");
             var blacklistPath = Path.Combine(ModPath, "blacklists.json");
 
@@ -169,6 +191,7 @@ public class ModConfig : IOnLoad
         }
         catch (Exception ex)
         {
+            rollback?.Invoke();
             _apbsLogger.Error($"Failed to reload config: {ex.Message}");
             return ConfigOperationResult.Failure;
         }
@@ -244,8 +267,11 @@ public class ModConfig : IOnLoad
             return ConfigOperationResult.ActiveProcess;
         }
 
+        Action? rollback = null;
+        Action? rollbackFiles = null;
         try
         {
+            rollback = CaptureRollback();
             var pathToMod = _modHelper.GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly());
             var configPath = Path.Combine(pathToMod, "config.json");
             var blacklistPath = Path.Combine(pathToMod, "blacklists.json");
@@ -274,19 +300,10 @@ public class ModConfig : IOnLoad
                 if (savePresetToDisk)
                 {
                     var edited = _presetApplicationService.ApplyPresetChanges(preset.Data);
-                    await _dataLoader.SavePresetChangesToDisk(pathToMod, preset.Name, edited, cancellationToken, preset.PresetType);
-                    preset = await _dataLoader.LoadPresetForEditing(pathToMod, preset.Name);
+                    preset = preset with { Data = edited };
                     _dataLoader.EditorPreset = preset;
                 }
             }
-
-            var serializedConfigTask = Task.Run(() => _jsonUtil.Serialize(Config, true), cancellationToken);
-            var serializedBlacklistTask = Task.Run(() => _jsonUtil.Serialize(Blacklist, true), cancellationToken);
-            await Task.WhenAll(serializedConfigTask, serializedBlacklistTask);
-
-            var writeConfigTask = _fileUtil.WriteFileAsync(configPath, serializedConfigTask.Result!, cancellationToken);
-            var writeBlacklistTask = _fileUtil.WriteFileAsync(blacklistPath, serializedBlacklistTask.Result!, cancellationToken);
-            await Task.WhenAll(writeConfigTask, writeBlacklistTask);
 
             _configBaselineService.Restore();
             await _dataLoader.AssignTierData(ModPath);
@@ -310,6 +327,31 @@ public class ModConfig : IOnLoad
             await Task.Run(() => _botEventService.ApplyEvents(), cancellationToken);
             _customBotLootCacheService.ClearApbsCache();
 
+            var previousConfig = await File.ReadAllBytesAsync(configPath, cancellationToken);
+            var previousBlacklist = await File.ReadAllBytesAsync(blacklistPath, cancellationToken);
+            var restorePreset = savePresetToDisk && preset != null ? _dataLoader.CapturePresetRollback(pathToMod, preset.Name) : null;
+
+            rollbackFiles = () =>
+            {
+                restorePreset?.Invoke();
+                File.WriteAllBytes(configPath, previousConfig);
+                File.WriteAllBytes(blacklistPath, previousBlacklist);
+            };
+
+            if (savePresetToDisk && preset != null)
+            {
+                await _dataLoader.SavePresetChangesToDisk(pathToMod, preset.Name, preset.Data, cancellationToken, preset.PresetType);
+                _dataLoader.EditorPreset = await _dataLoader.LoadPresetForEditing(pathToMod, preset.Name);
+            }
+
+            var serializedConfigTask = Task.Run(() => _jsonUtil.Serialize(Config, true), cancellationToken);
+            var serializedBlacklistTask = Task.Run(() => _jsonUtil.Serialize(Blacklist, true), cancellationToken);
+            await Task.WhenAll(serializedConfigTask, serializedBlacklistTask);
+
+            var writeConfigTask = _fileUtil.WriteFileAsync(configPath, serializedConfigTask.Result!, cancellationToken);
+            var writeBlacklistTask = _fileUtil.WriteFileAsync(blacklistPath, serializedBlacklistTask.Result!, cancellationToken);
+            await Task.WhenAll(writeConfigTask, writeBlacklistTask);
+
             // Update 'Original' config stuff since we've saved so the 'Undo' function works
             OriginalConfig = DeepClone(Config);
             OriginalBlacklist = DeepClone(Blacklist);
@@ -324,6 +366,15 @@ public class ModConfig : IOnLoad
         }
         catch (Exception ex)
         {
+            rollback?.Invoke();
+            try
+            {
+                rollbackFiles?.Invoke();
+            }
+            catch (Exception rollbackException)
+            {
+                _apbsLogger.Error($"Failed to restore saved files: {rollbackException.Message}");
+            }
             _apbsLogger.Error($"Failed to save config: {ex.Message}");
             return ConfigOperationResult.Failure;
         }

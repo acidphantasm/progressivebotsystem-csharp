@@ -16,6 +16,7 @@ public class ConfigBaselineService(BotTable botTable, BotConfig botConfig, PmcCo
 {
     private readonly List<Action> _configRestores = [];
     private readonly List<Action> _importRestores = [];
+    private List<TemplateItem> _belts = [];
     private bool _configCaptured;
     private bool _importCaptured;
 
@@ -26,7 +27,8 @@ public class ConfigBaselineService(BotTable botTable, BotConfig botConfig, PmcCo
             return;
         }
 
-        foreach (var belt in belts)
+        _belts = belts.ToList();
+        foreach (var belt in _belts)
         {
             if (belt.Properties is not { } properties)
             {
@@ -189,6 +191,14 @@ public class ConfigBaselineService(BotTable botTable, BotConfig botConfig, PmcCo
 
         _configCaptured = true;
         apbsLogger.Debug("[BASELINE] Captured bot and server config values.");
+    }
+
+    public Action CaptureRollback()
+    {
+        var snapshot = new ConfigBaselineService(botTable, botConfig, pmcConfig, cloner, apbsLogger);
+        snapshot.CaptureImportBaseline(_belts);
+        snapshot.CaptureBotBaseline();
+        return snapshot.Restore;
     }
 
     public void Restore()

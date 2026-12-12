@@ -295,6 +295,44 @@ public class DataLoader(ModHelper modHelper, TierInformation tierInformation, Js
         return new PresetEditorSelection(presetName, data) { Baseline = baseline };
     }
 
+    public Action CapturePresetRollback(string pathToMod, string presetName)
+    {
+        var root = GetPresetRoot(pathToMod, presetName);
+        var files = Directory.GetFiles(root, "*", SearchOption.AllDirectories).ToDictionary(path => path, File.ReadAllBytes);
+        return () =>
+        {
+            foreach (var path in Directory.GetFiles(root, "*", SearchOption.AllDirectories))
+            {
+                if (!files.ContainsKey(path))
+                {
+                    File.Delete(path);
+                }
+            }
+            foreach (var (path, contents) in files)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                File.WriteAllBytes(path, contents);
+            }
+        };
+    }
+
+    public Action CaptureRollback()
+    {
+        var clean = AllTierDataClean;
+        var dirty = AllTierDataDirty;
+        var editor = EditorPreset;
+        var active = ActivePresetName;
+        var tiers = tierInformation.Tiers;
+        return () =>
+        {
+            AllTierDataClean = clean;
+            AllTierDataDirty = dirty;
+            EditorPreset = editor;
+            ActivePresetName = active;
+            tierInformation.Tiers = tiers;
+        };
+    }
+
     public void ActivatePreset(PresetEditorSelection preset)
     {
         AllTierDataClean = preset.Data;

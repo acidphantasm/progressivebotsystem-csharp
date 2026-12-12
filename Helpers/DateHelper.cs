@@ -24,6 +24,21 @@ public class DateHelper(ApbsLogger apbsLogger) : IOnLoad
         return Task.CompletedTask;
     }
 
+    public Action CaptureRollback()
+    {
+        var initialized = _initialized;
+        var aprilFools = AprilFoolsEnabled;
+        var halloween = HalloweenEnabled;
+        var christmas = ChristmasEnabled;
+        return () =>
+        {
+            _initialized = initialized;
+            AprilFoolsEnabled = aprilFools;
+            HalloweenEnabled = halloween;
+            ChristmasEnabled = christmas;
+        };
+    }
+
     public bool IsAprilFoolsEnabled()
     {
         return !_initialized ? CalculateAprilFools() : AprilFoolsEnabled;
