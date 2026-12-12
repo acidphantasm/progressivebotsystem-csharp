@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Collections.Frozen;
+using System.Diagnostics;
 using ProgressiveBotSystem.Globals;
 using ProgressiveBotSystem.Models;
 using ProgressiveBotSystem.Models.Enums;
@@ -889,7 +890,7 @@ public class ItemImportHelper(
         }
 
         // Specifically check grenade shrapnel which also happens to always have 9x18PM as the caliber
-        if (caliber == "Caliber9x18PM" && itemHelper.GetItemName(itemId).Contains("shrapnel"))
+        if (caliber == "Caliber9x18PM" && GetItemName(run, itemId).Contains("shrapnel"))
         {
             return false;
         }
@@ -1261,6 +1262,25 @@ public class ItemImportHelper(
         return splitWeight;
     }
 
+    /// <summary>Read an item name from the current import's locale dictionary.</summary>
+    /// <param name="run">Settings, target pools and state for this import run.</param>
+    /// <param name="itemId">Item to name.</param>
+    public string GetItemName(ImportRunContext run, MongoId itemId)
+    {
+        var localeDb = run._localeDb;
+        if (localeDb is null)
+        {
+            return itemHelper.GetItemName(itemId);
+        }
+
+        if (localeDb.TryGetValue($"{itemId} Name", out var name) && name.Length > 0)
+        {
+            return name;
+        }
+
+        return localeDb.GetValueOrDefault($"{itemId} ShortName") ?? string.Empty;
+    }
+
     private static string GetEquipmentVariantName(string name)
     {
         name = name.Trim();
@@ -1287,7 +1307,7 @@ public class ItemImportHelper(
             entry => entry.Key,
             entry =>
                 entry
-                    .Value.Select(id => GetEquipmentVariantName(itemHelper.GetItemName(id)))
+                    .Value.Select(id => GetEquipmentVariantName(GetItemName(run, id)))
                     .Where(name => !string.IsNullOrWhiteSpace(name))
                     .Distinct(StringComparer.OrdinalIgnoreCase)
                     .OrderByDescending(name => name.Length)
@@ -1308,7 +1328,7 @@ public class ItemImportHelper(
                 continue;
             }
 
-            var itemName = GetEquipmentVariantName(itemHelper.GetItemName(item.Id));
+            var itemName = GetEquipmentVariantName(GetItemName(run, item.Id));
             if (!string.IsNullOrWhiteSpace(itemName))
             {
                 variants.Add((item.Id, slot.Value, itemName));
@@ -1321,6 +1341,7 @@ public class ItemImportHelper(
                 var vanillaName = vanillaNames
                     .GetValueOrDefault(variant.Slot)
                     ?.FirstOrDefault(name => variant.Name.Contains(name, StringComparison.OrdinalIgnoreCase));
+
                 var familyName =
                     vanillaName
                     ?? variants
@@ -1332,14 +1353,11 @@ public class ItemImportHelper(
                 {
                     run._equipmentVariantMatches[variant.ItemId] = run._vanillaEquipmentSlotDictionary[variant.Slot]
                         .Where(id =>
-                            string.Equals(
-                                GetEquipmentVariantName(itemHelper.GetItemName(id)),
-                                vanillaName,
-                                StringComparison.OrdinalIgnoreCase
-                            )
+                            string.Equals(GetEquipmentVariantName(GetItemName(run, id)), vanillaName, StringComparison.OrdinalIgnoreCase)
                         )
                         .ToHashSet();
                 }
+
                 run._equipmentVariantFamilies[variant.ItemId] = (variant.Slot, familyName.ToUpperInvariant());
                 return variant with { Name = familyName.ToUpperInvariant() };
             })
@@ -1352,7 +1370,8 @@ public class ItemImportHelper(
             var groups = families
                 .Where(variant =>
                     !IsBlacklistedViaModConfig(run, variant.ItemId, innerTier)
-                    && !IfArmouredHelmetAndShouldSkip(itemHelper.GetItem(variant.ItemId).Value, innerTier)
+                    && itemHelper.GetItem(variant.ItemId).Value is { } templateItem
+                    && !IfArmouredHelmetAndShouldSkip(templateItem, innerTier)
                 )
                 .GroupBy(variant => (variant.Slot, variant.Name));
 
@@ -1379,7 +1398,7 @@ public class ItemImportHelper(
             return;
         }
 
-        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+        var stopwatch = Stopwatch.StartNew();
         var imported = run._uniqueEquipment.Keys.ToHashSet();
         var vanillaMatched = run._equipmentVariantMatches.Keys.Where(imported.Contains).ToHashSet();
 

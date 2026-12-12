@@ -10,6 +10,7 @@ using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Enums;
 using SPTarkov.Server.Core.Models.Spt.Tables;
+using SPTarkov.Server.Core.Services.Locales;
 
 namespace ProgressiveBotSystem.Services;
 
@@ -20,7 +21,8 @@ public class ItemImportRunner(
     ItemImportTierHelper itemImportTierHelper,
     TemplateTable templateTable,
     ItemHelper itemHelper,
-    ModItemOwnershipService modItemOwnershipService
+    ModItemOwnershipService modItemOwnershipService,
+    LocaleService localeService
 )
 {
     /// <summary>Run item importing.</summary>
@@ -29,37 +31,49 @@ public class ItemImportRunner(
     public async Task RunAsync(ImportRunContext run, CancellationToken cancellationToken)
     {
         using var loggingScope = run.IsPreview ? apbsLogger.SuppressLogging() : null;
-        var stopwatch = Stopwatch.StartNew();
-        var phaseStopwatch = Stopwatch.StartNew();
-        if (!run.IsPreview)
+        try
         {
-            modItemOwnershipService.BuildDependencies();
-        }
-        apbsLogger.Debug($"[IMPORT] [{phaseStopwatch.ElapsedMilliseconds}ms] Dependency information finished.");
-        if (itemImportHelper.ShouldSkipImport(run))
-        {
-            apbsLogger.Debug($"[IMPORT] [{stopwatch.ElapsedMilliseconds}ms] Skipped: all applicable import categories are disabled.");
-            return;
-        }
+            var stopwatch = Stopwatch.StartNew();
+            var phaseStopwatch = Stopwatch.StartNew();
+            if (!run.IsPreview)
+            {
+                modItemOwnershipService.BuildDependencies();
+            }
+            apbsLogger.Debug($"[IMPORT] [{phaseStopwatch.ElapsedMilliseconds}ms] Dependency information finished.");
+            if (itemImportHelper.ShouldSkipImport(run))
+            {
+                apbsLogger.Debug($"[IMPORT] [{stopwatch.ElapsedMilliseconds}ms] Skipped: all applicable import categories are disabled.");
+                return;
+            }
 
-        phaseStopwatch.Restart();
-        itemImportHelper.ValidateConfig(run);
-        await itemImportHelper.BuildVanillaDictionaries(run);
-        if (!run.IsPreview)
-        {
-            modItemOwnershipService.SetVanillaItems(run._vanillaEquipmentLookup.Concat(run._vanillaAttachmentLookup));
+            phaseStopwatch.Restart();
+            run._localeDb = localeService.GetLocaleDb();
+            apbsLogger.Debug($"[IMPORT] [{phaseStopwatch.ElapsedMilliseconds}ms] Locale dictionary loaded.");
+
+            phaseStopwatch.Restart();
+            itemImportHelper.ValidateConfig(run);
+            await itemImportHelper.BuildVanillaDictionaries(run);
+            if (!run.IsPreview)
+            {
+                modItemOwnershipService.SetVanillaItems(run._vanillaEquipmentLookup.Concat(run._vanillaAttachmentLookup));
+            }
+            apbsLogger.Debug($"[IMPORT] [{phaseStopwatch.ElapsedMilliseconds}ms] Settings and vanilla mappings loaded.");
+
+            phaseStopwatch.Restart();
+            itemImportHelper.BuildVanillaAttachmentTierLookup(run);
+            apbsLogger.Debug($"[IMPORT] [{phaseStopwatch.ElapsedMilliseconds}ms] Per-tier vanilla attachment availability finished.");
+
+            ImportEquipmentBySlot(run);
+
+            stopwatch.Stop();
+            if (!run.IsPreview)
+            {
+                LogImportSummary(run, stopwatch.ElapsedMilliseconds);
+            }
         }
-        apbsLogger.Debug($"[IMPORT] [{phaseStopwatch.ElapsedMilliseconds}ms] Settings and vanilla mappings loaded.");
-        phaseStopwatch.Restart();
-        itemImportHelper.BuildVanillaAttachmentTierLookup(run);
-        apbsLogger.Debug($"[IMPORT] [{phaseStopwatch.ElapsedMilliseconds}ms] Per-tier vanilla attachment availability finished.");
-
-        ImportEquipmentBySlot(run);
-
-        stopwatch.Stop();
-        if (!run.IsPreview)
+        finally
         {
-            LogImportSummary(run, stopwatch.ElapsedMilliseconds);
+            run._localeDb = null;
         }
     }
 
@@ -582,7 +596,7 @@ public class ItemImportRunner(
 
         // Log if something managed to make it this far and not get sorted for import.
         apbsLogger.Error(
-            $"[IMPORT][EQUIP][FAIL] No Classification Handling. Report This. ItemId: {itemId} | Name: {itemHelper.GetItemName(itemId)}"
+            $"[IMPORT][EQUIP][FAIL] No Classification Handling. Report This. ItemId: {itemId} | Name: {itemImportHelper.GetItemName(run, itemId)}"
         );
     }
 
