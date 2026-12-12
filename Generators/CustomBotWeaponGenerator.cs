@@ -522,10 +522,12 @@ public class CustomBotWeaponGenerator(
                 WeaponStats = new WeaponStats(),
                 ConflictingItemTpls = [],
             };
+            var questWeaponSlot = questData?.QuestName == "Fishing Gear" ? "SecondPrimaryWeapon" : "FirstPrimaryWeapon";
+            var weaponQuestData = slotName == questWeaponSlot ? questData : null;
             weaponWithModsArray = customBotEquipmentModGenerator.GenerateModsForWeapon(
                 sessionId,
                 generateWeaponModsRequest,
-                questData,
+                weaponQuestData,
                 weaponTpl
             );
 

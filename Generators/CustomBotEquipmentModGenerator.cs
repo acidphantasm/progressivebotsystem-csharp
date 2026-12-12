@@ -713,7 +713,7 @@ public class CustomBotEquipmentModGenerator(
             {
                 if (questData.RequiredWeaponModSlots.Contains(modSlot))
                 {
-                    if (questData.PrimaryWeapon.Contains(weaponTpl) || questData.PrimaryWeapon.Count != 0)
+                    if (questData.PrimaryWeapon.Count == 0 || questData.PrimaryWeapon.Contains(weaponTpl))
                     {
                         modSpawnResult = ModSpawn.SPAWN;
                     }
