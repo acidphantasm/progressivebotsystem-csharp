@@ -1,4 +1,5 @@
-﻿@using ProgressiveBotSystem.Models
+﻿@using System.Globalization
+@using ProgressiveBotSystem.Models
 <MudDialog Class="apbs-dialog apbs-log-details" Visible="@Visible" VisibleChanged="OnDialogVisibleChanged" Options="_dialogOptions">
     <TitleContent>
         @if (Bot is not null)
@@ -13,7 +14,7 @@
             var bot = Bot;
 
             <h3 class="apbs-section-title">Bot Information</h3>
-            <MudGrid Class="apbs-log-detail-grid">
+            <MudGrid Class="apbs-log-detail-grid" Spacing="1">
                 <MudItem xs="12" sm="6" md="3">
                     <MudText Typo="Typo.overline">Type</MudText>
                     <MudText>@bot.BotType</MudText>
@@ -46,24 +47,24 @@
                     <MudText Typo="Typo.overline">Grenades</MudText>
                     <MudText>@bot.GrenadeCount</MudText>
                 </MudItem>
-                <MudItem xs="12" sm="6">
+                <MudItem xs="12" sm="4">
                     <MudText Typo="Typo.overline">Game Version</MudText>
                     <MudText>@(bot.GameVersion ?? "—")</MudText>
                 </MudItem>
-                <MudItem xs="12" sm="6">
+                <MudItem xs="12" sm="4">
                     <MudText Typo="Typo.overline">Dog Tag</MudText>
                     <MudText>@(bot.DogTagId ?? "—")</MudText>
                 </MudItem>
-                <MudItem xs="12">
+                <MudItem xs="12" sm="4">
                     <MudText Typo="Typo.overline">Spawned</MudText>
-                    <MudText>@bot.Timestamp.ToString("yyyy-MM-dd HH:mm:ss.fff")</MudText>
+                    <MudText>@bot.Timestamp.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture)</MudText>
                 </MudItem>
             </MudGrid>
 
-            <MudDivider Class="my-4"/>
+            <MudDivider Class="my-2"/>
 
             <h3 class="apbs-section-title">Weapons</h3>
-            <MudGrid Class="apbs-log-detail-grid">
+            <MudGrid Class="apbs-log-detail-grid" Spacing="1">
                 <MudItem xs="6" sm="3">
                     <MudText Typo="Typo.overline">Primary</MudText>
                     <MudText>@(bot.Primary?.Name ?? "—")</MudText>
@@ -122,10 +123,10 @@
                 }
             </MudExpansionPanels>
 
-            <MudDivider Class="my-4"/>
+            <MudDivider Class="my-2"/>
 
             <h3 class="apbs-section-title">Equipment</h3>
-            <MudGrid Class="apbs-log-detail-grid">
+            <MudGrid Class="apbs-log-detail-grid" Spacing="1">
                 <MudItem xs="6" sm="4">
                     <MudText Typo="Typo.overline">Helmet</MudText>
                     <MudText>@(bot.Helmet?.Name ?? "—")</MudText>
@@ -140,12 +141,12 @@
                 </MudItem>
             </MudGrid>
 
-            <MudDivider Class="my-4"/>
+            <MudDivider Class="my-2"/>
 
             <h3 class="apbs-section-title">Armor</h3>
             @if (bot.Armor is not null)
             {
-                <MudGrid Class="apbs-log-detail-grid">
+                <MudGrid Class="apbs-log-detail-grid" Spacing="1">
                     <MudItem xs="12" sm="4">
                         <MudText Typo="Typo.overline">Armor</MudText>
                         <MudText>@bot.Armor.Name</MudText>
@@ -175,8 +176,11 @@
         }
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="@(() => OnPrevious.InvokeAsync())" Disabled="@(!HasPrevious)" Variant="Variant.Text" Color="Color.Inherit">Previous bot</MudButton>
-        <MudButton OnClick="@(() => OnNext.InvokeAsync())" Disabled="@(!HasNext)" Variant="Variant.Text" Color="Color.Inherit">Next bot</MudButton>
+        <MudButton OnClick="@(() => OnPrevious.InvokeAsync())" Disabled="@(!HasPrevious)" Variant="Variant.Text" Color="Color.Inherit">
+            Previous bot
+        </MudButton>
+        <MudButton OnClick="@(() => OnNext.InvokeAsync())" Disabled="@(!HasNext)" Variant="Variant.Text" Color="Color.Inherit">Next bot
+        </MudButton>
         <MudButton OnClick="@Close" Variant="Variant.Outlined" Color="Color.Inherit">Close</MudButton>
     </DialogActions>
 </MudDialog>
@@ -192,23 +196,23 @@
 
     private static IEnumerable<(string Label, BotWeaponLog Weapon)> GetWeaponBuilds(BotLogData bot)
     {
-        if (bot.Primary is { } primary)
+        if (bot.Primary is {} primary)
         {
             yield return ("Primary", primary);
         }
 
-        if (bot.Secondary is { } secondary)
+        if (bot.Secondary is {} secondary)
         {
             yield return ("Secondary", secondary);
         }
 
-        if (bot.Holster is { } holster)
+        if (bot.Holster is {} holster)
         {
             yield return ("Holster", holster);
         }
     }
 
-    private readonly DialogOptions _dialogOptions = new() { MaxWidth = MaxWidth.Medium, FullWidth = true, CloseOnEscapeKey = true };
+    private readonly DialogOptions _dialogOptions = new() { MaxWidth = MaxWidth.Large, FullWidth = true, CloseOnEscapeKey = true };
 
     private Task OnDialogVisibleChanged(bool visible) => VisibleChanged.InvokeAsync(visible);
 

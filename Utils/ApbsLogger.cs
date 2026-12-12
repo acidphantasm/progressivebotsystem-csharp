@@ -1,4 +1,5 @@
-﻿using System.Globalization;
+﻿using System.Diagnostics;
+using System.Globalization;
 using System.Reflection;
 using System.Text;
 using System.Text.Json;
@@ -17,14 +18,13 @@ public class ApbsLogger : IDisposable, IAsyncDisposable
 {
     private static readonly AsyncLocal<bool> _suppressLogging = new();
 
-    private static readonly JsonSerializerOptions _jsonOptions = new() { WriteIndented = true };
+    private static readonly JsonSerializerOptions _jsonOptions = new();
+    internal static readonly SemaphoreSlim _botLogFileLock = new(1, 1);
     private readonly Channel<BotLogMessage> _botQueue = Channel.CreateUnbounded<BotLogMessage>(
         new UnboundedChannelOptions { SingleReader = true, AllowSynchronousContinuations = false }
     );
     private readonly Task _botTask;
-    private readonly object _failureLock = new();
-    private readonly object _startupLock = new();
-    private readonly List<LogMessage> _startupDebug = new();
+    private readonly Lock _failureLock = new();
     private readonly Dictionary<string, DateTime> _lastFailures = new();
     private readonly ISptLogger<ApbsLogger> _logger;
     private readonly string _pathToModFolder;
@@ -32,6 +32,8 @@ public class ApbsLogger : IDisposable, IAsyncDisposable
         new UnboundedChannelOptions { SingleReader = true, AllowSynchronousContinuations = false }
     );
     private readonly CancellationTokenRegistration _shutdownRegistration;
+    private readonly List<LogMessage> _startupDebug = [];
+    private readonly Lock _startupLock = new();
     private readonly Task _task;
 
     public ApbsLogger(ISptLogger<ApbsLogger> logger, IHostApplicationLifetime? applicationLifetime = null)
@@ -381,14 +383,48 @@ public class ApbsLogger : IDisposable, IAsyncDisposable
 
     private async Task ProcessBotLogQueue()
     {
-        await foreach (var message in _botQueue.Reader.ReadAllAsync())
+        while (await _botQueue.Reader.WaitToReadAsync())
         {
-            await WriteBotLog(message, CancellationToken.None);
+            var pending = new List<BotLogMessage>();
+            var stopwatch = Stopwatch.StartNew();
+            while (true)
+            {
+                while (_botQueue.Reader.TryRead(out var message))
+                {
+                    pending.Add(message);
+                }
+
+                var remaining = TimeSpan.FromSeconds(5) - stopwatch.Elapsed;
+                if (remaining <= TimeSpan.Zero || _botQueue.Reader.Completion.IsCompleted)
+                {
+                    break;
+                }
+
+                using var timeout = new CancellationTokenSource(remaining < TimeSpan.FromSeconds(2) ? remaining : TimeSpan.FromSeconds(2));
+                try
+                {
+                    if (!await _botQueue.Reader.WaitToReadAsync(timeout.Token))
+                    {
+                        break;
+                    }
+                }
+                catch (OperationCanceledException) when (timeout.IsCancellationRequested)
+                {
+                    break;
+                }
+            }
+
+            foreach (var group in pending.GroupBy(message => message.FilePath))
+            {
+                await WriteBotLog(group.ToList(), CancellationToken.None);
+            }
         }
     }
 
-    private async Task WriteBotLog(BotLogMessage message, CancellationToken cancellationToken)
+    private async Task WriteBotLog(IReadOnlyList<BotLogMessage> messages, CancellationToken cancellationToken)
     {
+        var message = messages[0];
+        await _botLogFileLock.WaitAsync(cancellationToken);
         try
         {
             List<BotLogData> bots;
@@ -404,9 +440,9 @@ public class ApbsLogger : IDisposable, IAsyncDisposable
                 bots = [];
             }
 
-            bots.Add(message.Bot);
+            bots.AddRange(messages.Select(entry => entry.Bot));
 
-            var trimmedBots = bots.OrderByDescending(b => b.Timestamp).Take(1000).ToList();
+            var trimmedBots = bots.OrderByDescending(b => b.Timestamp).Take(5000).ToList();
 
             var output = JsonSerializer.Serialize(trimmedBots, _jsonOptions);
 
@@ -414,20 +450,31 @@ public class ApbsLogger : IDisposable, IAsyncDisposable
 
             await File.WriteAllTextAsync(tempFilePath, output, cancellationToken);
 
-            File.Move(tempFilePath, message.FilePath, true);
+            if (File.Exists(message.FilePath))
+            {
+                File.Replace(tempFilePath, message.FilePath, null);
+            }
+            else
+            {
+                File.Move(tempFilePath, message.FilePath);
+            }
         }
         catch (Exception ex)
         {
             ReportFailure(message.FilePath, ex);
         }
+        finally
+        {
+            _botLogFileLock.Release();
+        }
     }
 
-    public void Shutdown()
+    private void Shutdown()
     {
         ShutdownAsync().GetAwaiter().GetResult();
     }
 
-    public async Task ShutdownAsync()
+    private async Task ShutdownAsync()
     {
         _queue.Writer.TryComplete();
         _botQueue.Writer.TryComplete();

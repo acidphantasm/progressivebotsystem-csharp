@@ -3,6 +3,7 @@ using System.Text.Json;
 using ProgressiveBotSystem.Constants;
 using ProgressiveBotSystem.Models;
 using ProgressiveBotSystem.Models.Enums;
+using ProgressiveBotSystem.Utils;
 using SPTarkov.DI.Annotations;
 
 namespace ProgressiveBotSystem.Services;
@@ -10,38 +11,50 @@ namespace ProgressiveBotSystem.Services;
 [Injectable(InjectionType.Singleton)]
 public class BotLogReaderService
 {
-    private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
+    private static readonly JsonSerializerOptions _jsonOptions = new() { PropertyNameCaseInsensitive = true };
 
-    private readonly string _logDirectory;
-
-    public BotLogReaderService()
-    {
-        _logDirectory = Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!, "logs");
-    }
+    private readonly string _logDirectory = Path.Combine(Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!, "logs");
 
     private async Task<List<BotLogData>> GetBotsAsync(BotLogType type)
     {
-        var filePath = GetFilePath(type);
-
-        if (!File.Exists(filePath))
-        {
-            return [];
-        }
-
+        await ApbsLogger._botLogFileLock.WaitAsync();
         try
         {
-            var json = await File.ReadAllTextAsync(filePath);
+            var filePath = GetFilePath(type);
 
-            if (string.IsNullOrWhiteSpace(json))
+            if (!File.Exists(filePath))
             {
                 return [];
             }
 
-            return JsonSerializer.Deserialize<List<BotLogData>>(json, JsonOptions) ?? [];
+            try
+            {
+                await using var stream = new FileStream(
+                    filePath,
+                    FileMode.Open,
+                    FileAccess.Read,
+                    FileShare.ReadWrite | FileShare.Delete,
+                    65536,
+                    FileOptions.Asynchronous | FileOptions.SequentialScan
+                );
+                using var reader = new StreamReader(stream);
+                var json = await reader.ReadToEndAsync();
+
+                if (string.IsNullOrWhiteSpace(json))
+                {
+                    return [];
+                }
+
+                return JsonSerializer.Deserialize<List<BotLogData>>(json, _jsonOptions) ?? [];
+            }
+            catch
+            {
+                return [];
+            }
         }
-        catch
+        finally
         {
-            return [];
+            ApbsLogger._botLogFileLock.Release();
         }
     }
 
@@ -78,30 +91,36 @@ public class BotLogReaderService
         return Path.Combine(_logDirectory, $"{folder}.json");
     }
 
-    public Task ClearLogsAsync()
+    public async Task ClearLogsAsync()
     {
-        foreach (var type in Enum.GetValues<BotLogType>())
+        await ApbsLogger._botLogFileLock.WaitAsync();
+        try
         {
-            if (type is BotLogType.Unknown)
+            foreach (var type in Enum.GetValues<BotLogType>())
             {
-                continue;
-            }
-
-            var filePath = GetFilePath(type);
-
-            try
-            {
-                if (File.Exists(filePath))
+                if (type is BotLogType.Unknown)
                 {
-                    File.Delete(filePath);
+                    continue;
+                }
+
+                var filePath = GetFilePath(type);
+
+                try
+                {
+                    if (File.Exists(filePath))
+                    {
+                        File.Delete(filePath);
+                    }
+                }
+                catch
+                {
+                    // catch is specifically to not throw if someone is running a raid while someone clears the logs (and a bot is currently being written)
                 }
             }
-            catch
-            {
-                // catch is specifically to not throw if someone is running a raid while someone clears the logs (and a bot is currently being written)
-            }
         }
-
-        return Task.CompletedTask;
+        finally
+        {
+            ApbsLogger._botLogFileLock.Release();
+        }
     }
 }

@@ -1,9 +1,10 @@
 ﻿@page "/progressivebotsystem/botgenerationlogs"
+@using System.Globalization
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Components.Authorization
 @using ProgressiveBotSystem.Models
 @using ProgressiveBotSystem.Models.Enums
 @using ProgressiveBotSystem.Services
-@using Microsoft.AspNetCore.Authorization
-@using Microsoft.AspNetCore.Components.Authorization
 @layout MainLayout
 @inject BotLogReaderService BotLogReaderService
 @inject AuthenticationStateProvider AuthenticationStateProvider
@@ -51,7 +52,8 @@
                                       Placeholder="Search name, role, or weapon..."
                                       Variant="Variant.Outlined" Margin="Margin.Dense" Class="apbs-log-search" Immediate="true"
                                       Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"/>
-                        <MudSelect PopoverClass="apbs-log-menu" T="BotLogType" Label="Bot Type" Value="_typeFilter" ValueChanged="OnTypeFilterChanged"
+                        <MudSelect PopoverClass="apbs-log-menu" T="BotLogType" Label="Bot Type" Value="_typeFilter"
+                                   ValueChanged="OnTypeFilterChanged"
                                    Variant="Variant.Outlined" Margin="Margin.Dense">
                             <MudSelectItem T="BotLogType" Value="@BotLogType.Unknown">All</MudSelectItem>
                             <MudSelectItem T="BotLogType" Value="@BotLogType.Pmc">PMC</MudSelectItem>
@@ -61,13 +63,15 @@
                             <MudSelectItem T="BotLogType" Value="@BotLogType.Event">Event</MudSelectItem>
                             <MudSelectItem T="BotLogType" Value="@BotLogType.Unhandled">Unhandled</MudSelectItem>
                         </MudSelect>
-                        <MudSelect PopoverClass="apbs-log-menu" T="bool?" Label="Source" Value="_apbsFilter" ValueChanged="OnApbsFilterChanged"
+                        <MudSelect PopoverClass="apbs-log-menu" T="bool?" Label="Source" Value="_apbsFilter"
+                                   ValueChanged="OnApbsFilterChanged"
                                    Variant="Variant.Outlined" Margin="Margin.Dense">
                             <MudSelectItem T="bool?" Value="@(null)">All</MudSelectItem>
                             <MudSelectItem T="bool?" Value="@(true)">APBS</MudSelectItem>
                             <MudSelectItem T="bool?" Value="@(false)">Vanilla</MudSelectItem>
                         </MudSelect>
-                        <MudSelect PopoverClass="apbs-log-menu" T="BotSortField" Label="Sort By" Value="_sortField" ValueChanged="OnSortFieldChanged"
+                        <MudSelect PopoverClass="apbs-log-menu" T="BotSortField" Label="Sort By" Value="_sortField"
+                                   ValueChanged="OnSortFieldChanged"
                                    Variant="Variant.Outlined" Margin="Margin.Dense">
                             <MudSelectItem T="BotSortField" Value="@BotSortField.Spawned">Spawned (newest first)</MudSelectItem>
                             <MudSelectItem T="BotSortField" Value="@BotSortField.Level">Level (highest first)</MudSelectItem>
@@ -118,7 +122,9 @@
                                             }
                                         </span>
                                         <time class="apbs-log-time"
-                                              datetime="@(bot.Timestamp.ToString("O"))">@bot.Timestamp.ToString("MMM d, HH:mm:ss")</time>
+                                              datetime="@(bot.Timestamp.ToString("O"))">
+                                            @bot.Timestamp.ToString("MMM d, HH:mm:ss", CultureInfo.InvariantCulture)
+                                        </time>
                                         <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" Class="apbs-log-chevron"/>
                                     </button>
                                 </li>
@@ -128,12 +134,13 @@
                         <div class="apbs-log-pagination">
                             <span>Showing @(_page * _pageSize + 1)–@(Math.Min((_page + 1) * _pageSize, TotalBots)) of @TotalBots</span>
                             <div class="apbs-log-pagination-controls">
-                                <MudSelect PopoverClass="apbs-log-menu" T="int" Label="Per page" Value="_pageSize" ValueChanged="OnPageSizeChanged"
+                                <MudSelect PopoverClass="apbs-log-menu" T="int" Label="Per page" Value="_pageSize"
+                                           ValueChanged="OnPageSizeChanged"
                                            Style="width:100px" Variant="Variant.Outlined" Margin="Margin.Dense">
-                                    <MudSelectItem T="int" Value="12">12</MudSelectItem>
-                                    <MudSelectItem T="int" Value="24">24</MudSelectItem>
-                                    <MudSelectItem T="int" Value="48">48</MudSelectItem>
-                                    <MudSelectItem T="int" Value="96">96</MudSelectItem>
+                                    <MudSelectItem T="int" Value="10">10</MudSelectItem>
+                                    <MudSelectItem T="int" Value="25">25</MudSelectItem>
+                                    <MudSelectItem T="int" Value="50">50</MudSelectItem>
+                                    <MudSelectItem T="int" Value="100">100</MudSelectItem>
                                 </MudSelect>
                                 <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" Disabled="@(_page == 0)"
                                                aria-label="Previous page" OnClick="@(() => _page--)"/>
@@ -181,7 +188,7 @@
         Name
     }
 
-    private const int modRoleClutterThreshold = 6;
+    private const int ModRoleClutterThreshold = 6;
 
     private static readonly string[] TierColorPalette =
     [
@@ -207,7 +214,7 @@
     private bool _loading;
 
     private int _page;
-    private int _pageSize = 24;
+    private int _pageSize = 25;
 
     private BotLogData? _selectedBot;
     private bool _detailVisible;
@@ -227,7 +234,7 @@
             {
                 BotSortField.Level => query.OrderByDescending(b => b.Level),
                 BotSortField.Tier => query.OrderByDescending(b => b.Tier),
-                BotSortField.Name => query.OrderBy(b => b.Name),
+                BotSortField.Name => query.OrderBy(b => b.Name, StringComparer.InvariantCulture),
                 _ => query.OrderByDescending(b => b.Timestamp)
             };
         }
@@ -308,8 +315,11 @@
 
             foreach (var group in typesPresent)
             {
-                var chartSeries = new ChartSeries<double> { Name = group.Key.ToString() };
-                chartSeries.Data = BucketByTier(group);
+                var chartSeries = new ChartSeries<double>
+                {
+                    Name = group.Key.ToString(),
+                    Data = BucketByTier(group)
+                };
                 series.Add(chartSeries);
             }
 
@@ -322,10 +332,13 @@
                 .OrderByDescending(g => g.Count())
                 .ToList();
 
-            if (roleGroups.Count > modRoleClutterThreshold)
+            if (roleGroups.Count > ModRoleClutterThreshold)
             {
-                var chartSeries = new ChartSeries<double> { Name = _typeFilter.ToString() };
-                chartSeries.Data = BucketByTier(apbsBots);
+                var chartSeries = new ChartSeries<double>
+                {
+                    Name = _typeFilter.ToString(),
+                    Data = BucketByTier(apbsBots)
+                };
                 series.Add(chartSeries);
 
                 _chartCaption = $"{roleGroups.Count} distinct roles found for {_typeFilter} — combined into a single series to avoid clutter.";
@@ -334,8 +347,11 @@
             {
                 foreach (var group in roleGroups)
                 {
-                    var chartSeries = new ChartSeries<double> { Name = group.Key };
-                    chartSeries.Data = BucketByTier(group);
+                    var chartSeries = new ChartSeries<double>
+                    {
+                        Name = group.Key,
+                        Data = BucketByTier(group)
+                    };
                     series.Add(chartSeries);
                 }
 
@@ -435,9 +451,6 @@
                || Contains(bot.Armor?.Name)
                || Contains(bot.Helmet?.Name);
     }
-
-    private static string FormatArmorClass(int? armorClass) =>
-        armorClass.HasValue ? $"Class {armorClass.Value}" : "—";
 
     private async Task<bool> IsAdministrator()
     {
