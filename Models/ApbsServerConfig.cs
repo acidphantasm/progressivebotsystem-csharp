@@ -1314,7 +1314,7 @@ public class ModCompatibilityConfig
     public double DynamicAmmoWeightMultiplier { get; set; } = 0.5;
 
     [JsonPropertyName("moddedAmmoWeight")]
-    public int ModdedAmmoWeight { get; set; } = 100;
+    public int ModdedAmmoWeight { get; set; } = 300;
 
     [JsonPropertyName("enableModdedEquipment")]
     public bool EnableModdedEquipment { get; set; }

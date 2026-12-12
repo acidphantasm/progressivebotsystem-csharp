@@ -16,7 +16,7 @@
     "enableModdedAmmoForExistingCalibers": false,
     "useDynamicAmmoWeights": true,
     "dynamicAmmoWeightMultiplier": 0.5,
-    "moddedAmmoWeight": 100,
+    "moddedAmmoWeight": 300,
     "enableModdedEquipment": false,
     "balanceVariantEquipment": true,
     "forceScavEquipmentWeight": true,
