@@ -1694,6 +1694,7 @@
   "debug": {
     "enableBotEquipmentLog": true,
     "enableDebugLog": false,
+    "bypassModImportValidation": false,
     "modImportTuning": {
       "enableModImportTuningSuccessLogs": false,
       "botTypeToCheck": "pmc",

@@ -187,6 +187,9 @@ public class DebugSettings
     [JsonPropertyName("enableDebugLog")]
     public bool EnableDebugLog { get; set; }
 
+    [JsonPropertyName("bypassModImportValidation")]
+    public bool BypassModImportValidation { get; set; }
+
     [JsonPropertyName("modImportTuning")]
     public ModImportTuning ModImportTuning { get; set; } = new();
 }

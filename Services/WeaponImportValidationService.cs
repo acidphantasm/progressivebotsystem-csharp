@@ -27,9 +27,12 @@ public class WeaponImportValidationService(
         var fingerprint = GetFingerprint();
         var config = Clone(ModConfig.Config);
         var blacklist = Clone(ModConfig.Blacklist);
-        if (!config.CompatibilityConfig.ExcludedModImports.Values.Any(excluded =>
+        if (
+            config.Debug.BypassModImportValidation
+            || !config.CompatibilityConfig.ExcludedModImports.Values.Any(excluded =>
                 excluded.Any(category => ModItemOwnershipService.IsImportEnabled(category, config.CompatibilityConfig))
-            ))
+            )
+        )
         {
             return new WeaponImportValidationResult(fingerprint, []);
         }

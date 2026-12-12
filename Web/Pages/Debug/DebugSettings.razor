@@ -40,6 +40,17 @@
             <h2 class="apbs-section-title mb-3">Mod Import Tuning</h2>
             <MudGrid>
                 <MudSwitchTTWarning
+                    Label="Bypass Mod Import Validation"
+                    TooltipText="Skips the mod import attachment and ammunition checks when saving."
+                    WarningTooltip1="For testing only. Allows saving exclusions that may prevent weapons from generating."
+                    WarningTooltip2=""
+                    @bind-Value="BypassModImportValidation"
+                    HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(BypassModImportValidation)))"
+                    IsNonDefault="@(BypassModImportValidation != Defaults.Debug.BypassModImportValidation)"
+                    OnUndo="UndoBypassModImportValidation"
+                    OnDefault="DefaultBypassModImportValidation"/>
+
+                <MudSwitchTTWarning
                     Label="Mod Import Tuning Logging"
                     TooltipText="Enable or disable mod import tuning for APBS. Tune your settings, save your config and read your server output."
                     WarningTooltip1="Remember to turn this back off when you're done tuning."
@@ -105,6 +116,18 @@
     }
     private void UndoBotLog() => BotEquipmentLogging = ModConfig.OriginalConfig.Debug.EnableBotEquipmentLog;
     private void DefaultBotLog() => BotEquipmentLogging = Defaults.Debug.EnableBotEquipmentLog;
+
+    private bool BypassModImportValidation
+    {
+        get => ModConfig.Config.Debug.BypassModImportValidation;
+        set
+        {
+            Utils.UpdateView(value, ModConfig.OriginalConfig.Debug.BypassModImportValidation, nameof(BypassModImportValidation));
+            ModConfig.Config.Debug.BypassModImportValidation = value;
+        }
+    }
+    private void UndoBypassModImportValidation() => BypassModImportValidation = ModConfig.OriginalConfig.Debug.BypassModImportValidation;
+    private void DefaultBypassModImportValidation() => BypassModImportValidation = Defaults.Debug.BypassModImportValidation;
 
     private bool ModImportTuningLog
     {
