@@ -27,33 +27,36 @@ else
 {
     <PresetBotTypeLayout BotTypes="@_botTypes.Keys" SelectedBotType="@SelectedBotType" SelectedBotTypeChanged="@SelectedBotTypeChanged">
         <HeaderContent Context="botType">
-            <div class="apbs-copy-area">
-                <MudPaper Elevation="0" Class="apbs-copy-controls">
-                    <MudText Typo="Typo.body2" Class="apbs-copy-label">
-                        Copy Tier @Tier @botType
-                    </MudText>
-                    <MudSelect T="int" @bind-Value="_copyTargetTier[botType]" Dense="true" Margin="Margin.Dense"
-                               FullWidth="false" Label="Destination tier" Variant="Variant.Outlined" Class="apbs-copy-tier">
-                        <MudSelectItem Value="0">All Tiers</MudSelectItem>
-                        @for (var t = 1; t <= 7; t++)
-                        {
-                            var tierValue = t;
-                            <MudSelectItem Value="@tierValue">Tier @tierValue</MudSelectItem>
-                        }
-                    </MudSelect>
-                    <MudSelect T="string" @bind-Value="_copyTargetBotType[botType]" Dense="true"
-                               Margin="Margin.Dense" FullWidth="false" Label="Destination bot type" Variant="Variant.Outlined"
-                               Class="apbs-copy-type">
-                        @foreach (var target in GetSameFactionBotTypes(botType))
-                        {
-                            <MudSelectItem Value="@target">@target</MudSelectItem>
-                        }
-                    </MudSelect>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" Size="Size.Small"
-                               OnClick="@(() => ConfirmAndCopy(botType))">
-                        Copy
-                    </MudButton>
-                </MudPaper>
+            <div class="apbs-preset-tools">
+                <PresetGlobalSearch LocationSelected="@LocationSelected"/>
+                <div class="apbs-copy-area">
+                    <MudPaper Elevation="0" Class="apbs-copy-controls">
+                        <MudText Typo="Typo.body2" Class="apbs-copy-label">
+                            Copy Tier @Tier @botType
+                        </MudText>
+                        <MudSelect T="int" @bind-Value="_copyTargetTier[botType]" Dense="true" Margin="Margin.Dense"
+                                   FullWidth="false" Label="Destination tier" Variant="Variant.Outlined" Class="apbs-copy-tier">
+                            <MudSelectItem Value="0">All Tiers</MudSelectItem>
+                            @for (var t = 1; t <= 7; t++)
+                            {
+                                var tierValue = t;
+                                <MudSelectItem Value="@tierValue">Tier @tierValue</MudSelectItem>
+                            }
+                        </MudSelect>
+                        <MudSelect T="string" @bind-Value="_copyTargetBotType[botType]" Dense="true"
+                                   Margin="Margin.Dense" FullWidth="false" Label="Destination bot type" Variant="Variant.Outlined"
+                                   Class="apbs-copy-type">
+                            @foreach (var target in GetSameFactionBotTypes(botType))
+                            {
+                                <MudSelectItem Value="@target">@target</MudSelectItem>
+                            }
+                        </MudSelect>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Inherit" Size="Size.Small" Class="apbs-preset-copy-button"
+                                   OnClick="@(() => ConfirmAndCopy(botType))">
+                            Copy
+                        </MudButton>
+                    </MudPaper>
+                </div>
             </div>
         </HeaderContent>
         <ChildContent Context="botType">
@@ -61,15 +64,17 @@ else
             {
                 @foreach (var category in categories.Keys)
                 {
-                    <h2 class="apbs-preset-pool-heading">@category</h2>
-                    <PresetItemPool @key="(botType, category, _botTypes[botType])" Category="@category"
-                                    IsItemOverride="@((item, assigned) => IsItemOverride(botType, category, item, assigned))"
-                                    IsWeightOverride="@(item => IsWeightOverride(botType, category, item))"
-                                    AssignedItems="@(_botTypes[botType].Where(i => i.Category.Equals(category, StringComparison.OrdinalIgnoreCase)))"
-                                    AvailableItems="@GetAvailableItems(botType, category)"
-                                    ItemAdded="@(item => MoveToUsed(botType, category, item))"
-                                    ItemRemoved="@(item => MoveToAvailable(botType, category, item))"
-                                    WeightChanged="@(change => OnWeightChanged(botType, category, change.Item, change.Weight))"/>
+                    <section class="apbs-preset-section">
+                        <h2 class="apbs-preset-pool-heading">@category</h2>
+                        <PresetItemPool @key="(botType, category, _botTypes[botType])" Category="@category"
+                                        IsItemOverride="@((item, assigned) => IsItemOverride(botType, category, item, assigned))"
+                                        IsWeightOverride="@(item => IsWeightOverride(botType, category, item))"
+                                        AssignedItems="@(_botTypes[botType].Where(i => i.Category.Equals(category, StringComparison.OrdinalIgnoreCase)))"
+                                        AvailableItems="@GetAvailableItems(botType, category)"
+                                        ItemAdded="@(item => MoveToUsed(botType, category, item))"
+                                        ItemRemoved="@(item => MoveToAvailable(botType, category, item))"
+                                        WeightChanged="@(change => OnWeightChanged(botType, category, change.Item, change.Weight))"/>
+                    </section>
                 }
             }
         </ChildContent>
@@ -79,6 +84,7 @@ else
 @code {
     [Parameter] [EditorRequired] public AppearanceTierData AppearanceData { get; set; }
     [Parameter] [EditorRequired] public string Tier { get; set; }
+    [Parameter] public EventCallback<PresetItemLocation> LocationSelected { get; set; }
 
     private Dictionary<MongoId, double>? GetBaselinePool(string botType, string category)
     {

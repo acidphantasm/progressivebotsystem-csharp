@@ -8,6 +8,12 @@
     var totalWeight = assigned.Sum(item => item.Weight);
 }
 
+@if (MatchParents && ShowSearchHelp)
+{
+    <p class="apbs-preset-search-help">Search names, IDs or categories. Use <code>parent: sniper</code> or <code>parent: sniper, carbine,
+            marksman</code> for categories only.</p>
+}
+
 <div class="apbs-list-pair">
     @foreach (var isAssigned in new[] { true, false })
     {
@@ -33,15 +39,6 @@
                           aria-label="@($"Search {name.ToLowerInvariant()} {Category}")"
                           Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search" Clearable="true"
                           Variant="Variant.Outlined" Immediate="true" Margin="Margin.Dense" Class="apbs-preset-list-search"/>
-
-            @if (MatchParents && ShowSearchHelp)
-            {
-                <MudText Typo="Typo.caption" Class="mud-text-secondary mb-2">
-                    Search by item name, ID, or parent category.<br/>
-                    To search <strong>only parent categories</strong>, use <code>parent: sniper</code>.<br/>
-                    To match any of several categories, use <code>parent: sniper, carbine, marksman</code>.
-                </MudText>
-            }
 
             <div class="apbs-item-list">
                 @if (visible.Length == 0)

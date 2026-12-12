@@ -25,33 +25,36 @@ else
     <PresetBotTypeLayout BotTypes="@_botTypes.Keys" SelectedBotType="@SelectedBotType" SelectedBotTypeChanged="@SelectedBotTypeChanged"
                          BodyKey="@((ActiveChanceGroup, WeaponFamily))">
         <HeaderContent Context="botType">
-            <div class="apbs-copy-area">
-                <MudPaper Elevation="0" Class="apbs-copy-controls">
-                    <MudText Typo="Typo.body2" Class="apbs-copy-label">
-                        Copy Tier @Tier @botType
-                    </MudText>
-                    <MudSelect T="int" @bind-Value="_copyTargetTier[botType]" Dense="true" Margin="Margin.Dense"
-                               FullWidth="false" Label="Destination tier" Variant="Variant.Outlined" Class="apbs-copy-tier">
-                        <MudSelectItem Value="0">All Tiers</MudSelectItem>
-                        @for (var t = 1; t <= 7; t++)
-                        {
-                            var tierValue = t;
-                            <MudSelectItem Value="@tierValue">Tier @tierValue</MudSelectItem>
-                        }
-                    </MudSelect>
-                    <MudSelect T="string" @bind-Value="_copyTargetBotType[botType]" Dense="true"
-                               Margin="Margin.Dense" FullWidth="false" Label="Destination bot type" Variant="Variant.Outlined"
-                               Class="apbs-copy-type">
-                        @foreach (var target in _botTypes.Keys)
-                        {
-                            <MudSelectItem Value="@target">@target</MudSelectItem>
-                        }
-                    </MudSelect>
-                    <MudButton Variant="Variant.Outlined" Color="Color.Warning" Size="Size.Small"
-                               OnClick="@(() => ConfirmAndCopy(botType))">
-                        Copy
-                    </MudButton>
-                </MudPaper>
+            <div class="apbs-preset-tools">
+                <PresetGlobalSearch LocationSelected="@LocationSelected"/>
+                <div class="apbs-copy-area">
+                    <MudPaper Elevation="0" Class="apbs-copy-controls">
+                        <MudText Typo="Typo.body2" Class="apbs-copy-label">
+                            Copy Tier @Tier @botType
+                        </MudText>
+                        <MudSelect T="int" @bind-Value="_copyTargetTier[botType]" Dense="true" Margin="Margin.Dense"
+                                   FullWidth="false" Label="Destination tier" Variant="Variant.Outlined" Class="apbs-copy-tier">
+                            <MudSelectItem Value="0">All Tiers</MudSelectItem>
+                            @for (var t = 1; t <= 7; t++)
+                            {
+                                var tierValue = t;
+                                <MudSelectItem Value="@tierValue">Tier @tierValue</MudSelectItem>
+                            }
+                        </MudSelect>
+                        <MudSelect T="string" @bind-Value="_copyTargetBotType[botType]" Dense="true"
+                                   Margin="Margin.Dense" FullWidth="false" Label="Destination bot type" Variant="Variant.Outlined"
+                                   Class="apbs-copy-type">
+                            @foreach (var target in _botTypes.Keys)
+                            {
+                                <MudSelectItem Value="@target">@target</MudSelectItem>
+                            }
+                        </MudSelect>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Inherit" Size="Size.Small" Class="apbs-preset-copy-button"
+                                   OnClick="@(() => ConfirmAndCopy(botType))">
+                            Copy
+                        </MudButton>
+                    </MudPaper>
+                </div>
             </div>
 
             <PresetGroupNavigation Label="Spawn chance groups" Groups="@ChanceGroups" SelectedGroup="@ActiveChanceGroup"
@@ -74,57 +77,58 @@ else
             {
                 foreach (var category in _masterItemsPerCategory.Keys)
                 {
-                    <MudDivider DividerType="DividerType.Inset"/>
-                    <h2 class="apbs-preset-pool-heading">@category</h2>
+                    <section class="apbs-preset-section">
+                        <h2 class="apbs-preset-pool-heading">@category</h2>
 
-                    if (_generationSlotRanges.TryGetValue(botType, out var botDict))
-                    {
-                        if (!botDict.TryGetValue(category, out var slotWeights))
+                        @if (_generationSlotRanges.TryGetValue(botType, out var botDict))
                         {
-                            slotWeights = new Dictionary<double, double>();
-                            botDict[category] = slotWeights;
+                            if (!botDict.TryGetValue(category, out var slotWeights))
+                            {
+                                slotWeights = new Dictionary<double, double>();
+                                botDict[category] = slotWeights;
+                            }
+
+                            <div class="apbs-preset-spawn-counts">
+                                <h3>Spawn count weights</h3>
+                                <div class="apbs-preset-count-grid">
+                                    @for (var idx = 0; idx < 8; idx++)
+                                    {
+                                        var slotIndex = idx;
+                                        var value = slotWeights.GetValueOrDefault(slotIndex, 0);
+
+                                        <div class="apbs-preset-count-field">
+                                            <MudNumericField T="double"
+                                                             Min="0.0"
+                                                             Label="@($"Count {slotIndex}")"
+                                                             Value="@value"
+                                                             ValueChanged="@(v =>
+                                                                           {
+                                                                               slotWeights[slotIndex] = v;
+                                                                               OnGenerationSlotWeightChanged(botType, category, slotIndex, v);
+                                                                           })"
+                                                             Variant="Variant.Outlined"
+                                                             HideSpinButtons="true"
+                                                             Margin="Margin.Dense"
+                                                             Class="@(IsGenerationCountOverride(botType, category, slotIndex, value) ? "apbs-weight-override" : null)"
+                                                             aria-label="@($"Weight for spawn count {slotIndex}")"/>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
                         }
 
-                        <div class="apbs-preset-spawn-counts">
-                            <h3>Spawn count weights</h3>
-                            <div class="apbs-preset-count-grid">
-                                @for (var idx = 0; idx < 8; idx++)
-                                {
-                                    var slotIndex = idx;
-                                    var value = slotWeights.GetValueOrDefault(slotIndex, 0);
-
-                                    <div class="apbs-preset-count-field">
-                                        <MudNumericField T="double"
-                                                         Min="0.0"
-                                                         Label="@($"Count {slotIndex}")"
-                                                         Value="@value"
-                                                         ValueChanged="@(v =>
-                                                                       {
-                                                                           slotWeights[slotIndex] = v;
-                                                                           OnGenerationSlotWeightChanged(botType, category, slotIndex, v);
-                                                                       })"
-                                                         Variant="Variant.Outlined"
-                                                         HideSpinButtons="true"
-                                                         Margin="Margin.Dense"
-                                                         Class="@(IsGenerationCountOverride(botType, category, slotIndex, value) ? "apbs-weight-override" : null)"
-                                                         aria-label="@($"Weight for spawn count {slotIndex}")"/>
-                                    </div>
-                                }
-                            </div>
-                        </div>
-                    }
-
-                    if (!new[] { "BackpackLoot", "PocketLoot", "VestLoot", "Magazines", "SpecialItems" }.Contains(category))
-                    {
-                        <PresetItemPool @key="(botType, category, _botTypes[botType])" Category="@category"
-                                        IsItemOverride="@((item, assigned) => IsGenerationItemOverride(botType, category, item, assigned))"
-                                        IsWeightOverride="@(item => IsGenerationWeightOverride(botType, category, item))"
-                                        AssignedItems="@(_botTypes[botType].Where(i => i.Category == category && i.IsGenerationItem))"
-                                        AvailableItems="@GetAvailableItems(botType, category)"
-                                        ItemAdded="@(item => MoveToUsed(botType, category, item))"
-                                        ItemRemoved="@(item => MoveToAvailable(botType, category, item))"
-                                        WeightChanged="@(change => OnGenerationWeightChanged(botType, category, change.Item, change.Weight))"/>
-                    }
+                        @if (!new[] { "BackpackLoot", "PocketLoot", "VestLoot", "Magazines", "SpecialItems" }.Contains(category))
+                        {
+                            <PresetItemPool @key="(botType, category, _botTypes[botType])" Category="@category"
+                                            IsItemOverride="@((item, assigned) => IsGenerationItemOverride(botType, category, item, assigned))"
+                                            IsWeightOverride="@(item => IsGenerationWeightOverride(botType, category, item))"
+                                            AssignedItems="@(_botTypes[botType].Where(i => i.Category == category && i.IsGenerationItem))"
+                                            AvailableItems="@GetAvailableItems(botType, category)"
+                                            ItemAdded="@(item => MoveToUsed(botType, category, item))"
+                                            ItemRemoved="@(item => MoveToAvailable(botType, category, item))"
+                                            WeightChanged="@(change => OnGenerationWeightChanged(botType, category, change.Item, change.Weight))"/>
+                        }
+                    </section>
                 }
             }
             else if (ChancesData.GetBot(botType)?.Chances is {} chances)
@@ -144,6 +148,10 @@ else
                 <div class="@(isWeaponGroup ? "apbs-preset-weapon-mods" : "apbs-preset-chance-grid")">
                     @foreach (var (category, _) in visibleGroups)
                     {
+                        var items = _botTypes[botType].Where(item => item.Category == category && !item.IsGenerationItem).ToList();
+                        var columnRows = isWeaponGroup
+                            ? $"--apbs-weapon-rows-1: {Math.Max(1, items.Count)}; --apbs-weapon-rows-2: {Math.Max(1, (items.Count + 1) / 2)}; --apbs-weapon-rows-3: {Math.Max(1, (items.Count + 2) / 3)}; --apbs-weapon-rows-4: {Math.Max(1, (items.Count + 3) / 4)}"
+                            : null;
                         <section>
                             <h2 class="apbs-preset-pool-heading">@ChanceCategoryLabel(category)</h2>
                             @if (isWeaponGroup)
@@ -154,8 +162,8 @@ else
                                 </div>
                             }
 
-                            <div class="apbs-item-list">
-                                @foreach (var item in _botTypes[botType].Where(i => i.Category == category && !i.IsGenerationItem))
+                            <div class="apbs-item-list" style="@columnRows">
+                                @foreach (var item in items)
                                 {
                                     var label = isWeaponGroup ? WeaponModLabel(item.DisplayName) : item.DisplayName;
                                     <div class="apbs-row apbs-preset-item-row" @key="item">
@@ -181,6 +189,7 @@ else
 @code {
     [Parameter] [EditorRequired] public ChancesTierData ChancesData { get; set; }
     [Parameter] [EditorRequired] public string Tier { get; set; }
+    [Parameter] public EventCallback<PresetItemLocation> LocationSelected { get; set; }
     [Parameter] public string SelectedGroup { get; set; } = string.Empty;
     [Parameter] public EventCallback<string> SelectedGroupChanged { get; set; }
     [Parameter] public string WeaponFamily { get; set; } = string.Empty;

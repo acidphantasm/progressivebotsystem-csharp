@@ -27,39 +27,41 @@ else
     <PresetBotTypeLayout BotTypes="@_botTypes.Keys" SelectedBotType="@SelectedBotType" SelectedBotTypeChanged="@SelectedBotTypeChanged"
                          BodyKey="@ActiveCaliber">
         <HeaderContent Context="botType">
-            <PresetGlobalSearch LocationSelected="@LocationSelected"/>
-            <div class="apbs-copy-area">
-                <MudPaper Elevation="0" Class="apbs-copy-controls">
-                    <MudText Typo="Typo.body2" Class="apbs-copy-label">
-                        Copy Tier @Tier @botType
-                    </MudText>
-                    <MudSelect T="int" @bind-Value="_copyTargetTier[botType]" Dense="true" Margin="Margin.Dense"
-                               FullWidth="false" Label="Destination tier" Variant="Variant.Outlined" Class="apbs-copy-tier">
-                        <MudSelectItem Value="0">All Tiers</MudSelectItem>
-                        @for (var t = 1; t <= 7; t++)
-                        {
-                            var tierValue = t;
-                            <MudSelectItem Value="@tierValue">Tier @tierValue</MudSelectItem>
-                        }
-                    </MudSelect>
-                    <MudSelect T="string" @bind-Value="_copyTargetBotType[botType]" Dense="true"
-                               Margin="Margin.Dense" FullWidth="false" Label="Destination bot type" Variant="Variant.Outlined"
-                               Class="apbs-copy-type">
-                        @foreach (var target in _botTypes.Keys)
-                        {
-                            <MudSelectItem Value="@target">@target</MudSelectItem>
-                        }
-                    </MudSelect>
-                    <MudButton Variant="Variant.Filled" Color="Color.Warning" Size="Size.Small"
-                               OnClick="@(() => ConfirmAndCopy(botType))">
-                        Copy
-                    </MudButton>
-                </MudPaper>
+            <div class="apbs-preset-tools">
+                <PresetGlobalSearch LocationSelected="@LocationSelected"/>
+                <div class="apbs-copy-area">
+                    <MudPaper Elevation="0" Class="apbs-copy-controls">
+                        <MudText Typo="Typo.body2" Class="apbs-copy-label">
+                            Copy Tier @Tier @botType
+                        </MudText>
+                        <MudSelect T="int" @bind-Value="_copyTargetTier[botType]" Dense="true" Margin="Margin.Dense"
+                                   FullWidth="false" Label="Destination tier" Variant="Variant.Outlined" Class="apbs-copy-tier">
+                            <MudSelectItem Value="0">All Tiers</MudSelectItem>
+                            @for (var t = 1; t <= 7; t++)
+                            {
+                                var tierValue = t;
+                                <MudSelectItem Value="@tierValue">Tier @tierValue</MudSelectItem>
+                            }
+                        </MudSelect>
+                        <MudSelect T="string" @bind-Value="_copyTargetBotType[botType]" Dense="true"
+                                   Margin="Margin.Dense" FullWidth="false" Label="Destination bot type" Variant="Variant.Outlined"
+                                   Class="apbs-copy-type">
+                            @foreach (var target in _botTypes.Keys)
+                            {
+                                <MudSelectItem Value="@target">@target</MudSelectItem>
+                            }
+                        </MudSelect>
+                        <MudButton Variant="Variant.Outlined" Color="Color.Inherit" Size="Size.Small" Class="apbs-preset-copy-button"
+                                   OnClick="@(() => ConfirmAndCopy(botType))">
+                            Copy
+                        </MudButton>
+                    </MudPaper>
+                </div>
             </div>
 
             @if (ActiveCaliber is {} selectedCaliber)
             {
-                <PresetGroupNavigation Label="Calibers" Class="apbs-preset-caliber-tabs" Groups="@_calibers"
+                <PresetGroupNavigation Label="Calibers" Class="apbs-preset-caliber-tabs" Scrollable="true" Groups="@_calibers"
                                        SelectedGroup="@selectedCaliber" SelectedGroupChanged="@CaliberChanged" GroupLabel="@CaliberLabel"/>
             }
         </HeaderContent>

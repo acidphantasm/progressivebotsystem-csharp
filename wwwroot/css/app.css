@@ -65,7 +65,7 @@
     --apbs-muted: #aab2bc;
     --apbs-accent: #f59e0b;
     --apbs-gutter: clamp(1rem, 3vw, 2.5rem);
-    --apbs-toolbar-height: 4rem;
+    --apbs-toolbar-height: 3.8rem;
     color: var(--apbs-text);
     background: var(--apbs-background);
     background-image: linear-gradient(rgba(12, 14, 16, .75), rgba(12, 14, 16, .75)), var(--apbs-background-image, none);
@@ -91,7 +91,7 @@
 .apbs-topbar {
     z-index: 10;
     min-height: var(--apbs-toolbar-height);
-    padding: .65rem var(--apbs-gutter);
+    padding: .55rem var(--apbs-gutter);
     border-bottom: 1px solid var(--apbs-border);
 }
 
@@ -229,7 +229,7 @@
 }
 
 .apbs-footer {
-    padding: .55rem var(--apbs-gutter);
+    padding: .3rem var(--apbs-gutter);
     border-top: 1px solid var(--apbs-border);
 }
 
@@ -1625,8 +1625,75 @@ body:has(.apbs-reduced-motion) .apbs-dialog * {
 }
 
 
+.apbs-log-details.mud-dialog {
+    height: min(820px, calc(100dvh - 32px));
+    max-height: calc(100dvh - 32px);
+    display: flex;
+    flex-direction: column;
+}
+
+.apbs-log-details .mud-dialog-title {
+    flex: 0 0 auto;
+    padding: .75rem 1.25rem;
+}
+
+.apbs-log-details .mud-dialog-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: .5rem 1.25rem .75rem;
+    scrollbar-gutter: stable;
+}
+
+.apbs-log-details .mud-dialog-actions {
+    flex: 0 0 auto;
+    padding: .5rem 1.25rem;
+    border-top: 1px solid var(--apbs-border);
+}
+
+.apbs-log-details .apbs-section-title {
+    margin-bottom: .5rem;
+    font-size: 1.1rem;
+}
+
 .apbs-log-detail-grid {
-    margin-top: .15rem;
+    margin-top: 0;
+    margin-bottom: .5rem;
+}
+
+.apbs-log-details .apbs-log-detail-grid .mud-typography {
+    font-size: .95rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.apbs-log-details .apbs-log-detail-grid .mud-typography-overline {
+    display: block;
+    margin-bottom: .25rem;
+    font-size: .75rem;
+    line-height: 1.4;
+}
+
+.apbs-log-details .mud-expand-panel-header {
+    min-height: 42px;
+    padding: .5rem .85rem;
+    font-size: .95rem;
+}
+
+.apbs-log-details .mud-expand-panel-content {
+    padding: 0 .75rem .5rem;
+}
+
+@media (max-width: 599px) {
+    .apbs-log-details.mud-dialog {
+        margin: 8px;
+        height: calc(100dvh - 16px);
+        max-height: calc(100dvh - 16px);
+    }
+
+    .apbs-log-details .mud-dialog-content {
+        padding-inline: .75rem;
+    }
 }
 
 .apbs-log-details .mud-typography-overline {
@@ -1899,4 +1966,307 @@ body:has(.apbs-reduced-motion) .apbs-dialog * {
         grid-template-rows: minmax(100px, 1fr) minmax(160px, 2fr);
         gap: 16px;
     }
+}
+
+
+.apbs-preset-copy-tools > summary,
+.apbs-preset-search-help > summary {
+    width: fit-content;
+    color: var(--apbs-accent);
+    cursor: pointer;
+    font-size: .9rem;
+    line-height: 1.5;
+}
+
+.apbs-preset-copy-tools[open] > summary {
+    margin-bottom: .5rem;
+}
+
+.apbs-preset-search-help {
+    margin: .25rem 0 .5rem;
+}
+
+.apbs-preset-search-help p {
+    margin: .35rem 0;
+    color: var(--apbs-muted);
+    font-size: .85rem;
+}
+
+@media (min-width: 961px) and (min-height: 541px) and (max-height: 1100px) {
+    .apbs-content:has(> .apbs-preset-page) {
+        --apbs-preset-gap: .6rem;
+    }
+
+    .apbs-preset-bot-layout > .apbs-preset-editor {
+        --apbs-preset-editor-padding: .85rem;
+    }
+
+    .apbs-preset-editor-header {
+        gap: .45rem;
+    }
+
+
+}
+
+
+.apbs-preset-tools {
+    display: grid;
+    grid-template-columns: minmax(16rem, 1fr) auto;
+    align-items: center;
+    gap: .85rem;
+    min-width: 0;
+}
+
+.apbs-preset-tools .apbs-preset-global-search {
+    min-width: 0;
+    margin: 0;
+}
+
+.apbs-preset-tools .apbs-copy-controls {
+    flex-wrap: nowrap;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.apbs-preset-tools .apbs-copy-label {
+    white-space: nowrap;
+    font-size: .85rem;
+}
+
+.apbs-preset-tools .apbs-copy-tier {
+    width: 7rem;
+    flex: 0 0 7rem;
+}
+
+.apbs-preset-tools .apbs-copy-type {
+    width: 10rem;
+    flex: 0 0 10rem;
+}
+
+@container (max-width: 64rem) {
+    .apbs-preset-tools {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .45rem;
+    }
+
+    .apbs-preset-tools .apbs-copy-controls {
+        flex-wrap: wrap;
+    }
+}
+
+
+@media (min-width: 961px) and (min-height: 541px) {
+    .apbs-preset-editor-viewport .apbs-list-pair .apbs-item-list {
+        max-height: clamp(12rem, 36dvh, 36rem);
+    }
+}
+
+
+.apbs-preset-editor .apbs-copy-controls,
+.apbs-preset-editor .apbs-copy-controls :is(.mud-typography, .mud-input, .mud-input-slot, .mud-input-label, .mud-button, .mud-button-label) {
+    font-family: "Titillium Web", sans-serif;
+}
+
+.apbs-preset-search-help {
+    color: var(--apbs-muted);
+    font-size: .85rem;
+    line-height: 1.4;
+}
+
+.apbs-preset-bot-layout > .apbs-preset-editor:has(.apbs-preset-section) {
+    background: transparent;
+    border: 0;
+}
+
+.apbs-preset-editor:has(.apbs-preset-section) .apbs-preset-editor-header {
+    background: var(--apbs-surface);
+    border: 1px solid var(--apbs-border);
+    border-radius: .55rem;
+    margin-bottom: .65rem;
+}
+
+.apbs-preset-editor-viewport:has(> .apbs-preset-section) {
+    padding: 0;
+}
+
+.apbs-preset-section {
+    padding: .85rem var(--apbs-preset-editor-padding);
+    margin-bottom: .85rem;
+    background: var(--apbs-surface);
+    border: 1px solid var(--apbs-border);
+    border-radius: .55rem;
+}
+
+.apbs-preset-section > .apbs-preset-pool-heading {
+    margin-top: 0;
+}
+
+.apbs-preset-section .apbs-list-pair {
+    margin-bottom: 0;
+}
+
+.apbs-preset-weapon-mods {
+    max-width: none;
+}
+
+.apbs-preset-weapon-mods .apbs-item-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.apbs-preset-weapon-mods .apbs-preset-item-row {
+    border-inline-end: 1px solid var(--apbs-border);
+}
+
+@container (min-width: 50rem) {
+    .apbs-preset-weapon-mods .apbs-item-list {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@container (min-width: 75rem) {
+    .apbs-preset-weapon-mods .apbs-item-list {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+@container (max-width: 28rem) {
+    .apbs-preset-weapon-mods .apbs-item-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.apbs-preset-scroll-nav {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: .25rem;
+}
+
+.apbs-preset-scroll-nav > nav {
+    flex: 1;
+    min-width: 0;
+}
+
+.apbs-preset-scroll-nav > button {
+    flex: 0 0 2rem;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--apbs-border);
+    border-radius: .3rem;
+    background: var(--apbs-surface);
+    color: var(--apbs-accent);
+    cursor: pointer;
+}
+
+.apbs-preset-scroll-nav > button:disabled {
+    opacity: .35;
+    cursor: default;
+}
+
+.apbs-preset-scroll-nav:not([data-overflow="true"]) > button {
+    display: none;
+}
+
+
+.apbs-preset-scroll-nav {
+    padding: .3rem .2rem;
+    background: var(--apbs-surface);
+    border: 1px solid var(--apbs-border);
+    border-radius: .5rem;
+}
+
+.apbs-preset-scroll-nav > nav {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+}
+
+.apbs-preset-scroll-nav > nav::-webkit-scrollbar {
+    display: none;
+}
+
+.apbs-preset-scroll-nav > button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 2rem;
+    border: 0;
+    background: transparent;
+    font-family: inherit;
+    font-size: 2.1rem;
+    line-height: 1;
+}
+
+.apbs-preset-bot-layout > .apbs-preset-editor {
+    background: transparent;
+    border: 0;
+}
+
+.apbs-preset-editor-header {
+    background: var(--apbs-surface);
+    border: 1px solid var(--apbs-border);
+    border-radius: .55rem;
+    margin-bottom: .65rem;
+}
+
+.apbs-preset-editor-viewport {
+    background: var(--apbs-surface);
+    border: 1px solid var(--apbs-border);
+    border-radius: .55rem;
+}
+
+.apbs-preset-editor-viewport:has(> .apbs-preset-section) {
+    background: transparent;
+    border: 0;
+}
+
+
+.apbs-preset-weapon-mods .apbs-item-list {
+    grid-auto-flow: column;
+    grid-template-rows: repeat(var(--apbs-weapon-rows-2), auto);
+}
+
+@container (min-width: 50rem) {
+    .apbs-preset-weapon-mods .apbs-item-list {
+        grid-template-rows: repeat(var(--apbs-weapon-rows-3), auto);
+    }
+}
+
+@container (min-width: 75rem) {
+    .apbs-preset-weapon-mods .apbs-item-list {
+        grid-template-rows: repeat(var(--apbs-weapon-rows-4), auto);
+    }
+}
+
+@container (max-width: 28rem) {
+    .apbs-preset-weapon-mods .apbs-item-list {
+        grid-template-rows: repeat(var(--apbs-weapon-rows-1), auto);
+    }
+}
+
+
+.apbs-preset-copy-button.mud-button-root {
+    color: var(--apbs-accent);
+    border-color: var(--apbs-accent);
+    font-family: inherit;
+    font-size: .9rem;
+    font-weight: 600;
+    text-transform: none;
+}
+
+.apbs-preset-scroll-nav > button {
+    padding: 0;
+}
+
+.apbs-preset-scroll-nav > button .mud-icon-root {
+    width: 2rem;
+    height: 2rem;
+    display: block;
+    flex-shrink: 0;
 }

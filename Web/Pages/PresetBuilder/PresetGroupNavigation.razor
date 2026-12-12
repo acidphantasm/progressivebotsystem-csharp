@@ -1,11 +1,28 @@
-<nav class="apbs-preset-subnav @Class" aria-label="@Label">
-    @foreach (var group in Groups)
+@implements IAsyncDisposable
+@inject IJSRuntime Js
+
+<div class="@(Scrollable ? "apbs-preset-scroll-nav" : null)" @ref="_scrollRoot">
+    @if (Scrollable)
     {
-        <button type="button" class="apbs-preset-nav-link" @key="group"
-                aria-pressed="@(group == SelectedGroup ? "true" : "false")"
-                @onclick="@(() => SelectedGroupChanged.InvokeAsync(group))">@(GroupLabel?.Invoke(group) ?? group)</button>
+        <button type="button" data-direction="-1" aria-label="@($"Scroll {Label.ToLowerInvariant()} left")" @onclick="@(() => Scroll(-1))">
+            <MudIcon Icon="@Icons.Material.Filled.ChevronLeft" Size="Size.Large" aria-hidden="true"/>
+        </button>
     }
-</nav>
+    <nav class="apbs-preset-subnav @Class" aria-label="@Label">
+        @foreach (var group in Groups)
+        {
+            <button type="button" class="apbs-preset-nav-link" @key="group"
+                    aria-pressed="@(group == SelectedGroup ? "true" : "false")"
+                    @onclick="@(() => SelectedGroupChanged.InvokeAsync(group))">@(GroupLabel?.Invoke(group) ?? group)</button>
+        }
+    </nav>
+    @if (Scrollable)
+    {
+        <button type="button" data-direction="1" aria-label="@($"Scroll {Label.ToLowerInvariant()} right")" @onclick="@(() => Scroll(1))">
+            <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Large" aria-hidden="true"/>
+        </button>
+    }
+</div>
 
 @code {
     [Parameter] [EditorRequired] public string Label { get; set; } = string.Empty;
@@ -14,4 +31,38 @@
     [Parameter] public EventCallback<string> SelectedGroupChanged { get; set; }
     [Parameter] public string? Class { get; set; }
     [Parameter] public Func<string, string>? GroupLabel { get; set; }
+    [Parameter] public bool Scrollable { get; set; }
+
+    private ElementReference _scrollRoot;
+    private IJSObjectReference? _navigation;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (Scrollable)
+        {
+            _navigation ??= await Js.InvokeAsync<IJSObjectReference>("import", "/acidphantasm-progressivebotsystem/js/presetNavigation.js");
+            await _navigation.InvokeVoidAsync("observe", _scrollRoot);
+        }
+    }
+
+    private async Task Scroll(int direction)
+    {
+        if (_navigation is not null)
+        {
+            await _navigation.InvokeVoidAsync("scroll", _scrollRoot, direction);
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_navigation is not null)
+        {
+            try
+            {
+                await _navigation.InvokeVoidAsync("disconnect", _scrollRoot);
+                await _navigation.DisposeAsync();
+            }
+            catch (JSDisconnectedException) {}
+        }
+    }
 }

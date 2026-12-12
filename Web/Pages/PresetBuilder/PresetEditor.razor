@@ -72,12 +72,12 @@
                 break;
             case "appearance":
                 <TierAppearanceEditorComponent @key="editorKey" AppearanceData="@tierData.AppearanceData" Tier="@tier"
-                                               @bind-SelectedBotType="_appearanceBotType"/>
+                                               @bind-SelectedBotType="_appearanceBotType" LocationSelected="GoToItem"/>
                 break;
             case "chances":
                 <TierChancesEditorComponent @key="editorKey" ChancesData="@tierData.ChancesData" Tier="@tier"
                                             @bind-SelectedGroup="_chanceGroup" @bind-SelectedBotType="_chancesBotType"
-                                            @bind-WeaponFamily="_weaponFamily"/>
+                                            @bind-WeaponFamily="_weaponFamily" LocationSelected="GoToItem"/>
                 break;
         }
     }
