@@ -46,6 +46,7 @@
       "Resolved various config defaults not being matched between config and web config",
       "Resolved Import Modded Clothing requiring Dynamic Equipment Weights",
       "Resolved Quest assignment from not always correcting the chances for required items",
+      "Resolved Quest equipment assignment in specific scenarios",
       "Resolved various incompatible attachments in mods data",
       "Resolved various preset handling issues",
       "Resolved various web config handling issues",
