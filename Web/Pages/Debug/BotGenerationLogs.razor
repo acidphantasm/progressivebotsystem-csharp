@@ -43,33 +43,38 @@
             </div>
         </div>
 
+        <MudPaper Elevation="0" Class="apbs-panel apbs-log-filter-panel">
+            <div class="apbs-log-filters">
+                <MudTextField T="string" Value="@_search" ValueChanged="OnSearchChanged" Label="Search"
+                              Placeholder="Search name, role, or weapon..."
+                              Variant="Variant.Outlined" Margin="Margin.Dense" Class="apbs-log-search" Immediate="true"
+                              Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"/>
+                <MudSelect PopoverClass="apbs-log-menu" T="BotLogType" Label="Bot Type" Value="_typeFilter"
+                           ValueChanged="OnTypeFilterChanged"
+                           Variant="Variant.Outlined" Margin="Margin.Dense">
+                    <MudSelectItem T="BotLogType" Value="@BotLogType.Unknown">All</MudSelectItem>
+                    <MudSelectItem T="BotLogType" Value="@BotLogType.Pmc">PMC</MudSelectItem>
+                    <MudSelectItem T="BotLogType" Value="@BotLogType.Scav">Scav</MudSelectItem>
+                    <MudSelectItem T="BotLogType" Value="@BotLogType.Boss">Boss</MudSelectItem>
+                    <MudSelectItem T="BotLogType" Value="@BotLogType.Special">Special</MudSelectItem>
+                    <MudSelectItem T="BotLogType" Value="@BotLogType.Event">Event</MudSelectItem>
+                    <MudSelectItem T="BotLogType" Value="@BotLogType.Unhandled">Unhandled</MudSelectItem>
+                </MudSelect>
+                <MudSelect PopoverClass="apbs-log-menu" T="bool?" Label="Source" Value="_apbsFilter"
+                           ValueChanged="OnApbsFilterChanged"
+                           Variant="Variant.Outlined" Margin="Margin.Dense">
+                    <MudSelectItem T="bool?" Value="@(null)">All</MudSelectItem>
+                    <MudSelectItem T="bool?" Value="@(true)">APBS</MudSelectItem>
+                    <MudSelectItem T="bool?" Value="@(false)">Vanilla</MudSelectItem>
+                </MudSelect>
+            </div>
+        </MudPaper>
+
         <MudTabs Class="apbs-tabs apbs-section-tabs"
                  TabHeaderClass="apbs-section-tab-header" MinimumTabWidth="auto" KeepPanelsAlive="true" LazyLoadPanels="true">
             <MudTabPanel Text="Bot List" PanelClass="apbs-section-panel">
                 <MudPaper Elevation="0" Class="apbs-panel apbs-log-panel">
-                    <div class="apbs-log-filters">
-                        <MudTextField T="string" Value="@_search" ValueChanged="OnSearchChanged" Label="Search"
-                                      Placeholder="Search name, role, or weapon..."
-                                      Variant="Variant.Outlined" Margin="Margin.Dense" Class="apbs-log-search" Immediate="true"
-                                      Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"/>
-                        <MudSelect PopoverClass="apbs-log-menu" T="BotLogType" Label="Bot Type" Value="_typeFilter"
-                                   ValueChanged="OnTypeFilterChanged"
-                                   Variant="Variant.Outlined" Margin="Margin.Dense">
-                            <MudSelectItem T="BotLogType" Value="@BotLogType.Unknown">All</MudSelectItem>
-                            <MudSelectItem T="BotLogType" Value="@BotLogType.Pmc">PMC</MudSelectItem>
-                            <MudSelectItem T="BotLogType" Value="@BotLogType.Scav">Scav</MudSelectItem>
-                            <MudSelectItem T="BotLogType" Value="@BotLogType.Boss">Boss</MudSelectItem>
-                            <MudSelectItem T="BotLogType" Value="@BotLogType.Special">Special</MudSelectItem>
-                            <MudSelectItem T="BotLogType" Value="@BotLogType.Event">Event</MudSelectItem>
-                            <MudSelectItem T="BotLogType" Value="@BotLogType.Unhandled">Unhandled</MudSelectItem>
-                        </MudSelect>
-                        <MudSelect PopoverClass="apbs-log-menu" T="bool?" Label="Source" Value="_apbsFilter"
-                                   ValueChanged="OnApbsFilterChanged"
-                                   Variant="Variant.Outlined" Margin="Margin.Dense">
-                            <MudSelectItem T="bool?" Value="@(null)">All</MudSelectItem>
-                            <MudSelectItem T="bool?" Value="@(true)">APBS</MudSelectItem>
-                            <MudSelectItem T="bool?" Value="@(false)">Vanilla</MudSelectItem>
-                        </MudSelect>
+                    <div class="apbs-log-sort">
                         <MudSelect PopoverClass="apbs-log-menu" T="BotSortField" Label="Sort By" Value="_sortField"
                                    ValueChanged="OnSortFieldChanged"
                                    Variant="Variant.Outlined" Margin="Margin.Dense">
@@ -155,17 +160,52 @@
 
             <MudTabPanel Text="Tier Distribution" PanelClass="apbs-section-panel">
                 <MudPaper Elevation="0" Class="apbs-panel apbs-log-chart">
-                    <h2 class="apbs-section-title">APBS Bots by Tier</h2>
-                    @if (_apbsTierSeries.Any(series => series.Data.Any(value => value > 0)))
+                    <div class="apbs-log-chart-heading">
+                        <div>
+                            <h2 class="apbs-section-title">APBS Bots by Tier</h2>
+                            <p class="apbs-section-description">@_chartCaption</p>
+                        </div>
+                        <span class="apbs-log-chart-count">@_tierBotCount.ToString("N0") bots</span>
+                    </div>
+                    @if (_apbsTierSeries.Count > 0)
                     {
-                        <p class="apbs-section-description">@_chartCaption</p>
-                        <MudChart T="double" ChartType="ChartType.Bar"
-                                  ChartSeries="_apbsTierSeries" ChartLabels="@_tierLabels"
-                                  Width="100%" Height="330px" CanHideSeries MatchBoundsToSize/>
+                        <div class="apbs-log-plot" role="img" aria-label="APBS bot counts by tier; exact counts available on hover">
+                            <MudChart @key="_apbsTierSeries" T="double" ChartType="ChartType.Bar"
+                                      ChartSeries="_apbsTierSeries" ChartLabels="@_tierLabels" ChartOptions="_tierChartOptions"
+                                      Width="100%" Height="400px" CanHideSeries MatchBoundsToSize/>
+                        </div>
+                        <p class="apbs-log-chart-note">All matching APBS logs. Select a legend entry to hide or show a series.</p>
                     }
                     else
                     {
-                        <p class="apbs-section-description">No APBS bots to chart for the current filters.</p>
+                        <div class="apbs-log-chart-empty">No APBS bots to chart for the current filters.</div>
+                    }
+                </MudPaper>
+            </MudTabPanel>
+
+            <MudTabPanel Text="Level Distribution" PanelClass="apbs-section-panel">
+                <MudPaper Elevation="0" Class="apbs-panel apbs-log-chart">
+                    <div class="apbs-log-chart-heading">
+                        <div>
+                            <h2 class="apbs-section-title">Bots by Level</h2>
+                            <p class="apbs-section-description">Number of bots at each level, split by bot type.</p>
+                        </div>
+                        <span class="apbs-log-chart-count">@_levelBotCount.ToString("N0") bots</span>
+                    </div>
+                    @if (_levelSeries.Count > 0)
+                    {
+                        <div class="apbs-log-plot apbs-log-level-plot" role="img"
+                             aria-label="Bot counts by level; exact counts available on hover">
+                            <MudChart @key="_levelSeries" T="double" ChartType="ChartType.Line"
+                                      ChartSeries="_levelSeries" ChartLabels="@_levelLabels" ChartOptions="_levelChartOptions"
+                                      Width="100%" Height="400px" CanHideSeries MatchBoundsToSize/>
+                        </div>
+                        <p class="apbs-log-chart-note">All matching logs. Curves connect recorded counts; hover for exact values. Select a
+                            legend entry to hide or show a line.</p>
+                    }
+                    else
+                    {
+                        <div class="apbs-log-chart-empty">No bots to chart for the current filters.</div>
                     }
                 </MudPaper>
             </MudTabPanel>
@@ -201,6 +241,45 @@
         "rgba(244, 67, 54, 0.8)"
     ];
 
+    private static readonly string[] DistributionColors =
+    [
+        "#aab2bc", "#f59e0b", "#67b985", "#e87d70", "#74b4df", "#b59adf", "#65c5be"
+    ];
+
+    private readonly LineChartOptions _levelChartOptions = new()
+    {
+        InterpolationOption = InterpolationOption.NaturalSpline,
+        ClampToZero = true,
+        YAxisRequireZeroPoint = true,
+        LineStrokeWidth = 2.5,
+        ShowDataMarkers = true,
+        XAxisLines = false,
+        YAxisTicks = 1,
+        YAxisFormat = "N0",
+        MaxNumYAxisTicks = 6,
+        XAxisTitle = "Level",
+        YAxisTitle = "Bots",
+        TooltipTitleFormat = "{{SERIES_NAME}} · Level {{X_VALUE}}",
+        TooltipSubtitleFormat = "{{Y_VALUE}} bots"
+    };
+
+    private readonly BarChartOptions _tierChartOptions = new()
+    {
+        XAxisLines = false,
+        YAxisTicks = 1,
+        YAxisFormat = "N0",
+        MaxNumYAxisTicks = 6,
+        BarWidthRatio = .65,
+        XAxisTitle = "Tier",
+        YAxisTitle = "Bots",
+        TooltipTitleFormat = "{{SERIES_NAME}} · {{X_VALUE}}",
+        TooltipSubtitleFormat = "{{Y_VALUE}} bots"
+    };
+
+    private string[] _levelLabels = [];
+    private List<ChartSeries<double>> _levelSeries = [];
+    private int _levelBotCount;
+    private int _tierBotCount;
     private readonly string[] _tierLabels = ["T1", "T2", "T3", "T4", "T5", "T6", "T7"];
     private string _chartCaption = "";
     private List<ChartSeries<double>> _apbsTierSeries = [];
@@ -289,78 +368,69 @@
 
     private void BuildChartSeries()
     {
-        var apbsBots = FilteredBots.Where(b => b.IsApbsBot).ToList();
+        var matchingBots = FilteredBots.ToList();
+        var levelBots = matchingBots.Where(bot => bot.Level > 0).ToList();
+        var maxLevel = Math.Max(79, levelBots.Select(bot => bot.Level).DefaultIfEmpty(1).Max());
+        _levelLabels = Enumerable.Range(1, maxLevel).Select(level => level.ToString(CultureInfo.InvariantCulture)).ToArray();
+        _levelBotCount = levelBots.Count;
+        _levelSeries = [];
+        var levelColors = new List<string>();
 
-        double[] BucketByTier(IEnumerable<BotLogData> bucketBots)
+        foreach (var group in levelBots.GroupBy(bot => bot.BotType).OrderBy(group => group.Key))
+        {
+            var byLevel = new double[maxLevel];
+            foreach (var bot in group)
+            {
+                byLevel[bot.Level - 1]++;
+            }
+
+            _levelSeries.Add(new ChartSeries<double>
+            {
+                Name = GetBotTypeLabel(group.Key),
+                Data = byLevel,
+                TooltipYValueFormat = "N0"
+            });
+            levelColors.Add(DistributionColors[(int)group.Key]);
+        }
+
+        _levelChartOptions.ChartPalette = levelColors.ToArray();
+
+        var apbsBots = matchingBots.Where(bot => bot.IsApbsBot && bot.Tier is >= 1 and <= 7).ToList();
+        _tierBotCount = apbsBots.Count;
+        _apbsTierSeries = [];
+        var tierColors = new List<string>();
+        var roleGroups = apbsBots.GroupBy(bot => bot.Role).OrderBy(group => group.Key, StringComparer.OrdinalIgnoreCase).ToList();
+        var splitByRole = _typeFilter != BotLogType.Unknown && roleGroups.Count <= ModRoleClutterThreshold;
+        var groups = splitByRole
+            ? roleGroups.Select(group => (Name: group.Key, Bots: group.AsEnumerable()))
+            : apbsBots.GroupBy(bot => bot.BotType).OrderBy(group => group.Key)
+                .Select(group => (Name: GetBotTypeLabel(group.Key), Bots: group.AsEnumerable()));
+
+        foreach (var group in groups)
         {
             var byTier = new double[7];
-            foreach (var bot in bucketBots)
+            foreach (var bot in group.Bots)
             {
-                if (bot.Tier is >= 1 and <= 7)
-                {
-                    byTier[bot.Tier - 1]++;
-                }
+                byTier[bot.Tier - 1]++;
             }
-            return byTier;
+
+            var colorIndex = splitByRole ? _apbsTierSeries.Count + (int)_typeFilter : (int)group.Bots.First().BotType;
+            tierColors.Add(DistributionColors[colorIndex % DistributionColors.Length]);
+            _apbsTierSeries.Add(new ChartSeries<double>
+            {
+                Name = group.Name,
+                Data = byTier,
+                TooltipYValueFormat = "N0"
+            });
         }
 
-        var series = new List<ChartSeries<double>>();
-
-        if (_typeFilter == BotLogType.Unknown)
-        {
-            var typesPresent = apbsBots
-                .GroupBy(b => b.BotType)
-                .Where(g => g.Any())
-                .OrderByDescending(g => g.Count());
-
-            foreach (var group in typesPresent)
-            {
-                var chartSeries = new ChartSeries<double>
-                {
-                    Name = group.Key.ToString(),
-                    Data = BucketByTier(group)
-                };
-                series.Add(chartSeries);
-            }
-
-            _chartCaption = "Bar height = number of APBS bots at each tier, split by bot type.";
-        }
-        else
-        {
-            var roleGroups = apbsBots
-                .GroupBy(b => b.Role)
-                .OrderByDescending(g => g.Count())
-                .ToList();
-
-            if (roleGroups.Count > ModRoleClutterThreshold)
-            {
-                var chartSeries = new ChartSeries<double>
-                {
-                    Name = _typeFilter.ToString(),
-                    Data = BucketByTier(apbsBots)
-                };
-                series.Add(chartSeries);
-
-                _chartCaption = $"{roleGroups.Count} distinct roles found for {_typeFilter} — combined into a single series to avoid clutter.";
-            }
-            else
-            {
-                foreach (var group in roleGroups)
-                {
-                    var chartSeries = new ChartSeries<double>
-                    {
-                        Name = group.Key,
-                        Data = BucketByTier(group)
-                    };
-                    series.Add(chartSeries);
-                }
-
-                _chartCaption = $"Bar height = number of {_typeFilter} bots at each tier, split by role.";
-            }
-        }
-
-        _apbsTierSeries = series;
+        _tierChartOptions.ChartPalette = tierColors.ToArray();
+        _chartCaption = splitByRole
+            ? $"Number of {GetBotTypeLabel(_typeFilter)} bots at each tier, split by role."
+            : "Number of APBS bots at each tier, split by bot type.";
     }
+
+    private static string GetBotTypeLabel(BotLogType botType) => botType == BotLogType.Pmc ? "PMC" : botType.ToString();
 
     private void OnTypeFilterChanged(BotLogType value)
     {
