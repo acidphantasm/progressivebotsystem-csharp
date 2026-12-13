@@ -5,10 +5,13 @@
 @using ProgressiveBotSystem.Models
 @using ProgressiveBotSystem.Models.Enums
 @using ProgressiveBotSystem.Services
+@using ProgressiveBotSystem.Web.Components
+@using SPTarkov.Server.Core.Models.Spt.Tables
 @layout MainLayout
 @inject BotLogReaderService BotLogReaderService
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject IAuthorizationService AuthorizationService
+@inject GlobalTable GlobalTable
 
 <MudMainContent>
     <MudContainer Class="apbs-log-browser">
@@ -67,6 +70,14 @@
                     <MudSelectItem T="bool?" Value="@(true)">APBS</MudSelectItem>
                     <MudSelectItem T="bool?" Value="@(false)">Vanilla</MudSelectItem>
                 </MudSelect>
+                <MudSelect PopoverClass="apbs-log-menu" T="int?" Label="Prestige" Value="_prestigeFilter"
+                           ValueChanged="OnPrestigeFilterChanged" Variant="Variant.Outlined" Margin="Margin.Dense">
+                    <MudSelectItem T="int?" Value="@(null)">All</MudSelectItem>
+                    @foreach (var prestige in _bots.Select(bot => bot.PrestigeLevel).Distinct().Order())
+                    {
+                        <MudSelectItem T="int?" Value="@((int?)prestige)">@($"Prestige {prestige}")</MudSelectItem>
+                    }
+                </MudSelect>
             </div>
         </MudPaper>
 
@@ -113,7 +124,7 @@
                                         </span>
                                         <span class="apbs-log-weapon">@(bot.Primary?.Name ?? "—")</span>
                                         <span class="apbs-log-level">
-                                            <strong>Lv. @bot.Level</strong>
+                                            <strong>Lv. @bot.Level@(bot.PrestigeLevel > 0 ? $" · P{bot.PrestigeLevel}" : string.Empty)</strong>
                                             @if (bot.IsApbsBot)
                                             {
                                                 <span>Tier @bot.Tier</span>
@@ -121,7 +132,7 @@
                                         </span>
                                         <span class="apbs-log-source">
                                             <span class="apbs-log-badge">@(bot.IsApbsBot ? "APBS" : "Vanilla")</span>
-                                            @if (bot.IsApbsBot && bot.PovertyBot)
+                                            @if (bot is { IsApbsBot: true, PovertyBot: true })
                                             {
                                                 <span class="apbs-log-badge apbs-log-badge-warning">Poverty</span>
                                             }
@@ -192,15 +203,27 @@
                         </div>
                         <span class="apbs-log-chart-count">@_levelBotCount.ToString("N0") bots</span>
                     </div>
+                    <div class="apbs-log-chart-axis">
+                        <MudSelect T="bool" Label="Level view" Value="_showProgression" ValueChanged="OnProgressionChanged"
+                                   PopoverClass="apbs-log-menu" Variant="Variant.Outlined" Margin="Margin.Dense">
+                            <MudSelectItem T="bool" Value="false">Displayed level</MudSelectItem>
+                            <MudSelectItem T="bool" Value="true">Progression across prestiges</MudSelectItem>
+                        </MudSelect>
+                    </div>
                     @if (_levelSeries.Count > 0)
                     {
-                        <div class="apbs-log-plot apbs-log-level-plot" role="img"
-                             aria-label="Bot counts by level; exact counts available on hover">
-                            <MudChart @key="_levelSeries" T="double" ChartType="ChartType.Line"
-                                      ChartSeries="_levelSeries" ChartLabels="@_levelLabels" ChartOptions="_levelChartOptions"
-                                      Width="100%" Height="400px" CanHideSeries MatchBoundsToSize/>
+                        <div
+                            class="@($"apbs-log-plot apbs-log-level-plot {(_showProgression ? "apbs-log-progression-plot" : string.Empty)}")"
+                            role="img"
+                            aria-label="Bot counts by level; exact counts available on hover">
+                            <PrestigeLineChart @key="_levelSeries" ChartType="ChartType.Line"
+                                               ChartSeries="_levelSeries" ChartLabels="@_levelLabels" ChartOptions="_levelChartOptions"
+                                               CycleLength="GlobalTable.Configuration.Exp.Level.ExperienceTable.Length"
+                                               ShowPrestigeBoundaries="_showProgression"
+                                               Width="100%" Height="400px" CanHideSeries MatchBoundsToSize/>
                         </div>
-                        <p class="apbs-log-chart-note">All matching logs. Curves connect recorded counts; hover for exact values. Select a
+                        <p class="apbs-log-chart-note">@(_showProgression ? "Progression keeps each prestige in order; dotted lines mark prestige changes." : "Displayed levels wrap at prestige; use progression view to see the full population curve.") Curves
+                            connect recorded counts; hover for exact values. Select a
                             legend entry to hide or show a line.</p>
                     }
                     else
@@ -289,6 +312,8 @@
     private string _search = string.Empty;
     private BotLogType _typeFilter = BotLogType.Unknown;
     private bool? _apbsFilter;
+    private int? _prestigeFilter;
+    private bool _showProgression;
     private BotSortField _sortField = BotSortField.Spawned;
     private bool _loading;
 
@@ -307,6 +332,7 @@
             var query = _bots
                 .Where(bot => _typeFilter == BotLogType.Unknown || bot.BotType == _typeFilter)
                 .Where(bot => !_apbsFilter.HasValue || bot.IsApbsBot == _apbsFilter.Value)
+                .Where(bot => !_prestigeFilter.HasValue || bot.PrestigeLevel == _prestigeFilter.Value)
                 .Where(MatchesSearch);
 
             return _sortField switch
@@ -370,10 +396,20 @@
     {
         var matchingBots = FilteredBots.ToList();
         var levelBots = matchingBots.Where(bot => bot.Level > 0).ToList();
-        var maxLevel = Math.Max(79, levelBots.Select(bot => bot.Level).DefaultIfEmpty(1).Max());
-        _levelLabels = Enumerable.Range(1, maxLevel).Select(level => level.ToString(CultureInfo.InvariantCulture)).ToArray();
+        var experienceTableLength = GlobalTable.Configuration.Exp.Level.ExperienceTable.Length;
+        var maxLevel = _showProgression
+            ? experienceTableLength * (levelBots.Select(bot => Math.Max(0, bot.PrestigeLevel)).DefaultIfEmpty(0).Max() + 1)
+            : Math.Max(experienceTableLength, levelBots.Select(bot => bot.Level).DefaultIfEmpty(1).Max());
+
+        _levelLabels = Enumerable.Range(1, maxLevel).Select(level => _showProgression
+            ? $"P{(level - 1) / experienceTableLength} · Lv{(level - 1) % experienceTableLength + 1}"
+            : level.ToString(CultureInfo.InvariantCulture)).ToArray();
+
+        _levelChartOptions.XAxisTitle = _showProgression ? "Progression" : "Level";
+        _levelChartOptions.TooltipTitleFormat = _showProgression ? "{{SERIES_NAME}} · {{X_VALUE}}" : "{{SERIES_NAME}} · Level {{X_VALUE}}";
         _levelBotCount = levelBots.Count;
         _levelSeries = [];
+
         var levelColors = new List<string>();
 
         foreach (var group in levelBots.GroupBy(bot => bot.BotType).OrderBy(group => group.Key))
@@ -381,7 +417,11 @@
             var byLevel = new double[maxLevel];
             foreach (var bot in group)
             {
-                byLevel[bot.Level - 1]++;
+                var index = _showProgression ? Math.Max(0, bot.PrestigeLevel) * experienceTableLength + bot.Level - 1 : bot.Level - 1;
+                if (index < byLevel.Length)
+                {
+                    byLevel[index]++;
+                }
             }
 
             _levelSeries.Add(new ChartSeries<double>
@@ -395,7 +435,7 @@
 
         _levelChartOptions.ChartPalette = levelColors.ToArray();
 
-        var apbsBots = matchingBots.Where(bot => bot.IsApbsBot && bot.Tier is >= 1 and <= 7).ToList();
+        var apbsBots = matchingBots.Where(bot => bot is { IsApbsBot: true, Tier: >= 1 and <= 7 }).ToList();
         _tierBotCount = apbsBots.Count;
         _apbsTierSeries = [];
         var tierColors = new List<string>();
@@ -443,6 +483,19 @@
     {
         _apbsFilter = value;
         _page = 0;
+        BuildChartSeries();
+    }
+
+    private void OnPrestigeFilterChanged(int? value)
+    {
+        _prestigeFilter = value;
+        _page = 0;
+        BuildChartSeries();
+    }
+
+    private void OnProgressionChanged(bool value)
+    {
+        _showProgression = value;
         BuildChartSeries();
     }
 

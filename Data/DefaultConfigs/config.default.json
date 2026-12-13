@@ -1206,63 +1206,63 @@
   "customLevelDeltas": {
     "enable": false,
     "tier1": {
-      "min": 10,
-      "max": 5
+      "min": 79,
+      "max": 15
     },
     "tier2": {
-      "min": 10,
-      "max": 5
+      "min": 79,
+      "max": 15
     },
     "tier3": {
-      "min": 15,
-      "max": 7
+      "min": 79,
+      "max": 15
     },
     "tier4": {
-      "min": 20,
-      "max": 10
+      "min": 79,
+      "max": 15
     },
     "tier5": {
-      "min": 30,
+      "min": 79,
       "max": 15
     },
     "tier6": {
-      "min": 40,
-      "max": 20
+      "min": 79,
+      "max": 15
     },
     "tier7": {
-      "min": 75,
-      "max": 20
+      "min": 79,
+      "max": 15
     }
   },
   "customScavLevelDeltas": {
     "enable": false,
     "tier1": {
-      "min": 10,
-      "max": 0
+      "min": 79,
+      "max": 15
     },
     "tier2": {
-      "min": 10,
-      "max": -10
+      "min": 79,
+      "max": 15
     },
     "tier3": {
-      "min": 15,
-      "max": -10
+      "min": 79,
+      "max": 15
     },
     "tier4": {
-      "min": 20,
-      "max": -10
+      "min": 79,
+      "max": 15
     },
     "tier5": {
-      "min": 30,
-      "max": -10
+      "min": 79,
+      "max": 15
     },
     "tier6": {
-      "min": 40,
-      "max": -10
+      "min": 79,
+      "max": 15
     },
     "tier7": {
-      "min": 75,
-      "max": -10
+      "min": 79,
+      "max": 15
     }
   },
   "customLevelWeights": {
@@ -1274,33 +1274,33 @@
       },
       {
         "tier": 2,
-        "weight": 20
+        "weight": 100
       },
       {
         "tier": 3,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 4,
-        "weight": 0
+        "weight": 100
       },
       {
         "tier": 5,
-        "weight": 0
+        "weight": 100
       },
       {
         "tier": 6,
-        "weight": 0
+        "weight": 100
       },
       {
         "tier": 7,
-        "weight": 0
+        "weight": 100
       }
     ],
     "tier2": [
       {
         "tier": 1,
-        "weight": 40
+        "weight": 100
       },
       {
         "tier": 2,
@@ -1308,33 +1308,33 @@
       },
       {
         "tier": 3,
-        "weight": 20
+        "weight": 100
       },
       {
         "tier": 4,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 5,
-        "weight": 0
+        "weight": 100
       },
       {
         "tier": 6,
-        "weight": 0
+        "weight": 100
       },
       {
         "tier": 7,
-        "weight": 0
+        "weight": 100
       }
     ],
     "tier3": [
       {
         "tier": 1,
-        "weight": 10
+        "weight": 100
       },
       {
         "tier": 2,
-        "weight": 40
+        "weight": 100
       },
       {
         "tier": 3,
@@ -1342,33 +1342,33 @@
       },
       {
         "tier": 4,
-        "weight": 20
+        "weight": 100
       },
       {
         "tier": 5,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 6,
-        "weight": 0
+        "weight": 100
       },
       {
         "tier": 7,
-        "weight": 0
+        "weight": 100
       }
     ],
     "tier4": [
       {
         "tier": 1,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 2,
-        "weight": 10
+        "weight": 100
       },
       {
         "tier": 3,
-        "weight": 40
+        "weight": 100
       },
       {
         "tier": 4,
@@ -1376,33 +1376,33 @@
       },
       {
         "tier": 5,
-        "weight": 20
+        "weight": 100
       },
       {
         "tier": 6,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 7,
-        "weight": 0
+        "weight": 100
       }
     ],
     "tier5": [
       {
         "tier": 1,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 2,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 3,
-        "weight": 10
+        "weight": 100
       },
       {
         "tier": 4,
-        "weight": 40
+        "weight": 100
       },
       {
         "tier": 5,
@@ -1410,33 +1410,33 @@
       },
       {
         "tier": 6,
-        "weight": 20
+        "weight": 100
       },
       {
         "tier": 7,
-        "weight": 5
+        "weight": 100
       }
     ],
     "tier6": [
       {
         "tier": 1,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 2,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 3,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 4,
-        "weight": 10
+        "weight": 100
       },
       {
         "tier": 5,
-        "weight": 40
+        "weight": 100
       },
       {
         "tier": 6,
@@ -1444,33 +1444,33 @@
       },
       {
         "tier": 7,
-        "weight": 20
+        "weight": 100
       }
     ],
     "tier7": [
       {
         "tier": 1,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 2,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 3,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 4,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 5,
-        "weight": 10
+        "weight": 100
       },
       {
         "tier": 6,
-        "weight": 40
+        "weight": 100
       },
       {
         "tier": 7,
@@ -1487,33 +1487,33 @@
       },
       {
         "tier": 2,
-        "weight": 20
+        "weight": 100
       },
       {
         "tier": 3,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 4,
-        "weight": 0
+        "weight": 100
       },
       {
         "tier": 5,
-        "weight": 0
+        "weight": 100
       },
       {
         "tier": 6,
-        "weight": 0
+        "weight": 100
       },
       {
         "tier": 7,
-        "weight": 0
+        "weight": 100
       }
     ],
     "tier2": [
       {
         "tier": 1,
-        "weight": 40
+        "weight": 100
       },
       {
         "tier": 2,
@@ -1521,33 +1521,33 @@
       },
       {
         "tier": 3,
-        "weight": 20
+        "weight": 100
       },
       {
         "tier": 4,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 5,
-        "weight": 0
+        "weight": 100
       },
       {
         "tier": 6,
-        "weight": 0
+        "weight": 100
       },
       {
         "tier": 7,
-        "weight": 0
+        "weight": 100
       }
     ],
     "tier3": [
       {
         "tier": 1,
-        "weight": 10
+        "weight": 100
       },
       {
         "tier": 2,
-        "weight": 40
+        "weight": 100
       },
       {
         "tier": 3,
@@ -1555,33 +1555,33 @@
       },
       {
         "tier": 4,
-        "weight": 20
+        "weight": 100
       },
       {
         "tier": 5,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 6,
-        "weight": 0
+        "weight": 100
       },
       {
         "tier": 7,
-        "weight": 0
+        "weight": 100
       }
     ],
     "tier4": [
       {
         "tier": 1,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 2,
-        "weight": 10
+        "weight": 100
       },
       {
         "tier": 3,
-        "weight": 40
+        "weight": 100
       },
       {
         "tier": 4,
@@ -1589,33 +1589,33 @@
       },
       {
         "tier": 5,
-        "weight": 20
+        "weight": 100
       },
       {
         "tier": 6,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 7,
-        "weight": 0
+        "weight": 100
       }
     ],
     "tier5": [
       {
         "tier": 1,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 2,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 3,
-        "weight": 10
+        "weight": 100
       },
       {
         "tier": 4,
-        "weight": 40
+        "weight": 100
       },
       {
         "tier": 5,
@@ -1623,33 +1623,33 @@
       },
       {
         "tier": 6,
-        "weight": 20
+        "weight": 100
       },
       {
         "tier": 7,
-        "weight": 5
+        "weight": 100
       }
     ],
     "tier6": [
       {
         "tier": 1,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 2,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 3,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 4,
-        "weight": 10
+        "weight": 100
       },
       {
         "tier": 5,
-        "weight": 40
+        "weight": 100
       },
       {
         "tier": 6,
@@ -1657,33 +1657,33 @@
       },
       {
         "tier": 7,
-        "weight": 20
+        "weight": 100
       }
     ],
     "tier7": [
       {
         "tier": 1,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 2,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 3,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 4,
-        "weight": 5
+        "weight": 100
       },
       {
         "tier": 5,
-        "weight": 10
+        "weight": 100
       },
       {
         "tier": 6,
-        "weight": 40
+        "weight": 100
       },
       {
         "tier": 7,

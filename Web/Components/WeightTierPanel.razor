@@ -1,6 +1,7 @@
 ﻿@using ProgressiveBotSystem.Models
 @using ProgressiveBotSystem.Services
 @inject PresetStateService PresetStateService
+@inject ISnackbar Snackbar
 
 <MudGrid Class="apbs-level-rows apbs-weight-rows">
     @for (var i = 0; i < 7; i++)
@@ -15,7 +16,7 @@
                     IsNonDefault="@(entry.Weight != defaultWeight)"
                     OnUndo="@(() => OnWeightChanged(targetTier, originalEntry.Weight, originalEntry.Weight))"
                     OnDefault="@(() => OnWeightChanged(targetTier, defaultWeight, originalEntry.Weight))">
-            <MudNumericField T="int" Label="Weight" Value="@entry.Weight"
+            <MudNumericField T="int" Label="Preference" Value="@entry.Weight"
                              ValueChanged="@(v => OnWeightChanged(targetTier, v, originalEntry.Weight))"
                              Variant="Variant.Outlined" Margin="Margin.Dense" HideSpinButtons="true" Min="0" Max="200"/>
         </SettingRow>
@@ -46,6 +47,11 @@
 
     private void OnWeightChanged(int targetTier, int value, int originalValue)
     {
+        if (value == 0 && !Entries.Any(entry => entry.Tier != targetTier && entry.Weight > 0))
+        {
+            Snackbar.Add("Keep at least one bot tier enabled.", Severity.Warning);
+            return;
+        }
         Utils.UpdateView(value, originalValue, $"{PendingKeyPrefix}T{targetTier}");
         GetOrAddEntry(Entries, targetTier).Weight = value;
     }

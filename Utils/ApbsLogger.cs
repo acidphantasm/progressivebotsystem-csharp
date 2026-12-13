@@ -442,7 +442,7 @@ public class ApbsLogger : IDisposable, IAsyncDisposable
 
             bots.AddRange(messages.Select(entry => entry.Bot));
 
-            var trimmedBots = bots.OrderByDescending(b => b.Timestamp).Take(5000).ToList();
+            var trimmedBots = bots.OrderByDescending(b => b.Timestamp).Take(10000).ToList();
 
             var output = JsonSerializer.Serialize(trimmedBots, _jsonOptions);
 

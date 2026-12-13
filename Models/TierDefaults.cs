@@ -15,34 +15,34 @@ public static class TierDefaults
 
     public static readonly MinMax[] PmcDeltaDefaults =
     [
-        new() { Min = 10, Max = 5 },
-        new() { Min = 10, Max = 5 },
-        new() { Min = 15, Max = 7 },
-        new() { Min = 20, Max = 10 },
-        new() { Min = 30, Max = 15 },
-        new() { Min = 40, Max = 20 },
-        new() { Min = 75, Max = 20 },
+        new() { Min = 79, Max = 15 },
+        new() { Min = 79, Max = 15 },
+        new() { Min = 79, Max = 15 },
+        new() { Min = 79, Max = 15 },
+        new() { Min = 79, Max = 15 },
+        new() { Min = 79, Max = 15 },
+        new() { Min = 79, Max = 15 },
     ];
 
     public static readonly MinMax[] ScavDeltaDefaults =
     [
-        new() { Min = 10, Max = 0 },
-        new() { Min = 10, Max = -10 },
-        new() { Min = 15, Max = -10 },
-        new() { Min = 20, Max = -10 },
-        new() { Min = 30, Max = -10 },
-        new() { Min = 40, Max = -10 },
-        new() { Min = 75, Max = -10 },
+        new() { Min = 79, Max = 15 },
+        new() { Min = 79, Max = 15 },
+        new() { Min = 79, Max = 15 },
+        new() { Min = 79, Max = 15 },
+        new() { Min = 79, Max = 15 },
+        new() { Min = 79, Max = 15 },
+        new() { Min = 79, Max = 15 },
     ];
 
     public static readonly int[][] WeightDefaults =
     [
-        [100, 20, 5, 0, 0, 0, 0],
-        [40, 100, 20, 5, 0, 0, 0],
-        [10, 40, 100, 20, 5, 0, 0],
-        [5, 10, 40, 100, 20, 5, 0],
-        [5, 5, 10, 40, 100, 20, 5],
-        [5, 5, 5, 10, 40, 100, 20],
-        [5, 5, 5, 5, 10, 40, 100],
+        [100, 100, 100, 100, 100, 100, 100],
+        [100, 100, 100, 100, 100, 100, 100],
+        [100, 100, 100, 100, 100, 100, 100],
+        [100, 100, 100, 100, 100, 100, 100],
+        [100, 100, 100, 100, 100, 100, 100],
+        [100, 100, 100, 100, 100, 100, 100],
+        [100, 100, 100, 100, 100, 100, 100],
     ];
 }

@@ -1492,7 +1492,7 @@ body:has(.apbs-reduced-motion) .apbs-dialog * {
 
 .apbs-log-filters {
     display: grid;
-    grid-template-columns: minmax(10rem, 2fr) repeat(2, minmax(7rem, 1fr));
+    grid-template-columns: minmax(10rem, 2fr) repeat(3, minmax(7rem, 1fr));
     gap: .65rem;
     margin-bottom: 1rem;
 }
@@ -1662,6 +1662,37 @@ body:has(.apbs-reduced-motion) .apbs-dialog * {
 
 .apbs-log-plot .mud-chart-legend {
     font-size: .9rem;
+}
+
+/* Keep the longer prestige/level labels readable without losing hover values. */
+.apbs-log-progression-plot g.mud-charts-xaxis > text:not(:first-child):not(:nth-child(30n)) {
+    display: none;
+}
+
+.apbs-log-chart-axis {
+    max-width: 20rem;
+    margin-bottom: 1rem;
+}
+
+@media (max-width: 850px) {
+    .apbs-log-progression-plot g.mud-charts-xaxis > text:not(:first-child):not(:nth-child(60n)) {
+        display: none;
+    }
+}
+
+.apbs-log-prestige-boundary {
+    stroke: var(--apbs-muted);
+    stroke-width: 1.25;
+    stroke-dasharray: 2 5;
+    vector-effect: non-scaling-stroke;
+    opacity: .7;
+    pointer-events: none;
+}
+
+.apbs-log-prestige-label {
+    fill: var(--apbs-muted);
+    font-size: .8rem;
+    pointer-events: none;
 }
 
 .apbs-log-chart-note {

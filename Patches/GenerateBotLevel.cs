@@ -15,6 +15,8 @@ using SPTarkov.Server.Core.Models.Spt.Bots;
 using SPTarkov.Server.Core.Models.Spt.Tables;
 using SPTarkov.Server.Core.Utils;
 
+// ReSharper disable InconsistentNaming
+
 namespace ProgressiveBotSystem.Patches;
 
 [Injectable]
@@ -24,13 +26,21 @@ public class GenerateBotLevel : AbstractPatch
     private static RandomUtil _randomUtil = null!;
     private static ProfileHelper _profileHelper = null!;
     private static TierHelper _tierHelper = null!;
+    private static BotLevelPopulationHelper _populationHelper = null!;
 
-    public GenerateBotLevel(GlobalTable globalTable, RandomUtil randomUtil, ProfileHelper profileHelper, TierHelper tierHelper)
+    public GenerateBotLevel(
+        GlobalTable globalTable,
+        RandomUtil randomUtil,
+        ProfileHelper profileHelper,
+        TierHelper tierHelper,
+        BotLevelPopulationHelper populationHelper
+    )
     {
         _globalTable = globalTable;
         _randomUtil = randomUtil;
         _profileHelper = profileHelper;
         _tierHelper = tierHelper;
+        _populationHelper = populationHelper;
     }
 
     protected override MethodBase GetTargetMethod()
@@ -55,82 +65,31 @@ public class GenerateBotLevel : AbstractPatch
         {
             var scavLevel = RaidInformation.CurrentRaidLevel;
             var scavExp = _profileHelper.GetExperience(scavLevel);
-            bot.Info.AddToExtensionData("Tier", _tierHelper.GetTierByLevel(scavLevel));
+            bot.Info!.AddToExtensionData("Tier", _tierHelper.GetTierByLevel(scavLevel));
             botGenerationDetails.AddToExtensionData("Tier", _tierHelper.GetTierByLevel(scavLevel));
-            bot.Info.PrestigeLevel = 0;
+            bot.Info!.PrestigeLevel = 0;
             __result = new RandomisedBotLevelResult { Exp = scavExp, Level = scavLevel };
             return false;
         }
 
         var expTable = _globalTable.Configuration.Exp.Level.ExperienceTable;
-        var botLevelRange = GetRelativePmcBotLevelRange(botGenerationDetails, levelDetails, expTable.Length);
+        var selection = _populationHelper.GenerateLevel(botGenerationDetails, levelDetails, expTable.Length);
+        var level = selection.Level;
+        var rollover =
+            ModConfig.Config.PmcBots.AdditionalOptions.EnablePrestiging
+            && ModConfig.Config.PmcBots.AdditionalOptions.EnablePrestigeLevelRollover;
 
-        var level = ChooseBotLevel(botLevelRange.Min, botLevelRange.Max, 1, 1.15);
-        var maxLevelIndex = expTable.Length - 1;
-        level = Math.Clamp(level, 1, maxLevelIndex + 1);
-
-        bot.Info.PrestigeLevel = SetBotPrestigeInfo(level, botGenerationDetails);
+        bot.Info!.PrestigeLevel = rollover ? selection.PrestigeLevel : SetBotPrestigeInfo(level, botGenerationDetails);
         bot.Info.AddToExtensionData("Tier", _tierHelper.GetTierByLevel(level));
         bot.Info.AddToExtensionData("PrestigeLevelData", bot.Info.PrestigeLevel);
-        botGenerationDetails.AddToExtensionData("PrestigeLevelData", bot.Info.PrestigeLevel);
         botGenerationDetails.AddToExtensionData("Tier", _tierHelper.GetTierByLevel(level));
+        botGenerationDetails.AddToExtensionData("PrestigeLevelData", bot.Info.PrestigeLevel);
 
         var baseExp = expTable.Take(level).Sum(entry => entry.Experience);
-        var fractionalExp = level < maxLevelIndex ? _randomUtil.GetInt(0, expTable[level].Experience - 1) : 0;
+        var fractionalExp = level < expTable.Length ? _randomUtil.GetInt(0, expTable[level].Experience - 1) : 0;
 
         __result = new RandomisedBotLevelResult { Exp = baseExp + fractionalExp, Level = level };
         return false;
-    }
-
-    private static int ChooseBotLevel(double min, double max, int shift, double number)
-    {
-        return (int)_randomUtil.GetBiasedRandomNumber(min, max, shift, number);
-    }
-
-    private static MinMax<int> GetRelativePmcBotLevelRange(
-        BotGenerationDetails botGenerationDetails,
-        MinMax<int> levelDetails,
-        int maxAvailableLevel
-    )
-    {
-        var isPmc = botGenerationDetails.IsPmc;
-
-        var levelOverride =
-            !isPmc || ModConfig.Config.PmcBots.AdditionalOptions.UseGroundZeroSplit
-                ? botGenerationDetails.LocationSpecificPmcLevelOverride
-                : null;
-        var playerLevel = Math.Max(1, RaidInformation.CurrentRaidLevel);
-
-        var minPossibleLevel = levelOverride is not null
-            ? Math.Min(Math.Max(levelDetails.Min, levelOverride.Min), maxAvailableLevel)
-            : Math.Clamp(levelDetails.Min, 1, maxAvailableLevel);
-
-        var maxPossibleLevel = levelOverride is not null
-            ? Math.Min(levelOverride.Max, maxAvailableLevel)
-            : Math.Min(levelDetails.Max, maxAvailableLevel);
-
-        var isScavRole =
-            !botGenerationDetails.IsPmc
-            && (botGenerationDetails.Role.Contains("assault") || botGenerationDetails.Role.Contains("marksman"));
-
-        var levelRange = _tierHelper.GetBotLevelRange(playerLevel, isScavRole);
-        var minLevel = levelRange.Min;
-        var maxLevel = levelRange.Max;
-
-        if (
-            ModConfig.Config.PmcBots.AdditionalOptions.EnablePrestiging
-            && ModConfig.Config.PmcBots.AdditionalOptions.EnablePrestigeAnyLevel
-            && RaidInformation.HighestPrestigeLevel != 0
-        )
-        {
-            maxLevel = 79;
-            minLevel = 1;
-        }
-
-        maxLevel = Math.Clamp(maxLevel, minPossibleLevel, maxPossibleLevel);
-        minLevel = Math.Clamp(minLevel, minPossibleLevel, maxPossibleLevel);
-
-        return new MinMax<int>(minLevel, maxLevel);
     }
 
     private static int SetBotPrestigeInfo(int level, BotGenerationDetails botGenerationDetails)
@@ -145,7 +104,7 @@ public class GenerateBotLevel : AbstractPatch
         }
 
         var playerLevel = botGenerationDetails.PlayerLevel ?? 1;
-        var isPlayerPrestiged = RaidInformation.HighestPrestigeLevel != 0 ? true : false;
+        var isPlayerPrestiged = RaidInformation.HighestPrestigeLevel != 0;
         var playerPrestigeLevel = RaidInformation.HighestPrestigeLevel;
         var minPlayerLevelForBotsToPrestige = 61;
         var maxPrestige = ModConfig.PrestigeBackport ? 6 : 4;

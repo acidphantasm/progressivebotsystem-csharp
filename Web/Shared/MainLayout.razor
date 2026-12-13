@@ -1,6 +1,7 @@
 ﻿@using System.Security.Cryptography
 @using Microsoft.AspNetCore.Authorization
 @using Microsoft.AspNetCore.Components.Authorization
+@using ProgressiveBotSystem.Helpers
 @using ProgressiveBotSystem.Models.Enums
 @using ProgressiveBotSystem.Services
 @using Color = MudBlazor.Color
@@ -97,7 +98,10 @@
 </div>
 
 @code {
-    private string? BackgroundStyle => WebBackground.ImageUrl is { } url ? $"--apbs-background-image: url('{url}');" : null;
+    private string? BackgroundStyle
+    {
+        get => WebBackground.ImageUrl is {} url ? $"--apbs-background-image: url('{url}');" : null;
+    }
 
 
     private static readonly string[] EditorFontFamily = ["Titillium Web", "sans-serif"];
@@ -405,6 +409,13 @@
 
             var presetNameChange = ModConfig.Config.UsePreset != ModConfig.OriginalConfig.UsePreset || !string.Equals(ModConfig.Config.PresetName, ModConfig.OriginalConfig.PresetName, StringComparison.Ordinal);
             var hadPendingPresetChanges = PresetStateService.HasPendingPresetChanges();
+
+            var levelError = BotLevelPopulationHelper.GetConfigurationError(ModConfig.Config);
+            if (levelError is not null)
+            {
+                Snackbar.Add(levelError, Severity.Error);
+                return;
+            }
 
             var validation = await ImportValidation.ValidateAsync();
             if (validation.Failures.Count > 0)

@@ -62,7 +62,7 @@
                         <MudGrid>
                             <MudSwitchTT
                                 Label="Prestiging"
-                                TooltipText="Allow PMCs to prestige with the player."
+                                TooltipText="Allow PMC prestige levels, dogtags and armbands. With this disabled, generation ignores player prestige."
                                 @bind-Value="PmcPrestigeEnabled"
                                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PmcPrestigeEnabled"))"
                                 IsNonDefault="@(PmcPrestigeEnabled != Defaults.PmcBots.AdditionalOptions.EnablePrestiging)"
@@ -70,14 +70,14 @@
                                 OnDefault="DefaultPrestiging"/>
 
                             <MudSwitchTT
-                                Label="Bots Can Be Any Level if Prestiged"
-                                TooltipText="Allow bots to be any level if the player has prestiged."
-                                @bind-Value="PmcPrestigeAnyLevel"
+                                Label="Allow Prestige Level Rollover"
+                                TooltipText="Allow level generation to cross level 1 or the maximum into another prestige. Delta bounds and weighted exclusions still apply. When disabled, levels stay within their relative tier to still receive prestige dogtags and armbands."
+                                @bind-Value="PmcPrestigeRollover"
                                 ParentEnabled="@PmcPrestigeEnabled"
-                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PmcPrestigeAnyLevel"))"
-                                IsNonDefault="@(PmcPrestigeAnyLevel != Defaults.PmcBots.AdditionalOptions.EnablePrestigeAnyLevel)"
-                                OnUndo="UndoPrestigeAnyLevel"
-                                OnDefault="DefaultPrestigeAnyLevel"/>
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("PmcPrestigeRollover"))"
+                                IsNonDefault="@(PmcPrestigeRollover != Defaults.PmcBots.AdditionalOptions.EnablePrestigeLevelRollover)"
+                                OnUndo="UndoPrestigeRollover"
+                                OnDefault="DefaultPrestigeRollover"/>
 
                             <SettingRow
                                 Label="Prestige Armband Chance"
@@ -619,8 +619,8 @@
         PmcLootEnabled = Defaults.PmcBots.LootConfig.Enable;
         PmcLootBlacklist.Clear();
         PmcLootBlacklist.AddRange(Defaults.PmcBots.LootConfig.Blacklist);
-        if (!PresetStateService.PendingChanges.Contains("PmcLootEnabled")) PresetStateService.PendingChanges.Add("PmcLootEnabled");
-        if (!PresetStateService.PendingChanges.Contains("PmcLootBlacklist")) PresetStateService.PendingChanges.Add("PmcLootBlacklist");
+        PresetStateService.PendingChanges.Add("PmcLootEnabled");
+        PresetStateService.PendingChanges.Add("PmcLootBlacklist");
     }
     #endregion
     #region REROLL
@@ -981,17 +981,17 @@
     private void UndoPrestiging() => PmcPrestigeEnabled = ModConfig.OriginalConfig.PmcBots.AdditionalOptions.EnablePrestiging;
     private void DefaultPrestiging() => PmcPrestigeEnabled = Defaults.PmcBots.AdditionalOptions.EnablePrestiging;
 
-    private bool PmcPrestigeAnyLevel
+    private bool PmcPrestigeRollover
     {
-        get => ModConfig.Config.PmcBots.AdditionalOptions.EnablePrestigeAnyLevel;
+        get => ModConfig.Config.PmcBots.AdditionalOptions.EnablePrestigeLevelRollover;
         set
         {
-            ModConfig.Config.PmcBots.AdditionalOptions.EnablePrestigeAnyLevel = value;
-            Utils.UpdateView(value, ModConfig.OriginalConfig.PmcBots.AdditionalOptions.EnablePrestigeAnyLevel, nameof(PmcPrestigeAnyLevel));
+            ModConfig.Config.PmcBots.AdditionalOptions.EnablePrestigeLevelRollover = value;
+            Utils.UpdateView(value, ModConfig.OriginalConfig.PmcBots.AdditionalOptions.EnablePrestigeLevelRollover, nameof(PmcPrestigeRollover));
         }
     }
-    private void UndoPrestigeAnyLevel() => PmcPrestigeAnyLevel = ModConfig.OriginalConfig.PmcBots.AdditionalOptions.EnablePrestigeAnyLevel;
-    private void DefaultPrestigeAnyLevel() => PmcPrestigeAnyLevel = Defaults.PmcBots.AdditionalOptions.EnablePrestigeAnyLevel;
+    private void UndoPrestigeRollover() => PmcPrestigeRollover = ModConfig.OriginalConfig.PmcBots.AdditionalOptions.EnablePrestigeLevelRollover;
+    private void DefaultPrestigeRollover() => PmcPrestigeRollover = Defaults.PmcBots.AdditionalOptions.EnablePrestigeLevelRollover;
 
     private int PmcPrestigeArmbandChance
     {
@@ -1297,8 +1297,8 @@
         PmcSecretDevelopersNameMarkEnabled = Defaults.PmcBots.Secrets.DeveloperSettings.DevNames.Enable;
         PmcSecretDevelopersNameList.Clear();
         PmcSecretDevelopersNameList.AddRange(Defaults.PmcBots.Secrets.DeveloperSettings.DevNames.NameList);
-        if (!PresetStateService.PendingChanges.Contains("PmcSecretDevelopersNameMarkEnabled")) PresetStateService.PendingChanges.Add("PmcSecretDevelopersNameMarkEnabled");
-        if (!PresetStateService.PendingChanges.Contains("PmcSecretDevelopersNameList")) PresetStateService.PendingChanges.Add("PmcSecretDevelopersNameList");
+        PresetStateService.PendingChanges.Add("PmcSecretDevelopersNameMarkEnabled");
+        PresetStateService.PendingChanges.Add("PmcSecretDevelopersNameList");
     }
 
     private bool PmcSecretDeveloperLevelsEnabled
@@ -1343,7 +1343,7 @@
     }
     #endregion
     #region INPUT HANDLING
-    private bool HandleKeyDown(KeyboardEventArgs e) => e.Key == "Enter" && !e.ShiftKey;
+    private bool HandleKeyDown(KeyboardEventArgs e) => e is { Key: "Enter", ShiftKey: false };
     #endregion
     #region CASCADING PARAMETERS
     [CascadingParameter] public MainLayout? Layout { get; set; }

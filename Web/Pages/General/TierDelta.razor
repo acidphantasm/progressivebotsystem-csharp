@@ -13,7 +13,7 @@
         <MudPaper Elevation="0" Class="apbs-panel mb-4">
             <MudGrid>
                 <MudSelectUndoDefaultTT Label="Level Picking Mode" Nested="false"
-                                        TooltipText="Delta uses a range around the player's level. Weighted Selection rolls a bot tier using the configured weights."
+                                        TooltipText="Delta uses hard level offsets around the player. Weighted Selection uses relative tier preferences; zero excludes a tier. Both favor a population behind the player, with a smaller group ahead."
                                         Value="@LevelPickingMode" ValueChanged="@(x => LevelPickingMode = x)"
                                         Items="@_levelPickingModes"
                                         HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(LevelPickingMode)))"
@@ -30,10 +30,11 @@
                     {
                         <MudGrid>
                             <MudSwitchTT Label="Custom Level Deltas"
-                                         TooltipText="Set how far below or above the player's level the bot can spawn."
+                                         TooltipText="Override the default population with hard level limits, including the simulated newcomer adjustment."
                                          @bind-Value="TierDeltaCustomEnabled"
                                          HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(TierDeltaCustomEnabled)))"
-                                         IsNonDefault="@(TierDeltaCustomEnabled != Defaults.CustomLevelDeltas.Enable)" OnUndo="UndoTierDeltaCustomEnabled"
+                                         IsNonDefault="@(TierDeltaCustomEnabled != Defaults.CustomLevelDeltas.Enable)"
+                                         OnUndo="UndoTierDeltaCustomEnabled"
                                          OnDefault="DefaultTierDeltaCustomEnabled"/>
                         </MudGrid>
 
@@ -56,10 +57,11 @@
                     {
                         <MudGrid>
                             <MudSwitchTT Label="Custom Level Weights"
-                                         TooltipText="Set how likely each bot tier is for a given player tier."
+                                         TooltipText="Override the default population with relative tier preferences. Zero excludes a tier."
                                          @bind-Value="TierWeightCustomEnabled"
                                          HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(TierWeightCustomEnabled)))"
-                                         IsNonDefault="@(TierWeightCustomEnabled != Defaults.CustomLevelWeights.Enable)" OnUndo="UndoTierWeightCustomEnabled"
+                                         IsNonDefault="@(TierWeightCustomEnabled != Defaults.CustomLevelWeights.Enable)"
+                                         OnUndo="UndoTierWeightCustomEnabled"
                                          OnDefault="DefaultTierWeightCustomEnabled"/>
                             @if (TierWeightCustomEnabled)
                             {
@@ -95,10 +97,11 @@
                     {
                         <MudGrid>
                             <MudSwitchTT Label="Custom Scav Level Deltas"
-                                         TooltipText="Set how far below or above the player's level the bot can spawn."
+                                         TooltipText="Override the default population with hard level limits, including the siimulated newcomer adjustment."
                                          @bind-Value="TierDeltaCustomScavEnabled"
                                          HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(TierDeltaCustomScavEnabled)))"
-                                         IsNonDefault="@(TierDeltaCustomScavEnabled != Defaults.CustomScavLevelDeltas.Enable)" OnUndo="UndoTierDeltaCustomScavEnabled"
+                                         IsNonDefault="@(TierDeltaCustomScavEnabled != Defaults.CustomScavLevelDeltas.Enable)"
+                                         OnUndo="UndoTierDeltaCustomScavEnabled"
                                          OnDefault="DefaultTierDeltaCustomScavEnabled"/>
                         </MudGrid>
 
@@ -121,10 +124,11 @@
                     {
                         <MudGrid>
                             <MudSwitchTT Label="Custom Scav Level Weights"
-                                         TooltipText="Set how likely each bot tier is for a given player tier."
+                                         TooltipText="Override the default population with relative tier preferences. Zero excludes a tier."
                                          @bind-Value="TierWeightCustomScavEnabled"
                                          HasPendingChanges="@(PresetStateService.PendingChanges.Contains(nameof(TierWeightCustomScavEnabled)))"
-                                         IsNonDefault="@(TierWeightCustomScavEnabled != Defaults.CustomScavLevelWeights.Enable)" OnUndo="UndoTierWeightCustomScavEnabled"
+                                         IsNonDefault="@(TierWeightCustomScavEnabled != Defaults.CustomScavLevelWeights.Enable)"
+                                         OnUndo="UndoTierWeightCustomScavEnabled"
                                          OnDefault="DefaultTierWeightCustomScavEnabled"/>
                             @if (TierWeightCustomScavEnabled)
                             {

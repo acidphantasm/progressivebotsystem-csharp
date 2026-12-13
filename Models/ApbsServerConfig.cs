@@ -141,17 +141,7 @@ public class ApbsServerConfig
     public CustomLevelDelta CustomLevelDeltas { get; set; } = new();
 
     [JsonPropertyName("customScavLevelDeltas")]
-    public CustomLevelDelta CustomScavLevelDeltas { get; set; } =
-        new()
-        {
-            Tier1 = new MinMax { Min = 10, Max = 0 },
-            Tier2 = new MinMax { Min = 10, Max = -10 },
-            Tier3 = new MinMax { Min = 15, Max = -10 },
-            Tier4 = new MinMax { Min = 20, Max = -10 },
-            Tier5 = new MinMax { Min = 30, Max = -10 },
-            Tier6 = new MinMax { Min = 40, Max = -10 },
-            Tier7 = new MinMax { Min = 75, Max = -10 },
-        };
+    public CustomLevelDelta CustomScavLevelDeltas { get; set; } = new();
 
     [JsonPropertyName("customLevelWeights")]
     public CustomLevelWeight CustomLevelWeights { get; set; } = new();
@@ -444,7 +434,7 @@ public class PmcSpecificConfig
     public bool EnablePrestiging { get; set; } = true;
 
     [JsonPropertyName("enablePrestigeAnyLevel")]
-    public bool EnablePrestigeAnyLevel { get; set; } = true;
+    public bool EnablePrestigeLevelRollover { get; set; } = true;
 
     [JsonPropertyName("prestigeArmbandChance")]
     public int PrestigeArmbandChance { get; set; } = 25;
@@ -1204,25 +1194,25 @@ public class CustomLevelDelta
     public bool Enable { get; set; }
 
     [JsonPropertyName("tier1")]
-    public MinMax Tier1 { get; set; } = new() { Min = 10, Max = 5 };
+    public MinMax Tier1 { get; set; } = new() { Min = 79, Max = 15 };
 
     [JsonPropertyName("tier2")]
-    public MinMax Tier2 { get; set; } = new() { Min = 10, Max = 5 };
+    public MinMax Tier2 { get; set; } = new() { Min = 79, Max = 15 };
 
     [JsonPropertyName("tier3")]
-    public MinMax Tier3 { get; set; } = new() { Min = 15, Max = 7 };
+    public MinMax Tier3 { get; set; } = new() { Min = 79, Max = 15 };
 
     [JsonPropertyName("tier4")]
-    public MinMax Tier4 { get; set; } = new() { Min = 20, Max = 10 };
+    public MinMax Tier4 { get; set; } = new() { Min = 79, Max = 15 };
 
     [JsonPropertyName("tier5")]
-    public MinMax Tier5 { get; set; } = new() { Min = 30, Max = 15 };
+    public MinMax Tier5 { get; set; } = new() { Min = 79, Max = 15 };
 
     [JsonPropertyName("tier6")]
-    public MinMax Tier6 { get; set; } = new() { Min = 40, Max = 20 };
+    public MinMax Tier6 { get; set; } = new() { Min = 79, Max = 15 };
 
     [JsonPropertyName("tier7")]
-    public MinMax Tier7 { get; set; } = new() { Min = 75, Max = 20 };
+    public MinMax Tier7 { get; set; } = new() { Min = 79, Max = 15 };
 
     public MinMax this[int tier]
     {
