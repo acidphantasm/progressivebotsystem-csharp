@@ -12,7 +12,7 @@ namespace ProgressiveBotSystem.Helpers;
 public class BotLevelPopulationHelper(TierHelper tierHelper, RandomUtil randomUtil)
 {
     private const double HigherProgressChance = .1;
-    private const double NewcomerChance = .03;
+    private const double NewcomerChance = .023;
     private const int CacheLimit = 16;
     private readonly Lock _cacheLock = new();
     private readonly Queue<string> _cacheOrder = new();
@@ -291,7 +291,12 @@ public class BotLevelPopulationHelper(TierHelper tierHelper, RandomUtil randomUt
         var newcomerBuffer = new double[defaultProgression.Length];
         for (var index = 0; index < defaultProgression.Length; index++)
         {
-            newcomerBuffer[index] = GetNewcomerLogWeight(defaultProgression[index], defaultLogPreferences[index], playerProgress);
+            newcomerBuffer[index] = GetNewcomerLogWeight(
+                defaultProgression[index],
+                defaultLogPreferences[index],
+                playerProgress,
+                expTableLength
+            );
         }
 
         var newcomerShare = Normalize(newcomerBuffer, out var newcomerNormalization) ? NewcomerChance : 0;
@@ -361,7 +366,7 @@ public class BotLevelPopulationHelper(TierHelper tierHelper, RandomUtil randomUt
             var newcomerLogContribution =
                 newcomerShare > 0
                     ? Math.Log(newcomerShare)
-                        + GetNewcomerLogWeight(allowedProgression[index], allowedLogPreferences[index], playerProgress)
+                        + GetNewcomerLogWeight(allowedProgression[index], allowedLogPreferences[index], playerProgress, expTableLength)
                         - newcomerNormalization
                     : double.NegativeInfinity;
 
@@ -398,10 +403,12 @@ public class BotLevelPopulationHelper(TierHelper tierHelper, RandomUtil randomUt
         return preference - .5 * distance * distance;
     }
 
-    private static double GetNewcomerLogWeight(int progress, double preference, int playerProgress)
+    private static double GetNewcomerLogWeight(int progress, double preference, int playerProgress, int expTableLength)
     {
         var distance = Math.Max(0, progress - (playerProgress - 10)) / 3d;
-        return progress <= playerProgress ? preference - .25 * progress - .5 * distance * distance : double.NegativeInfinity;
+        return progress < expTableLength && progress <= playerProgress
+            ? preference - .25 * progress - .5 * distance * distance
+            : double.NegativeInfinity;
     }
 
     private static void FillProbabilities(
