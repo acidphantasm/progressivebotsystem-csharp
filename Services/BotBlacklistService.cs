@@ -58,12 +58,19 @@ public class BotBlacklistService(ApbsLogger apbsLogger, BotBlacklistHelper botBl
 
                     foreach (var slot in slotsToRemove)
                     {
-                        if (!data.Equipment.TryGetValue(slot, out var weaponList) || weaponList.Count == 0)
+                        if (!data.Equipment.TryGetValue(slot, out var weaponList) || !weaponList.TryGetValue(item, out var weight))
                         {
                             continue;
                         }
 
-                        if (weaponList.ContainsKey(item) && weaponList.Count == 1)
+                        var isRequiredPrimary =
+                            slot is ApbsEquipmentSlots.FirstPrimaryWeapon_LongRange or ApbsEquipmentSlots.FirstPrimaryWeapon_ShortRange;
+                        var wouldEmptySlot = isRequiredPrimary
+                            ? double.IsFinite(weight)
+                                && weight > 0
+                                && !weaponList.Any(weapon => weapon.Key != item && double.IsFinite(weapon.Value) && weapon.Value > 0)
+                            : weaponList.Count == 1;
+                        if (wouldEmptySlot)
                         {
                             blockedFrom.Add(slot.ToString());
                             continue;
@@ -85,7 +92,7 @@ public class BotBlacklistService(ApbsLogger apbsLogger, BotBlacklistHelper botBl
                     if (blockedFrom.Count > 0)
                     {
                         apbsLogger.Warning(
-                            $"[WEAPON BLACKLIST] Could NOT remove {item} from Tier {tier} because it was the only weapon left in slot(s): {string.Join(", ", blockedFrom)} on bot: {botType}"
+                            $"[WEAPON BLACKLIST] Could NOT remove {item} from Tier {tier} because no usable weapon would remain in slot(s): {string.Join(", ", blockedFrom)} on bot: {botType}"
                         );
                     }
                 }
