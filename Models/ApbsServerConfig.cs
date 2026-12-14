@@ -691,7 +691,7 @@ public class MapRangeWeights
     [JsonPropertyName("Labyrinth")]
     public LongShortRange Labyrinth { get; set; } = new() { LongRange = 5, ShortRange = 95 };
 
-    public LongShortRange this[string key]
+    public LongShortRange this[string? key]
     {
         get
         {
@@ -710,7 +710,7 @@ public class MapRangeWeights
                 "Lighthouse" => Lighthouse,
                 "TarkovStreets" => TarkovStreets,
                 "Labyrinth" => Labyrinth,
-                _ => throw new KeyNotFoundException($"Map '{key}' not found."),
+                _ => new LongShortRange { LongRange = 10, ShortRange = 90 },
             };
         }
     }
