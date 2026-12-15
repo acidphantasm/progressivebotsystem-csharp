@@ -52,6 +52,21 @@
                               Placeholder="Search name, role, or weapon..."
                               Variant="Variant.Outlined" Margin="Margin.Dense" Class="apbs-log-search" Immediate="true"
                               Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Filled.Search"/>
+                <div class="apbs-log-raid-filter">
+                    <MudSelect PopoverClass="apbs-log-menu" T="string" Label="Raid" Value="_raidFilter"
+                               ValueChanged="OnRaidFilterChanged"
+                               Variant="Variant.Outlined" Margin="Margin.Dense">
+                        <MudSelectItem T="string" Value="@string.Empty">All raids</MudSelectItem>
+                        @if (_bots.Any(bot => string.IsNullOrWhiteSpace(bot.RaidId)))
+                        {
+                            <MudSelectItem T="string" Value="@UnknownRaidFilter">Unknown raid</MudSelectItem>
+                        }
+                        @foreach (var raid in _raidOptions)
+                        {
+                            <MudSelectItem T="string" Value="@raid.Id">@raid.Label</MudSelectItem>
+                        }
+                    </MudSelect>
+                </div>
                 <MudSelect PopoverClass="apbs-log-menu" T="BotLogType" Label="Bot Type" Value="_typeFilter"
                            ValueChanged="OnTypeFilterChanged"
                            Variant="Variant.Outlined" Margin="Margin.Dense">
@@ -79,6 +94,19 @@
                     }
                 </MudSelect>
             </div>
+            @if (SelectedRaid is {} selectedRaid)
+            {
+                <div class="apbs-log-raid-context">
+                    <span>Raid: @selectedRaid.Id</span>
+                    <span>Map: @selectedRaid.Map</span>
+                    <span>Reference level: @selectedRaid.ReferenceLevels</span>
+                </div>
+            }
+            else if (_raidFilter == UnknownRaidFilter)
+            {
+                <p class="apbs-section-description apbs-log-raid-context">Includes older records and bots generated without a tracked
+                    raid.</p>
+            }
         </MudPaper>
 
         <MudTabs Class="apbs-tabs apbs-section-tabs"
@@ -252,6 +280,9 @@
     }
 
     private const int ModRoleClutterThreshold = 6;
+    private const string UnknownRaidFilter = "__unknown_raid";
+
+    private sealed record RaidFilterOption(string Id, string Label, string Map, string ReferenceLevels);
 
     private static readonly string[] TierColorPalette =
     [
@@ -310,6 +341,12 @@
     private List<BotLogData> _bots = [];
 
     private string _search = string.Empty;
+    private string _raidFilter = string.Empty;
+    private List<RaidFilterOption> _raidOptions = [];
+    private RaidFilterOption? SelectedRaid
+    {
+        get => _raidOptions.FirstOrDefault(raid => raid.Id == _raidFilter);
+    }
     private BotLogType _typeFilter = BotLogType.Unknown;
     private bool? _apbsFilter;
     private int? _prestigeFilter;
@@ -330,6 +367,10 @@
         get
         {
             var query = _bots
+                .Where(bot => string.IsNullOrEmpty(_raidFilter)
+                              || (_raidFilter == UnknownRaidFilter
+                                  ? string.IsNullOrWhiteSpace(bot.RaidId)
+                                  : bot.RaidId == _raidFilter))
                 .Where(bot => _typeFilter == BotLogType.Unknown || bot.BotType == _typeFilter)
                 .Where(bot => !_apbsFilter.HasValue || bot.IsApbsBot == _apbsFilter.Value)
                 .Where(bot => !_prestigeFilter.HasValue || bot.PrestigeLevel == _prestigeFilter.Value)
@@ -384,12 +425,55 @@
         try
         {
             _bots = await BotLogReaderService.GetAllBotsAsync();
+            BuildRaidOptions();
             BuildChartSeries();
         }
         finally
         {
             _loading = false;
         }
+    }
+
+    private void BuildRaidOptions()
+    {
+        _raidOptions = _bots.Where(bot => !string.IsNullOrWhiteSpace(bot.RaidId))
+            .GroupBy(bot => bot.RaidId!)
+            .OrderByDescending(group => group.Max(bot => bot.Timestamp))
+            .Select(group =>
+            {
+                var maps = group.Select(bot => bot.Map).Where(map => !string.IsNullOrWhiteSpace(map)).Distinct().ToArray();
+                var map = maps.Length == 0 ? "Unknown map" : string.Join(", ", maps);
+                var levels = group.Where(bot => bot.ReferenceLevel.HasValue).Select(bot => bot.ReferenceLevel!.Value).ToArray();
+                var referenceLevels = levels.Length == 0 ? "Unknown"
+                    : levels.Min() == levels.Max() ? levels[0].ToString(CultureInfo.InvariantCulture)
+                    : $"{levels.Min()}–{levels.Max()}";
+
+                var kind = group.Key switch
+                {
+                    var raidId when raidId.StartsWith("fika:", StringComparison.OrdinalIgnoreCase) => "Fika",
+                    var raidId when raidId.StartsWith("apbstrader:", StringComparison.OrdinalIgnoreCase) => "Test",
+                    _ => "SPT"
+                };
+
+                var shortId = group.Key.Length > 8 ? group.Key[^8..] : group.Key;
+                var time = group.Min(bot => bot.Timestamp).ToString("MMM d, HH:mm", CultureInfo.InvariantCulture);
+
+                return new RaidFilterOption(group.Key, $"{map} · {time} · {kind} {shortId}", map, referenceLevels);
+            }).ToList();
+
+        if (_raidFilter == UnknownRaidFilter
+            ? !_bots.Any(bot => string.IsNullOrWhiteSpace(bot.RaidId))
+            : !string.IsNullOrEmpty(_raidFilter) && _raidOptions.All(raid => raid.Id != _raidFilter))
+        {
+            _raidFilter = string.Empty;
+        }
+    }
+
+    private void OnRaidFilterChanged(string? value)
+    {
+        _raidFilter = value ?? string.Empty;
+        _page = 0;
+        BuildChartSeries();
     }
 
     private void BuildChartSeries()

@@ -11,9 +11,9 @@ using SPTarkov.Server.Core.Models.Enums;
 namespace ProgressiveBotSystem.Helpers;
 
 [Injectable(InjectionType.Singleton)]
-public class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
+public partial class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
 {
-    private static readonly Regex _htmlTagRegex = new("<[^>]+>");
+    private static readonly Regex _htmlTagRegex = MyRegex();
     private readonly List<MongoId> _grenadeList =
     [
         "5448be9a4bdc2dfd2f8b456a",
@@ -23,7 +23,7 @@ public class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
         "5e340dcdcb6d5863cc5e5efb",
         "617fd91e5539a84ec44ce155",
         "618a431df1eb8e24b8741deb",
-        "66dae7cbeb28f0f96809f325",
+        "66dae7cbeb28f0f96809f325"
     ];
 
     public BotLogData GetBotDetails(BotBase? botBase, bool isApbsBot)
@@ -46,15 +46,48 @@ public class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
             GameVersion = string.IsNullOrWhiteSpace(botInfo.GameVersion) ? null : botInfo.GameVersion,
             PrestigeLevel = botInfo.PrestigeLevel ?? 0,
             DogTagId = GetId(GetSlot(botInventory, "Dogtag")),
-            GrenadeCount = GetGrenadeCount(botInventory),
+            GrenadeCount = GetGrenadeCount(botInventory)
         };
 
+        SetRaidInformation(botLogData, botInfo);
         SetTierInformation(botLogData, botInfo, isApbsBot);
         SetWeapons(botLogData, botInventory);
         SetEquipment(botLogData, botInventory);
         SetArmor(botLogData, botInventory);
 
         return botLogData;
+    }
+
+    private static void SetRaidInformation(BotLogData botLogData, Info botInfo)
+    {
+        if (
+            !botInfo.TryGetExtensionData(out var extensionData)
+            || extensionData?.TryGetValue(BotRaidLogContext.ExtensionKey, out var value) != true
+        )
+        {
+            return;
+        }
+
+        try
+        {
+            var context = value switch
+            {
+                BotRaidLogContext captured => captured,
+                JsonElement { ValueKind: JsonValueKind.Object } json => json.Deserialize<BotRaidLogContext>(),
+                _ => null
+            };
+
+            if (context is not null)
+            {
+                botLogData.RaidId = context.RaidId;
+                botLogData.Map = context.Map;
+                botLogData.ReferenceLevel = context.ReferenceLevel;
+            }
+        }
+        catch (JsonException)
+        {
+            // ignored
+        }
     }
 
     private void SetTierInformation(BotLogData botLogData, Info? botInfo, bool isApbsBot)
@@ -150,7 +183,11 @@ public class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
 
         var vestInformation = itemHelper.GetItem(vestItem.Template).Value;
 
-        var armor = new BotArmorLog { Id = GetId(vestItem) ?? string.Empty, Name = GetName(vestItem) ?? "Unknown" };
+        var armor = new BotArmorLog
+        {
+            Id = GetId(vestItem) ?? string.Empty,
+            Name = GetName(vestItem) ?? "Unknown"
+        };
 
         if (vestInformation?.Properties?.Slots?.Any() == true)
         {
@@ -178,7 +215,7 @@ public class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
             Name = GetName(weapon) ?? "Unknown",
             CaliberId = GetId(caliber),
             Caliber = GetName(caliber),
-            Attachments = GetWeaponAttachments(weapon, attachments, 0).ToList(),
+            Attachments = GetWeaponAttachments(weapon, attachments, 0).ToList()
         };
     }
 
@@ -195,7 +232,7 @@ public class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
             {
                 Name = GetName(item) ?? "Unknown",
                 Slot = item.SlotId,
-                Depth = depth,
+                Depth = depth
             };
 
             foreach (var child in GetWeaponAttachments(item, attachments, depth + 1))
@@ -207,7 +244,13 @@ public class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
 
     private BotEquipmentLog? GetEquipment(Item? item)
     {
-        return item == null ? null : new BotEquipmentLog { Id = GetId(item) ?? string.Empty, Name = GetName(item) ?? "Unknown" };
+        return item == null
+            ? null
+            : new BotEquipmentLog
+            {
+                Id = GetId(item) ?? string.Empty,
+                Name = GetName(item) ?? "Unknown"
+            };
     }
 
     private Item? GetSlot(IEnumerable<Item> botInventory, string slotId)
@@ -251,4 +294,7 @@ public class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
     {
         return botInventory.Count(i => _grenadeList.Contains(i.Template));
     }
+
+    [GeneratedRegex("<[^>]+>")]
+    private static partial Regex MyRegex();
 }

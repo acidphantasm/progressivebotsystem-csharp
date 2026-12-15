@@ -4,6 +4,7 @@
     "ReleaseDate": "December 11, 2026",
     "IsLatest": true,
     "NewFeatures": [
+      "Support for simultaneous Fika Raids - each raid has it's own context for levels and tiering",
       "WebConfig toggles for per mod import exclusions - only supports mods utilizing WTT CommonLib",
       "WebConfig toggle for Importing Modded Ammo for existing calibers - can use dynamic or static weights like the other mod imports",
       "WebConfig toggle for dynamically lowering equipment `Variant` weight - multiple duplicate items with just colour changes",
@@ -35,7 +36,7 @@
       "Added missing attachments",
       "Added some compatibility checks to headwear & earphones to help ensure if both roll to generate, a valid pairing is found",
       "Added specific compatibility for the WTT Patriot M4A1 & A-545 & MSBS so it can use optics correctly after importing",
-      "Added more details to the bot generation logs, like what attachments they selected for their weapons",
+      "Added more details to the bot generation logs, such as weapon attachments, raid specific data, level distribution, etc",
       "Added weapon generation retrying for another valid build before falling back to a preset default",
       "Removed a bunch of legacy reflection for APBS vs non APBS controlled bots",
       "Removed or summarized multiple debug logs for you heathens that run debug logging on"

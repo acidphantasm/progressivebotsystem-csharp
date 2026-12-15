@@ -6,6 +6,10 @@ public class BotLogData
 {
     public DateTime Timestamp { get; set; }
 
+    public string? RaidId { get; set; }
+    public string? Map { get; set; }
+    public int? ReferenceLevel { get; set; }
+
     public BotLogType BotType { get; set; }
 
     public bool IsApbsBot { get; set; }

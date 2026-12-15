@@ -59,6 +59,18 @@
                     <MudText Typo="Typo.overline">Spawned</MudText>
                     <MudText>@bot.Timestamp.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture)</MudText>
                 </MudItem>
+                <MudItem xs="12" sm="6">
+                    <MudText Typo="Typo.overline">Raid</MudText>
+                    <MudText>@(bot.RaidId ?? "Unknown raid")</MudText>
+                </MudItem>
+                <MudItem xs="6" sm="3">
+                    <MudText Typo="Typo.overline">Map</MudText>
+                    <MudText>@(bot.Map ?? "—")</MudText>
+                </MudItem>
+                <MudItem xs="6" sm="3">
+                    <MudText Typo="Typo.overline">Reference Level</MudText>
+                    <MudText>@(bot.ReferenceLevel?.ToString(CultureInfo.InvariantCulture) ?? "—")</MudText>
+                </MudItem>
             </MudGrid>
 
             <MudDivider Class="my-2"/>

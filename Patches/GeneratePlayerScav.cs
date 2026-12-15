@@ -8,6 +8,8 @@ using SPTarkov.Server.Core.Models.Eft.Common;
 using SPTarkov.Server.Core.Models.Spt.Tables;
 using SPTarkov.Server.Core.Utils;
 
+// ReSharper disable InconsistentNaming
+
 namespace ProgressiveBotSystem.Patches;
 
 [Injectable]
@@ -119,7 +121,7 @@ public class GeneratePlayerScavPatch : AbstractPatch
                 "RightArm" => newBotBodyParts.RightArm,
                 "LeftLeg" => newBotBodyParts.LeftLeg,
                 "RightLeg" => newBotBodyParts.RightLeg,
-                _ => null,
+                _ => null
             };
 
             if (sourceMinMax == null)
