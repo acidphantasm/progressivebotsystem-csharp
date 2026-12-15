@@ -23,7 +23,6 @@ public class StaticRouterHooks : StaticRouter
     private static ApbsLogger _apbsLogger = null!;
     private static JsonUtil _jsonUtil = null!;
     private static BotLogService _botLogService = null!;
-    private static ProfileHelper _profileHelper = null!;
     private static ProfileActivityService _profileActivityService = null!;
     private static CustomBotLootCacheService _customBotLootCacheService = null!;
     private static RaidStateService _raidStateService = null!;
@@ -43,7 +42,6 @@ public class StaticRouterHooks : StaticRouter
         _jsonUtil = jsonUtil;
         _apbsLogger = apbsLogger;
         _botLogService = botLogService;
-        _profileHelper = profileHelper;
         _profileActivityService = profileActivityService;
         _customBotLootCacheService = customBotLootCacheService;
         _raidStateService = raidStateService;
@@ -135,7 +133,6 @@ public class StaticRouterHooks : StaticRouter
                 {
                     try
                     {
-                        var fullProfile = _profileHelper.GetFullProfile(sessionId);
                         var startResponse = _jsonUtil.Deserialize<GetBodyResponseData<GameStartResponse>>(output);
                         if (startResponse?.Data is { UtcTime: > 0 })
                         {
@@ -143,7 +140,6 @@ public class StaticRouterHooks : StaticRouter
                         }
 
                         _raidStateService.UpdateProfile(sessionId);
-                        _apbsLogger.Debug($"Fresh Profile: {fullProfile.ProfileInfo.IsWiped.Value}");
                     }
                     catch (Exception ex)
                     {
@@ -158,9 +154,7 @@ public class StaticRouterHooks : StaticRouter
                 {
                     try
                     {
-                        var fullProfile = _profileHelper.GetFullProfile(sessionId);
                         _raidStateService.UpdateProfile(sessionId);
-                        _apbsLogger.Debug($"Fresh Profile: {fullProfile.ProfileInfo.IsWiped.Value}");
                     }
                     catch (Exception ex)
                     {
@@ -168,7 +162,7 @@ public class StaticRouterHooks : StaticRouter
                     }
                     return output!;
                 }
-            ),
+            )
         ];
     }
 }
