@@ -1660,7 +1660,7 @@ public class CustomBotEquipmentModGenerator(
             if (logger.IsLogEnabled(LogLevel.Debug))
             {
                 logger.Debug(
-                    $"Unable to find compatible mod of type: {parentSlot.Name}, in slot: {request.ModSlot} reason: {chosenModResult.Reason}"
+                    $"[APBS] Unable to find compatible mod of type: {parentSlot.Name}, in slot: {request.ModSlot} reason: {chosenModResult.Reason}"
                 );
             }
         }
@@ -1690,7 +1690,7 @@ public class CustomBotEquipmentModGenerator(
             if (parentSlot.Required)
             {
                 logger.Warning(
-                    $"Required slot unable to be filled, {request.ModSlot} on {request.ParentTemplate.Name} {request.ParentTemplate.Id} for weapon: {request.Weapon.First().Template}"
+                    $"[APBS] Required slot unable to be filled, {request.ModSlot} on {request.ParentTemplate.Name} {request.ParentTemplate.Id} for weapon: {request.Weapon.First().Template}"
                 );
             }
 
