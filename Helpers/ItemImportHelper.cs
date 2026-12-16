@@ -46,8 +46,10 @@ public class ItemImportHelper(
         ("Caliber40x46.json", "Caliber40x46"),
         ("Caliber46x30.json", "Caliber46x30"),
         ("Caliber57x28.json", "Caliber57x28"),
+        ("Caliber58x42.json", "Caliber58x42"),
         ("Caliber68x51.json", "Caliber68x51"),
         ("Caliber86x70.json", "Caliber86x70"),
+        ("Caliber93x64.json", "Caliber93x64"),
         ("Caliber127x33.json", "Caliber127x33"),
         ("Caliber127x55.json", "Caliber127x55"),
         ("Caliber127x99.json", "Caliber127x99"),
@@ -60,6 +62,7 @@ public class ItemImportHelper(
         ("Caliber762x39.json", "Caliber762x39"),
         ("Caliber762x51.json", "Caliber762x51"),
         ("Caliber762x54R.json", "Caliber762x54R"),
+        ("Caliber784x49.json", "Caliber784x49"),
         ("Caliber1143x23ACP.json", "Caliber1143x23ACP"),
     ];
 
