@@ -757,7 +757,7 @@ public class CustomBotWeaponGenerator(
                 continue;
             }
 
-            var requiredSlots = modTemplate?.Properties?.Slots?.Where(slot => slot.Required.GetValueOrDefault(false)) ?? [];
+            var requiredSlots = modTemplate?.Properties?.Slots?.Where(slot => slot.Required) ?? [];
             if (!requiredSlots.Any())
             {
                 // No required slots, skip to next item in weapon
@@ -841,12 +841,7 @@ public class CustomBotWeaponGenerator(
             && randomUtil.GetChance100(ModConfig.Config.GeneralConfig.LooseAmmoChance)
         )
         {
-            AddAmmoStackToInventory(
-                botId,
-                generatedWeaponResult.ChosenAmmoTemplate,
-                ammoTemplate.Value.Properties.StackMaxSize ?? 0,
-                inventory
-            );
+            AddAmmoStackToInventory(botId, generatedWeaponResult.ChosenAmmoTemplate, ammoTemplate.Value.Properties.StackMaxSize, inventory);
         }
 
         // Has an UBGL
@@ -876,7 +871,7 @@ public class CustomBotWeaponGenerator(
             botId,
             botConfig.SecureContainerAmmoStackCount,
             generatedWeaponResult.ChosenAmmoTemplate,
-            ammoTemplate.Value.Properties.StackMaxSize ?? 0,
+            ammoTemplate.Value.Properties.StackMaxSize,
             inventory
         );
     }

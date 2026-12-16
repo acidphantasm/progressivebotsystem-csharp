@@ -2,7 +2,6 @@
 using HarmonyLib;
 using ProgressiveBotSystem.Globals;
 using ProgressiveBotSystem.Helpers;
-using ProgressiveBotSystem.Models;
 using SPTarkov.Common.Extensions;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Reflection.Patching;
@@ -49,12 +48,7 @@ public class GenerateBotLevel : AbstractPatch
     }
 
     [PatchPrefix]
-    public static bool Prefix(
-        ref RandomisedBotLevelResult __result,
-        MinMax<int> levelDetails,
-        BotGenerationDetails botGenerationDetails,
-        BotBase bot
-    )
+    public static bool Prefix(ref RandomisedBotLevelResult __result, BotGenerationDetails botGenerationDetails, BotBase bot)
     {
         if (RaidInformation.FreshProfile)
         {
@@ -73,6 +67,7 @@ public class GenerateBotLevel : AbstractPatch
         }
 
         var expTable = _globalTable.Configuration.Exp.Level.ExperienceTable;
+        var levelDetails = new MinMax<int>(1, expTable.Length);
         var selection = _populationHelper.GenerateLevel(botGenerationDetails, levelDetails, expTable.Length);
         var level = selection.Level;
         var rollover =

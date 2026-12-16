@@ -352,7 +352,7 @@ public class CustomBotEquipmentModGenerator(
 
             if (settings.CheckHeadgearModCompatibility)
             {
-                if (modPoolToChooseFrom.Count == 0 && !itemSlotTemplate.Required.GetValueOrDefault(false))
+                if (modPoolToChooseFrom.Count == 0 && !itemSlotTemplate.Required)
                 {
                     continue;
                 }
@@ -384,14 +384,14 @@ public class CustomBotEquipmentModGenerator(
             }
 
             // Compatible item not found but slot REQUIRES item, get random item from db
-            if (!found && itemSlotTemplate.Required.GetValueOrDefault(false))
+            if (!found && itemSlotTemplate.Required)
             {
                 modTpl = GetRandomModTplFromItemDb(modTpl ?? MongoId.Empty(), itemSlotTemplate, modSlotName, equippedItems);
                 found = modTpl is not null;
             }
 
             // Compatible item not found + not required - skip
-            if (!(found || itemSlotTemplate.Required.GetValueOrDefault(false)))
+            if (!(found || itemSlotTemplate.Required))
             {
                 continue;
             }
@@ -750,7 +750,13 @@ public class CustomBotEquipmentModGenerator(
                 ConflictingItemTpls = request.ConflictingItemTpls,
                 BotData = request.BotData,
             };
-            var modToAdd = ChooseModToPutIntoSlot(modToSpawnRequest, questData, weaponTpl, weaponMods: request.ModPool, attachmentParentId: request.WeaponId);
+            var modToAdd = ChooseModToPutIntoSlot(
+                modToSpawnRequest,
+                questData,
+                weaponTpl,
+                weaponMods: request.ModPool,
+                attachmentParentId: request.WeaponId
+            );
 
             // Compatible mod not found
             if (modToAdd is null)
@@ -1044,7 +1050,7 @@ public class CustomBotEquipmentModGenerator(
 
                 var pool = items
                     .Where(id => IsWeaponOptic(id) && !_globallyBlacklistedMods.Contains(id))
-                    .Where(id => !(itemHelper.GetItem(id).Value?.Properties?.Slots?.Any(s => s.Required == true) ?? false))
+                    .Where(id => !(itemHelper.GetItem(id).Value?.Properties?.Slots?.Any(s => s.Required) ?? false))
                     .ToHashSet();
                 var slotTemplate = GetModItemSlotFromDbTemplate(slot, handguardTemplate);
                 if (pool.Count == 0 || slotTemplate is null)
@@ -1406,10 +1412,7 @@ public class CustomBotEquipmentModGenerator(
         }
 
         var spawnMod = randomUtil.RollChance(modSpawnChances.GetValueOrDefault(modSlotName.ToLowerInvariant()));
-        if (
-            !spawnMod
-            && (slotRequired.GetValueOrDefault(false) || (botEquipConfig.WeaponSlotIdsToMakeRequired?.Contains(modSlotName) ?? false))
-        )
+        if (!spawnMod && (slotRequired || (botEquipConfig.WeaponSlotIdsToMakeRequired?.Contains(modSlotName) ?? false)))
         // Edge case: Mod is required but spawn chance roll failed, choose default mod spawn for slot
         {
             return ModSpawn.DEFAULT_MOD;
@@ -1494,7 +1497,8 @@ public class CustomBotEquipmentModGenerator(
         }
 
         var primaryOpticPath = IsPrimaryOpticPath(request, attachmentParentId);
-        var preferMagnified = weaponMods is not null
+        var preferMagnified =
+            weaponMods is not null
             && OpticHelper.IsLongRangeWeapon(itemHelper, weaponTemplate.Id)
             && primaryOpticPath
             && !(questData?.RequiredWeaponMods.Count > 0);
@@ -1505,9 +1509,15 @@ public class CustomBotEquipmentModGenerator(
                 return pool;
             }
 
-            var preferred = pool.Where(id => OpticHelper.HasMagnifiedOpticPath(
-                itemHelper, id, weaponMods!, candidate => !IsModBanned(candidate, request.BotData.Role, questData)
-            )).ToHashSet();
+            var preferred = pool.Where(id =>
+                    OpticHelper.HasMagnifiedOpticPath(
+                        itemHelper,
+                        id,
+                        weaponMods!,
+                        candidate => !IsModBanned(candidate, request.BotData.Role, questData)
+                    )
+                )
+                .ToHashSet();
             return preferred.Count > 0 ? preferred : pool;
         }
         modPool = PreferMagnified(modPool ?? []);
@@ -1618,9 +1628,16 @@ public class CustomBotEquipmentModGenerator(
         modPool = ApplyGlobalModBlacklist(modPool ?? [], request.BotData.Role, questData);
 
         modPool = PreferMagnified(modPool);
-        var magnifiedOnly = preferMagnified && modPool.Any(id => OpticHelper.HasMagnifiedOpticPath(
-            itemHelper, id, weaponMods!, candidate => !IsModBanned(candidate, request.BotData.Role, questData)
-        ));
+        var magnifiedOnly =
+            preferMagnified
+            && modPool.Any(id =>
+                OpticHelper.HasMagnifiedOpticPath(
+                    itemHelper,
+                    id,
+                    weaponMods!,
+                    candidate => !IsModBanned(candidate, request.BotData.Role, questData)
+                )
+            );
 
         // Pick random mod that's compatible
         var chosenModResult = GetCompatibleWeaponModTplForSlotFromPool(
@@ -1631,14 +1648,14 @@ public class CustomBotEquipmentModGenerator(
             request.Weapon,
             request.ModSlot
         );
-        if (chosenModResult.SlotBlocked.GetValueOrDefault(false) && !parentSlot.Required.GetValueOrDefault(false))
+        if (chosenModResult.SlotBlocked.GetValueOrDefault(false) && !parentSlot.Required)
         // Don't bother trying to fit mod, slot is completely blocked
         {
             return null;
         }
 
         // Log if mod chosen was incompatible
-        if (chosenModResult.Incompatible.GetValueOrDefault(false) && !parentSlot.Required.GetValueOrDefault(false))
+        if (chosenModResult.Incompatible.GetValueOrDefault(false) && !parentSlot.Required)
         {
             if (logger.IsLogEnabled(LogLevel.Debug))
             {
@@ -1649,7 +1666,7 @@ public class CustomBotEquipmentModGenerator(
         }
 
         // Get random mod to attach from items db for required slots if none found above
-        if (!(chosenModResult.Found ?? false) && parentSlot != null && (parentSlot.Required ?? false))
+        if (!(chosenModResult.Found ?? false) && parentSlot != null && parentSlot.Required)
         {
             chosenModResult.ChosenTemplate = GetRandomModTplFromItemDb(
                 MongoId.Empty(),
@@ -1663,14 +1680,14 @@ public class CustomBotEquipmentModGenerator(
         }
 
         // Compatible item not found + not required
-        if (!chosenModResult.Found.GetValueOrDefault(false) && parentSlot is not null && !parentSlot.Required.GetValueOrDefault(false))
+        if (!chosenModResult.Found.GetValueOrDefault(false) && parentSlot is not null && !parentSlot.Required)
         {
             return null;
         }
 
         if (!(chosenModResult.Found ?? false) && parentSlot is not null)
         {
-            if (parentSlot.Required.GetValueOrDefault(false))
+            if (parentSlot.Required)
             {
                 logger.Warning(
                     $"Required slot unable to be filled, {request.ModSlot} on {request.ParentTemplate.Name} {request.ParentTemplate.Id} for weapon: {request.Weapon.First().Template}"
@@ -2336,7 +2353,10 @@ public class CustomBotEquipmentModGenerator(
     public bool WeaponModComboIsIncompatible(IEnumerable<Item> weapon, MongoId modTpl)
     {
         // STM-9 + AR-15 Lone Star Ion Lite handguard
-        if (weapon.First().Template == ItemTpl.SMG_SOYUZTM_STM9_GEN2_9X19_CARBINE && modTpl == ItemTpl.HANDGUARD_AR15_LONE_STAR_ION_LITE)
+        if (
+            weapon.First().Template == ItemTpl.ASSAULTCARBINE_SOYUZTM_STM9_GEN2_9X19_CARBINE
+            && modTpl == ItemTpl.HANDGUARD_AR15_LONE_STAR_ION_LITE
+        )
         {
             return true;
         }
@@ -2395,7 +2415,11 @@ public class CustomBotEquipmentModGenerator(
     )
     {
         // Find compatible mods and make an array of them
-        var allowedItems = ApplyGlobalModBlacklist(allowedPool ?? parentSlot.Properties.Filters.First().Filter.ToHashSet(), botRole, questData);
+        var allowedItems = ApplyGlobalModBlacklist(
+            allowedPool ?? parentSlot.Properties.Filters.First().Filter.ToHashSet(),
+            botRole,
+            questData
+        );
 
         // Find mod item that fits slot from sorted mod array
         var exhaustableModPool = CreateExhaustableArray(allowedItems);
@@ -2458,7 +2482,7 @@ public class CustomBotEquipmentModGenerator(
         if (!modToAdd.Value.Key)
         {
             // Parent slot must be filled but db object is invalid, show warning and return false
-            if (slotAddedToTemplate.Required ?? false)
+            if (slotAddedToTemplate.Required)
             {
                 logger.Warning(
                     serverLocalisationService.GetText(

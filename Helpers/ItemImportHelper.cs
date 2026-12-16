@@ -204,9 +204,9 @@ public class ItemImportHelper(
     [
         ItemTpl.ASSAULTRIFLE_MASTER_HAND,
         ItemTpl.BACKPACK_MYSTERY_RANCH_TERRAPLANE,
-        ItemTpl.MACHINEGUN_NSV_UTYOS_127X108_HEAVY_MACHINE_GUN,
-        ItemTpl.MACHINEGUN_AGS30_30X29MM_AUTOMATIC_GRENADE_LAUNCHER,
-        ItemTpl.MACHINEGUN_KALASHNIKOV_PKTM_762X54R_MODERNIZED_TANK_MACHINE_GUN,
+        ItemTpl.STATIONARYWEAPON_NSV_UTYOS_127X108_HEAVY_MACHINE_GUN,
+        ItemTpl.STATIONARYWEAPON_AGS30_30X29MM_AUTOMATIC_GRENADE_LAUNCHER,
+        ItemTpl.STATIONARYWEAPON_KALASHNIKOV_PKTM_762X54R_MODERNIZED_TANK_MACHINE_GUN,
         ItemTpl.SIGNALPISTOL_ZID_SP81_26X75_SIGNAL_PISTOL,
         ItemTpl.FLARE_RSP30_REACTIVE_SIGNAL_CARTRIDGE_BLUE,
         ItemTpl.FLARE_RSP30_REACTIVE_SIGNAL_CARTRIDGE_FIREWORK,
@@ -217,9 +217,10 @@ public class ItemImportHelper(
         ItemTpl.FLARE_ROP30_REACTIVE_FLARE_CARTRIDGE_WHITE,
         ItemTpl.GRENADELAUNCHER_FN40GL_02,
         ItemTpl.GRENADELAUNCHER_FN40GL_03,
-        ItemTpl.KNIFE_SUPERFORS_DB_2020_DEAD_BLOW_HAMMER,
-        ItemTpl.KNIFE_INFECTIOUS_STRIKE,
-        ItemTpl.KNIFE_CHAINED_LABRYS,
+        ItemTpl.TWOHANDEDMELEE_SUPERFORS_DB_2020_DEAD_BLOW_HAMMER,
+        ItemTpl.ONEHANDEDSHORTMELEE_INFECTIOUS_STRIKE,
+        ItemTpl.ONEHANDEDSHORTMELEE_INFECTIOUS_POWERFUL_STRIKE,
+        ItemTpl.TWOHANDEDMELEE_CHAINED_LABRYS,
         ItemTpl.AMMO_23X75_CHER7M,
         ItemTpl.AMMO_40X46_M716,
         ItemTpl.AMMO_556X45_6MM_BB,
@@ -1530,7 +1531,7 @@ public class ItemImportHelper(
     /// <summary>Includes magazines and cylinders needed to feed bot weapons, even when marked optional.</summary>
     public static bool IsRequiredWeaponSlot(Slot slot)
     {
-        return slot.Required == true || slot.Name?.StartsWith("mod_magazine", StringComparison.OrdinalIgnoreCase) == true;
+        return slot.Required || slot.Name?.StartsWith("mod_magazine", StringComparison.OrdinalIgnoreCase) == true;
     }
 
     public bool IsBannedAttachment(MongoId itemId)
@@ -1634,7 +1635,8 @@ public class ItemImportHelper(
     {
         return (
                 parentItem.Id == ItemTpl.MARKSMANRIFLE_VSS_VINTOREZ_9X39_SPECIAL_SNIPER_RIFLE
-                || parentItem.Id == ItemTpl.ASSAULTCARBINE_AS_VAL_9X39_SPECIAL_ASSAULT_RIFLE
+                || parentItem.Id == ItemTpl.ASSAULTRIFLE_AS_VAL_9X39_SPECIAL_ASSAULT_RIFLE
+                || parentItem.Id == ItemTpl.ASSAULTRIFLE_AS_VAL_MOD4_9X39_SPECIAL_ASSAULT_RIFLE
             )
             && slot == "mod_mount_000";
     }

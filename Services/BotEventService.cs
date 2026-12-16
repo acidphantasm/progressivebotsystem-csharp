@@ -38,7 +38,7 @@ public class BotEventService(DataLoader dataLoader, DateHelper dateHelper, ApbsL
             {
                 bot.Equipment[ApbsEquipmentSlots.Headwear] = new Dictionary<MongoId, double>
                 {
-                    [ItemTpl.HEADWEAR_JACKOLANTERN_TACTICAL_PUMPKIN_HELMET] = 1,
+                    [ItemTpl.HELMET_JACKOLANTERN_TACTICAL_PUMPKIN] = 1,
                 };
             }
 
@@ -67,7 +67,7 @@ public class BotEventService(DataLoader dataLoader, DateHelper dateHelper, ApbsL
             {
                 bot.Equipment[ApbsEquipmentSlots.Headwear] = new Dictionary<MongoId, double>
                 {
-                    [ItemTpl.HEADWEAR_MASKA1SCH_BULLETPROOF_HELMET_CHRISTMAS_EDITION] = 1,
+                    [ItemTpl.HELMET_MASKA1SCH_BULLETPROOF_HELMET_CHRISTMAS_EDITION] = 1,
                 };
                 bot.Equipment[ApbsEquipmentSlots.ArmorVest] = new Dictionary<MongoId, double>
                 {
@@ -77,9 +77,9 @@ public class BotEventService(DataLoader dataLoader, DateHelper dateHelper, ApbsL
             }
 
             var modsData = GetTierModsData(i);
-            if (modsData.TryGetValue(ItemTpl.HEADWEAR_MASKA1SCH_BULLETPROOF_HELMET_CHRISTMAS_EDITION, out var killaChristmasHelmet))
+            if (modsData.TryGetValue(ItemTpl.HELMET_MASKA1SCH_BULLETPROOF_HELMET_CHRISTMAS_EDITION, out var killaChristmasHelmet))
             {
-                killaChristmasHelmet["mod_equipment"] = [ItemTpl.ARMOREDEQUIPMENT_MASKA1SCH_FACE_SHIELD_KILLA_EDITION];
+                killaChristmasHelmet["mod_equipment"] = [ItemTpl.FACESHIELDS_MASKA1SCH_FACE_SHIELD_KILLA_EDITION];
             }
 
             var chanceData = GetTierChancesData(i);
@@ -100,6 +100,7 @@ public class BotEventService(DataLoader dataLoader, DateHelper dateHelper, ApbsL
         }
         apbsLogger.Warning("IT IS CHRISTMAS TIME? Where's my gift?");
     }
+
     private EquipmentTierData GetTierEquipmentData(int tier)
     {
         return !dataLoader.AllTierDataDirty.Tiers.TryGetValue(tier, out var tierData)

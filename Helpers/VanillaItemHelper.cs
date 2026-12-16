@@ -32,9 +32,9 @@ public class VanillaItemHelper(
         .ToHashSet();
     private readonly Dictionary<MongoId, string> _armbandMap = new();
     private readonly Dictionary<MongoId, string> _armorvestMap = new();
-    private readonly Dictionary<MongoId, string> _armouredRigMap = new();
 
     private readonly Dictionary<MongoId, string> _armourPlates = new();
+    private readonly Dictionary<MongoId, string> _armouredRigMap = new();
     private readonly Dictionary<MongoId, string> _backpackMap = new();
     private readonly Dictionary<MongoId, string> _bearBodyMap = new();
     private readonly Dictionary<MongoId, string> _bearFeetMap = new();
@@ -229,7 +229,7 @@ public class VanillaItemHelper(
             {
                 (id, item) =>
                     item.Properties?.IsStationaryWeapon != true
-                    && id != ItemTpl.MACHINEGUN_KALASHNIKOV_PKTM_762X54R_MODERNIZED_TANK_MACHINE_GUN
+                    && id != ItemTpl.STATIONARYWEAPON_KALASHNIKOV_PKTM_762X54R_MODERNIZED_TANK_MACHINE_GUN
                     && (
                         itemHelper.IsOfBaseclasses(id, _primaryBaseClasses)
                             && id != ItemTpl.GRENADELAUNCHER_FN40GL_02
@@ -240,8 +240,8 @@ public class VanillaItemHelper(
                             && !itemHelper.GetItemName(id).Contains("ZiD SP")
                             && !itemHelper.GetItemName(id).Contains("NSV Utyos")
                             && !itemHelper.GetItemName(id).Contains("Master Hand")
-                        || id == ItemTpl.REVOLVER_MTS25512_12GA_SHOTGUN
-                        || id == ItemTpl.REVOLVER_MILKOR_M32A1_MSGL_40MM_GRENADE_LAUNCHER
+                        || id == ItemTpl.REVOLVERSHOTGUN_MTS25512_12GA_SHOTGUN
+                        || id == ItemTpl.REVOLVERLAUNCHER_MILKOR_M32A1_MSGL_40MM_GRENADE_LAUNCHER
                     ),
                 _primaryWeaponMap
             },
@@ -250,8 +250,8 @@ public class VanillaItemHelper(
                     item.Properties?.IsStationaryWeapon != true
                     && (
                         itemHelper.IsOfBaseclasses(id, _holsterBaseClasses)
-                            && id != ItemTpl.REVOLVER_MTS25512_12GA_SHOTGUN
-                            && id != ItemTpl.REVOLVER_MILKOR_M32A1_MSGL_40MM_GRENADE_LAUNCHER
+                            && id != ItemTpl.REVOLVERSHOTGUN_MTS25512_12GA_SHOTGUN
+                            && id != ItemTpl.REVOLVERLAUNCHER_MILKOR_M32A1_MSGL_40MM_GRENADE_LAUNCHER
                         || id == ItemTpl.SHOTGUN_MP43_12GA_SAWEDOFF_DOUBLEBARREL
                     ),
                 _holsterMap
@@ -269,9 +269,10 @@ public class VanillaItemHelper(
             {
                 (id, _) =>
                     itemHelper.IsOfBaseclass(id, BaseClasses.KNIFE)
-                    && id != ItemTpl.KNIFE_SUPERFORS_DB_2020_DEAD_BLOW_HAMMER
-                    && id != ItemTpl.KNIFE_INFECTIOUS_STRIKE
-                    && id != ItemTpl.KNIFE_CHAINED_LABRYS,
+                    && id != ItemTpl.TWOHANDEDMELEE_SUPERFORS_DB_2020_DEAD_BLOW_HAMMER
+                    && id != ItemTpl.ONEHANDEDSHORTMELEE_INFECTIOUS_POWERFUL_STRIKE
+                    && id != ItemTpl.ONEHANDEDSHORTMELEE_INFECTIOUS_STRIKE
+                    && id != ItemTpl.TWOHANDEDMELEE_CHAINED_LABRYS,
                 _scabbardMap
             },
             { (id, _) => itemHelper.IsOfBaseclass(id, BaseClasses.POCKETS), _pocketMap },
@@ -282,10 +283,7 @@ public class VanillaItemHelper(
                 (id, _) => itemHelper.IsOfBaseclass(id, BaseClasses.BACKPACK) && id != ItemTpl.BACKPACK_MYSTERY_RANCH_TERRAPLANE,
                 _backpackMap
             },
-            {
-                (id, item) => itemHelper.IsOfBaseclass(id, BaseClasses.HEADPHONES) && item.Properties?.BlocksEarpiece != true,
-                _earpieceMap
-            },
+            { (id, item) => itemHelper.IsOfBaseclass(id, BaseClasses.HEADPHONES) && item.Properties?.BlocksEarpiece != true, _earpieceMap },
             { (id, _) => itemHelper.IsOfBaseclass(id, BaseClasses.VISORS), _eyewearMap },
             { (id, _) => itemHelper.IsOfBaseclass(id, BaseClasses.FACE_COVER), _facecoverMap },
             { (id, _) => itemHelper.IsOfBaseclass(id, BaseClasses.HEADWEAR), _headwearMap },

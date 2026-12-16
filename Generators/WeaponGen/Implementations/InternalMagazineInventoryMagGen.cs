@@ -68,7 +68,7 @@ public class ApbsInternalMagazineInventoryMagGen(
 
     private void AddSpareAmmo(ApbsInventoryMagGen inventoryMagGen, TemplateItem ammoTemplate, bool isShotgun)
     {
-        var maxStackSize = ammoTemplate.Properties.StackMaxSize ?? 1;
+        var maxStackSize = ammoTemplate.Properties.StackMaxSize;
         var bulletCount = isShotgun
             ? maxStackSize
             : randomUtil.GetInt(Math.Max(1, (int)Math.Ceiling(maxStackSize * 0.5)), Math.Max(1, (int)(maxStackSize * 0.8)));
