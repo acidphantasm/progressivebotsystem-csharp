@@ -55,6 +55,7 @@ public class VanillaItemHelper(
     private readonly Dictionary<MongoId, string> _caliber545X39Map = new();
     private readonly Dictionary<MongoId, string> _caliber556X45NatoMap = new();
     private readonly Dictionary<MongoId, string> _caliber57X28Map = new();
+    private readonly Dictionary<MongoId, string> _caliber58X42Map = new();
     private readonly Dictionary<MongoId, string> _caliber68X51Map = new();
     private readonly Dictionary<MongoId, string> _caliber725Map = new();
     private readonly Dictionary<MongoId, string> _caliber762X25TtMap = new();
@@ -62,7 +63,9 @@ public class VanillaItemHelper(
     private readonly Dictionary<MongoId, string> _caliber762X39Map = new();
     private readonly Dictionary<MongoId, string> _caliber762X51Map = new();
     private readonly Dictionary<MongoId, string> _caliber762X54RMap = new();
+    private readonly Dictionary<MongoId, string> _caliber784X49Map = new();
     private readonly Dictionary<MongoId, string> _caliber86X70Map = new();
+    private readonly Dictionary<MongoId, string> _caliber93X64Map = new();
     private readonly Dictionary<MongoId, string> _caliber9X18PmMap = new();
     private readonly Dictionary<MongoId, string> _caliber9X19ParaMap = new();
     private readonly Dictionary<MongoId, string> _caliber9X21Map = new();
@@ -140,13 +143,16 @@ public class VanillaItemHelper(
                 { "Caliber545x39", _caliber545X39Map },
                 { "Caliber556x45NATO", _caliber556X45NatoMap },
                 { "Caliber57x28", _caliber57X28Map },
+                { "Caliber58x42", _caliber58X42Map },
                 { "Caliber68x51", _caliber68X51Map },
                 { "Caliber762x25TT", _caliber762X25TtMap },
                 { "Caliber762x35", _caliber762X35Map },
                 { "Caliber762x39", _caliber762X39Map },
                 { "Caliber762x51", _caliber762X51Map },
                 { "Caliber762x54R", _caliber762X54RMap },
+                { "Caliber784x49", _caliber784X49Map },
                 { "Caliber86x70", _caliber86X70Map },
+                { "Caliber93x64", _caliber93X64Map },
                 { "Caliber9x18PM", _caliber9X18PmMap },
                 { "Caliber9x19PARA", _caliber9X19ParaMap },
                 { "Caliber9x21", _caliber9X21Map },
@@ -340,6 +346,10 @@ public class VanillaItemHelper(
                 _caliber57X28Map
             },
             {
+                (id, item) => itemHelper.IsOfBaseclass(id, BaseClasses.AMMO) && item.Properties?.Caliber == "Caliber58x42",
+                _caliber58X42Map
+            },
+            {
                 (id, item) => itemHelper.IsOfBaseclass(id, BaseClasses.AMMO) && item.Properties?.Caliber == "Caliber68x51",
                 _caliber68X51Map
             },
@@ -364,8 +374,16 @@ public class VanillaItemHelper(
                 _caliber762X54RMap
             },
             {
+                (id, item) => itemHelper.IsOfBaseclass(id, BaseClasses.AMMO) && item.Properties?.Caliber == "Caliber784x49",
+                _caliber784X49Map
+            },
+            {
                 (id, item) => itemHelper.IsOfBaseclass(id, BaseClasses.AMMO) && item.Properties?.Caliber == "Caliber86x70",
                 _caliber86X70Map
+            },
+            {
+                (id, item) => itemHelper.IsOfBaseclass(id, BaseClasses.AMMO) && item.Properties?.Caliber == "Caliber93x64",
+                _caliber93X64Map
             },
             {
                 (id, item) =>
