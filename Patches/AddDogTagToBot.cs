@@ -1,6 +1,7 @@
 ﻿using System.Reflection;
 using HarmonyLib;
 using ProgressiveBotSystem.Globals;
+using ProgressiveBotSystem.Helpers;
 using SPTarkov.Common.Extensions;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Reflection.Patching;
@@ -19,6 +20,7 @@ public class AddDogTagToBotPatch : AbstractPatch
 {
     private static WeightedRandomHelper _weightedRandomHelper = null!;
     private static RandomUtil _randomUtil = null!;
+    private static BotActivityHelper _botActivityHelper = null!;
 
     private static readonly Dictionary<string, Dictionary<MongoId, double>> _backportDogtagDictionary = new()
     {
@@ -50,10 +52,11 @@ public class AddDogTagToBotPatch : AbstractPatch
         },
     };
 
-    public AddDogTagToBotPatch(WeightedRandomHelper weightedRandomHelper, RandomUtil randomUtil)
+    public AddDogTagToBotPatch(WeightedRandomHelper weightedRandomHelper, RandomUtil randomUtil, BotActivityHelper botActivityHelper)
     {
         _weightedRandomHelper = weightedRandomHelper;
         _randomUtil = randomUtil;
+        _botActivityHelper = botActivityHelper;
     }
 
     protected override MethodBase GetTargetMethod()
@@ -64,6 +67,11 @@ public class AddDogTagToBotPatch : AbstractPatch
     [PatchPrefix]
     public static bool Prefix(BotBase bot)
     {
+        if (_botActivityHelper.GetGenerationBotGroup(bot.Info?.Settings?.Role ?? string.Empty) is null)
+        {
+            return true;
+        }
+
         // Recover and reset the PrestigeLevel from the GenerateBotLevel patch
         if (bot.Info.TryGetExtensionData(out var extensionData))
         {

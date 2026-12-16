@@ -68,11 +68,7 @@ public class GenerateInventoryPatch : AbstractPatch
         BotGenerationDetails botGenerationDetails
     )
     {
-        if (
-            RaidInformation.FreshProfile
-            || RaidInformation.CurrentSessionId is null
-            || _botActivityHelper.GetEnabledBotGroup(botGenerationDetails.Role) is not { } botGroup
-        )
+        if (_botActivityHelper.GetGenerationBotGroup(botGenerationDetails.Role) is not { } botGroup)
         {
             return true;
         }

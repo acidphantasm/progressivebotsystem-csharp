@@ -22,6 +22,7 @@ public class SetBotAppearancePatch : AbstractPatch
     private static SeasonalEventService _seasonalEventService = null!;
     private static BotEquipmentHelper _botEquipmentHelper = null!;
     private static TierHelper _tierHelper = null!;
+    private static BotActivityHelper _botActivityHelper = null!;
 
     public SetBotAppearancePatch(
         WeightedRandomHelper weightedRandomHelper,
@@ -29,7 +30,8 @@ public class SetBotAppearancePatch : AbstractPatch
         TemplateTable templateTable,
         SeasonalEventService seasonalEventService,
         BotEquipmentHelper botEquipmentHelper,
-        TierHelper tierHelper
+        TierHelper tierHelper,
+        BotActivityHelper botActivityHelper
     )
     {
         _weightedRandomHelper = weightedRandomHelper;
@@ -38,6 +40,7 @@ public class SetBotAppearancePatch : AbstractPatch
         _seasonalEventService = seasonalEventService;
         _botEquipmentHelper = botEquipmentHelper;
         _tierHelper = tierHelper;
+        _botActivityHelper = botActivityHelper;
     }
 
     protected override MethodBase GetTargetMethod()
@@ -48,7 +51,7 @@ public class SetBotAppearancePatch : AbstractPatch
     [PatchPrefix]
     public static bool Prefix(BotBase bot, Appearance appearance, BotGenerationDetails botGenerationDetails)
     {
-        if (!botGenerationDetails.IsPmc)
+        if (!botGenerationDetails.IsPmc || _botActivityHelper.GetGenerationBotGroup(botGenerationDetails.Role) is null)
         {
             return true;
         }

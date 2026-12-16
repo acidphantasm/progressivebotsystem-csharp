@@ -44,12 +44,7 @@ public class GetRandomizedMaxArmorDurabilityPatch : AbstractPatch
     [PatchPrefix]
     public static bool Prefix(ref double __result, TemplateItem? itemTemplate, string? botRole = null)
     {
-        if (
-            RaidInformation.FreshProfile
-            || RaidInformation.CurrentSessionId is null
-            || botRole is null
-            || !_botActivityHelper.IsBotEnabled(botRole)
-        )
+        if (botRole is null || _botActivityHelper.GetGenerationBotGroup(botRole) is null)
         {
             return true;
         }

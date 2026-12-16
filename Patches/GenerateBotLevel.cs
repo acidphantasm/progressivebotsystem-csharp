@@ -26,13 +26,15 @@ public class GenerateBotLevel : AbstractPatch
     private static ProfileHelper _profileHelper = null!;
     private static TierHelper _tierHelper = null!;
     private static BotLevelPopulationHelper _populationHelper = null!;
+    private static BotActivityHelper _botActivityHelper = null!;
 
     public GenerateBotLevel(
         GlobalTable globalTable,
         RandomUtil randomUtil,
         ProfileHelper profileHelper,
         TierHelper tierHelper,
-        BotLevelPopulationHelper populationHelper
+        BotLevelPopulationHelper populationHelper,
+        BotActivityHelper botActivityHelper
     )
     {
         _globalTable = globalTable;
@@ -40,6 +42,7 @@ public class GenerateBotLevel : AbstractPatch
         _profileHelper = profileHelper;
         _tierHelper = tierHelper;
         _populationHelper = populationHelper;
+        _botActivityHelper = botActivityHelper;
     }
 
     protected override MethodBase GetTargetMethod()
@@ -50,7 +53,7 @@ public class GenerateBotLevel : AbstractPatch
     [PatchPrefix]
     public static bool Prefix(ref RandomisedBotLevelResult __result, BotGenerationDetails botGenerationDetails, BotBase bot)
     {
-        if (RaidInformation.FreshProfile)
+        if (_botActivityHelper.GetGenerationBotGroup(botGenerationDetails.Role) is null)
         {
             return true;
         }

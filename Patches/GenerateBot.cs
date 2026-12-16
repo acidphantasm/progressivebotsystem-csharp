@@ -1,6 +1,7 @@
 ﻿using System.Reflection;
 using HarmonyLib;
 using ProgressiveBotSystem.Globals;
+using ProgressiveBotSystem.Helpers;
 using ProgressiveBotSystem.Models;
 using ProgressiveBotSystem.Services;
 using SPTarkov.Common.Extensions;
@@ -17,10 +18,12 @@ namespace ProgressiveBotSystem.Patches;
 public class GenerateBotPatch : AbstractPatch
 {
     private static RaidStateService _raidStateService = null!;
+    private static BotActivityHelper _botActivityHelper = null!;
 
-    public GenerateBotPatch(RaidStateService raidStateService)
+    public GenerateBotPatch(RaidStateService raidStateService, BotActivityHelper botActivityHelper)
     {
         _raidStateService = raidStateService;
+        _botActivityHelper = botActivityHelper;
     }
 
     protected override MethodBase GetTargetMethod()
@@ -29,10 +32,15 @@ public class GenerateBotPatch : AbstractPatch
     }
 
     [PatchPrefix]
-    public static void Prefix(MongoId sessionId, BotGenerationDetails botGenerationDetails, out IDisposable __state)
+    public static void Prefix(MongoId sessionId, BotGenerationDetails botGenerationDetails, out IDisposable? __state)
     {
-        __state = _raidStateService.BeginGeneration(sessionId, botGenerationDetails.IsPlayerScav);
-        if (RaidInformation.CurrentSessionId is not null && !RaidInformation.FreshProfile)
+        // Player scav generation also calls GenerateBot directly
+        __state =
+            RaidInformation.CurrentSessionId == sessionId.ToString()
+                ? null
+                : _raidStateService.BeginGeneration(sessionId, botGenerationDetails.IsPlayerScav);
+
+        if (_botActivityHelper.GetGenerationBotGroup(botGenerationDetails.Role) is not null)
         {
             botGenerationDetails.PlayerLevel = RaidInformation.CurrentRaidLevel;
         }
@@ -41,7 +49,7 @@ public class GenerateBotPatch : AbstractPatch
     [PatchPostfix]
     public static void Postfix(BotBase bot, BotGenerationDetails botGenerationDetails)
     {
-        if (ModConfig.Config?.Debug.EnableBotEquipmentLog == true && RaidInformation.CurrentSnapshot is {} raid)
+        if (ModConfig.Config?.Debug.EnableBotEquipmentLog == true && RaidInformation.CurrentSnapshot is { } raid)
         {
             bot.Info?.AddToExtensionData(BotRaidLogContext.ExtensionKey, new BotRaidLogContext(raid.RaidKey, raid.Location, raid.Level));
         }

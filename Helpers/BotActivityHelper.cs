@@ -21,6 +21,16 @@ public class BotActivityHelper(ApbsLogger apbsLogger) : IOnLoad
         return GetEnabledBotGroup(botType) != null;
     }
 
+    public BotRoleGroup? GetGenerationBotGroup(string botType)
+    {
+        if (RaidInformation.FreshProfile || RaidInformation.CurrentSessionId is null)
+        {
+            return null;
+        }
+
+        return GetEnabledBotGroup(botType);
+    }
+
     public BotRoleGroup? GetEnabledBotGroup(string botType)
     {
         botType = botType.ToLowerInvariant();

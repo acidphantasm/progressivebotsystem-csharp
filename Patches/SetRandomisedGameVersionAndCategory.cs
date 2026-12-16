@@ -19,12 +19,19 @@ public class SetRandomisedGameVersionAndCategoryPatch : AbstractPatch
     private static RandomUtil _randomUtil = default!;
     private static ProfileHelper _profileHelper = default!;
     private static TierHelper _tierHelper = default!;
+    private static BotActivityHelper _botActivityHelper = default!;
 
-    public SetRandomisedGameVersionAndCategoryPatch(RandomUtil randomUtil, ProfileHelper profileHelper, TierHelper tierHelper)
+    public SetRandomisedGameVersionAndCategoryPatch(
+        RandomUtil randomUtil,
+        ProfileHelper profileHelper,
+        TierHelper tierHelper,
+        BotActivityHelper botActivityHelper
+    )
     {
         _randomUtil = randomUtil;
         _profileHelper = profileHelper;
         _tierHelper = tierHelper;
+        _botActivityHelper = botActivityHelper;
     }
 
     protected override MethodBase GetTargetMethod() => AccessTools.Method(typeof(BotGenerator), "SetRandomisedGameVersionAndCategory");
@@ -32,6 +39,11 @@ public class SetRandomisedGameVersionAndCategoryPatch : AbstractPatch
     [PatchPrefix]
     public static bool Prefix(Info botInfo, string __result)
     {
+        if (_botActivityHelper.GetGenerationBotGroup(botInfo.Settings?.Role ?? string.Empty) is null)
+        {
+            return true;
+        }
+
         if (
             ModConfig.Config.PmcBots.Secrets.DeveloperSettings.DevNames.Enable
             && ModConfig.Config.PmcBots.Secrets.DeveloperSettings.DevNames.NameList.Contains(botInfo.Nickname ?? "abcd1234fakename")

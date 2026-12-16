@@ -944,6 +944,11 @@ public class BotConfigHelper(
         var allBotTypes = botTable.Types;
         foreach (var (bot, _) in allBotTypes)
         {
+            if (!botActivityHelper.IsBotEnabled(bot))
+            {
+                continue;
+            }
+
             allBotTypes[bot]!.BotExperience.Level.Min = 1;
             allBotTypes[bot]!.BotExperience.Level.Max = 79;
         }
@@ -1001,7 +1006,7 @@ public class BotConfigHelper(
             }
         }
 
-        if (!ModConfig.Config.PmcBots.WeaponDurability.Enable)
+        if (!ModConfig.Config.PmcBots.Enable || !ModConfig.Config.PmcBots.WeaponDurability.Enable)
         {
             return;
         }
@@ -1065,7 +1070,7 @@ public class BotConfigHelper(
             }
         }
 
-        if (!ModConfig.Config.PmcBots.ArmourDurability.Enable)
+        if (!ModConfig.Config.PmcBots.Enable || !ModConfig.Config.PmcBots.ArmourDurability.Enable)
         {
             return;
         }
@@ -1187,8 +1192,11 @@ public class BotConfigHelper(
             data.WeaponModLimits.LightLaserLimit = ModConfig.Config.GeneralConfig.TacticalLimit;
         }
 
-        botConfigEquipment["pmc"]!.WeaponModLimits!.ScopeLimit = ModConfig.Config.GeneralConfig.ScopeLimit;
-        botConfigEquipment["pmc"]!.WeaponModLimits!.LightLaserLimit = ModConfig.Config.GeneralConfig.TacticalLimit;
+        if (ModConfig.Config.PmcBots.Enable)
+        {
+            botConfigEquipment["pmc"]!.WeaponModLimits!.ScopeLimit = ModConfig.Config.GeneralConfig.ScopeLimit;
+            botConfigEquipment["pmc"]!.WeaponModLimits!.LightLaserLimit = ModConfig.Config.GeneralConfig.TacticalLimit;
+        }
     }
 
     private void AmmoStackCompatibility()
