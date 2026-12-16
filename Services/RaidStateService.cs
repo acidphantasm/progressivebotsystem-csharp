@@ -1,8 +1,10 @@
 ﻿using ProgressiveBotSystem.Globals;
 using ProgressiveBotSystem.Models;
 using SPTarkov.DI.Annotations;
+using SPTarkov.Server.Core.Extensions;
 using SPTarkov.Server.Core.Helpers.Profile;
 using SPTarkov.Server.Core.Models.Common;
+using SPTarkov.Server.Core.Models.Eft.Common.Tables;
 using SPTarkov.Server.Core.Models.Enums;
 using SPTarkov.Server.Core.Services.Profile;
 
@@ -39,7 +41,7 @@ public class RaidStateService(ProfileHelper profileHelper, ProfileActivityServic
         UpdateProfile(
             sessionId,
             info.Level ?? 1,
-            info.PrestigeLevel ?? 0,
+            info.GetPrestigeLevel(PrestigeGameModes.Pve),
             profile.ProfileInfo?.IsWiped == true,
             info.MemberCategory == MemberCategory.UnitTest,
             profile.ProfileInfo?.ProfileId.ToString(),
