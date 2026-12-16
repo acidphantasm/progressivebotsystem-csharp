@@ -22,6 +22,7 @@
       "Web Config redesigned",
       "Preset builder and editor has been redesigned as well to hopefully make it easier",
       "APBS shipped data now use a weighted system that totals 10,000 per category for better tuning",
+      "Rebalanced the level distribution and tier distribution logic",
       "Rebalanced Pmc/Scav loadouts T1-T7",
       "Rebalanced Scav/Pmc/Boss-Follow ammo T1-T7 (90% Scav)",
       "Adjusted many default values in the config - this update is tuned for these defaults",
