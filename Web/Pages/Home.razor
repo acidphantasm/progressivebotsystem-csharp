@@ -1,14 +1,17 @@
 ﻿@page "/progressivebotsystem"
 @layout MainLayout
+@using Microsoft.AspNetCore.Authorization
 @using ProgressiveBotSystem.Models
+@using ProgressiveBotSystem.Utils
 @using ProgressiveBotSystem.Web.Components
 @using SPTarkov.Server.Core.Utils
 @using Version=SemanticVersioning.Version
+@attribute [AllowAnonymous]
 
 @inject FileUtil FileUtil
 @inject JsonUtil JsonUtil
 @inject IHttpClientFactory HttpClientFactory
-@inject ProgressiveBotSystem.Utils.ApbsLogger ApbsLogger
+@inject ApbsLogger ApbsLogger
 
 <MudMainContent>
     <MudContainer>
@@ -98,7 +101,7 @@
         _currentVersion = new ModMetadata().Version.ToString();
 
         if (MainLayout.AppAllowUpdateChecks && (MainLayout.LastUpdateCheck is null
-            || DateTimeOffset.UtcNow - MainLayout.LastUpdateCheck.Value >= UpdateCheckInterval))
+                                                || DateTimeOffset.UtcNow - MainLayout.LastUpdateCheck.Value >= UpdateCheckInterval))
         {
             await CheckForUpdate();
         }
@@ -139,7 +142,7 @@
             var release = await httpClient.GetFromJsonAsync<ReleaseInformation>(
                 "https://api.github.com/repos/acidphantasm/progressivebotsystem-csharp/releases/latest");
 
-            if (release is null || TryParseVersion(release.Version) is not { } latestVersion)
+            if (release is null || TryParseVersion(release.Version) is not {} latestVersion)
             {
                 throw new InvalidDataException($"Invalid release version received: {release?.Version}");
             }

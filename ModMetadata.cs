@@ -15,7 +15,7 @@ public record ModMetadata : IModMetadata, IModBlazorMetadata
     public string Author { get; init; } = "acidphantasm";
     public List<string>? Contributors { get; init; }
     public Version Version { get; init; } = new("2.5.0");
-    public Range SptVersion { get; init; } = new("~4.1.0");
+    public Range SptVersion { get; init; } = new("~4.1.7");
     public List<string>? Incompatibilities { get; init; } = ["li.barlog.andern"];
     public Dictionary<string, Range>? ModDependencies { get; init; }
     public string? Url { get; init; } = "https://github.com/acidphantasm/progressivebotsystem-csharp";
