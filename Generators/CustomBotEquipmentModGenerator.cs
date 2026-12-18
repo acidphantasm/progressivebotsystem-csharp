@@ -1119,7 +1119,13 @@ public class CustomBotEquipmentModGenerator(
             }
 
             var branch = GetWeaponBranch(mount, attachments).ToList();
-            if (!branch.Any(item => IsWeaponOptic(item.Template)))
+            // Mixed-use rails can hold tactical devices in slots named mod_scope.
+            if (
+                !branch.Any(item =>
+                    IsWeaponOptic(item.Template)
+                    || itemHelper.IsOfBaseclasses(item.Template, [BaseClasses.TACTICAL_COMBO, BaseClasses.FLASHLIGHT])
+                )
+            )
             {
                 toRemove.UnionWith(branch.Select(item => item.Id));
             }
@@ -2121,19 +2127,10 @@ public class CustomBotEquipmentModGenerator(
                 continue;
             }
 
-            // Success - Default wanted + only 1 item in pool
-            if (modSpawnType == ModSpawn.DEFAULT_MOD && modPool.Count == 1)
-            {
-                chosenModResult.Found = true;
-                chosenModResult.Incompatible = false;
-                chosenModResult.ChosenTemplate = chosenTpl;
-
-                break;
-            }
-
             // Check if existing weapon mods are incompatible with chosen item
             var existingItemBlockingChoice = weapon.FirstOrDefault(item =>
-                pickedItemDetails.Value.Properties.ConflictingItems?.Contains(item.Template) ?? false
+                (pickedItemDetails.Value.Properties.ConflictingItems?.Contains(item.Template) ?? false)
+                || (itemHelper.GetItem(item.Template).Value?.Properties?.ConflictingItems?.Contains(chosenTpl) ?? false)
             );
             if (existingItemBlockingChoice is not null)
             {
