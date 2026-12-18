@@ -437,7 +437,20 @@ public class VanillaItemHelper(
             { (id, _) => itemHelper.IsOfBaseclass(id, BaseClasses.MONEY), _currencyMap },
             // Attachments
             { (id, _) => itemHelper.IsOfBaseclass(id, BaseClasses.ARMOR_PLATE), _armourPlates },
-            { (id, _) => itemHelper.IsOfBaseclass(id, BaseClasses.MOD), _mods },
+            {
+                (id, _) =>
+                    itemHelper.IsOfBaseclasses(
+                        id,
+                        [
+                            BaseClasses.MOD,
+                            BaseClasses.HELMET_ARMOR,
+                            BaseClasses.HELMET_COVER,
+                            BaseClasses.FACE_SHIELDS,
+                            BaseClasses.HELMET_HEAD_SET,
+                        ]
+                    ),
+                _mods
+            },
         };
 
         foreach (var (id, item) in allItems)
