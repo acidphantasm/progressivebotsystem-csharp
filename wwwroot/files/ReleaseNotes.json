@@ -5,12 +5,17 @@
     "IsLatest": true,
     "NewFeatures": [],
     "Changes": [
+      "Added all new bots to be managed by APBS",
       "Added new weapons",
       "Added new equipment",
       "Added new attachments",
       "Adjusted various logic to align with SPT 5.0"
     ],
-    "BugFixes": [],
+    "BugFixes": [
+      "Resolved the stupid Sanitar medkit items from being massive in secure containers (I keep forgetting this is a thing)",
+      "Resolved Christmas event handling for rigs and quest assignments",
+      "Resolved various optic handling issues that rarely prevented an optic from spawning when it should"
+    ],
     "KnownIssues": []
   },
   {
