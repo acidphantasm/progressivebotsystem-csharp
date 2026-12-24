@@ -9,6 +9,8 @@
       "Added new weapons",
       "Added new equipment",
       "Added new attachments",
+      "Added various explicit compatibility logic for some guns that were too restrictive",
+      "Adjusted various optic scope whitelists for Pmcs",
       "Adjusted various logic to align with SPT 5.0"
     ],
     "BugFixes": [
