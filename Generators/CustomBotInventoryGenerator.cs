@@ -267,9 +267,16 @@ public class CustomBotInventoryGenerator
             GenerateEquipment(earpiece, questData);
         }
 
-        if (questData is not null)
+        // Keep the Christmas armour and rig together when a PMC rolls a quest loadout.
+        var chestQuestData =
+            equipmentPool[ApbsEquipmentSlots.ArmorVest].ContainsKey(ItemTpl.ARMOR_6B13_M_ASSAULT_ARMOR_CHRISTMAS_EDITION)
+            && equipmentPool[ApbsEquipmentSlots.TacticalVest].ContainsKey(ItemTpl.CHESTRIG_BLACKROCK_CHEST_RIG_GRAY)
+                ? null
+                : questData;
+
+        if (chestQuestData is not null)
         {
-            if (questData.RequiredEquipmentSlots.Contains("TacticalVest") || questData.RequiredEquipmentSlots.Contains("ArmorVest"))
+            if (chestQuestData.RequiredEquipmentSlots.Contains("TacticalVest") || chestQuestData.RequiredEquipmentSlots.Contains("ArmorVest"))
             {
                 wornItemChances.EquipmentChances["ArmorVest"] = 100;
             }
@@ -289,7 +296,7 @@ public class CustomBotInventoryGenerator
                 RandomisationDetails = randomisationDetails,
                 GeneratingPlayerLevel = RaidInformation.CurrentRaidLevel,
             },
-            questData
+            chestQuestData
         );
 
         // Bot is flagged as always needing a vest
@@ -312,7 +319,7 @@ public class CustomBotInventoryGenerator
                 RandomisationDetails = randomisationDetails,
                 GeneratingPlayerLevel = RaidInformation.CurrentRaidLevel,
             },
-            questData
+            chestQuestData
         );
     }
 
