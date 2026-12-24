@@ -5,11 +5,11 @@ namespace ProgressiveBotSystem.Models;
 
 public class PresetManifest
 {
-    public const int LegacyVersion = 1;
-    public const int DeltaVersion = 2;
+    public const int LegacyVersion = 3;
+    public const int DeltaVersion = 4;
 
     public string PresetName { get; set; } = string.Empty;
-    public int Version { get; set; } = LegacyVersion;
+    public int Version { get; set; }
 
     [JsonConverter(typeof(JsonStringEnumConverter<PresetType>))]
     public PresetType? PresetType { get; set; }
