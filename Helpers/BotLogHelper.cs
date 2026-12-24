@@ -23,7 +23,7 @@ public partial class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
         "5e340dcdcb6d5863cc5e5efb",
         "617fd91e5539a84ec44ce155",
         "618a431df1eb8e24b8741deb",
-        "66dae7cbeb28f0f96809f325"
+        "66dae7cbeb28f0f96809f325",
     ];
 
     public BotLogData GetBotDetails(BotBase? botBase, bool isApbsBot)
@@ -46,7 +46,7 @@ public partial class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
             GameVersion = string.IsNullOrWhiteSpace(botInfo.GameVersion) ? null : botInfo.GameVersion,
             PrestigeLevel = botInfo.PrestigeLevel ?? 0,
             DogTagId = GetId(GetSlot(botInventory, "Dogtag")),
-            GrenadeCount = GetGrenadeCount(botInventory)
+            GrenadeCount = GetGrenadeCount(botInventory),
         };
 
         SetRaidInformation(botLogData, botInfo);
@@ -74,7 +74,7 @@ public partial class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
             {
                 BotRaidLogContext captured => captured,
                 JsonElement { ValueKind: JsonValueKind.Object } json => json.Deserialize<BotRaidLogContext>(),
-                _ => null
+                _ => null,
             };
 
             if (context is not null)
@@ -183,13 +183,9 @@ public partial class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
 
         var vestInformation = itemHelper.GetItem(vestItem.Template).Value;
 
-        var armor = new BotArmorLog
-        {
-            Id = GetId(vestItem) ?? string.Empty,
-            Name = GetName(vestItem) ?? "Unknown"
-        };
+        var armor = new BotArmorLog { Id = GetId(vestItem) ?? string.Empty, Name = GetName(vestItem) ?? "Unknown" };
 
-        if (vestInformation?.Properties?.Slots?.Any() == true)
+        if (vestInformation?.Properties.Slots?.Any() == true)
         {
             armor.FrontPlateClass = GetPlateClass(GetPlate(botInventory, "Front_plate", vestItem.Id));
             armor.BackPlateClass = GetPlateClass(GetPlate(botInventory, "Back_plate", vestItem.Id));
@@ -215,7 +211,7 @@ public partial class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
             Name = GetName(weapon) ?? "Unknown",
             CaliberId = GetId(caliber),
             Caliber = GetName(caliber),
-            Attachments = GetWeaponAttachments(weapon, attachments, 0).ToList()
+            Attachments = GetWeaponAttachments(weapon, attachments, 0).ToList(),
         };
     }
 
@@ -232,7 +228,7 @@ public partial class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
             {
                 Name = GetName(item) ?? "Unknown",
                 Slot = item.SlotId,
-                Depth = depth
+                Depth = depth,
             };
 
             foreach (var child in GetWeaponAttachments(item, attachments, depth + 1))
@@ -244,13 +240,7 @@ public partial class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
 
     private BotEquipmentLog? GetEquipment(Item? item)
     {
-        return item == null
-            ? null
-            : new BotEquipmentLog
-            {
-                Id = GetId(item) ?? string.Empty,
-                Name = GetName(item) ?? "Unknown"
-            };
+        return item == null ? null : new BotEquipmentLog { Id = GetId(item) ?? string.Empty, Name = GetName(item) ?? "Unknown" };
     }
 
     private Item? GetSlot(IEnumerable<Item> botInventory, string slotId)
@@ -287,7 +277,7 @@ public partial class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
         }
 
         var item = itemHelper.GetItem(plate.Template).Value;
-        return item?.Properties?.ArmorClass;
+        return item?.Properties.ArmorClass;
     }
 
     private int GetGrenadeCount(IEnumerable<Item> botInventory)
