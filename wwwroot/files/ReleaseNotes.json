@@ -1,5 +1,19 @@
 ﻿[
   {
+    "Version": "3.0.0",
+    "ReleaseDate": "December 24, 2026",
+    "IsLatest": true,
+    "NewFeatures": [],
+    "Changes": [
+      "Added new weapons",
+      "Added new equipment",
+      "Added new attachments",
+      "Adjusted various logic to align with SPT 5.0"
+    ],
+    "BugFixes": [],
+    "KnownIssues": []
+  },
+  {
     "Version": "2.5.0",
     "ReleaseDate": "December 11, 2026",
     "IsLatest": true,
