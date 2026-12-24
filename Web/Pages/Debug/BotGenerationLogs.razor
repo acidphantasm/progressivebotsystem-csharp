@@ -8,6 +8,7 @@
 @using ProgressiveBotSystem.Web.Components
 @using SPTarkov.Server.Core.Models.Spt.Tables
 @layout MainLayout
+@attribute [AllowAnonymous]
 @inject BotLogReaderService BotLogReaderService
 @inject AuthenticationStateProvider AuthenticationStateProvider
 @inject IAuthorizationService AuthorizationService
