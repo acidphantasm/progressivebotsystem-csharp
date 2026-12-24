@@ -576,7 +576,7 @@ public class BotConfigHelper(
 
         var currencyStackSize = botConfig.CurrencyStackSize;
         var roubleTpl = ItemTpl.MONEY_ROUBLES;
-        var roubleMaxStack = templateTable.Items[roubleTpl].Properties?.StackMaxSize ?? 1000000;
+        var roubleMaxStack = templateTable.Items[roubleTpl].Properties.StackMaxSize;
         roubleMaxStack = Math.Min(roubleMaxStack, 1000000);
 
         var defaultAssaultRoubleStacks = new Dictionary<string, double>
