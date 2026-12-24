@@ -254,82 +254,77 @@ public class BotConfigHelper(
             return;
         }
 
+        // This is gross looking but much easier to update now
         pmcEquipment.WeaponSightWhitelist = new Dictionary<MongoId, HashSet<MongoId>>();
-        // Assault Carbine
+
         pmcEquipment.WeaponSightWhitelist.TryAdd(
-            "5447b5fc4bdc2d87278b4567",
+            BaseClasses.ASSAULT_CARBINE,
             [
-                "55818ad54bdc2ddc698b4569",
-                "55818acf4bdc2dde698b456b",
-                "55818ae44bdc2dde698b456c",
-                "55818ac54bdc2d5b648b456e",
-                "55818add4bdc2d5b648b456f",
-                "55818aeb4bdc2ddc698b456a",
+                BaseClasses.COLLIMATOR,
+                BaseClasses.COMPACT_COLLIMATOR,
+                BaseClasses.OPTIC_SCOPE,
+                BaseClasses.IRON_SIGHT,
+                BaseClasses.ASSAULT_SCOPE,
+                BaseClasses.SPECIAL_SCOPE,
             ]
         );
-        // Assault Rifle
+
         pmcEquipment.WeaponSightWhitelist.TryAdd(
-            "5447b5f14bdc2d61278b4567",
+            BaseClasses.ASSAULT_RIFLE,
+            [.. pmcEquipment.WeaponSightWhitelist[BaseClasses.ASSAULT_CARBINE]]
+        );
+
+        pmcEquipment.WeaponSightWhitelist.TryAdd(
+            BaseClasses.GRENADE_LAUNCHER,
+            [BaseClasses.COLLIMATOR, BaseClasses.ASSAULT_SCOPE, BaseClasses.IRON_SIGHT, BaseClasses.SPECIAL_SCOPE]
+        );
+
+        pmcEquipment.WeaponSightWhitelist.TryAdd(
+            BaseClasses.MACHINE_GUN,
             [
-                "55818ad54bdc2ddc698b4569",
-                "55818acf4bdc2dde698b456b",
-                "55818ae44bdc2dde698b456c",
-                "55818ac54bdc2d5b648b456e",
-                "55818add4bdc2d5b648b456f",
-                "55818aeb4bdc2ddc698b456a",
+                BaseClasses.COLLIMATOR,
+                BaseClasses.COMPACT_COLLIMATOR,
+                BaseClasses.IRON_SIGHT,
+                BaseClasses.ASSAULT_SCOPE,
+                BaseClasses.SPECIAL_SCOPE,
             ]
         );
-        // Grenade Launcher
+
+        pmcEquipment.WeaponSightWhitelist.TryAdd(BaseClasses.L_M_G, [.. pmcEquipment.WeaponSightWhitelist[BaseClasses.MACHINE_GUN]]);
+
+        pmcEquipment.WeaponSightWhitelist.TryAdd(BaseClasses.S_A_W, [.. pmcEquipment.WeaponSightWhitelist[BaseClasses.MACHINE_GUN]]);
+
         pmcEquipment.WeaponSightWhitelist.TryAdd(
-            "5447bedf4bdc2d87278b4568",
-            ["55818ad54bdc2ddc698b4569", "55818add4bdc2d5b648b456f", "55818ac54bdc2d5b648b456e", "55818aeb4bdc2ddc698b456a"]
+            BaseClasses.MARKSMAN_RIFLE,
+            [BaseClasses.COLLIMATOR, BaseClasses.OPTIC_SCOPE, BaseClasses.IRON_SIGHT, BaseClasses.SPECIAL_SCOPE, BaseClasses.ASSAULT_SCOPE]
         );
-        // MachineGun
+
         pmcEquipment.WeaponSightWhitelist.TryAdd(
-            "5447bed64bdc2d97278b4568",
-            [
-                "55818ad54bdc2ddc698b4569",
-                "55818acf4bdc2dde698b456b",
-                "55818ac54bdc2d5b648b456e",
-                "55818add4bdc2d5b648b456f",
-                "55818aeb4bdc2ddc698b456a",
-            ]
+            BaseClasses.PISTOL,
+            [BaseClasses.COLLIMATOR, BaseClasses.COMPACT_COLLIMATOR, BaseClasses.IRON_SIGHT]
         );
-        // Marksman Rifle
+
+        pmcEquipment.WeaponSightWhitelist.TryAdd(BaseClasses.REVOLVER, [.. pmcEquipment.WeaponSightWhitelist[BaseClasses.PISTOL]]);
+
+        pmcEquipment.WeaponSightWhitelist.TryAdd(BaseClasses.REVOLVER_PISTOL, [.. pmcEquipment.WeaponSightWhitelist[BaseClasses.REVOLVER]]);
+
         pmcEquipment.WeaponSightWhitelist.TryAdd(
-            "5447b6194bdc2d67278b4567",
-            [
-                "55818ad54bdc2ddc698b4569",
-                "55818ae44bdc2dde698b456c",
-                "55818ac54bdc2d5b648b456e",
-                "55818aeb4bdc2ddc698b456a",
-                "55818add4bdc2d5b648b456f",
-            ]
+            BaseClasses.REVOLVER_SHOTGUN,
+            [.. pmcEquipment.WeaponSightWhitelist[BaseClasses.REVOLVER]]
         );
-        // Handgun
+
         pmcEquipment.WeaponSightWhitelist.TryAdd(
-            "5447b5cf4bdc2d65278b4567",
-            ["55818ad54bdc2ddc698b4569", "55818acf4bdc2dde698b456b", "55818ac54bdc2d5b648b456e"]
+            BaseClasses.REVOLVER_LAUNCHER,
+            [.. pmcEquipment.WeaponSightWhitelist[BaseClasses.REVOLVER]]
         );
-        // Revolver
+
+        pmcEquipment.WeaponSightWhitelist.TryAdd(BaseClasses.SHOTGUN, [.. pmcEquipment.WeaponSightWhitelist[BaseClasses.PISTOL]]);
+
+        pmcEquipment.WeaponSightWhitelist.TryAdd(BaseClasses.SMG, [.. pmcEquipment.WeaponSightWhitelist[BaseClasses.PISTOL]]);
+
         pmcEquipment.WeaponSightWhitelist.TryAdd(
-            "617f1ef5e8b54b0998387733",
-            ["55818ad54bdc2ddc698b4569", "55818acf4bdc2dde698b456b", "55818ac54bdc2d5b648b456e"]
-        );
-        // Shotgun
-        pmcEquipment.WeaponSightWhitelist.TryAdd(
-            "5447b6094bdc2dc3278b4567",
-            ["55818ad54bdc2ddc698b4569", "55818acf4bdc2dde698b456b", "55818ac54bdc2d5b648b456e"]
-        );
-        // SMG
-        pmcEquipment.WeaponSightWhitelist.TryAdd(
-            "5447b5e04bdc2d62278b4567",
-            ["55818ad54bdc2ddc698b4569", "55818acf4bdc2dde698b456b", "55818ac54bdc2d5b648b456e"]
-        );
-        //Sniper Rifle
-        pmcEquipment.WeaponSightWhitelist.TryAdd(
-            "5447b6254bdc2dc3278b4568",
-            ["55818ae44bdc2dde698b456c", "55818ac54bdc2d5b648b456e", "55818aeb4bdc2ddc698b456a", "55818add4bdc2d5b648b456f"]
+            BaseClasses.SNIPER_RIFLE,
+            [BaseClasses.OPTIC_SCOPE, BaseClasses.IRON_SIGHT, BaseClasses.SPECIAL_SCOPE, BaseClasses.ASSAULT_SCOPE]
         );
     }
 
@@ -385,7 +380,7 @@ public class BotConfigHelper(
             }
 
             equipment.FilterPlatesByLevel = true;
-            equipment.ArmorPlateWeighting = new List<ArmorPlateWeights>();
+            equipment.ArmorPlateWeighting = [];
 
             void AddTier(int min, int max, Dictionary<string, Dictionary<string, double>> values)
             {
@@ -559,7 +554,7 @@ public class BotConfigHelper(
             }
 
             equipment.FilterPlatesByLevel = true;
-            equipment.ArmorPlateWeighting = new List<ArmorPlateWeights>();
+            equipment.ArmorPlateWeighting = [];
 
             void AddTier(int min, int max, Dictionary<string, Dictionary<string, double>> values)
             {
@@ -685,7 +680,7 @@ public class BotConfigHelper(
             }
 
             equipment.FilterPlatesByLevel = true;
-            equipment.ArmorPlateWeighting = new List<ArmorPlateWeights>();
+            equipment.ArmorPlateWeighting = [];
 
             void AddTier(int min, int max, Dictionary<string, Dictionary<string, double>> values)
             {
@@ -765,7 +760,7 @@ public class BotConfigHelper(
             }
 
             equipment.FilterPlatesByLevel = true;
-            equipment.ArmorPlateWeighting = new List<ArmorPlateWeights>();
+            equipment.ArmorPlateWeighting = [];
 
             void AddTier(int min, int max, Dictionary<string, Dictionary<string, double>> values)
             {
@@ -845,7 +840,7 @@ public class BotConfigHelper(
             }
 
             equipment.FilterPlatesByLevel = true;
-            equipment.ArmorPlateWeighting = new List<ArmorPlateWeights>();
+            equipment.ArmorPlateWeighting = [];
 
             void AddTier(int min, int max, Dictionary<string, Dictionary<string, double>> values)
             {
@@ -948,8 +943,8 @@ public class BotConfigHelper(
             {
                 continue;
             }
-            botConfigEquipment[botType]!.Randomisation = new List<RandomisationDetails>();
-            botConfigEquipment[botType]!.WeightingAdjustmentsByBotLevel = new List<WeightingAdjustmentDetails>();
+            botConfigEquipment[botType]!.Randomisation = [];
+            botConfigEquipment[botType]!.WeightingAdjustmentsByBotLevel = [];
         }
     }
 
