@@ -548,6 +548,7 @@ public class CustomBotInventoryGenerator
         // Use an armoured rig without an armour vest, subject to the Scav-specific chance.
         if (
             settings.RootEquipmentSlot == ApbsEquipmentSlots.TacticalVest
+            && settings.BotData.Role != "assaulttutorial"
             && !(questData?.RequiredEquipmentSlots.Contains("TacticalVest") ?? false)
             && settings.Inventory.Items.FindIndex(item => item.SlotId == "ArmorVest") == -1
             && (
