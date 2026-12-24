@@ -183,6 +183,13 @@ public class BotConfigHelper(
         ForceDustCover();
         ForceScopes();
         MuzzleChances();
+
+        // Fix sanitars stupid fucking medkit from being massive and taking all secure container space on sanitar/guards
+        if (templateTable.Items.TryGetValue(ItemTpl.MEDKIT_SANITARS_FIRST_AID_KIT, out var sanitarFirstAidKit))
+        {
+            sanitarFirstAidKit.Properties.Width = 1;
+            sanitarFirstAidKit.Properties.Height = 1;
+        }
     }
 
     #region PmcConfigs
@@ -981,7 +988,11 @@ public class BotConfigHelper(
                 continue;
             }
 
-            var fallbackRole = botHelper.IsBotBoss(botType) ? "boss" : botHelper.IsBotFollower(botType) ? "follower" : "default";
+            var fallbackRole =
+                botHelper.IsBotBoss(botType) ? "boss"
+                : botHelper.IsBotFollower(botType) ? "follower"
+                : "default";
+
             var durability = botDurability.BotDurabilities.GetValueOrDefault(fallbackRole) ?? botDurability.Default;
             botDurability.BotDurabilities[botType] = durability with
             {
