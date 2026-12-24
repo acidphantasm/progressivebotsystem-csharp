@@ -934,7 +934,7 @@
 
 .apbs-preset-bot-layout {
     display: grid;
-    grid-template-columns: minmax(10rem, 12.5rem) minmax(0, 1fr);
+    grid-template-columns: minmax(10rem, 13.25rem) minmax(0, 1fr);
     align-items: start;
     gap: var(--apbs-preset-gap);
 }
