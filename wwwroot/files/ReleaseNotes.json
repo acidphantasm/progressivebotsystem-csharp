@@ -23,7 +23,7 @@
   {
     "Version": "2.5.0",
     "ReleaseDate": "December 11, 2026",
-    "IsLatest": true,
+    "IsLatest": false,
     "NewFeatures": [
       "Support for simultaneous Fika Raids - each raid has it's own context for levels and tiering",
       "WebConfig toggles for per mod import exclusions - only supports mods utilizing WTT CommonLib",
