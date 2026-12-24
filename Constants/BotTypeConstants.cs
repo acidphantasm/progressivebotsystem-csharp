@@ -84,7 +84,6 @@ public class FollowerBots
     private const string FollowerBullyBlackDiv = "followerbullyblackdiv";
     private const string FollowerGluharAssault = "followergluharassault";
     private const string FollowerGluharScout = "followergluharscout";
-    private const string FollowerGluharSnipe = "followergluharsnipe";
     private const string FollowerGluharSecurity = "followergluharsecurity";
     private const string FollowerKojaniy = "followerkojaniy";
     private const string FollowerKolontayAssault = "followerkolontayassault";
@@ -106,7 +105,6 @@ public class FollowerBots
         FollowerBullyBlackDiv,
         FollowerGluharAssault,
         FollowerGluharScout,
-        FollowerGluharSnipe,
         FollowerGluharSecurity,
         FollowerKojaniy,
         FollowerKolontayAssault,
