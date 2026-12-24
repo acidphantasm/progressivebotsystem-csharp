@@ -300,6 +300,62 @@ public class BotEquipmentHelper(RandomUtil randomUtil, DataLoader dataLoader, Ap
                 kvp => kvp.Key,
                 kvp => new Dictionary<MongoId, double>(kvp.Value)
             ),
+            "followerboar" => tieredEquipmentData.FollowerBoar.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
+            "followerboarclose1" => tieredEquipmentData.FollowerBoarClose1.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
+            "followerboarclose2" => tieredEquipmentData.FollowerBoarClose2.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
+            "followerbully" => tieredEquipmentData.FollowerBully.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
+            "followergluharassault" => tieredEquipmentData.FollowerGluharAssault.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
+            "followergluharscout" => tieredEquipmentData.FollowerGluharScout.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
+            "followergluharsecurity" => tieredEquipmentData.FollowerGluharSecurity.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
+            "followerkojaniy" => tieredEquipmentData.FollowerKojaniy.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
+            "followerkolontayassault" => tieredEquipmentData.FollowerKolontayAssault.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
+            "followerkolontaysecurity" => tieredEquipmentData.FollowerKolontaySecurity.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
+            "followersanitar" => tieredEquipmentData.FollowerSanitar.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
+            "followertagilla" => tieredEquipmentData.FollowerTagilla.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
+            "followerzryachiy" => tieredEquipmentData.FollowerZryachiy.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
+            "tagillahelperagro" => tieredEquipmentData.TagillaHelperAgro.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
             _ => tieredEquipmentData.Default.Equipment.ToDictionary(kvp => kvp.Key, kvp => new Dictionary<MongoId, double>(kvp.Value)),
         };
     }
@@ -354,6 +410,20 @@ public class BotEquipmentHelper(RandomUtil randomUtil, DataLoader dataLoader, Ap
             "sentry" => tieredChancesData.Sentry.Chances,
             "vsrf" => tieredChancesData.Vsrf.Chances,
             "vsrfsniper" => tieredChancesData.VsrfSniper.Chances,
+            "followerboar" => tieredChancesData.FollowerBoar.Chances,
+            "followerboarclose1" => tieredChancesData.FollowerBoarClose1.Chances,
+            "followerboarclose2" => tieredChancesData.FollowerBoarClose2.Chances,
+            "followerbully" => tieredChancesData.FollowerBully.Chances,
+            "followergluharassault" => tieredChancesData.FollowerGluharAssault.Chances,
+            "followergluharscout" => tieredChancesData.FollowerGluharScout.Chances,
+            "followergluharsecurity" => tieredChancesData.FollowerGluharSecurity.Chances,
+            "followerkojaniy" => tieredChancesData.FollowerKojaniy.Chances,
+            "followerkolontayassault" => tieredChancesData.FollowerKolontayAssault.Chances,
+            "followerkolontaysecurity" => tieredChancesData.FollowerKolontaySecurity.Chances,
+            "followersanitar" => tieredChancesData.FollowerSanitar.Chances,
+            "followertagilla" => tieredChancesData.FollowerTagilla.Chances,
+            "followerzryachiy" => tieredChancesData.FollowerZryachiy.Chances,
+            "tagillahelperagro" => tieredChancesData.TagillaHelperAgro.Chances,
             _ => tieredChancesData.Default.Chances,
         };
     }

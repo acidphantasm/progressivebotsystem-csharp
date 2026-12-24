@@ -125,6 +125,48 @@ public class EquipmentTierData
     [JsonPropertyName("vsrfsniper")]
     public required ApbsEquipmentBot VsrfSniper { get; set; }
 
+    [JsonPropertyName("followerboar")]
+    public required ApbsEquipmentBot FollowerBoar { get; set; }
+
+    [JsonPropertyName("followerboarclose1")]
+    public required ApbsEquipmentBot FollowerBoarClose1 { get; set; }
+
+    [JsonPropertyName("followerboarclose2")]
+    public required ApbsEquipmentBot FollowerBoarClose2 { get; set; }
+
+    [JsonPropertyName("followerbully")]
+    public required ApbsEquipmentBot FollowerBully { get; set; }
+
+    [JsonPropertyName("followergluharassault")]
+    public required ApbsEquipmentBot FollowerGluharAssault { get; set; }
+
+    [JsonPropertyName("followergluharscout")]
+    public required ApbsEquipmentBot FollowerGluharScout { get; set; }
+
+    [JsonPropertyName("followergluharsecurity")]
+    public required ApbsEquipmentBot FollowerGluharSecurity { get; set; }
+
+    [JsonPropertyName("followerkojaniy")]
+    public required ApbsEquipmentBot FollowerKojaniy { get; set; }
+
+    [JsonPropertyName("followerkolontayassault")]
+    public required ApbsEquipmentBot FollowerKolontayAssault { get; set; }
+
+    [JsonPropertyName("followerkolontaysecurity")]
+    public required ApbsEquipmentBot FollowerKolontaySecurity { get; set; }
+
+    [JsonPropertyName("followersanitar")]
+    public required ApbsEquipmentBot FollowerSanitar { get; set; }
+
+    [JsonPropertyName("followertagilla")]
+    public required ApbsEquipmentBot FollowerTagilla { get; set; }
+
+    [JsonPropertyName("followerzryachiy")]
+    public required ApbsEquipmentBot FollowerZryachiy { get; set; }
+
+    [JsonPropertyName("tagillahelperagro")]
+    public required ApbsEquipmentBot TagillaHelperAgro { get; set; }
+
     [JsonPropertyName("default")]
     public required ApbsEquipmentBot Default { get; set; }
 
@@ -175,6 +217,20 @@ public class EquipmentTierData
         yield return (nameof(Sentry), Sentry);
         yield return (nameof(Vsrf), Vsrf);
         yield return (nameof(VsrfSniper), VsrfSniper);
+        yield return (nameof(FollowerBoar), FollowerBoar);
+        yield return (nameof(FollowerBoarClose1), FollowerBoarClose1);
+        yield return (nameof(FollowerBoarClose2), FollowerBoarClose2);
+        yield return (nameof(FollowerBully), FollowerBully);
+        yield return (nameof(FollowerGluharAssault), FollowerGluharAssault);
+        yield return (nameof(FollowerGluharScout), FollowerGluharScout);
+        yield return (nameof(FollowerGluharSecurity), FollowerGluharSecurity);
+        yield return (nameof(FollowerKojaniy), FollowerKojaniy);
+        yield return (nameof(FollowerKolontayAssault), FollowerKolontayAssault);
+        yield return (nameof(FollowerKolontaySecurity), FollowerKolontaySecurity);
+        yield return (nameof(FollowerSanitar), FollowerSanitar);
+        yield return (nameof(FollowerTagilla), FollowerTagilla);
+        yield return (nameof(FollowerZryachiy), FollowerZryachiy);
+        yield return (nameof(TagillaHelperAgro), TagillaHelperAgro);
         yield return (nameof(Default), Default);
     }
 }
@@ -286,6 +342,48 @@ public class ChancesTierData
     [JsonPropertyName("vsrfsniper")]
     public required BotChancesData VsrfSniper { get; set; }
 
+    [JsonPropertyName("followerboar")]
+    public required BotChancesData FollowerBoar { get; set; }
+
+    [JsonPropertyName("followerboarclose1")]
+    public required BotChancesData FollowerBoarClose1 { get; set; }
+
+    [JsonPropertyName("followerboarclose2")]
+    public required BotChancesData FollowerBoarClose2 { get; set; }
+
+    [JsonPropertyName("followerbully")]
+    public required BotChancesData FollowerBully { get; set; }
+
+    [JsonPropertyName("followergluharassault")]
+    public required BotChancesData FollowerGluharAssault { get; set; }
+
+    [JsonPropertyName("followergluharscout")]
+    public required BotChancesData FollowerGluharScout { get; set; }
+
+    [JsonPropertyName("followergluharsecurity")]
+    public required BotChancesData FollowerGluharSecurity { get; set; }
+
+    [JsonPropertyName("followerkojaniy")]
+    public required BotChancesData FollowerKojaniy { get; set; }
+
+    [JsonPropertyName("followerkolontayassault")]
+    public required BotChancesData FollowerKolontayAssault { get; set; }
+
+    [JsonPropertyName("followerkolontaysecurity")]
+    public required BotChancesData FollowerKolontaySecurity { get; set; }
+
+    [JsonPropertyName("followersanitar")]
+    public required BotChancesData FollowerSanitar { get; set; }
+
+    [JsonPropertyName("followertagilla")]
+    public required BotChancesData FollowerTagilla { get; set; }
+
+    [JsonPropertyName("followerzryachiy")]
+    public required BotChancesData FollowerZryachiy { get; set; }
+
+    [JsonPropertyName("tagillahelperagro")]
+    public required BotChancesData TagillaHelperAgro { get; set; }
+
     [JsonPropertyName("default")]
     public required BotChancesData Default { get; set; }
 
@@ -336,6 +434,20 @@ public class ChancesTierData
         yield return (nameof(Sentry), Sentry);
         yield return (nameof(Vsrf), Vsrf);
         yield return (nameof(VsrfSniper), VsrfSniper);
+        yield return (nameof(FollowerBoar), FollowerBoar);
+        yield return (nameof(FollowerBoarClose1), FollowerBoarClose1);
+        yield return (nameof(FollowerBoarClose2), FollowerBoarClose2);
+        yield return (nameof(FollowerBully), FollowerBully);
+        yield return (nameof(FollowerGluharAssault), FollowerGluharAssault);
+        yield return (nameof(FollowerGluharScout), FollowerGluharScout);
+        yield return (nameof(FollowerGluharSecurity), FollowerGluharSecurity);
+        yield return (nameof(FollowerKojaniy), FollowerKojaniy);
+        yield return (nameof(FollowerKolontayAssault), FollowerKolontayAssault);
+        yield return (nameof(FollowerKolontaySecurity), FollowerKolontaySecurity);
+        yield return (nameof(FollowerSanitar), FollowerSanitar);
+        yield return (nameof(FollowerTagilla), FollowerTagilla);
+        yield return (nameof(FollowerZryachiy), FollowerZryachiy);
+        yield return (nameof(TagillaHelperAgro), TagillaHelperAgro);
         yield return (nameof(Default), Default);
     }
 }
