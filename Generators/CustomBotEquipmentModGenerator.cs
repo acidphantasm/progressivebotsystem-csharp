@@ -705,7 +705,8 @@ public class CustomBotEquipmentModGenerator(
 
             // Check spawn chance of mod
             var modSpawnResult =
-                forceMountedOptic && modSlot.StartsWith(ModScopeKey, StringComparison.OrdinalIgnoreCase)
+                request.ParentTemplate.Id == ItemTpl.ASSAULTRIFLE_HK_G36_556X45_ASSAULT_RIFLE && modSlot == ModMountKey
+                || forceMountedOptic && modSlot.StartsWith(ModScopeKey, StringComparison.OrdinalIgnoreCase)
                     ? ModSpawn.SPAWN
                     : ShouldModBeSpawned(modsParentSlot, chanceSlot, request.ModSpawnChances, botEquipConfig);
 
