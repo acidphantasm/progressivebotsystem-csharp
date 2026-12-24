@@ -779,10 +779,14 @@ public class CustomBotEquipmentModGenerator(
                 if (
                     isInLine
                     && (
-                        parents
+                        request.Weapon.Any(item => IsInLineOptic(request.Weapon, item))
+                        || parents
                             .TakeWhile(parent => !string.Equals(parent.SlotId, "mod_reciever", StringComparison.OrdinalIgnoreCase))
                             .Any(parent => itemHelper.IsOfBaseclass(parent.Template, BaseClasses.HANDGUARD))
-                        || request.Weapon.Any(item => IsInLineOptic(request.Weapon, item))
+                            && (
+                                !parents.Any(parent => parent.Template == ItemTpl.MOUNT_TTS_SYSTEM_HANDGUARD_TOP_RAIL)
+                                || !randomUtil.GetChance100(Math.Clamp(ModConfig.Config.GeneralConfig.HandguardOpticChance, 0, 100))
+                            )
                     )
                 )
                 {
@@ -1526,17 +1530,25 @@ public class CustomBotEquipmentModGenerator(
                 .ToHashSet();
             return preferred.Count > 0 ? preferred : pool;
         }
-        modPool = PreferMagnified(modPool ?? []);
 
-        // Filter out non-whitelisted scopes, use the full mod pool if filtered pool would have no elements
-        if (primaryOpticPath && request.ModSlot.Contains(ModScopeKey) && request.BotWeaponSightWhitelist is not null)
-        // scope pool has more than one scope
+        if (primaryOpticPath && request.BotWeaponSightWhitelist is not null && weaponMods is not null && modPool is { Count: > 0 })
         {
-            if (modPool.Count > 1)
+            modPool = FilterSightsByWeaponType(
+                request.Weapon.First(),
+                modPool,
+                request.BotWeaponSightWhitelist,
+                weaponMods,
+                candidate => !IsModBanned(candidate, request.BotData.Role, questData),
+                request.ModSlot.StartsWith(ModMountKey, StringComparison.OrdinalIgnoreCase)
+            );
+
+            if (modPool.Count == 0 && parentSlot?.Required != true)
             {
-                modPool = FilterSightsByWeaponType(request.Weapon.First(), modPool, request.BotWeaponSightWhitelist);
+                return null;
             }
         }
+
+        modPool = PreferMagnified(modPool ?? []);
 
         if (request.ModSlot == ModGasBlockKey)
         {
@@ -2707,11 +2719,17 @@ public class CustomBotEquipmentModGenerator(
     /// <param name="weapon">Weapon scopes will be added to</param>
     /// <param name="scopes">Full scope pool</param>
     /// <param name="botWeaponSightWhitelist">Whitelist of scope types by weapon base type</param>
+    /// <param name="weaponMods">Available attachments for this tier</param>
+    /// <param name="isAllowed">Whether the bot can use the attachment</param>
+    /// <param name="mountSlot">Whether the slot can also take non-optic mounts</param>
     /// <returns>Array of scope tpls that have been filtered to just ones allowed for that weapon type</returns>
     public HashSet<MongoId> FilterSightsByWeaponType(
         Item weapon,
         HashSet<MongoId> scopes,
-        Dictionary<MongoId, HashSet<MongoId>> botWeaponSightWhitelist
+        Dictionary<MongoId, HashSet<MongoId>> botWeaponSightWhitelist,
+        Dictionary<MongoId, Dictionary<string, HashSet<MongoId>>> weaponMods,
+        Func<MongoId, bool> isAllowed,
+        bool mountSlot
     )
     {
         var weaponDetails = itemHelper.GetItem(weapon.Template);
@@ -2729,62 +2747,48 @@ public class CustomBotEquipmentModGenerator(
             return scopes;
         }
 
-        // Filter items that are not directly scopes OR mounts that do not hold the type of scope we allow for this weapon type
+        if (weapon.Template == ItemTpl.MARKSMANRIFLE_KBP_VSK94_9X39_RIFLE)
+        {
+            whitelistedSightTypes = new HashSet<MongoId>(whitelistedSightTypes) { BaseClasses.COMPACT_COLLIMATOR };
+        }
+
         HashSet<MongoId> filteredScopesAndMods = [];
         foreach (var scopeTpl in scopes)
         {
-            // Mods is a scope, check base class is allowed
-            if (itemHelper.IsOfBaseclasses(scopeTpl, whitelistedSightTypes))
+            if (
+                itemHelper.IsOfBaseclasses(scopeTpl, whitelistedSightTypes)
+                || itemHelper.IsOfBaseclasses(scopeTpl, [BaseClasses.TACTICAL_COMBO, BaseClasses.FLASHLIGHT])
+                || scopeTpl == ItemTpl.MOUNT_NCSTAR_MPR45_BACKUP
+            )
             {
-                // Add mod to allowed list
                 filteredScopesAndMods.Add(scopeTpl);
                 continue;
             }
 
-            // Edge case, what if item is a mount for a scope and not directly a scope?
-            // Check item is mount + has child items
-            var itemDetails = itemHelper.GetItem(scopeTpl).Value;
-            if (
-                itemDetails?.Properties?.Slots is not null
-                && itemDetails.Properties.Slots.Any()
-                && itemHelper.IsOfBaseclass(scopeTpl, BaseClasses.MOUNT)
-            )
+            if (!itemHelper.IsOfBaseclass(scopeTpl, BaseClasses.MOUNT))
             {
-                // Check to see if mount has a scope slot (only include primary slot, ignore the rest like the backup sight slots)
-                // Should only find 1 as there's currently no items with a mod_scope AND a mod_scope_000
-                HashSet<string> filter = ["mod_scope", "mod_scope_000"];
-                var scopeSlot = itemDetails.Properties.Slots.Where(slot => filter.Contains(slot.Name));
-
-                // Mods scope slot found must allow ALL whitelisted scope types OR be a mount
-                if (
-                    scopeSlot?.All(slot =>
-                        slot.Properties.Filters.FirstOrDefault()
-                            .Filter.All(tpl =>
-                                itemHelper.IsItemInDb(tpl)
-                                && (
-                                    itemHelper.IsOfBaseclasses(tpl, whitelistedSightTypes)
-                                    || itemHelper.IsOfBaseclass(tpl, BaseClasses.MOUNT)
-                                )
-                            )
-                    )
-                    ?? false
-                )
-                // Add mod to allowed list
+                if (mountSlot && !IsWeaponOptic(scopeTpl))
                 {
                     filteredScopesAndMods.Add(scopeTpl);
                 }
+                continue;
             }
-        }
 
-        // No mods added to return list after filtering has occurred, send back the original mod list
-        if (filteredScopesAndMods.Count == 0)
-        {
-            if (logger.IsLogEnabled(LogLevel.Debug))
+            // Keep utility mounts, but require an allowed sight path for optic mounts.
+            if (
+                OpticHelper.HasOpticPath(
+                    itemHelper,
+                    scopeTpl,
+                    weaponMods,
+                    isAllowed,
+                    template => itemHelper.IsOfBaseclasses(template.Id, whitelistedSightTypes)
+                )
+                || mountSlot
+                    && !OpticHelper.HasOpticPath(itemHelper, scopeTpl, weaponMods, isAllowed, template => IsWeaponOptic(template.Id))
+            )
             {
-                logger.Debug($"Scope whitelist too restrictive for: {weapon.Template} {weaponDetails.Value.Name}, skipping filter");
+                filteredScopesAndMods.Add(scopeTpl);
             }
-
-            return scopes;
         }
 
         return filteredScopesAndMods;

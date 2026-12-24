@@ -15,7 +15,7 @@ public static class OpticHelper
     public static bool IsPrimaryOpticSlot(string slot, TemplateItem parent)
     {
         return slot == "mod_scope"
-            || slot == "mod_scope_000" && !(parent.Properties?.Slots?.Any(child => child.Name == "mod_scope") ?? false)
+            || slot == "mod_scope_000" && !(parent.Properties.Slots?.Any(child => child.Name == "mod_scope") ?? false)
             || slot.StartsWith("mod_mount", StringComparison.OrdinalIgnoreCase);
     }
 
@@ -24,6 +24,23 @@ public static class OpticHelper
         MongoId itemId,
         Dictionary<MongoId, Dictionary<string, HashSet<MongoId>>> mods,
         Func<MongoId, bool> isAllowed
+    )
+    {
+        return HasOpticPath(
+            itemHelper,
+            itemId,
+            mods,
+            isAllowed,
+            template => template.Properties.Zooms?.Any(zooms => zooms.Any(zoom => double.IsFinite(zoom) && zoom > 1)) == true
+        );
+    }
+
+    public static bool HasOpticPath(
+        ItemHelper itemHelper,
+        MongoId itemId,
+        Dictionary<MongoId, Dictionary<string, HashSet<MongoId>>> mods,
+        Func<MongoId, bool> isAllowed,
+        Func<TemplateItem, bool> matches
     )
     {
         var visited = new HashSet<MongoId>();
@@ -42,7 +59,7 @@ public static class OpticHelper
                 return false;
             }
 
-            if (template.Properties.Zooms?.Any(zooms => zooms.Any(zoom => double.IsFinite(zoom) && zoom > 1)) == true)
+            if (matches(template))
             {
                 return true;
             }
@@ -59,8 +76,8 @@ public static class OpticHelper
                     continue;
                 }
 
-                var filters = template.Properties.Slots?.FirstOrDefault(child => child.Name == slot)?.Properties?.Filters;
-                if (children.Any(child => filters?.Any(filter => filter.Filter?.Contains(child) == true) == true && Visit(child)))
+                var filters = template.Properties.Slots?.FirstOrDefault(child => child.Name == slot)?.Properties.Filters;
+                if (children.Any(child => filters?.Any(filter => filter.Filter.Contains(child)) == true && Visit(child)))
                 {
                     return true;
                 }
