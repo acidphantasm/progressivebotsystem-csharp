@@ -4180,6 +4180,24 @@
       "5737207f24597760ff7b25f2"
     ]
   },
+  "579204f224597773d619e051": {
+    "mod_magazine": [
+      "5448c12b4bdc2d02308b456f"
+    ],
+    "mod_pistolgrip": [
+      "637b6d610aef6cfc5e02dd14"
+    ],
+    "mod_reciever": [
+      "6374a822e629013b9c0645c8"
+    ],
+    "mod_muzzle": [
+      "59bffc1f86f77435b128b872",
+      "5c7e8fab2e22165df16b889b",
+      "5a33a8ebc4a282000c5a950d",
+      "5c6165902e22160010261b28",
+      "5a32a064c4a28200741e22de"
+    ]
+  },
   "5448bd6b4bdc2dfc2f8b4569": {
     "mod_magazine": [
       "5448c12b4bdc2d02308b456f"
