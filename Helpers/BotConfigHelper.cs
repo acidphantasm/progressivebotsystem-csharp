@@ -185,10 +185,15 @@ public class BotConfigHelper(
         MuzzleChances();
 
         // Fix sanitars stupid fucking medkit from being massive and taking all secure container space on sanitar/guards
-        if (templateTable.Items.TryGetValue(ItemTpl.MEDKIT_SANITARS_FIRST_AID_KIT, out var sanitarFirstAidKit))
+        foreach (var itemTpl in new[] { ItemTpl.MEDKIT_SANITARS_FIRST_AID_KIT, ItemTpl.MEDICAL_SANITAR_KIT })
         {
-            sanitarFirstAidKit.Properties.Width = 1;
-            sanitarFirstAidKit.Properties.Height = 1;
+            if (!templateTable.Items.TryGetValue(itemTpl, out var item))
+            {
+                continue;
+            }
+
+            item.Properties.Width = 1;
+            item.Properties.Height = 1;
         }
     }
 
