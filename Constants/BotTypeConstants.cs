@@ -4,6 +4,7 @@ using System.Collections.Frozen;
 
 public class AlwaysDisabledBots
 {
+    private const string Civilian = "civilian";
     private const string BossLegion = "bosslegion";
     private const string BossPunisher = "bosspunisher";
     private const string BossUntarLeader = "bossuntarlead";
@@ -13,6 +14,7 @@ public class AlwaysDisabledBots
 
     public static FrozenSet<string> Roles { get; } = new[]
     {
+        Civilian,
         BossLegion,
         BossPunisher,
         BossUntarLeader,
@@ -26,6 +28,7 @@ public class BossBots
 {
     private const string BossBoar = "bossboar";
     private const string BossBully = "bossbully";
+    private const string BossBullyBlackDiv = "bossbullyblackdiv";
     private const string BossGluhar = "bossgluhar";
     private const string BossKilla = "bosskilla";
     private const string BossKojaniy = "bosskojaniy";
@@ -34,6 +37,8 @@ public class BossBots
     private const string BossSanitar = "bosssanitar";
     private const string BossTagilla = "bosstagilla";
     private const string BossZryachiy = "bosszryachiy";
+    private const string BossWedge = "bosswedge";
+    private const string BossWedgeLab = "bosswedgelab";
     private const string BossKnight = "bossknight";
     private const string FollowerBigPipe = "followerbigpipe";
     private const string FollowerBirdEye = "followerbirdeye";
@@ -47,6 +52,7 @@ public class BossBots
     {
         BossBoar,
         BossBully,
+        BossBullyBlackDiv,
         BossGluhar,
         BossKilla,
         BossKojaniy,
@@ -55,6 +61,8 @@ public class BossBots
         BossSanitar,
         BossTagilla,
         BossZryachiy,
+        BossWedge,
+        BossWedgeLab,
         BossKnight,
         FollowerBigPipe,
         FollowerBirdEye,
@@ -73,6 +81,7 @@ public class FollowerBots
     private const string FollowerBoarClose1 = "followerboarclose1";
     private const string FollowerBoarClose2 = "followerboarclose2";
     private const string FollowerBully = "followerbully";
+    private const string FollowerBullyBlackDiv = "followerbullyblackdiv";
     private const string FollowerGluharAssault = "followergluharassault";
     private const string FollowerGluharScout = "followergluharscout";
     private const string FollowerGluharSnipe = "followergluharsnipe";
@@ -82,6 +91,7 @@ public class FollowerBots
     private const string FollowerKolontaySecurity = "followerkolontaysecurity";
     private const string FollowerSanitar = "followersanitar";
     private const string FollowerTagilla = "followertagilla";
+    private const string FollowerWedgeLab = "followerwedgelab";
     private const string FollowerZryachiy = "followerzryachiy";
     private const string Follower = "follower";
     private const string TagillaHelperAgro = "tagillahelperagro";
@@ -93,6 +103,7 @@ public class FollowerBots
         FollowerBoarClose1,
         FollowerBoarClose2,
         FollowerBully,
+        FollowerBullyBlackDiv,
         FollowerGluharAssault,
         FollowerGluharScout,
         FollowerGluharSnipe,
@@ -102,6 +113,7 @@ public class FollowerBots
         FollowerKolontaySecurity,
         FollowerSanitar,
         FollowerTagilla,
+        FollowerWedgeLab,
         FollowerZryachiy,
         Follower,
         TagillaHelperAgro,
@@ -112,19 +124,31 @@ public class SpecialBots
 {
     private const string ArenaFighter = "arenafighter";
     private const string ArenaFighterEvent = "arenafighterevent";
+    private const string BlackDivision = "blackdivision";
     private const string ExUsec = "exusec";
+    private const string ExUsecFree = "exusecfree";
     private const string PmcBot = "pmcbot";
+    private const string PmcBotBlackDiv = "pmcbotblackdiv";
     private const string SectantPriest = "sectantpriest";
     private const string SectantWarrior = "sectantwarrior";
+    private const string Sentry = "sentry";
+    private const string Vsrf = "vsrf";
+    private const string VsrfSniper = "vsrfsniper";
 
     public static FrozenSet<string> Roles { get; } = new[]
     {
         ArenaFighter,
         ArenaFighterEvent,
+        BlackDivision,
         ExUsec,
+        ExUsecFree,
         PmcBot,
+        PmcBotBlackDiv,
         SectantPriest,
         SectantWarrior,
+        Sentry,
+        Vsrf,
+        VsrfSniper,
     }.ToFrozenSet(StringComparer.Ordinal);
 }
 
@@ -150,6 +174,7 @@ public class ScavBots
 {
     private const string Assault = "assault";
     private const string AssaultGroup = "assaultgroup";
+    private const string AssaultTutorial = "assaulttutorial";
     private const string CrazyAssault = "crazyassault";
     private const string CrazyAssaultEvent = "crazyassaultevent";
     private const string CursedAssault = "cursedassault";
@@ -159,6 +184,7 @@ public class ScavBots
     {
         Assault,
         AssaultGroup,
+        AssaultTutorial,
         CrazyAssault,
         CrazyAssaultEvent,
         CursedAssault,
@@ -168,12 +194,15 @@ public class ScavBots
 
 public class EventBots
 {
+    private const string BossScourgeEventLab = "bossscourgeeventlab";
+    private const string FollowerScourgeEventLab = "followerscourgeeventlab";
     private const string Gifter = "gifter";
     private const string Zombie = "zombie";
     private const string InfectedAssault = "infectedassault";
     private const string InfectedCivil = "infectedcivil";
     private const string InfectedLaborant = "infectedlaborant";
     private const string InfectedPmc = "infectedpmc";
+    private const string InfectedScreamer = "infectedscreamer";
     private const string InfectedTagilla = "infectedtagilla";
     private const string PeacefullZryachiyEvent = "peacefullzryachiyevent";
     private const string Peacemaker = "peacemaker";
@@ -184,7 +213,7 @@ public class EventBots
     private const string SectantPrizrak = "sectantprizrak";
     private const string ShooterBtr = "shooterbtr";
     private const string Skier = "skier";
-    private const string SpiritSpring = "springspring";
+    private const string SpiritSpring = "spiritspring";
     private const string SpiritWinter = "spiritwinter";
     private const string Test = "test";
     private const string FollowerTest = "followertest";
@@ -192,12 +221,15 @@ public class EventBots
 
     public static FrozenSet<string> Roles { get; } = new[]
     {
+        BossScourgeEventLab,
+        FollowerScourgeEventLab,
         Gifter,
         Zombie,
         InfectedAssault,
         InfectedCivil,
         InfectedLaborant,
         InfectedPmc,
+        InfectedScreamer,
         InfectedTagilla,
         PeacefullZryachiyEvent,
         Peacemaker,
