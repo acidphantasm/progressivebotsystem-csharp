@@ -73,6 +73,10 @@ public class BotEventService(DataLoader dataLoader, DateHelper dateHelper, ApbsL
                 {
                     [ItemTpl.ARMOR_6B13_M_ASSAULT_ARMOR_CHRISTMAS_EDITION] = 1,
                 };
+                bot.Equipment[ApbsEquipmentSlots.TacticalVest] = new Dictionary<MongoId, double>
+                {
+                    [ItemTpl.CHESTRIG_BLACKROCK_CHEST_RIG_GRAY] = 1,
+                };
                 bot.Equipment[ApbsEquipmentSlots.Backpack] = new Dictionary<MongoId, double> { [ItemTpl.BACKPACK_SANTAS_BAG] = 1 };
             }
 
@@ -87,6 +91,7 @@ public class BotEventService(DataLoader dataLoader, DateHelper dateHelper, ApbsL
             {
                 bot.Chances.EquipmentChances["Headwear"] = 100;
                 bot.Chances.EquipmentChances["ArmorVest"] = 100;
+                bot.Chances.EquipmentChances["TacticalVest"] = 100;
                 bot.Chances.EquipmentChances["Backpack"] = 100;
                 bot.Chances.EquipmentChances["FaceCover"] = 0;
                 bot.Chances.EquipmentChances["Eyewear"] = 0;
