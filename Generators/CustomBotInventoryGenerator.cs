@@ -564,11 +564,15 @@ public class CustomBotInventoryGenerator
             )
         )
         {
-            settings.RootEquipmentPool = _botEquipmentHelper.GetEquipmentByBotRoleAndSlot(
+            var armouredRigPool = _botEquipmentHelper.GetEquipmentByBotRoleAndSlot(
                 settings.BotData.Role,
                 settings.BotData.Tier,
                 ApbsEquipmentSlots.ArmouredRig
             );
+            if (armouredRigPool?.Count > 0)
+            {
+                settings.RootEquipmentPool = armouredRigPool;
+            }
         }
 
         // Roll dice on equipment item
