@@ -5,6 +5,7 @@ using ProgressiveBotSystem.Services;
 using ProgressiveBotSystem.Utils;
 using SPTarkov.DI.Annotations;
 using SPTarkov.Server.Core.DI;
+using SPTarkov.Server.Core.Helpers.Bot;
 using SPTarkov.Server.Core.Helpers.Items;
 using SPTarkov.Server.Core.Models.Common;
 using SPTarkov.Server.Core.Models.Enums;
@@ -21,6 +22,7 @@ public class BotConfigHelper(
     BotConfig botConfig,
     ApbsLogger apbsLogger,
     BotActivityHelper botActivityHelper,
+    BotHelper botHelper,
     ItemHelper itemHelper,
     TierInformation tierInformation,
     DataLoader dataLoader,
@@ -157,6 +159,7 @@ public class BotConfigHelper(
         SetLevelWeights();
         RemoveRandomization();
         SetBotLevels();
+        EnsureBotDurabilityEntries();
         SetWeaponDurability();
         SetArmourDurability();
         AdjustNvGs();
@@ -951,6 +954,40 @@ public class BotConfigHelper(
 
             allBotTypes[bot]!.BotExperience.Level.Min = 1;
             allBotTypes[bot]!.BotExperience.Level.Max = 79;
+        }
+    }
+
+    private void EnsureBotDurabilityEntries()
+    {
+        var botDurability = botConfig.Durability;
+        var config = ModConfig.Config;
+        foreach (var botType in botTable.Types.Keys)
+        {
+            if (botDurability.BotDurabilities.ContainsKey(botType))
+            {
+                continue;
+            }
+
+            var needsEntry = botActivityHelper.GetEnabledBotGroup(botType) switch
+            {
+                BotRoleGroup.Scav => config.ScavBots.WeaponDurability.Enable || config.ScavBots.ArmourDurability.Enable,
+                BotRoleGroup.Boss => config.BossBots.WeaponDurability.Enable || config.BossBots.ArmourDurability.Enable,
+                BotRoleGroup.Follower => config.FollowerBots.WeaponDurability.Enable || config.FollowerBots.ArmourDurability.Enable,
+                BotRoleGroup.Special => config.SpecialBots.WeaponDurability.Enable || config.SpecialBots.ArmourDurability.Enable,
+                _ => false,
+            };
+            if (!needsEntry)
+            {
+                continue;
+            }
+
+            var fallbackRole = botHelper.IsBotBoss(botType) ? "boss" : botHelper.IsBotFollower(botType) ? "follower" : "default";
+            var durability = botDurability.BotDurabilities.GetValueOrDefault(fallbackRole) ?? botDurability.Default;
+            botDurability.BotDurabilities[botType] = durability with
+            {
+                Armor = durability.Armor with { },
+                Weapon = durability.Weapon with { },
+            };
         }
     }
 

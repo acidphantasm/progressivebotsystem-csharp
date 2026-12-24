@@ -129,20 +129,10 @@ public class ConfigBaselineService(BotTable botTable, BotConfig botConfig, PmcCo
             }
         }
 
-        foreach (var (role, durability) in botConfig.Durability.BotDurabilities)
+        var botDurabilities = botConfig.Durability.BotDurabilities;
+        foreach (var role in botDurabilities.Keys.Union(botTable.Types.Keys, botDurabilities.Comparer).Where(IsManagedRole))
         {
-            if (!IsManagedRole(role))
-            {
-                continue;
-            }
-
-            CaptureWeaponDurability(durability.Weapon);
-            var armor = durability.Armor;
-            Capture(_configRestores, armor.LowestMaxPercent, value => armor.LowestMaxPercent = value);
-            Capture(_configRestores, armor.HighestMaxPercent, value => armor.HighestMaxPercent = value);
-            Capture(_configRestores, armor.MinDelta, value => armor.MinDelta = value);
-            Capture(_configRestores, armor.MaxDelta, value => armor.MaxDelta = value);
-            Capture(_configRestores, armor.MinLimitPercent, value => armor.MinLimitPercent = value);
+            CaptureEntry(botDurabilities, role);
         }
 
         CaptureWeaponDurability(botConfig.Durability.Pmc.Weapon);
