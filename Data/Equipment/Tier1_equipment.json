@@ -3124,6 +3124,1006 @@
       }
     }
   },
+  "assaulttutorial": {
+    "equipment": {
+      "FirstPrimaryWeapon_LongRange": {
+        "5c07c60e0db834002330051f": 1667,
+        "59e6152586f77473dc057aa1": 3334,
+        "59e6687d86f77411d949b251": 833,
+        "59f9cabd86f7743a10721f46": 3333,
+        "5c501a4d2e221602b412b540": 833
+      },
+      "FirstPrimaryWeapon_ShortRange": {
+        "54491c4f4bdc2db1078b4568": 2500,
+        "56dee2bdd2720bc8328b4567": 1875,
+        "57dc2fa62459775949412633": 1875,
+        "5a38e6bac4a2826c6e06d79b": 625,
+        "5e870397991fd70db46995c8": 625,
+        "576165642459773c7a400233": 1250,
+        "5ac4cd105acfc40016339859": 625,
+        "5bf3e0490db83400196199af": 625
+      },
+      "Holster": {
+        "571a12c42459771f627b58a0": 6667,
+        "576a581d2459771e7b1bc4f1": 3333
+      },
+      "Scabbard": {
+        "57e26fc7245977162a14b800": 6774,
+        "57e26ea924597715ca604a09": 3226
+      },
+      "SecondPrimaryWeapon_LongRange": {},
+      "SecondPrimaryWeapon_ShortRange": {},
+      "Pockets": {
+        "557ffd194bdc2d28148b457f": 10000
+      },
+      "SecuredContainer": {
+        "5c0a794586f77461c458f892": 10000
+      },
+      "ArmBand": {},
+      "ArmorVest": {
+        "59e7635f86f7742cbf2c1095": 5000,
+        "62a09d79de7ac81993580530": 833,
+        "5df8a2ca86f7740bfe6df777": 1667,
+        "5c0e5edb86f77461f55ed1f7": 833,
+        "5648a7494bdc2d9d488b4583": 1667
+      },
+      "Backpack": {
+        "5ab8ee7786f7742d8f33f0b9": 3158,
+        "544a5cde4bdc2d39388b456b": 2105,
+        "56e33680d2720be2748b4576": 2632,
+        "5f5e45cc5021ce62144be7aa": 527,
+        "60a2828e8689911a226117f9": 526,
+        "5ab8f04f86f774585f4237d8": 526,
+        "56e33634d2720bd8058b456b": 526
+      },
+      "Earpiece": {},
+      "Eyewear": {
+        "5aa2b986e5b5b00014028f4c": 2500,
+        "5aa2b9aee5b5b00015693121": 1250,
+        "5b432be65acfc433000ed01f": 3750,
+        "5aa2b923e5b5b000137b7589": 1250,
+        "557ff21e4bdc2d89578b4586": 1250
+      },
+      "FaceCover": {
+        "5b4326435acfc433000ed01d": 1053,
+        "5ab8f39486f7745cd93a1cca": 1053,
+        "572b7fa524597762b747ce82": 2632,
+        "59e7715586f7742ee5789605": 3684,
+        "675ac888803644528007b3f6": 526,
+        "572b7f1624597762ae139822": 526,
+        "60363c0c92ec1c31037959f5": 526
+      },
+      "Headwear": {
+        "5aa2ba46e5b5b000137b758d": 500,
+        "603619720ca681766b6a0fc4": 1000,
+        "5f60e784f2bcbb675b00dac7": 500,
+        "59e770f986f7742cbe3164ef": 1000,
+        "572b7fa124597762b472f9d2": 1000,
+        "60361b5a9a15b10d96792291": 500,
+        "5c0d2727d174af02a012cf58": 1000,
+        "5df8a58286f77412631087ed": 1000,
+        "59e7711e86f7746cae05fbe1": 1000,
+        "5aa2ba19e5b5b00014028f4e": 500,
+        "5aa2b8d7e5b5b00014028f4a": 500,
+        "6040de02647ad86262233012": 500,
+        "59e7708286f7742cbd762753": 500,
+        "5c06c6a80db834001b735491": 500
+      },
+      "TacticalVest": {
+        "5e4abfed86f77406a2713cf7": 645,
+        "603648ff5a45383c122086ac": 645,
+        "572b7adb24597762ae139821": 5806,
+        "5fd4c5477a8d854fa0105061": 323,
+        "6034cf5fffd42c541047f72e": 323,
+        "64be7110bf597ba84a0a41ea": 323,
+        "5929a2a086f7744f4b234d43": 968,
+        "5ca20abf86f77418567a43f2": 645,
+        "5ab8dab586f77441cd04f2a2": 322
+      },
+      "ArmouredRig": {}
+    }
+  },
+  "blackdivision": {
+    "equipment": {
+      "FirstPrimaryWeapon_LongRange": {
+        "6718817435e3cfd9550d2c27": 373,
+        "5447a9cd4bdc2dbd208b4567": 4366,
+        "618428466ef05c2ce828f218": 615,
+        "5ba26383d4351e00334c93d9": 199,
+        "6165ac306ef05c2ce828ef74": 397,
+        "5bb2475ed4351e00853264e3": 821,
+        "5fc3e272f8b6a877a729eac5": 199,
+        "58948c8e86f77409493f7266": 439,
+        "69f9ebbcaae020b0db02f65d": 211,
+        "5cc82d76e24e8d00134b4b83": 184,
+        "5fbcc1d9016cce60e8341ab3": 974,
+        "5de7bd7bfd6b4e6e2276dc25": 217,
+        "5926bb2186f7744b1c6c6e60": 411,
+        "6a15ae2ae5267ba21c07f98f": 397,
+        "6a3bffbebc377285900b85cf": 197
+      },
+      "FirstPrimaryWeapon_ShortRange": {
+        "6718817435e3cfd9550d2c27": 373,
+        "5447a9cd4bdc2dbd208b4567": 4366,
+        "618428466ef05c2ce828f218": 615,
+        "5ba26383d4351e00334c93d9": 199,
+        "6165ac306ef05c2ce828ef74": 397,
+        "5bb2475ed4351e00853264e3": 821,
+        "5fc3e272f8b6a877a729eac5": 199,
+        "58948c8e86f77409493f7266": 439,
+        "69f9ebbcaae020b0db02f65d": 211,
+        "5cc82d76e24e8d00134b4b83": 184,
+        "5fbcc1d9016cce60e8341ab3": 974,
+        "5de7bd7bfd6b4e6e2276dc25": 217,
+        "5926bb2186f7744b1c6c6e60": 411,
+        "6a15ae2ae5267ba21c07f98f": 397,
+        "6a3bffbebc377285900b85cf": 197
+      },
+      "Holster": {
+        "6193a720f8ee7e52e42109ed": 6720,
+        "5a7ae0c351dfba0017554310": 835,
+        "5d3eb3b0a4b93615055e84d2": 818,
+        "5f36a0e5fbf956000b716b65": 813,
+        "56d59856d2720bd8418b456a": 814
+      },
+      "Scabbard": {
+        "54491bb74bdc2d09088b4567": 10000
+      },
+      "SecondPrimaryWeapon_LongRange": {},
+      "SecondPrimaryWeapon_ShortRange": {},
+      "Pockets": {
+        "64cbd95a29b9b4283e216ff5": 10000
+      },
+      "SecuredContainer": {
+        "5c0a794586f77461c458f892": 10000
+      },
+      "ArmBand": {},
+      "ArmorVest": {},
+      "Backpack": {
+        "68947ad3e4bf255d1b0ca75c": 3338,
+        "68947a8ce4bf255d1b0ca759": 3308,
+        "68947ab5a733b1602007e2fe": 3354
+      },
+      "Earpiece": {
+        "66b5f693acff495a294927e3": 2019,
+        "628e4e576d783146b124c64d": 1988,
+        "5aa2ba71e5b5b000137b758f": 1944,
+        "66b5f6985891c84aab75ca76": 2047,
+        "5645bcc04bdc2d363b8b4572": 2002
+      },
+      "Eyewear": {
+        "689b3fffa1295e322207a677": 5013,
+        "62a61c988ec41a51b34758d5": 4987
+      },
+      "FaceCover": {
+        "689b404db49f27df1c0873f6": 3412,
+        "5b432f3d5acfc4704b4a1dfb": 3173,
+        "5ab8f39486f7745cd93a1cca": 3415
+      },
+      "Headwear": {
+        "5e00c1ad86f774747333222c": 1504,
+        "5a154d5cfcdbcb001a3b00da": 1431,
+        "5e4bfc1586f774264f7582d3": 1474,
+        "5e01ef6886f77445f643baa4": 1488,
+        "66b5f65ca7f72d197e70bcd6": 1520,
+        "5ea17ca01412a1425304d1c0": 1467,
+        "65709d2d21b9f815e208ff95": 1116
+      },
+      "TacticalVest": {},
+      "ArmouredRig": {
+        "689479cb47e5acd1e10be986": 10000
+      }
+    }
+  },
+  "bossbullyblackdiv": {
+    "equipment": {
+      "FirstPrimaryWeapon_LongRange": {
+        "5447a9cd4bdc2dbd208b4567": 1687,
+        "5fbcc1d9016cce60e8341ab3": 1766,
+        "5926bb2186f7744b1c6c6e60": 872,
+        "5ba26383d4351e00334c93d9": 454,
+        "5bb2475ed4351e00853264e3": 1246,
+        "5fc3e272f8b6a877a729eac5": 408,
+        "58948c8e86f77409493f7266": 827,
+        "5cc82d76e24e8d00134b4b83": 879,
+        "618428466ef05c2ce828f218": 1374,
+        "5de7bd7bfd6b4e6e2276dc25": 487
+      },
+      "FirstPrimaryWeapon_ShortRange": {
+        "5447a9cd4bdc2dbd208b4567": 1687,
+        "5fbcc1d9016cce60e8341ab3": 1766,
+        "5926bb2186f7744b1c6c6e60": 872,
+        "5ba26383d4351e00334c93d9": 454,
+        "5bb2475ed4351e00853264e3": 1246,
+        "5fc3e272f8b6a877a729eac5": 408,
+        "58948c8e86f77409493f7266": 827,
+        "5cc82d76e24e8d00134b4b83": 879,
+        "618428466ef05c2ce828f218": 1374,
+        "5de7bd7bfd6b4e6e2276dc25": 487
+      },
+      "Holster": {
+        "6193a720f8ee7e52e42109ed": 6710,
+        "56d59856d2720bd8418b456a": 951,
+        "5a7ae0c351dfba0017554310": 703,
+        "5d3eb3b0a4b93615055e84d2": 833,
+        "5f36a0e5fbf956000b716b65": 803
+      },
+      "Scabbard": {
+        "54491bb74bdc2d09088b4567": 10000
+      },
+      "SecondPrimaryWeapon_LongRange": {},
+      "SecondPrimaryWeapon_ShortRange": {},
+      "Pockets": {
+        "64cbd95a29b9b4283e216ff5": 10000
+      },
+      "SecuredContainer": {
+        "5c0a794586f77461c458f892": 10000
+      },
+      "ArmBand": {},
+      "ArmorVest": {},
+      "Backpack": {},
+      "Earpiece": {
+        "5645bcc04bdc2d363b8b4572": 2440,
+        "66b5f6985891c84aab75ca76": 2692,
+        "5aa2ba71e5b5b000137b758f": 2285,
+        "66b5f693acff495a294927e3": 2583
+      },
+      "Eyewear": {
+        "689b3fffa1295e322207a677": 5093,
+        "62a61c988ec41a51b34758d5": 4907
+      },
+      "FaceCover": {
+        "5ab8f39486f7745cd93a1cca": 4107,
+        "5b432f3d5acfc4704b4a1dfb": 4346,
+        "689b404db49f27df1c0873f6": 1448,
+        "6a83168651cfbe231b091a0f": 99
+      },
+      "Headwear": {
+        "5ea17ca01412a1425304d1c0": 1516,
+        "65709d2d21b9f815e208ff95": 1184,
+        "5e4bfc1586f774264f7582d3": 1316,
+        "5e00c1ad86f774747333222c": 1520,
+        "66b5f65ca7f72d197e70bcd6": 1467,
+        "5e01ef6886f77445f643baa4": 1514,
+        "5a154d5cfcdbcb001a3b00da": 1483
+      },
+      "TacticalVest": {},
+      "ArmouredRig": {
+        "689479eb30cc5ba7be00f5ff": 4965,
+        "689479cb47e5acd1e10be986": 5035
+      }
+    }
+  },
+  "bosswedge": {
+    "equipment": {
+      "FirstPrimaryWeapon_LongRange": {
+        "5b0bbe4e5acfc40dc528a72d": 3211,
+        "5dcbd56fdbd3d91b3e5468d5": 2323,
+        "676176d362e0497044079f4c": 1968,
+        "6183afd850224f204c1da514": 2498
+      },
+      "FirstPrimaryWeapon_ShortRange": {
+        "5b0bbe4e5acfc40dc528a72d": 3211,
+        "5dcbd56fdbd3d91b3e5468d5": 2323,
+        "676176d362e0497044079f4c": 1968,
+        "6183afd850224f204c1da514": 2498
+      },
+      "Holster": {
+        "5f36a0e5fbf956000b716b65": 713,
+        "6193a720f8ee7e52e42109ed": 6589,
+        "5d3eb3b0a4b93615055e84d2": 858,
+        "56d59856d2720bd8418b456a": 1076,
+        "5a7ae0c351dfba0017554310": 764
+      },
+      "Scabbard": {
+        "54491bb74bdc2d09088b4567": 9714,
+        "63920105a83e15700a00f168": 286
+      },
+      "SecondPrimaryWeapon_LongRange": {
+        "5ba26383d4351e00334c93d9": 10000
+      },
+      "SecondPrimaryWeapon_ShortRange": {
+        "5ba26383d4351e00334c93d9": 10000
+      },
+      "Pockets": {
+        "5af99e9186f7747c447120b8": 10000
+      },
+      "SecuredContainer": {
+        "5c0a794586f77461c458f892": 10000
+      },
+      "ArmBand": {},
+      "ArmorVest": {},
+      "Backpack": {},
+      "Earpiece": {},
+      "Eyewear": {},
+      "FaceCover": {
+        "689b880fff8b4adc420f5b56": 10000
+      },
+      "Headwear": {
+        "5e00c1ad86f774747333222c": 10000
+      },
+      "TacticalVest": {},
+      "ArmouredRig": {
+        "69e2441a18cb3157560855ec": 10000
+      }
+    }
+  },
+  "bosswedgelab": {
+    "equipment": {
+      "FirstPrimaryWeapon_LongRange": {
+        "5dcbd56fdbd3d91b3e5468d5": 2343,
+        "6183afd850224f204c1da514": 2326,
+        "676176d362e0497044079f4c": 2019,
+        "5b0bbe4e5acfc40dc528a72d": 3312
+      },
+      "FirstPrimaryWeapon_ShortRange": {
+        "5dcbd56fdbd3d91b3e5468d5": 2343,
+        "6183afd850224f204c1da514": 2326,
+        "676176d362e0497044079f4c": 2019,
+        "5b0bbe4e5acfc40dc528a72d": 3312
+      },
+      "Holster": {
+        "6193a720f8ee7e52e42109ed": 6527,
+        "5f36a0e5fbf956000b716b65": 1018,
+        "5a7ae0c351dfba0017554310": 727,
+        "5d3eb3b0a4b93615055e84d2": 856,
+        "56d59856d2720bd8418b456a": 872
+      },
+      "Scabbard": {
+        "54491bb74bdc2d09088b4567": 9693,
+        "63920105a83e15700a00f168": 307
+      },
+      "SecondPrimaryWeapon_LongRange": {
+        "5ba26383d4351e00334c93d9": 10000
+      },
+      "SecondPrimaryWeapon_ShortRange": {
+        "5ba26383d4351e00334c93d9": 10000
+      },
+      "Pockets": {
+        "5af99e9186f7747c447120b8": 10000
+      },
+      "SecuredContainer": {
+        "5c0a794586f77461c458f892": 10000
+      },
+      "ArmBand": {},
+      "ArmorVest": {},
+      "Backpack": {},
+      "Earpiece": {},
+      "Eyewear": {},
+      "FaceCover": {
+        "689b880fff8b4adc420f5b56": 10000
+      },
+      "Headwear": {
+        "5e00c1ad86f774747333222c": 10000
+      },
+      "TacticalVest": {},
+      "ArmouredRig": {
+        "69e2441a18cb3157560855ec": 10000
+      }
+    }
+  },
+  "exusecfree": {
+    "equipment": {
+      "FirstPrimaryWeapon_LongRange": {
+        "5df8ce05b11454561e39243b": 5382,
+        "5f2a9575926fd9352339381f": 1993,
+        "67c6de3ce39861860909e8e5": 997,
+        "6932abeb5403890d0c09c926": 964,
+        "5aafa857e5b5b00018480968": 664
+      },
+      "FirstPrimaryWeapon_ShortRange": {
+        "6680304edadb7aa61d00cef0": 799,
+        "58948c8e86f77409493f7266": 145,
+        "5ac66d9b5acfc4001633997a": 264,
+        "5fbcc1d9016cce60e8341ab3": 1035,
+        "583990e32459771419544dd2": 716,
+        "618428466ef05c2ce828f218": 1105,
+        "5447a9cd4bdc2dbd208b4567": 1892,
+        "6184055050224f204c1da540": 370,
+        "59d6088586f774275f37482f": 1058,
+        "5bb2475ed4351e00853264e3": 397,
+        "5ac66d725acfc43b321d4b60": 519,
+        "628a60ae6b1d481ff772e9c8": 165,
+        "63171672192e68c5460cebc5": 185,
+        "6259b864ebedf17603599e88": 205,
+        "5ac66d2e5acfc43b321d4b53": 256,
+        "623063e994fc3f7b302a9696": 232,
+        "5ac4cd105acfc40016339859": 271,
+        "5fc3f2d5900b1d5091531e57": 75,
+        "6718817435e3cfd9550d2c27": 59,
+        "5fb64bc92b1b027b1f50bcf2": 59,
+        "65290f395ae2ae97b80fdf2d": 24,
+        "5b0bbe4e5acfc40dc528a72d": 27,
+        "66ffa9b66e19cc902401c5e8": 31,
+        "676176d362e0497044079f4c": 79,
+        "606587252535c57a13424cfd": 24,
+        "67124dcfa3541f2a1f0e788b": 8
+      },
+      "Holster": {
+        "5cadc190ae921500103bb3b6": 6514,
+        "669fa409933e898cce0c2166": 384,
+        "56d59856d2720bd8418b456a": 387,
+        "5a7ae0c351dfba0017554310": 577,
+        "6193a720f8ee7e52e42109ed": 837,
+        "669fa39b48fc9f8db6035a0c": 394,
+        "5d3eb3b0a4b93615055e84d2": 376,
+        "669fa3f88abd2662d80eee77": 376,
+        "5f36a0e5fbf956000b716b65": 155
+      },
+      "Scabbard": {},
+      "SecondPrimaryWeapon_LongRange": {},
+      "SecondPrimaryWeapon_ShortRange": {},
+      "Pockets": {
+        "557ffd194bdc2d28148b457f": 10000
+      },
+      "SecuredContainer": {
+        "5c0a794586f77461c458f892": 10000
+      },
+      "ArmBand": {},
+      "ArmorVest": {
+        "5648a7494bdc2d9d488b4583": 3018,
+        "609e8540d5c319764c2bc2e9": 2251,
+        "5c0e655586f774045612eeb2": 1509,
+        "64abd93857958b4249003418": 1969,
+        "5b44d0de86f774503d30cba8": 921,
+        "5fd4c474dd870108a754b241": 153,
+        "5b44cf1486f77431723e3d05": 179
+      },
+      "Backpack": {
+        "5e9dcf5986f7746c417435b3": 4390,
+        "60a272cc93ef783291411d8e": 501,
+        "67458794e21e5d724e066976": 1059,
+        "545cdae64bdc2d39198b4568": 610,
+        "656f198fb27298d6fd005466": 907,
+        "618cfae774bb2d036a049e7c": 1118,
+        "66b5f22b78bbc0200425f904": 443,
+        "6034d2d697633951dc245ea6": 297,
+        "5f5e467b0bc58666c37e7821": 675
+      },
+      "Earpiece": {
+        "5f60cd6cf2bcbb675b00dac6": 933,
+        "5645bcc04bdc2d363b8b4572": 2040,
+        "6033fa48ffd42c541047f728": 3371,
+        "5aa2ba71e5b5b000137b758f": 1513,
+        "66b5f693acff495a294927e3": 657,
+        "66b5f6985891c84aab75ca76": 579,
+        "66b5f68de98be930d701c00e": 907
+      },
+      "Eyewear": {
+        "59e770b986f7742cbd762754": 1925,
+        "5aa2b9aee5b5b00015693121": 1613,
+        "5c0d32fcd174af02a1659c75": 1708,
+        "557ff21e4bdc2d89578b4586": 1668,
+        "5d6d2ef3a4b93618084f58bd": 1844,
+        "62a61c988ec41a51b34758d5": 925,
+        "61c18d83b00456371a66814b": 317
+      },
+      "FaceCover": {
+        "5ab8f4ff86f77431c60d91ba": 1505,
+        "675ac888803644528007b3f6": 1526,
+        "5ab8f85d86f7745cd93a1cf5": 959,
+        "5b432f3d5acfc4704b4a1dfb": 2603,
+        "572b7fa524597762b747ce82": 1168,
+        "5b4325355acfc40019478126": 1077,
+        "5fd8d28367cb5e077335170f": 1044,
+        "5bd073a586f7747e6f135799": 118
+      },
+      "Headwear": {
+        "69cbfe34c293038df7002963": 1449,
+        "5d5e7d28a4b936645d161203": 508,
+        "6a83392e992762b7bf08ffb8": 738,
+        "603618feffd42c541047f771": 540,
+        "5aa2a7e8e5b5b00016327c16": 786,
+        "66b5f65ca7f72d197e70bcd6": 111,
+        "5aa2ba19e5b5b00014028f4e": 953,
+        "5b40e61f5acfc4001a599bec": 822,
+        "5e4bfc1586f774264f7582d3": 310,
+        "66b5f666cad6f002ab7214c2": 91,
+        "6759655674aa5e0825040d62": 151,
+        "5f60b34a41e30a4ab12a6947": 72,
+        "5b43271c5acfc432ff4dce65": 671,
+        "65709d2d21b9f815e208ff95": 234,
+        "5aa2b9ede5b5b000137b758b": 258,
+        "5e01ef6886f77445f643baa4": 83,
+        "67597ceea35600b4c10cea86": 163,
+        "5f60e6403b85f6263c14558c": 314,
+        "5b40e1525acfc4771e1c6611": 274,
+        "5b4327aa5acfc400175496e0": 294,
+        "5c066ef40db834001966a595": 337,
+        "5ac8d6885acfc400180ae7b0": 214,
+        "675956062f6ddfe8ff0e2806": 218,
+        "67597d241d5a44f2f605df06": 179,
+        "66b5f661af44ca0014063c05": 111,
+        "5b40e2bc5acfc40016388216": 87,
+        "5ea17ca01412a1425304d1c0": 32
+      },
+      "TacticalVest": {
+        "5f5f41f56760b4138443b352": 3090,
+        "64be7095047e826eae02b0c1": 299,
+        "5d5d85c586f774279a21cbdb": 2327,
+        "5b44c8ea86f7742d1627baf1": 2846,
+        "5e9db13186f7742f845ee9d3": 566,
+        "5df8a42886f77412640e2e75": 872
+      },
+      "ArmouredRig": {
+        "64a5366719bab53bd203bf33": 6830,
+        "66b6295a8ca68c6461709efa": 471,
+        "544a5caa4bdc2d1a388b4568": 357,
+        "60a3c68c37ea821725773ef5": 197,
+        "61bc85697113f767765c7fe7": 942,
+        "693fd0e9deee848f70054999": 541,
+        "61bcc89aef0f505f0c6cd0fc": 592,
+        "5b44cad286f77402a54ae7e5": 70
+      }
+    }
+  },
+  "followerbullyblackdiv": {
+    "equipment": {
+      "FirstPrimaryWeapon_LongRange": {
+        "618428466ef05c2ce828f218": 1315,
+        "5fbcc1d9016cce60e8341ab3": 1771,
+        "5447a9cd4bdc2dbd208b4567": 1800,
+        "58948c8e86f77409493f7266": 781,
+        "5de7bd7bfd6b4e6e2276dc25": 461,
+        "5bb2475ed4351e00853264e3": 1305,
+        "5fc3e272f8b6a877a729eac5": 385,
+        "5ba26383d4351e00334c93d9": 490,
+        "5926bb2186f7744b1c6c6e60": 872,
+        "5cc82d76e24e8d00134b4b83": 820
+      },
+      "FirstPrimaryWeapon_ShortRange": {
+        "618428466ef05c2ce828f218": 1315,
+        "5fbcc1d9016cce60e8341ab3": 1771,
+        "5447a9cd4bdc2dbd208b4567": 1800,
+        "58948c8e86f77409493f7266": 781,
+        "5de7bd7bfd6b4e6e2276dc25": 461,
+        "5bb2475ed4351e00853264e3": 1305,
+        "5fc3e272f8b6a877a729eac5": 385,
+        "5ba26383d4351e00334c93d9": 490,
+        "5926bb2186f7744b1c6c6e60": 872,
+        "5cc82d76e24e8d00134b4b83": 820
+      },
+      "Holster": {
+        "6193a720f8ee7e52e42109ed": 6656,
+        "5d3eb3b0a4b93615055e84d2": 870,
+        "5a7ae0c351dfba0017554310": 828,
+        "5f36a0e5fbf956000b716b65": 815,
+        "56d59856d2720bd8418b456a": 831
+      },
+      "Scabbard": {
+        "54491bb74bdc2d09088b4567": 10000
+      },
+      "SecondPrimaryWeapon_LongRange": {},
+      "SecondPrimaryWeapon_ShortRange": {},
+      "Pockets": {
+        "64cbd95a29b9b4283e216ff5": 10000
+      },
+      "SecuredContainer": {
+        "5c0a794586f77461c458f892": 10000
+      },
+      "ArmBand": {},
+      "ArmorVest": {},
+      "Backpack": {},
+      "Earpiece": {
+        "66b5f693acff495a294927e3": 2159,
+        "5645bcc04bdc2d363b8b4572": 1877,
+        "628e4e576d783146b124c64d": 1974,
+        "66b5f6985891c84aab75ca76": 2081,
+        "5aa2ba71e5b5b000137b758f": 1909
+      },
+      "Eyewear": {
+        "689b3fffa1295e322207a677": 7422,
+        "62a61c988ec41a51b34758d5": 2578
+      },
+      "FaceCover": {
+        "5b432f3d5acfc4704b4a1dfb": 2118,
+        "5ab8f39486f7745cd93a1cca": 5761,
+        "689b404db49f27df1c0873f6": 2121
+      },
+      "Headwear": {
+        "5e4bfc1586f774264f7582d3": 1417,
+        "5e00c1ad86f774747333222c": 1516,
+        "5a154d5cfcdbcb001a3b00da": 1437,
+        "65709d2d21b9f815e208ff95": 1177,
+        "5ea17ca01412a1425304d1c0": 1529,
+        "66b5f65ca7f72d197e70bcd6": 1445,
+        "5e01ef6886f77445f643baa4": 1479
+      },
+      "TacticalVest": {},
+      "ArmouredRig": {
+        "689479cb47e5acd1e10be986": 4974,
+        "689479eb30cc5ba7be00f5ff": 5026
+      }
+    }
+  },
+  "followerwedgelab": {
+    "equipment": {
+      "FirstPrimaryWeapon_LongRange": {
+        "618428466ef05c2ce828f218": 2098,
+        "5fbcc1d9016cce60e8341ab3": 2476,
+        "5447a9cd4bdc2dbd208b4567": 2670,
+        "5bb2475ed4351e00853264e3": 2053,
+        "5fc3e272f8b6a877a729eac5": 63,
+        "5926bb2186f7744b1c6c6e60": 172,
+        "58948c8e86f77409493f7266": 171,
+        "5cc82d76e24e8d00134b4b83": 166,
+        "5de7bd7bfd6b4e6e2276dc25": 74,
+        "5ba26383d4351e00334c93d9": 57
+      },
+      "FirstPrimaryWeapon_ShortRange": {
+        "618428466ef05c2ce828f218": 2098,
+        "5fbcc1d9016cce60e8341ab3": 2476,
+        "5447a9cd4bdc2dbd208b4567": 2670,
+        "5bb2475ed4351e00853264e3": 2053,
+        "5fc3e272f8b6a877a729eac5": 63,
+        "5926bb2186f7744b1c6c6e60": 172,
+        "58948c8e86f77409493f7266": 171,
+        "5cc82d76e24e8d00134b4b83": 166,
+        "5de7bd7bfd6b4e6e2276dc25": 74,
+        "5ba26383d4351e00334c93d9": 57
+      },
+      "Holster": {
+        "5f36a0e5fbf956000b716b65": 869,
+        "56d59856d2720bd8418b456a": 795,
+        "6193a720f8ee7e52e42109ed": 6661,
+        "5d3eb3b0a4b93615055e84d2": 846,
+        "5a7ae0c351dfba0017554310": 829
+      },
+      "Scabbard": {
+        "54491bb74bdc2d09088b4567": 10000
+      },
+      "SecondPrimaryWeapon_LongRange": {},
+      "SecondPrimaryWeapon_ShortRange": {},
+      "Pockets": {
+        "64cbd95a29b9b4283e216ff5": 10000
+      },
+      "SecuredContainer": {
+        "5c0a794586f77461c458f892": 10000
+      },
+      "ArmBand": {},
+      "ArmorVest": {},
+      "Backpack": {},
+      "Earpiece": {
+        "5645bcc04bdc2d363b8b4572": 1864,
+        "66b5f693acff495a294927e3": 2030,
+        "66b5f6985891c84aab75ca76": 2173,
+        "628e4e576d783146b124c64d": 2035,
+        "5aa2ba71e5b5b000137b758f": 1898
+      },
+      "Eyewear": {
+        "689b3fffa1295e322207a677": 7549,
+        "62a61c988ec41a51b34758d5": 2451
+      },
+      "FaceCover": {
+        "689b404db49f27df1c0873f6": 4751,
+        "689b880fff8b4adc420f5b56": 4069,
+        "5ab8f39486f7745cd93a1cca": 951,
+        "5b432f3d5acfc4704b4a1dfb": 229
+      },
+      "Headwear": {
+        "5ea17ca01412a1425304d1c0": 1544,
+        "5e00c1ad86f774747333222c": 1607,
+        "5e01ef6886f77445f643baa4": 1727,
+        "5e4bfc1586f774264f7582d3": 1715,
+        "66b5f65ca7f72d197e70bcd6": 1504,
+        "5a154d5cfcdbcb001a3b00da": 1692,
+        "65709d2d21b9f815e208ff95": 211
+      },
+      "TacticalVest": {},
+      "ArmouredRig": {
+        "689479cb47e5acd1e10be986": 5014,
+        "689479eb30cc5ba7be00f5ff": 4986
+      }
+    }
+  },
+  "pmcbotblackdiv": {
+    "equipment": {
+      "FirstPrimaryWeapon_LongRange": {
+        "5447a9cd4bdc2dbd208b4567": 1618,
+        "5fbcc1d9016cce60e8341ab3": 1543,
+        "618428466ef05c2ce828f218": 1234,
+        "5bb2475ed4351e00853264e3": 1151,
+        "5ba26383d4351e00334c93d9": 453,
+        "5926bb2186f7744b1c6c6e60": 777,
+        "5de7bd7bfd6b4e6e2276dc25": 433,
+        "58948c8e86f77409493f7266": 841,
+        "5cc82d76e24e8d00134b4b83": 744,
+        "5fc3e272f8b6a877a729eac5": 414,
+        "6a15ae2ae5267ba21c07f98f": 416,
+        "69f9ebbcaae020b0db02f65d": 376
+      },
+      "FirstPrimaryWeapon_ShortRange": {
+        "5447a9cd4bdc2dbd208b4567": 1618,
+        "5fbcc1d9016cce60e8341ab3": 1543,
+        "618428466ef05c2ce828f218": 1234,
+        "5bb2475ed4351e00853264e3": 1151,
+        "5ba26383d4351e00334c93d9": 453,
+        "5926bb2186f7744b1c6c6e60": 777,
+        "5de7bd7bfd6b4e6e2276dc25": 433,
+        "58948c8e86f77409493f7266": 841,
+        "5cc82d76e24e8d00134b4b83": 744,
+        "5fc3e272f8b6a877a729eac5": 414,
+        "6a15ae2ae5267ba21c07f98f": 416,
+        "69f9ebbcaae020b0db02f65d": 376
+      },
+      "Holster": {
+        "6193a720f8ee7e52e42109ed": 6716,
+        "5f36a0e5fbf956000b716b65": 842,
+        "56d59856d2720bd8418b456a": 752,
+        "5a7ae0c351dfba0017554310": 867,
+        "5d3eb3b0a4b93615055e84d2": 823
+      },
+      "Scabbard": {
+        "54491bb74bdc2d09088b4567": 10000
+      },
+      "SecondPrimaryWeapon_LongRange": {},
+      "SecondPrimaryWeapon_ShortRange": {},
+      "Pockets": {
+        "64cbd95a29b9b4283e216ff5": 10000
+      },
+      "SecuredContainer": {
+        "5c0a794586f77461c458f892": 10000
+      },
+      "ArmBand": {},
+      "ArmorVest": {},
+      "Backpack": {},
+      "Earpiece": {
+        "66b5f693acff495a294927e3": 2006,
+        "66b5f6985891c84aab75ca76": 2052,
+        "5aa2ba71e5b5b000137b758f": 1949,
+        "5645bcc04bdc2d363b8b4572": 1969,
+        "628e4e576d783146b124c64d": 2024
+      },
+      "Eyewear": {
+        "689b3fffa1295e322207a677": 7467,
+        "62a61c988ec41a51b34758d5": 2533
+      },
+      "FaceCover": {
+        "689b404db49f27df1c0873f6": 2131,
+        "5ab8f39486f7745cd93a1cca": 5791,
+        "5b432f3d5acfc4704b4a1dfb": 2078
+      },
+      "Headwear": {
+        "5ea17ca01412a1425304d1c0": 1453,
+        "5e01ef6886f77445f643baa4": 1444,
+        "5e00c1ad86f774747333222c": 1540,
+        "66b5f65ca7f72d197e70bcd6": 1457,
+        "5a154d5cfcdbcb001a3b00da": 1442,
+        "65709d2d21b9f815e208ff95": 1204,
+        "5e4bfc1586f774264f7582d3": 1460
+      },
+      "TacticalVest": {},
+      "ArmouredRig": {
+        "689479eb30cc5ba7be00f5ff": 5072,
+        "689479cb47e5acd1e10be986": 4928
+      }
+    }
+  },
+  "sentry": {
+    "equipment": {
+      "FirstPrimaryWeapon_LongRange": {
+        "55801eed4bdc2d89578b4588": 3917,
+        "5c46fbd72e2216398b5a8c9c": 5275,
+        "68aee763130c00663d08aea8": 808
+      },
+      "FirstPrimaryWeapon_ShortRange": {
+        "55801eed4bdc2d89578b4588": 3917,
+        "5c46fbd72e2216398b5a8c9c": 5275,
+        "68aee763130c00663d08aea8": 808
+      },
+      "Holster": {
+        "602a9740da11d6478d5a06dc": 5032,
+        "5448bd6b4bdc2dfc2f8b4569": 4968
+      },
+      "Scabbard": {
+        "5bffdc370db834001d23eca8": 10000
+      },
+      "SecondPrimaryWeapon_LongRange": {},
+      "SecondPrimaryWeapon_ShortRange": {},
+      "Pockets": {
+        "64cbd95a29b9b4283e216ff5": 10000
+      },
+      "SecuredContainer": {
+        "5c0a794586f77461c458f892": 10000
+      },
+      "ArmBand": {},
+      "ArmorVest": {
+        "68948a95d8f2b85fb705e2a6": 7220,
+        "5c0e5bab86f77461f55ed1f3": 1017,
+        "5c0e51be86f774598e797894": 983,
+        "5c0e53c886f7747fa54205c7": 780
+      },
+      "Backpack": {},
+      "Earpiece": {
+        "5b432b965acfc47a8774094e": 10000
+      },
+      "Eyewear": {
+        "5b432be65acfc433000ed01f": 10000
+      },
+      "FaceCover": {
+        "572b7f1624597762ae139822": 1105,
+        "5ab8f85d86f7745cd93a1cf5": 7672,
+        "5b432f3d5acfc4704b4a1dfb": 1223
+      },
+      "Headwear": {
+        "5a7c4850e899ef00150be885": 2403,
+        "5aa7cfc0e5b5b00015693143": 2441,
+        "5b432d215acfc4771e1c6624": 2495,
+        "65719f0775149d62ce0a670b": 2457,
+        "572b7fa124597762b472f9d2": 91,
+        "5aa2ba46e5b5b000137b758d": 113
+      },
+      "TacticalVest": {
+        "5929a2a086f7744f4b234d43": 3017,
+        "59e7643b86f7742cbf2c109a": 3559,
+        "5ab8dab586f77441cd04f2a2": 3424
+      },
+      "ArmouredRig": {
+        "68948aebd8f2b85fb705e2b0": 3479,
+        "68948b118c57a8a52301d7ae": 3235,
+        "68948ad72c87773b9f06d73f": 3286
+      }
+    }
+  },
+  "vsrf": {
+    "equipment": {
+      "FirstPrimaryWeapon_LongRange": {
+        "6499849fc93611967b034949": 914,
+        "5beed0f50db834001c062b12": 387,
+        "5bf3e03b0db834001d2c4a9c": 570,
+        "5ac4cd105acfc40016339859": 1695,
+        "5ac66d2e5acfc43b321d4b53": 1182,
+        "5ac66d9b5acfc4001633997a": 1662,
+        "57dc2fa62459775949412633": 800,
+        "645e0c6b3b381ede770e1cc9": 98,
+        "689166b6c2d6fa42e7044756": 175,
+        "5bf3e0490db83400196199af": 831,
+        "5ac66d725acfc43b321d4b60": 437,
+        "59d6088586f774275f37482f": 765,
+        "64ca3d3954fc657e230529cc": 108,
+        "5cadfbf7ae92152ac412eeef": 90,
+        "57c44b372459772d2b39b8ce": 82,
+        "644674a13d52156624001fbc": 121,
+        "64637076203536ad5600c990": 83
+      },
+      "FirstPrimaryWeapon_ShortRange": {
+        "6499849fc93611967b034949": 914,
+        "5beed0f50db834001c062b12": 387,
+        "5bf3e03b0db834001d2c4a9c": 570,
+        "5ac4cd105acfc40016339859": 1695,
+        "5ac66d2e5acfc43b321d4b53": 1182,
+        "5ac66d9b5acfc4001633997a": 1662,
+        "57dc2fa62459775949412633": 800,
+        "645e0c6b3b381ede770e1cc9": 98,
+        "689166b6c2d6fa42e7044756": 175,
+        "5bf3e0490db83400196199af": 831,
+        "5ac66d725acfc43b321d4b60": 437,
+        "59d6088586f774275f37482f": 765,
+        "64ca3d3954fc657e230529cc": 108,
+        "5cadfbf7ae92152ac412eeef": 90,
+        "57c44b372459772d2b39b8ce": 82,
+        "644674a13d52156624001fbc": 121,
+        "64637076203536ad5600c990": 83
+      },
+      "Holster": {
+        "602a9740da11d6478d5a06dc": 4854,
+        "5448bd6b4bdc2dfc2f8b4569": 5146
+      },
+      "Scabbard": {
+        "5bffdc370db834001d23eca8": 10000
+      },
+      "SecondPrimaryWeapon_LongRange": {},
+      "SecondPrimaryWeapon_ShortRange": {},
+      "Pockets": {
+        "64cbd95a29b9b4283e216ff5": 10000
+      },
+      "SecuredContainer": {
+        "5c0a794586f77461c458f892": 10000
+      },
+      "ArmBand": {},
+      "ArmorVest": {
+        "68948a95d8f2b85fb705e2a6": 6745,
+        "5c0e53c886f7747fa54205c7": 994,
+        "5c0e51be86f774598e797894": 949,
+        "5c0e5bab86f77461f55ed1f3": 1055,
+        "545cdb794bdc2d3a198b456a": 257
+      },
+      "Backpack": {},
+      "Earpiece": {
+        "5b432b965acfc47a8774094e": 10000
+      },
+      "Eyewear": {
+        "5b432be65acfc433000ed01f": 10000
+      },
+      "FaceCover": {
+        "5ab8f85d86f7745cd93a1cf5": 7707,
+        "5b432f3d5acfc4704b4a1dfb": 1153,
+        "572b7f1624597762ae139822": 1140
+      },
+      "Headwear": {
+        "65719f0775149d62ce0a670b": 678,
+        "5b432d215acfc4771e1c6624": 3091,
+        "5aa7cfc0e5b5b00015693143": 3116,
+        "5a7c4850e899ef00150be885": 3115
+      },
+      "TacticalVest": {
+        "59e7643b86f7742cbf2c109a": 3272,
+        "5ab8dab586f77441cd04f2a2": 3640,
+        "5929a2a086f7744f4b234d43": 3088
+      },
+      "ArmouredRig": {
+        "68948ad72c87773b9f06d73f": 3313,
+        "68948b118c57a8a52301d7ae": 3419,
+        "68948aebd8f2b85fb705e2b0": 3268
+      }
+    }
+  },
+  "vsrfsniper": {
+    "equipment": {
+      "FirstPrimaryWeapon_LongRange": {
+        "55801eed4bdc2d89578b4588": 3718,
+        "5c46fbd72e2216398b5a8c9c": 5662,
+        "68aee763130c00663d08aea8": 620
+      },
+      "FirstPrimaryWeapon_ShortRange": {
+        "55801eed4bdc2d89578b4588": 3718,
+        "5c46fbd72e2216398b5a8c9c": 5662,
+        "68aee763130c00663d08aea8": 620
+      },
+      "Holster": {
+        "602a9740da11d6478d5a06dc": 4843,
+        "5448bd6b4bdc2dfc2f8b4569": 5157
+      },
+      "Scabbard": {
+        "5bffdc370db834001d23eca8": 10000
+      },
+      "SecondPrimaryWeapon_LongRange": {},
+      "SecondPrimaryWeapon_ShortRange": {},
+      "Pockets": {
+        "64cbd95a29b9b4283e216ff5": 10000
+      },
+      "SecuredContainer": {
+        "5c0a794586f77461c458f892": 10000
+      },
+      "ArmBand": {},
+      "ArmorVest": {
+        "68948a95d8f2b85fb705e2a6": 6558,
+        "5c0e51be86f774598e797894": 1116,
+        "5c0e53c886f7747fa54205c7": 1256,
+        "5c0e5bab86f77461f55ed1f3": 1070
+      },
+      "Backpack": {},
+      "Earpiece": {
+        "5b432b965acfc47a8774094e": 10000
+      },
+      "Eyewear": {
+        "5b432be65acfc433000ed01f": 10000
+      },
+      "FaceCover": {
+        "5ab8f85d86f7745cd93a1cf5": 7544,
+        "5b432f3d5acfc4704b4a1dfb": 1171,
+        "572b7f1624597762ae139822": 1285
+      },
+      "Headwear": {
+        "65719f0775149d62ce0a670b": 2464,
+        "5aa7cfc0e5b5b00015693143": 2464,
+        "5b432d215acfc4771e1c6624": 2249,
+        "5a7c4850e899ef00150be885": 2586,
+        "572b7fa124597762b472f9d2": 107,
+        "5aa2ba46e5b5b000137b758d": 130
+      },
+      "TacticalVest": {
+        "5929a2a086f7744f4b234d43": 3628,
+        "59e7643b86f7742cbf2c109a": 2744,
+        "5ab8dab586f77441cd04f2a2": 3628
+      },
+      "ArmouredRig": {
+        "68948b118c57a8a52301d7ae": 3269,
+        "68948aebd8f2b85fb705e2b0": 3343,
+        "68948ad72c87773b9f06d73f": 3388
+      }
+    }
+  },
   "default": {
     "equipment": {
       "FirstPrimaryWeapon_LongRange": {

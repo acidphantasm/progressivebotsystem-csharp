@@ -252,6 +252,54 @@ public class BotEquipmentHelper(RandomUtil randomUtil, DataLoader dataLoader, Ap
                 kvp => kvp.Key,
                 kvp => new Dictionary<MongoId, double>(kvp.Value)
             ),
+            "assaulttutorial" => tieredEquipmentData.AssaultTutorial.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
+            "blackdivision" => tieredEquipmentData.BlackDivision.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
+            "bossbullyblackdiv" => tieredEquipmentData.BossBullyBlackDiv.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
+            "bosswedge" => tieredEquipmentData.BossWedge.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
+            "bosswedgelab" => tieredEquipmentData.BossWedgeLab.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
+            "exusecfree" => tieredEquipmentData.ExUsecFree.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
+            "followerbullyblackdiv" => tieredEquipmentData.FollowerBullyBlackDiv.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
+            "followerwedgelab" => tieredEquipmentData.FollowerWedgeLab.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
+            "pmcbotblackdiv" => tieredEquipmentData.PmcBotBlackDiv.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
+            "sentry" => tieredEquipmentData.Sentry.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
+            "vsrf" => tieredEquipmentData.Vsrf.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
+            "vsrfsniper" => tieredEquipmentData.VsrfSniper.Equipment.ToDictionary(
+                kvp => kvp.Key,
+                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            ),
             _ => tieredEquipmentData.Default.Equipment.ToDictionary(kvp => kvp.Key, kvp => new Dictionary<MongoId, double>(kvp.Value)),
         };
     }
@@ -294,6 +342,18 @@ public class BotEquipmentHelper(RandomUtil randomUtil, DataLoader dataLoader, Ap
             "sectantwarrior" => tieredChancesData.SectantWarrior.Chances,
             "exusec" or "arenafighterevent" or "arenafighter" => tieredChancesData.ExUsec.Chances,
             "pmcbot" => tieredChancesData.PmcBot.Chances,
+            "assaulttutorial" => tieredChancesData.AssaultTutorial.Chances,
+            "blackdivision" => tieredChancesData.BlackDivision.Chances,
+            "bossbullyblackdiv" => tieredChancesData.BossBullyBlackDiv.Chances,
+            "bosswedge" => tieredChancesData.BossWedge.Chances,
+            "bosswedgelab" => tieredChancesData.BossWedgeLab.Chances,
+            "exusecfree" => tieredChancesData.ExUsecFree.Chances,
+            "followerbullyblackdiv" => tieredChancesData.FollowerBullyBlackDiv.Chances,
+            "followerwedgelab" => tieredChancesData.FollowerWedgeLab.Chances,
+            "pmcbotblackdiv" => tieredChancesData.PmcBotBlackDiv.Chances,
+            "sentry" => tieredChancesData.Sentry.Chances,
+            "vsrf" => tieredChancesData.Vsrf.Chances,
+            "vsrfsniper" => tieredChancesData.VsrfSniper.Chances,
             _ => tieredChancesData.Default.Chances,
         };
     }

@@ -89,6 +89,42 @@ public class EquipmentTierData
     [JsonPropertyName("pmcbot")]
     public required ApbsEquipmentBot PmcBot { get; set; }
 
+    [JsonPropertyName("assaulttutorial")]
+    public required ApbsEquipmentBot AssaultTutorial { get; set; }
+
+    [JsonPropertyName("blackdivision")]
+    public required ApbsEquipmentBot BlackDivision { get; set; }
+
+    [JsonPropertyName("bossbullyblackdiv")]
+    public required ApbsEquipmentBot BossBullyBlackDiv { get; set; }
+
+    [JsonPropertyName("bosswedge")]
+    public required ApbsEquipmentBot BossWedge { get; set; }
+
+    [JsonPropertyName("bosswedgelab")]
+    public required ApbsEquipmentBot BossWedgeLab { get; set; }
+
+    [JsonPropertyName("exusecfree")]
+    public required ApbsEquipmentBot ExUsecFree { get; set; }
+
+    [JsonPropertyName("followerbullyblackdiv")]
+    public required ApbsEquipmentBot FollowerBullyBlackDiv { get; set; }
+
+    [JsonPropertyName("followerwedgelab")]
+    public required ApbsEquipmentBot FollowerWedgeLab { get; set; }
+
+    [JsonPropertyName("pmcbotblackdiv")]
+    public required ApbsEquipmentBot PmcBotBlackDiv { get; set; }
+
+    [JsonPropertyName("sentry")]
+    public required ApbsEquipmentBot Sentry { get; set; }
+
+    [JsonPropertyName("vsrf")]
+    public required ApbsEquipmentBot Vsrf { get; set; }
+
+    [JsonPropertyName("vsrfsniper")]
+    public required ApbsEquipmentBot VsrfSniper { get; set; }
+
     [JsonPropertyName("default")]
     public required ApbsEquipmentBot Default { get; set; }
 
@@ -127,6 +163,18 @@ public class EquipmentTierData
         yield return (nameof(SectantWarrior), SectantWarrior);
         yield return (nameof(ExUsec), ExUsec);
         yield return (nameof(PmcBot), PmcBot);
+        yield return (nameof(AssaultTutorial), AssaultTutorial);
+        yield return (nameof(BlackDivision), BlackDivision);
+        yield return (nameof(BossBullyBlackDiv), BossBullyBlackDiv);
+        yield return (nameof(BossWedge), BossWedge);
+        yield return (nameof(BossWedgeLab), BossWedgeLab);
+        yield return (nameof(ExUsecFree), ExUsecFree);
+        yield return (nameof(FollowerBullyBlackDiv), FollowerBullyBlackDiv);
+        yield return (nameof(FollowerWedgeLab), FollowerWedgeLab);
+        yield return (nameof(PmcBotBlackDiv), PmcBotBlackDiv);
+        yield return (nameof(Sentry), Sentry);
+        yield return (nameof(Vsrf), Vsrf);
+        yield return (nameof(VsrfSniper), VsrfSniper);
         yield return (nameof(Default), Default);
     }
 }
@@ -202,6 +250,42 @@ public class ChancesTierData
     [JsonPropertyName("pmcbot")]
     public required BotChancesData PmcBot { get; set; }
 
+    [JsonPropertyName("assaulttutorial")]
+    public required BotChancesData AssaultTutorial { get; set; }
+
+    [JsonPropertyName("blackdivision")]
+    public required BotChancesData BlackDivision { get; set; }
+
+    [JsonPropertyName("bossbullyblackdiv")]
+    public required BotChancesData BossBullyBlackDiv { get; set; }
+
+    [JsonPropertyName("bosswedge")]
+    public required BotChancesData BossWedge { get; set; }
+
+    [JsonPropertyName("bosswedgelab")]
+    public required BotChancesData BossWedgeLab { get; set; }
+
+    [JsonPropertyName("exusecfree")]
+    public required BotChancesData ExUsecFree { get; set; }
+
+    [JsonPropertyName("followerbullyblackdiv")]
+    public required BotChancesData FollowerBullyBlackDiv { get; set; }
+
+    [JsonPropertyName("followerwedgelab")]
+    public required BotChancesData FollowerWedgeLab { get; set; }
+
+    [JsonPropertyName("pmcbotblackdiv")]
+    public required BotChancesData PmcBotBlackDiv { get; set; }
+
+    [JsonPropertyName("sentry")]
+    public required BotChancesData Sentry { get; set; }
+
+    [JsonPropertyName("vsrf")]
+    public required BotChancesData Vsrf { get; set; }
+
+    [JsonPropertyName("vsrfsniper")]
+    public required BotChancesData VsrfSniper { get; set; }
+
     [JsonPropertyName("default")]
     public required BotChancesData Default { get; set; }
 
@@ -240,6 +324,18 @@ public class ChancesTierData
         yield return (nameof(SectantWarrior), SectantWarrior);
         yield return (nameof(ExUsec), ExUsec);
         yield return (nameof(PmcBot), PmcBot);
+        yield return (nameof(AssaultTutorial), AssaultTutorial);
+        yield return (nameof(BlackDivision), BlackDivision);
+        yield return (nameof(BossBullyBlackDiv), BossBullyBlackDiv);
+        yield return (nameof(BossWedge), BossWedge);
+        yield return (nameof(BossWedgeLab), BossWedgeLab);
+        yield return (nameof(ExUsecFree), ExUsecFree);
+        yield return (nameof(FollowerBullyBlackDiv), FollowerBullyBlackDiv);
+        yield return (nameof(FollowerWedgeLab), FollowerWedgeLab);
+        yield return (nameof(PmcBotBlackDiv), PmcBotBlackDiv);
+        yield return (nameof(Sentry), Sentry);
+        yield return (nameof(Vsrf), Vsrf);
+        yield return (nameof(VsrfSniper), VsrfSniper);
         yield return (nameof(Default), Default);
     }
 }
