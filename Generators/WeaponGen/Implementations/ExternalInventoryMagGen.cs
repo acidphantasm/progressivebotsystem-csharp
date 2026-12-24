@@ -91,7 +91,7 @@ public class ApbsExternalInventoryMagGen(
                             tier,
                             weapon,
                             magazinePool,
-                            25,
+                            weapon.Id == ItemTpl.ASSAULTCARBINE_MOLOT_ARMS_SIMONOV_OPSKS_762X39_CARBINE ? 20 : 25,
                             36
                         );
 
