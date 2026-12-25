@@ -1000,17 +1000,19 @@ public class CustomBotLootGenerator(
     /// <param name="moneyItem">Money item to randomise</param>
     public void RandomiseMoneyStackSize(string botRole, TemplateItem itemTemplate, Item moneyItem)
     {
-        // Get all currency weights for this bot type
-        if (!botConfig.CurrencyStackSize.TryGetValue(botRole, out var currencyWeights))
+        if (
+            !botConfig.CurrencyStackSize.TryGetValue(botRole, out var currencyWeights)
+            || !currencyWeights.TryGetValue(moneyItem.Template, out var currencyWeight)
+            || currencyWeight is not { Count: > 0 }
+        )
         {
-            currencyWeights = botConfig.CurrencyStackSize["default"];
+            currencyWeight = botConfig.CurrencyStackSize.GetValueOrDefault("default")?.GetValueOrDefault(moneyItem.Template);
         }
-
-        var currencyWeight = currencyWeights[moneyItem.Template];
 
         moneyItem.AddUpd();
 
-        moneyItem.Upd.StackObjectsCount = int.Parse(weightedRandomHelper.GetWeightedValue(currencyWeight));
+        moneyItem.Upd.StackObjectsCount =
+            currencyWeight is { Count: > 0 } ? int.Parse(weightedRandomHelper.GetWeightedValue(currencyWeight)) : 1;
     }
 
     /// <summary>
