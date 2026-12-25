@@ -15,7 +15,8 @@
       "Added new attachments",
       "Added various explicit compatibility logic for some guns that were too restrictive",
       "Adjusted various optic scope whitelists for Pmcs",
-      "Adjusted various logic to align with SPT 5.0"
+      "Adjusted various logic to align with SPT 5.0",
+      "Adjusted attachment data for various tactical devices and optics to blend out some tiering"
     ],
     "BugFixes": [
       "Resolved the stupid Sanitar medkit items from being massive in secure containers (I keep forgetting this is a thing)",

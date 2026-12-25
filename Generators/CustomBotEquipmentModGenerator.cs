@@ -1645,6 +1645,10 @@ public class CustomBotEquipmentModGenerator(
         }
 
         modPool = ApplyGlobalModBlacklist(modPool ?? [], request.BotData.Role, questData);
+        if (!OpticHelper.IsLongRangeWeapon(itemHelper, weaponTemplate.Id))
+        {
+            modPool.Remove(ItemTpl.TACTICALCOMBO_WILCOX_RAPTAR_ES_TACTICAL_RANGEFINDER);
+        }
 
         modPool = PreferMagnified(modPool);
         var magnifiedOnly =
