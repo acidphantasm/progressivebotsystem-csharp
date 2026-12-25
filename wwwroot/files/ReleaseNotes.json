@@ -3,8 +3,12 @@
     "Version": "3.0.0",
     "ReleaseDate": "December 24, 2026",
     "IsLatest": true,
-    "NewFeatures": [],
+    "NewFeatures": [
+      "Followers all now have their own data for generation, they will no longer be beefcake guards",
+      "WebConfig toggle for allowing users to go back to beefcake guards if they want"
+    ],
     "Changes": [
+      "All legacy presets must be rebuilt, this rarely happens but is happening now due to the follower/guard handling change + all new bots",
       "Added all new bots to be managed by APBS",
       "Added new weapons",
       "Added new equipment",
