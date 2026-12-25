@@ -255,7 +255,7 @@ public class CustomBotInventoryGenerator
             && questData is not null
             && questData.RequiredEquipmentSlots.Any(slot => slot is "FaceCover" or "Headwear" or "Earpiece");
 
-        if ((botGenerationDetails.IsPmc || botData.Role is "assault" or "cursedassault" or "marksman") && !questRequiresHeadgear)
+        if ((botGenerationDetails.IsPmc || botData.Role is "assault" or "cursedassault" or "marksman" or "crazyassaultevent" or "assaultgroup" or "crazyassault") && !questRequiresHeadgear)
         {
             GenerateHeadwearAndEarpiece(headwear, earpiece);
             GenerateEquipment(faceCover with { CheckHeadgearModCompatibility = true }, questData);

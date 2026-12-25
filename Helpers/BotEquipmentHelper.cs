@@ -141,6 +141,9 @@ public class BotEquipmentHelper(RandomUtil randomUtil, DataLoader dataLoader, Ap
             case "marksman":
             case "cursedassault":
             case "assault":
+            case "crazyassaultevent":
+            case "assaultgroup":
+            case "crazyassault":
                 if (
                     ModConfig.Config.GeneralConfig.BlickyMode
                     || ModConfig.Config.GeneralConfig.OnlyChads
@@ -168,7 +171,7 @@ public class BotEquipmentHelper(RandomUtil randomUtil, DataLoader dataLoader, Ap
                 kvp => kvp.Key,
                 kvp => new Dictionary<MongoId, double>(kvp.Value)
             ),
-            "marksman" or "cursedassault" or "assault" => tieredEquipmentData.Scav.Equipment.ToDictionary(
+            "marksman" or "cursedassault" or "assault" or "crazyassaultevent" or "assaultgroup" or "crazyassault" => tieredEquipmentData.Scav.Equipment.ToDictionary(
                 kvp => kvp.Key,
                 kvp => new Dictionary<MongoId, double>(kvp.Value)
             ),
@@ -377,7 +380,7 @@ public class BotEquipmentHelper(RandomUtil randomUtil, DataLoader dataLoader, Ap
         {
             "pmcusec" => tieredChancesData.PmcUsec.Chances,
             "pmcbear" => tieredChancesData.PmcBear.Chances,
-            "marksman" or "cursedassault" or "assault" => tieredChancesData.Scav.Chances,
+            "marksman" or "cursedassault" or "assault" or "crazyassaultevent" or "assaultgroup" or "crazyassault" => tieredChancesData.Scav.Chances,
             "bossboar" => tieredChancesData.BossBoar.Chances,
             "bossboarsniper" => tieredChancesData.BossBoarSniper.Chances,
             "bossbully" => tieredChancesData.BossBully.Chances,
@@ -445,7 +448,7 @@ public class BotEquipmentHelper(RandomUtil randomUtil, DataLoader dataLoader, Ap
 
         return botRole switch
         {
-            "marksman" or "cursedassault" or "assault" => tieredAmmoData.ScavAmmo,
+            "marksman" or "cursedassault" or "assault" or "crazyassaultevent" or "assaultgroup" or "crazyassault" => tieredAmmoData.ScavAmmo,
             "pmcusec" or "pmcbear" => tieredAmmoData.PmcAmmo,
             _ => tieredAmmoData.BossAmmo,
         };

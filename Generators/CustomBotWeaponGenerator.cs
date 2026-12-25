@@ -177,6 +177,9 @@ public class CustomBotWeaponGenerator(
                     equipmentSlot += "_LongRange";
                     break;
                 case "assault":
+                case "crazyassaultevent":
+                case "assaultgroup":
+                case "crazyassault":
                     equipmentSlot += "_ShortRange";
                     break;
                 default:
