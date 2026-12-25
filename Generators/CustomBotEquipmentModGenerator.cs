@@ -2788,7 +2788,13 @@ public class CustomBotEquipmentModGenerator(
                     template => itemHelper.IsOfBaseclasses(template.Id, whitelistedSightTypes)
                 )
                 || mountSlot
-                    && !OpticHelper.HasOpticPath(itemHelper, scopeTpl, weaponMods, isAllowed, template => IsWeaponOptic(template.Id))
+                    && !OpticHelper.HasOpticPath(
+                        itemHelper,
+                        scopeTpl,
+                        weaponMods,
+                        _ => true,
+                        template => IsWeaponOptic(template.Id) || OpticHelper.HasSightSocket(itemHelper, template)
+                    )
             )
             {
                 filteredScopesAndMods.Add(scopeTpl);

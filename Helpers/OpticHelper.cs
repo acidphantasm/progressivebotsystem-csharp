@@ -19,6 +19,24 @@ public static class OpticHelper
             || slot.StartsWith("mod_mount", StringComparison.OrdinalIgnoreCase);
     }
 
+    private static Slot? GetMountScopeSlot(ItemHelper itemHelper, TemplateItem template)
+    {
+        if (!itemHelper.IsOfBaseclass(template.Id, BaseClasses.MOUNT))
+        {
+            return null;
+        }
+
+        var slots = template.Properties?.Slots;
+        return slots?.FirstOrDefault(slot => slot.Name == "mod_scope") ?? slots?.FirstOrDefault(slot => slot.Name == "mod_scope_000");
+    }
+
+    public static bool HasSightSocket(ItemHelper itemHelper, TemplateItem template)
+    {
+        var scopeSlot = GetMountScopeSlot(itemHelper, template);
+        return scopeSlot?.Properties?.Filters?.Any(filter => filter.Filter.Any(id => itemHelper.IsOfBaseclass(id, BaseClasses.SIGHTS)))
+            == true;
+    }
+
     public static bool HasMagnifiedOpticPath(
         ItemHelper itemHelper,
         MongoId itemId,
@@ -64,14 +82,15 @@ public static class OpticHelper
                 return true;
             }
 
-            if (!mods.TryGetValue(id, out var slots))
+            if (itemHelper.IsOfBaseclass(id, BaseClasses.SIGHTS) || !mods.TryGetValue(id, out var slots))
             {
                 return false;
             }
 
+            var scopeSlot = GetMountScopeSlot(itemHelper, template);
             foreach (var (slot, children) in slots)
             {
-                if (!IsPrimaryOpticSlot(slot, template))
+                if (scopeSlot is not null ? slot != scopeSlot.Name : !IsPrimaryOpticSlot(slot, template))
                 {
                     continue;
                 }
