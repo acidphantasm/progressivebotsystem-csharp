@@ -160,7 +160,6 @@ public class CustomBotEquipmentModGenerator(
         "671d8b8c0959c721a50ca838",
         "55d5f46a4bdc2d1b198b4567",
         "57ffb0062459777a045af529",
-        "5926d2be86f774134d668e4e",
         "5a37cb10c4a282329a73b4e7",
         "5d0a29fed7ad1a002769ad08",
         "57dc334d245977597164366f",
