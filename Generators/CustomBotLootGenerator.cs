@@ -537,7 +537,6 @@ public class CustomBotLootGenerator(
 
     private MinMaxLootItemValue? GetSingleItemLootPriceLimits(int botLevel, bool isPmc)
     {
-        // TODO - extend to other bot types
         if (!isPmc)
         {
             return null;
@@ -1011,8 +1010,9 @@ public class CustomBotLootGenerator(
 
         moneyItem.AddUpd();
 
-        moneyItem.Upd.StackObjectsCount =
-            currencyWeight is { Count: > 0 } ? int.Parse(weightedRandomHelper.GetWeightedValue(currencyWeight)) : 1;
+        moneyItem.Upd.StackObjectsCount = currencyWeight is { Count: > 0 }
+            ? int.Parse(weightedRandomHelper.GetWeightedValue(currencyWeight))
+            : 1;
     }
 
     /// <summary>
