@@ -25,6 +25,17 @@
                             IsNonDefault="@(FollowerEnabled != Defaults.FollowerBots.Enable)"
                             OnUndo="UndoFollowerBots"
                             OnDefault="DefaultFollowerBots"/>
+                        @if (FollowerEnabled)
+                        {
+                            <MudSwitchTT
+                                Label="Use Default Follower Data"
+                                TooltipText="Use the Default equipment and chances for followers that previously shared them. Boar Sniper, Bully Black Division and Wedge Lab followers keep their own data."
+                                @bind-Value="UseDefaultFollowerData"
+                                HasPendingChanges="@(PresetStateService.PendingChanges.Contains("UseDefaultFollowerData"))"
+                                IsNonDefault="@(UseDefaultFollowerData != Defaults.FollowerBots.UseDefaultFollowerData)"
+                                OnUndo="UndoUseDefaultFollowerData"
+                                OnDefault="DefaultUseDefaultFollowerData"/>
+                        }
                     </MudGrid>
                 </MudPaper>
             </MudTabPanel>
@@ -253,6 +264,17 @@
     }
     private void UndoFollowerBots() => FollowerEnabled = ModConfig.OriginalConfig.FollowerBots.Enable;
     private void DefaultFollowerBots() => FollowerEnabled = Defaults.FollowerBots.Enable;
+    private bool UseDefaultFollowerData
+    {
+        get => ModConfig.Config.FollowerBots.UseDefaultFollowerData;
+        set
+        {
+            Utils.UpdateView(value, ModConfig.OriginalConfig.FollowerBots.UseDefaultFollowerData, nameof(UseDefaultFollowerData));
+            ModConfig.Config.FollowerBots.UseDefaultFollowerData = value;
+        }
+    }
+    private void UndoUseDefaultFollowerData() => UseDefaultFollowerData = ModConfig.OriginalConfig.FollowerBots.UseDefaultFollowerData;
+    private void DefaultUseDefaultFollowerData() => UseDefaultFollowerData = Defaults.FollowerBots.UseDefaultFollowerData;
     #endregion
     #region LOOT
     private bool FollowerLootEnabled

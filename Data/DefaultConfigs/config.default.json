@@ -1077,6 +1077,7 @@
     "limitPlateClassToFrontPlateClass": false
   },
   "followerBots": {
+    "useDefaultFollowerData": false,
     "plateChances": {
       "enable": false,
       "mainPlateChance": [

@@ -65,7 +65,7 @@ public class ApbsServerConfig
         };
 
     [JsonPropertyName("followerBots")]
-    public GeneralBotData<PlateChanceConfig> FollowerBots { get; set; } =
+    public FollowerBotData FollowerBots { get; set; } =
         new()
         {
             ResourceRandomization = new ResourceRandomizationConfig
@@ -252,6 +252,12 @@ public class GeneralBotData<TPlateChanceConfig>
 
     [JsonPropertyName("limitPlateClassToFrontPlateClass")]
     public bool LimitPlateClassToFrontPlateClass { get; set; }
+}
+
+public class FollowerBotData : GeneralBotData<PlateChanceConfig>
+{
+    [JsonPropertyName("useDefaultFollowerData")]
+    public bool UseDefaultFollowerData { get; set; }
 }
 
 public class PmcBotData

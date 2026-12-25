@@ -1,4 +1,5 @@
-﻿using ProgressiveBotSystem.Globals;
+﻿using ProgressiveBotSystem.Constants;
+using ProgressiveBotSystem.Globals;
 using ProgressiveBotSystem.Models;
 using ProgressiveBotSystem.Models.Enums;
 using ProgressiveBotSystem.Utils;
@@ -158,9 +159,21 @@ public class BotEquipmentHelper(RandomUtil randomUtil, DataLoader dataLoader, Ap
         }
     }
 
+    private static bool UseDefaultFollowerData(string botRole)
+    {
+        return ModConfig.Config.FollowerBots.UseDefaultFollowerData
+            && FollowerBots.Roles.Contains(botRole)
+            && botRole is not ("bossboarsniper" or "followerbullyblackdiv" or "followerwedgelab");
+    }
+
     public Dictionary<ApbsEquipmentSlots, Dictionary<MongoId, double>> GetEquipmentByBotRole(string botRole, int tierNumber)
     {
         var tieredEquipmentData = GetTierEquipment(tierNumber);
+        if (UseDefaultFollowerData(botRole))
+        {
+            botRole = "default";
+        }
+
         return botRole switch
         {
             "pmcusec" => tieredEquipmentData.PmcUsec.Equipment.ToDictionary(
@@ -376,6 +389,11 @@ public class BotEquipmentHelper(RandomUtil randomUtil, DataLoader dataLoader, Ap
     public ApbsChances GetChancesByBotRole(string botRole, int tierNumber, out int resolvedTier)
     {
         var tieredChancesData = GetTierChances(tierNumber, out resolvedTier);
+        if (UseDefaultFollowerData(botRole))
+        {
+            botRole = "default";
+        }
+
         return botRole switch
         {
             "pmcusec" => tieredChancesData.PmcUsec.Chances,
