@@ -119,17 +119,37 @@ public class CustomBotLootGenerator(
 
         var containersBotHasAvailable = GetAvailableContainersBotCanStoreItemsIn(botInventory);
 
+        var guaranteedLoot = botConfig.GuaranteedLoot.GetValueOrDefault(botGenerationDetails.LootCacheKey);
+        HashSet<MongoId> guaranteedHandled = [];
+        var guaranteedMedKitAdded = false;
+
+        int TakeGuaranteedLoot(Dictionary<MongoId, double> pool, HashSet<EquipmentSlots> slots)
+        {
+            return AddGuaranteedLoot(
+                botId,
+                pool,
+                slots,
+                botInventory,
+                botGenerationDetails,
+                guaranteedLoot,
+                guaranteedHandled,
+                ref guaranteedMedKitAdded
+            );
+        }
+
         // Special items
+        var specialPool = customBotLootCacheService.GetLootFromCache(
+            botGenerationDetails.RoleLowercase,
+            botGenerationDetails.IsPmc,
+            LootCacheType.Special,
+            botJsonTemplate,
+            botLevel,
+            tier
+        );
+        specialLootItemCount -= TakeGuaranteedLoot(specialPool, containersBotHasAvailable);
         AddLootFromPool(
             botId,
-            customBotLootCacheService.GetLootFromCache(
-                botGenerationDetails.RoleLowercase,
-                botGenerationDetails.IsPmc,
-                LootCacheType.Special,
-                botJsonTemplate,
-                botLevel,
-                tier
-            ),
+            specialPool,
             containersBotHasAvailable,
             specialLootItemCount,
             botInventory,
@@ -147,6 +167,7 @@ public class CustomBotLootGenerator(
             tier
         );
 
+        healingItemCount -= TakeGuaranteedLoot(healingPool, containersBotHasAvailable);
         if (botGenerationDetails.IsPmc && healingItemCount > 0)
         {
             var medKitPool = healingPool
@@ -156,25 +177,27 @@ public class CustomBotLootGenerator(
             if (medKitPool.Count > 0)
             {
                 // Guarantee one MedKit goes in first
-                AddLootFromPool(
-                    botId,
-                    medKitPool,
-                    containersBotHasAvailable,
-                    1,
-                    botInventory,
-                    botGenerationDetails.RoleLowercase,
-                    null,
-                    0,
-                    botGenerationDetails.IsPmc
-                );
+                if (!guaranteedMedKitAdded)
+                {
+                    AddLootFromPool(
+                        botId,
+                        medKitPool,
+                        containersBotHasAvailable,
+                        1,
+                        botInventory,
+                        botGenerationDetails.RoleLowercase,
+                        null,
+                        0,
+                        botGenerationDetails.IsPmc
+                    );
+                    healingItemCount -= 1;
+                }
 
                 // Strip remaining MedKit entries so the pool below can't add a 2nd
                 foreach (var tpl in medKitPool.Keys)
                 {
                     healingPool.Remove(tpl);
                 }
-
-                healingItemCount -= 1;
             }
         }
 
@@ -192,16 +215,18 @@ public class CustomBotLootGenerator(
         );
 
         // Drugs
+        var drugItemsPool = customBotLootCacheService.GetLootFromCache(
+            botGenerationDetails.RoleLowercase,
+            botGenerationDetails.IsPmc,
+            LootCacheType.DrugItems,
+            botJsonTemplate,
+            botLevel,
+            tier
+        );
+        drugItemCount -= TakeGuaranteedLoot(drugItemsPool, containersBotHasAvailable);
         AddLootFromPool(
             botId,
-            customBotLootCacheService.GetLootFromCache(
-                botGenerationDetails.RoleLowercase,
-                botGenerationDetails.IsPmc,
-                LootCacheType.DrugItems,
-                botJsonTemplate,
-                botLevel,
-                tier
-            ),
+            drugItemsPool,
             containersBotHasAvailable,
             drugItemCount,
             botInventory,
@@ -212,16 +237,18 @@ public class CustomBotLootGenerator(
         );
 
         // Food
+        var foodItemsPool = customBotLootCacheService.GetLootFromCache(
+            botGenerationDetails.RoleLowercase,
+            botGenerationDetails.IsPmc,
+            LootCacheType.FoodItems,
+            botJsonTemplate,
+            botLevel,
+            tier
+        );
+        foodItemCount -= TakeGuaranteedLoot(foodItemsPool, containersBotHasAvailable);
         AddLootFromPool(
             botId,
-            customBotLootCacheService.GetLootFromCache(
-                botGenerationDetails.RoleLowercase,
-                botGenerationDetails.IsPmc,
-                LootCacheType.FoodItems,
-                botJsonTemplate,
-                botLevel,
-                tier
-            ),
+            foodItemsPool,
             containersBotHasAvailable,
             foodItemCount,
             botInventory,
@@ -232,16 +259,18 @@ public class CustomBotLootGenerator(
         );
 
         // Drink
+        var drinkItemsPool = customBotLootCacheService.GetLootFromCache(
+            botGenerationDetails.RoleLowercase,
+            botGenerationDetails.IsPmc,
+            LootCacheType.DrinkItems,
+            botJsonTemplate,
+            botLevel,
+            tier
+        );
+        drinkItemCount -= TakeGuaranteedLoot(drinkItemsPool, containersBotHasAvailable);
         AddLootFromPool(
             botId,
-            customBotLootCacheService.GetLootFromCache(
-                botGenerationDetails.RoleLowercase,
-                botGenerationDetails.IsPmc,
-                LootCacheType.DrinkItems,
-                botJsonTemplate,
-                botLevel,
-                tier
-            ),
+            drinkItemsPool,
             containersBotHasAvailable,
             drinkItemCount,
             botInventory,
@@ -252,16 +281,18 @@ public class CustomBotLootGenerator(
         );
 
         // Currency
+        var currencyItemsPool = customBotLootCacheService.GetLootFromCache(
+            botGenerationDetails.RoleLowercase,
+            botGenerationDetails.IsPmc,
+            LootCacheType.CurrencyItems,
+            botJsonTemplate,
+            botLevel,
+            tier
+        );
+        currencyItemCount -= TakeGuaranteedLoot(currencyItemsPool, containersBotHasAvailable);
         AddLootFromPool(
             botId,
-            customBotLootCacheService.GetLootFromCache(
-                botGenerationDetails.RoleLowercase,
-                botGenerationDetails.IsPmc,
-                LootCacheType.CurrencyItems,
-                botJsonTemplate,
-                botLevel,
-                tier
-            ),
+            currencyItemsPool,
             containersBotHasAvailable,
             currencyItemCount,
             botInventory,
@@ -272,16 +303,18 @@ public class CustomBotLootGenerator(
         );
 
         // Stims
+        var stimItemsPool = customBotLootCacheService.GetLootFromCache(
+            botGenerationDetails.RoleLowercase,
+            botGenerationDetails.IsPmc,
+            LootCacheType.StimItems,
+            botJsonTemplate,
+            botLevel,
+            tier
+        );
+        stimItemCount -= TakeGuaranteedLoot(stimItemsPool, containersBotHasAvailable);
         AddLootFromPool(
             botId,
-            customBotLootCacheService.GetLootFromCache(
-                botGenerationDetails.RoleLowercase,
-                botGenerationDetails.IsPmc,
-                LootCacheType.StimItems,
-                botJsonTemplate,
-                botLevel,
-                tier
-            ),
+            stimItemsPool,
             containersBotHasAvailable,
             stimItemCount,
             botInventory,
@@ -292,17 +325,20 @@ public class CustomBotLootGenerator(
         );
 
         // Grenades
+        HashSet<EquipmentSlots> grenadeSlots = [EquipmentSlots.Pockets, EquipmentSlots.TacticalVest]; // Can't use containersBotHasEquipped as we don't want grenades added to backpack
+        var grenadeItemsPool = customBotLootCacheService.GetLootFromCache(
+            botGenerationDetails.RoleLowercase,
+            botGenerationDetails.IsPmc,
+            LootCacheType.GrenadeItems,
+            botJsonTemplate,
+            botLevel,
+            tier
+        );
+        grenadeCount -= TakeGuaranteedLoot(grenadeItemsPool, grenadeSlots);
         AddLootFromPool(
             botId,
-            customBotLootCacheService.GetLootFromCache(
-                botGenerationDetails.RoleLowercase,
-                botGenerationDetails.IsPmc,
-                LootCacheType.GrenadeItems,
-                botJsonTemplate,
-                botLevel,
-                tier
-            ),
-            [EquipmentSlots.Pockets, EquipmentSlots.TacticalVest], // Can't use containersBotHasEquipped as we don't want grenades added to backpack
+            grenadeItemsPool,
+            grenadeSlots,
             grenadeCount,
             botInventory,
             botGenerationDetails.RoleLowercase,
@@ -314,10 +350,14 @@ public class CustomBotLootGenerator(
         var itemPriceLimits = GetSingleItemLootPriceLimits(botGenerationDetails.BotLevel, botGenerationDetails.IsPmc);
 
         // Backpack - generate loot if they have one
-        if (containersBotHasAvailable.Contains(EquipmentSlots.Backpack) && backpackLootCount > 0)
+        if (containersBotHasAvailable.Contains(EquipmentSlots.Backpack) && (backpackLootCount > 0 || guaranteedLoot?.Count > 0))
         {
             // Add randomly generated weapon to PMC backpacks
-            if (botGenerationDetails.IsPmc && randomUtil.GetChance100(pmcConfig.LooseWeaponInBackpackChancePercent))
+            if (
+                backpackLootCount > 0
+                && botGenerationDetails.IsPmc
+                && randomUtil.GetChance100(pmcConfig.LooseWeaponInBackpackChancePercent)
+            )
             {
                 AddLooseWeaponsToInventorySlot(
                     botId,
@@ -334,18 +374,21 @@ public class CustomBotLootGenerator(
                 ? pmcConfig.LootSettings.Backpack.GetRoubleValue(botGenerationDetails.BotLevel, botGenerationDetails.Location)
                 : 0;
 
+            HashSet<EquipmentSlots> backpackSlots = [EquipmentSlots.Backpack];
+            var backpackPool = customBotLootCacheService.GetLootFromCache(
+                botGenerationDetails.RoleLowercase,
+                botGenerationDetails.IsPmc,
+                LootCacheType.Backpack,
+                botJsonTemplate,
+                botLevel,
+                tier,
+                itemPriceLimits?.Backpack
+            );
+            backpackLootCount -= TakeGuaranteedLoot(backpackPool, backpackSlots);
             AddLootFromPool(
                 botId,
-                customBotLootCacheService.GetLootFromCache(
-                    botGenerationDetails.RoleLowercase,
-                    botGenerationDetails.IsPmc,
-                    LootCacheType.Backpack,
-                    botJsonTemplate,
-                    botLevel,
-                    tier,
-                    itemPriceLimits?.Backpack
-                ),
-                [EquipmentSlots.Backpack],
+                backpackPool,
+                backpackSlots,
                 backpackLootCount,
                 botInventory,
                 botGenerationDetails.RoleLowercase,
@@ -363,18 +406,21 @@ public class CustomBotLootGenerator(
         if (containersBotHasAvailable.Contains(EquipmentSlots.TacticalVest))
         // Vest
         {
+            HashSet<EquipmentSlots> vestSlots = [EquipmentSlots.TacticalVest];
+            var vestPool = customBotLootCacheService.GetLootFromCache(
+                botGenerationDetails.RoleLowercase,
+                botGenerationDetails.IsPmc,
+                LootCacheType.Vest,
+                botJsonTemplate,
+                botLevel,
+                tier,
+                itemPriceLimits?.Vest
+            );
+            vestLootCount -= TakeGuaranteedLoot(vestPool, vestSlots);
             AddLootFromPool(
                 botId,
-                customBotLootCacheService.GetLootFromCache(
-                    botGenerationDetails.RoleLowercase,
-                    botGenerationDetails.IsPmc,
-                    LootCacheType.Vest,
-                    botJsonTemplate,
-                    botLevel,
-                    tier,
-                    itemPriceLimits?.Vest
-                ),
-                [EquipmentSlots.TacticalVest],
+                vestPool,
+                vestSlots,
                 vestLootCount,
                 botInventory,
                 botGenerationDetails.RoleLowercase,
@@ -389,18 +435,21 @@ public class CustomBotLootGenerator(
             : 0;
 
         // Pockets
+        HashSet<EquipmentSlots> pocketSlots = [EquipmentSlots.Pockets];
+        var pocketPool = customBotLootCacheService.GetLootFromCache(
+            botGenerationDetails.RoleLowercase,
+            botGenerationDetails.IsPmc,
+            LootCacheType.Pocket,
+            botJsonTemplate,
+            botLevel,
+            tier,
+            itemPriceLimits?.Pocket
+        );
+        pocketLootCount -= TakeGuaranteedLoot(pocketPool, pocketSlots);
         AddLootFromPool(
             botId,
-            customBotLootCacheService.GetLootFromCache(
-                botGenerationDetails.RoleLowercase,
-                botGenerationDetails.IsPmc,
-                LootCacheType.Pocket,
-                botJsonTemplate,
-                botLevel,
-                tier,
-                itemPriceLimits?.Pocket
-            ),
-            [EquipmentSlots.Pockets],
+            pocketPool,
+            pocketSlots,
             pocketLootCount,
             botInventory,
             botGenerationDetails.RoleLowercase,
@@ -433,6 +482,57 @@ public class CustomBotLootGenerator(
                 botGenerationDetails.IsPmc
             );
         }
+    }
+
+    private int AddGuaranteedLoot(
+        MongoId botId,
+        Dictionary<MongoId, double> pool,
+        HashSet<EquipmentSlots> slots,
+        BotBaseInventory botInventory,
+        BotGenerationDetails botGenerationDetails,
+        Dictionary<MongoId, double>? guaranteedLoot,
+        HashSet<MongoId> guaranteedHandled,
+        ref bool guaranteedMedKitAdded
+    )
+    {
+        var count = 0;
+        if (guaranteedLoot is null)
+        {
+            return count;
+        }
+
+        foreach (var (tpl, chancePercent) in guaranteedLoot)
+        {
+            if (!pool.Remove(tpl) || !guaranteedHandled.Add(tpl) || !randomUtil.GetChance100(chancePercent))
+            {
+                continue;
+            }
+
+            var inventoryCount = botInventory.Items.Count;
+            AddLootFromPool(
+                botId,
+                new Dictionary<MongoId, double> { { tpl, 1 } },
+                slots,
+                1,
+                botInventory,
+                botGenerationDetails.RoleLowercase,
+                null,
+                0,
+                botGenerationDetails.IsPmc
+            );
+            if (
+                botGenerationDetails.IsPmc
+                && botInventory.Items.Count > inventoryCount
+                && itemHelper.IsOfBaseclass(tpl, BaseClasses.MED_KIT)
+            )
+            {
+                guaranteedMedKitAdded = true;
+            }
+
+            count++;
+        }
+
+        return count;
     }
 
     private MinMaxLootItemValue? GetSingleItemLootPriceLimits(int botLevel, bool isPmc)
