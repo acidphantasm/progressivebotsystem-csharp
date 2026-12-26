@@ -1652,7 +1652,11 @@ public class CustomBotEquipmentModGenerator(
             }
         }
 
-        if (!allowHandguardOptic && itemHelper.IsOfBaseclass(request.ParentTemplate.Id, BaseClasses.HANDGUARD))
+        if (
+            !allowHandguardOptic
+            && itemHelper.IsOfBaseclass(request.ParentTemplate.Id, BaseClasses.HANDGUARD)
+            && !(request.ParentTemplate.Id == ItemTpl.HANDGUARD_SVD_SAG_MK1_CHASSIS && request.ModSlot == ModScopeKey)
+        )
         {
             modPool = modPool?.Where(id => !IsWeaponOptic(id)).ToHashSet();
         }
