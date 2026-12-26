@@ -5,6 +5,8 @@
 @using ProgressiveBotSystem.Services
 @using SPTarkov.Server.Core.Models.Common
 @using SPTarkov.Server.Core.Models.Eft.Common.Tables
+@using SPTarkov.Server.Core.Models.Spt.Tables
+@using SPTarkov.Server.Core.Services.Locales
 @using SPTarkov.Server.Core.Utils
 @using Color=MudBlazor.Color
 @using Path=Path
@@ -14,6 +16,8 @@
 @inject IDialogService DialogService
 @inject PresetStateService PresetState
 @inject PresetCopyService PresetCopyService
+@inject TemplateTable TemplateTable
+@inject LocaleService LocaleService
 
 @if (_loading)
 {
@@ -118,7 +122,8 @@ else
     private readonly Dictionary<string, Dictionary<string, List<PresetItemView>>> _masterItemsPerCategory = new();
     private readonly Dictionary<string, List<PresetItemView>> _originalBotTypes = new();
     private readonly Dictionary<string, List<PresetItemView>> _botTypes = new();
-    private readonly Dictionary<string, string> _cachedItems = new();
+    private readonly Dictionary<string, string> _modelNames = new();
+    private readonly Dictionary<(string Side, string Model), string> _suiteNames = new();
 
     private readonly Dictionary<string, int> _copyTargetTier = new();
     private readonly Dictionary<string, string> _copyTargetBotType = new();
@@ -159,6 +164,7 @@ else
 
     protected override async Task OnInitializedAsync()
     {
+        LoadAppearanceNames();
         PresetState.OnPresetChanged += HandlePresetChanged;
         PresetState.OnPresetSaved += HandleSaveCompleted;
         _dataReloadedHandler = () => InvokeAsync(LoadDataAsync);
@@ -175,7 +181,6 @@ else
         _botTypes.Clear();
         _originalBotTypes.Clear();
         _masterItemsPerCategory.Clear();
-        _cachedItems.Clear();
 
         try
         {
@@ -221,7 +226,7 @@ else
                         .Select(id => new PresetItemView
                         {
                             Id = id,
-                            DisplayName = GetOrAddCachedName(id),
+                            DisplayName = GetAppearanceName(botTypeName, id),
                             Category = slot,
                             CurrentDropZone = $"Available-{slot}",
                             botType = botTypeName,
@@ -235,7 +240,7 @@ else
                     var itemView = new PresetItemView
                     {
                         Id = kv.Key,
-                        DisplayName = GetOrAddCachedName(kv.Key),
+                        DisplayName = GetAppearanceName(botTypeName, kv.Key),
                         Category = slot,
                         CurrentDropZone = slot,
                         botType = botTypeName,
@@ -298,7 +303,7 @@ else
                         _botTypes[botType].Add(new PresetItemView
                         {
                             Id = change.Id,
-                            DisplayName = GetOrAddCachedName(change.Id),
+                            DisplayName = GetAppearanceName(botType, change.Id),
                             Category = change.Category,
                             CurrentDropZone = change.Category,
                             botType = botType,
@@ -393,12 +398,52 @@ else
         await LoadDataAsync();
     }
 
-    private string GetOrAddCachedName(string itemId)
+    private void LoadAppearanceNames()
     {
-        if (_cachedItems.TryGetValue(itemId, out var name) && !string.IsNullOrEmpty(name))
-            return name;
+        var locale = LocaleService.GetLocaleDb();
+        var suiteLabels = new Dictionary<(string Side, string Model), List<string>>();
 
-        return itemId;
+        foreach (var (id, item) in TemplateTable.Customization)
+        {
+            if (!locale.TryGetValue($"{id} Name", out var label) || string.IsNullOrWhiteSpace(label))
+            {
+                locale.TryGetValue($"{id} name", out label);
+            }
+            if (string.IsNullOrWhiteSpace(label))
+            {
+                label = string.IsNullOrWhiteSpace(item.Name) ? id.ToString() : item.Name;
+            }
+
+            _modelNames[id.ToString()] = label;
+
+            var model = item.Properties.Body ?? item.Properties.Feet;
+            if (model == null || item.Properties?.Side == null)
+            {
+                continue;
+            }
+
+            foreach (var side in item.Properties.Side)
+            {
+                var key = (side.ToUpperInvariant(), model.Value.ToString());
+                if (!suiteLabels.TryGetValue(key, out var labels))
+                {
+                    suiteLabels[key] = labels = [];
+                }
+
+                if (!labels.Contains(label))
+                {
+                    labels.Add(label);
+                }
+            }
+        }
+        foreach (var (key, labels) in suiteLabels)
+            _suiteNames[key] = string.Join(" / ", labels);
+    }
+
+    private string GetAppearanceName(string botType, string id)
+    {
+        var side = botType.EndsWith("PmcUsec", StringComparison.OrdinalIgnoreCase) ? "USEC" : "BEAR";
+        return _suiteNames.GetValueOrDefault((side, id)) ?? _modelNames.GetValueOrDefault(id, id);
     }
 
     private IEnumerable<PresetItemView> GetAvailableItems(string botType, string category)
@@ -516,15 +561,7 @@ else
         try
         {
             var dict = JsonUtil.DeserializeFromFile<Dictionary<string, string>>(path);
-            if (dict == null)
-            {
-                return dict?.Keys.ToList() ?? [];
-            }
-            foreach (var kv in dict)
-            {
-                _cachedItems[kv.Key] = kv.Value;
-            }
-            return dict.Keys.ToList();
+            return dict?.Keys.ToList() ?? [];
         }
         catch
         {
