@@ -783,6 +783,7 @@ public class CustomBotEquipmentModGenerator(
                         || parents
                             .TakeWhile(parent => !string.Equals(parent.SlotId, "mod_reciever", StringComparison.OrdinalIgnoreCase))
                             .Any(parent => itemHelper.IsOfBaseclass(parent.Template, BaseClasses.HANDGUARD))
+                            && !IsSagChassisScopePath(parents, modSlot)
                             && (
                                 !parents.Any(parent => parent.Template == ItemTpl.MOUNT_TTS_SYSTEM_HANDGUARD_TOP_RAIL)
                                 || !randomUtil.GetChance100(Math.Clamp(ModConfig.Config.GeneralConfig.HandguardOpticChance, 0, 100))
@@ -1173,6 +1174,19 @@ public class CustomBotEquipmentModGenerator(
                 BaseClasses.SPECIAL_SCOPE,
             ]
         );
+    }
+
+    private static bool IsSagChassisScopePath(List<Item> parents, string slot)
+    {
+        foreach (var parent in parents)
+        {
+            if (parent.Template == ItemTpl.HANDGUARD_SVD_SAG_MK1_CHASSIS)
+            {
+                return slot == ModScopeKey;
+            }
+            slot = parent.SlotId ?? string.Empty;
+        }
+        return false;
     }
 
     private bool IsInLineOptic(List<Item> weapon, Item item)
