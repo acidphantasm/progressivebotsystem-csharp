@@ -1777,10 +1777,271 @@ body:has(.apbs-reduced-motion) .apbs-dialog * {
 
 
 .apbs-log-details.mud-dialog {
-    height: min(820px, calc(100dvh - 32px));
+    --apbs-border: #292e34;
+    width: calc(100% - 32px);
+    max-width: 1680px;
+    margin: 16px;
+    height: min(940px, calc(100dvh - 32px));
     max-height: calc(100dvh - 32px);
     display: flex;
     flex-direction: column;
+}
+
+.apbs-bot-preview:not([hidden]) {
+    display: block;
+    width: min(100%, 60vh);
+    height: auto;
+    margin-inline: auto;
+    touch-action: none;
+    cursor: grab;
+}
+
+.apbs-firearm-previews {
+    flex: 0 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 630px));
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+.apbs-firearm-preview {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border: 1px solid var(--apbs-border);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.apbs-loadout-preview:has(.apbs-preview-toolbar) {
+    display: flex;
+    flex-direction: column;
+    height: calc(100cqh - 1rem);
+}
+
+.apbs-character-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    position: relative;
+}
+
+.apbs-character-stage .apbs-bot-preview:not([hidden]) {
+    width: 100%;
+    height: 100%;
+}
+
+.apbs-character-stage canvas:not([hidden]) + .mud-typography {
+    position: absolute;
+    inset: auto .75rem .5rem;
+}
+
+.apbs-generation-details {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    align-items: start;
+    gap: 1rem;
+    padding-block: .75rem;
+}
+
+.apbs-generation-details section {
+    grid-column: span 2;
+    padding: 1rem;
+    border: 1px solid var(--apbs-border);
+    border-radius: 6px;
+}
+
+.apbs-generation-details .apbs-generation-source,
+.apbs-generation-details .apbs-generation-quest {
+    grid-column: span 3;
+}
+
+.apbs-quest-options span:not(:last-child)::after {
+    content: ", ";
+}
+
+@media (max-width: 900px) {
+    .apbs-generation-details {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .apbs-generation-details section,
+    .apbs-generation-details .apbs-generation-source {
+        grid-column: span 1;
+    }
+
+    .apbs-generation-details .apbs-generation-quest {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .apbs-generation-details {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.apbs-firearm-preview.apbs-holster-preview {
+    order: 1;
+}
+
+.apbs-firearm-stage {
+    position: relative;
+    aspect-ratio: 2 / 1;
+    width: 100%;
+    min-height: 0;
+    container-type: size;
+    display: grid;
+    place-content: center;
+    overflow: auto;
+}
+
+.apbs-character-stage,
+.apbs-firearm-stage {
+    background:
+        repeating-linear-gradient(125deg, transparent 0 3px, #ffffff05 3px 4px),
+        radial-gradient(ellipse, #2c3134, #111518);
+}
+
+.apbs-quest-weapon-footer {
+    position: absolute;
+    inset: auto 0 0;
+    padding: .25rem .75rem;
+    background: rgba(8, 9, 10, .85);
+    color: #dce0e4;
+    font-size: .8rem;
+    pointer-events: none;
+}
+
+.apbs-firearm-stage .apbs-bot-preview:not([hidden]) {
+    width: min(100cqw, 200cqh);
+}
+
+.apbs-bot-heading,
+.apbs-preview-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: .5rem 1rem;
+}
+
+.apbs-bot-heading .mud-typography-body2,
+.apbs-preview-caption > span,
+.apbs-preview-controls {
+    color: #aab2bc;
+}
+
+.apbs-bot-views {
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid var(--apbs-border);
+    border-radius: 6px;
+}
+
+.apbs-bot-views button {
+    padding: .4rem .9rem;
+    border-radius: 3px;
+    color: inherit;
+    cursor: pointer;
+}
+
+.apbs-bot-views button[aria-pressed="true"] {
+    background: var(--apbs-border);
+    font-weight: 600;
+}
+
+.apbs-bot-loadout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(275px, 26%);
+    gap: 1.5rem;
+    padding-block: .5rem;
+}
+
+.apbs-loadout-details {
+    min-width: 0;
+    padding-inline-start: 1.25rem;
+    border-inline-start: 1px solid var(--apbs-border);
+}
+
+.apbs-loadout-rows {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    gap: .5rem 1rem;
+    margin: .5rem 0 .75rem;
+    line-height: 1.35;
+}
+
+.apbs-loadout-rows dt {
+    color: #aab2bc;
+}
+
+.apbs-loadout-rows dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.apbs-preview-toolbar {
+    margin-bottom: .75rem;
+}
+
+.apbs-preview-toolbar .apbs-section-title {
+    margin: 0;
+}
+
+.apbs-preview-caption {
+    flex: none;
+    padding: .55rem .8rem;
+    border-bottom: 1px solid var(--apbs-border);
+}
+
+.apbs-preview-caption > span {
+    font-size: .75rem;
+}
+
+.apbs-preview-controls {
+    position: relative;
+    margin-inline-end: auto;
+    font-size: .85rem;
+}
+
+.apbs-log-details:not(:has(.apbs-preview-toolbar)) .apbs-preview-controls {
+    display: none;
+}
+
+.apbs-preview-controls p {
+    position: absolute;
+    z-index: 1;
+    bottom: calc(100% + .5rem);
+    width: min(20rem, 80vw);
+    padding: .75rem;
+    border: 1px solid var(--apbs-border);
+    border-radius: 6px;
+    background: #101316;
+}
+
+.apbs-preview-controls summary {
+    width: fit-content;
+    cursor: pointer;
+}
+
+@media (max-width: 1000px) {
+    .apbs-bot-loadout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .apbs-loadout-details {
+        padding: 1rem 0 0;
+        border-inline-start: 0;
+        border-top: 1px solid var(--apbs-border);
+    }
+}
+
+@media (max-width: 760px) {
+    .apbs-firearm-previews {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .5rem;
+    }
 }
 
 .apbs-log-details .mud-dialog-title {
@@ -1789,6 +2050,7 @@ body:has(.apbs-reduced-motion) .apbs-dialog * {
 }
 
 .apbs-log-details .mud-dialog-content {
+    container-type: size;
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
@@ -1838,6 +2100,7 @@ body:has(.apbs-reduced-motion) .apbs-dialog * {
 @media (max-width: 599px) {
     .apbs-log-details.mud-dialog {
         margin: 8px;
+        width: calc(100% - 16px);
         height: calc(100dvh - 16px);
         max-height: calc(100dvh - 16px);
     }

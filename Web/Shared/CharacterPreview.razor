@@ -1,0 +1,128 @@
+@using Microsoft.AspNetCore.Authorization
+@using ProgressiveBotSystem.Models
+@inject IJSRuntime Js
+
+@attribute [AllowAnonymous]
+
+@if (Bot.Appearance is not { Count: > 0 } parts)
+{
+    <MudText Typo="Typo.caption" Color="Color.Secondary">This log has no saved character appearance.</MudText>
+}
+else if (_availability == 204)
+{
+    <div class="apbs-preview-toolbar">
+        <h3 class="apbs-section-title">@(_fullCharacter ? "Character preview" : "Firearms")</h3>
+        <MudSwitch T="bool" @bind-Value="_fullCharacter" Color="Color.Primary" Label="Full character"/>
+    </div>
+    @if (_fullCharacter)
+    {
+        <div class="apbs-character-stage">
+            <BotPreviewCanvas Bot="Bot" Parts="parts"/>
+        </div>
+    }
+    else if (_firearms.Count == 0)
+    {
+        <MudText Typo="Typo.caption" Color="Color.Secondary">This bot has no firearms.</MudText>
+    }
+    else
+    {
+        <div class="apbs-firearm-previews">
+            @foreach (var firearm in _firearms)
+            {
+                <div @key="firearm" class="apbs-firearm-preview @(firearm.Parts[0].Slot == "Holster" ? "apbs-holster-preview" : "")">
+                    <div class="apbs-preview-caption">
+                        <span>@Bot.GetFirearmSlotLabel(firearm.Parts[0].Slot)</span>
+                        <MudText Typo="Typo.subtitle2">@firearm.Label</MudText>
+                    </div>
+                    <div class="apbs-firearm-stage">
+                        <BotPreviewCanvas Bot="Bot" Parts="firearm.Parts" FirearmsOnly="true" Label="@firearm.Label"/>
+                        @if (Bot.Generation is { Quest: { Length: > 0 } quest } generation
+                             && generation.QuestWeapons.TryGetValue(firearm.Parts[0].Slot, out var template)
+                             && template == firearm.Parts[0].Template)
+                        {
+                            <span class="apbs-quest-weapon-footer">Generated for quest: @quest</span>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}
+else if (_availability.HasValue)
+{
+    <MudText Typo="Typo.caption" Color="Color.Secondary">@(_availability switch
+        {
+            403 => "Previews are available only on the server PC through a direct local connection.",
+            404 => "The client bundles could not be found in this SPT installation.",
+            _ => "Preview availability could not be checked."
+        })</MudText>
+}
+
+@code {
+    [Parameter] [EditorRequired] public BotLogData Bot { get; set; } = null!;
+
+    private readonly List<(string Label, List<BotPreviewPart> Parts)> _firearms = [];
+    private bool _fullCharacter;
+    private int? _availability;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || Bot.Appearance is not { Count: > 0 })
+        {
+            return;
+        }
+
+        try
+        {
+            await using var module = await Js.InvokeAsync<IJSObjectReference>("import", "/acidphantasm-progressivebotsystem/js/characterPreview.js?view=12");
+            _availability = await module.InvokeAsync<int>("getPreviewAvailability");
+        }
+        catch (JSDisconnectedException)
+        {
+            return;
+        }
+        catch (JSException)
+        {
+            _availability = 0;
+        }
+        StateHasChanged();
+    }
+
+    protected override void OnInitialized()
+    {
+        if (Bot.Appearance is not { Count: > 0 } parts)
+        {
+            return;
+        }
+
+        var children = parts.Select((part, index) => (Part: part, Index: index)).ToLookup(entry => entry.Part.Parent);
+        foreach (var (part, index) in children[-1])
+        {
+            var label = part.Slot switch
+            {
+                "FirstPrimaryWeapon" => Bot.Primary?.Name ?? "Primary firearm",
+                "SecondPrimaryWeapon" => Bot.Secondary?.Name ?? "Secondary firearm",
+                "Holster" => Bot.Holster?.Name ?? "Sidearm",
+                _ => null
+            };
+            if (label is null)
+            {
+                continue;
+            }
+
+            var firearm = new List<BotPreviewPart>();
+            AddPart(part, index, -1, firearm);
+            _firearms.Add((label, firearm));
+        }
+
+        void AddPart(BotPreviewPart part, int index, int parent, List<BotPreviewPart> firearm)
+        {
+            var localIndex = firearm.Count;
+            firearm.Add(part with { Parent = parent });
+            foreach (var child in children[index])
+            {
+                AddPart(child.Part, child.Index, localIndex, firearm);
+            }
+        }
+    }
+}

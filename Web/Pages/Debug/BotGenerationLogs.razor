@@ -453,6 +453,7 @@
                 {
                     var raidId when raidId.StartsWith("fika:", StringComparison.OrdinalIgnoreCase) => "Fika",
                     var raidId when raidId.StartsWith("apbstrader:", StringComparison.OrdinalIgnoreCase) => "Test",
+                    var raidId when raidId.StartsWith("test:", StringComparison.OrdinalIgnoreCase) => "Test",
                     _ => "SPT"
                 };
 

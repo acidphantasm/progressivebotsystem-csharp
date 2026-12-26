@@ -49,6 +49,10 @@ public class GenerateBotPatch : AbstractPatch
     [PatchPostfix]
     public static void Postfix(BotBase bot, BotGenerationDetails botGenerationDetails)
     {
+        if (botGenerationDetails.ExtensionData?.Remove(BotGenerationLog.ExtensionKey, out var generation) == true)
+        {
+            bot.Info?.AddToExtensionData(BotGenerationLog.ExtensionKey, generation);
+        }
         if (ModConfig.Config?.Debug.EnableBotEquipmentLog == true && RaidInformation.CurrentSnapshot is { } raid)
         {
             bot.Info?.AddToExtensionData(BotRaidLogContext.ExtensionKey, new BotRaidLogContext(raid.RaidKey, raid.Location, raid.Level));

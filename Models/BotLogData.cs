@@ -24,6 +24,9 @@ public class BotLogData
     public string? GameVersion { get; set; }
     public int PrestigeLevel { get; set; }
     public string? DogTagId { get; set; }
+    public BotGenerationLog? Generation { get; set; }
+
+    public List<BotPreviewPart>? Appearance { get; set; }
 
     public int GrenadeCount { get; set; }
 
@@ -37,7 +40,20 @@ public class BotLogData
     public BotEquipmentLog? EarPiece { get; set; }
 
     public BotArmorLog? Armor { get; set; }
+
+    public string GetFirearmSlotLabel(string slot)
+    {
+        var label = slot switch
+        {
+            "FirstPrimaryWeapon" => "Primary",
+            "SecondPrimaryWeapon" => "Secondary",
+            _ => "Holster",
+        };
+        return Generation?.WeaponRanges.TryGetValue(slot, out var range) == true ? $"{label} - {range}" : label;
+    }
 }
+
+public record BotPreviewPart(int Parent, string Slot, string Template);
 
 public class BotWeaponLog
 {

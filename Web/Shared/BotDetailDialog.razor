@@ -11,8 +11,18 @@
     <TitleContent>
         @if (Bot is not null)
         {
-            <MudText Typo="Typo.h6">@Bot.Name</MudText>
-            <MudText Typo="Typo.body2" Color="Color.Secondary">@Bot.Role</MudText>
+            <div class="apbs-bot-heading">
+                <div>
+                    <MudText Typo="Typo.h5">@Bot.Name</MudText>
+                    <MudText Typo="Typo.body2">@Bot.Role &middot; Level @Bot.Level @(Bot.IsApbsBot ? $" / Tier {Bot.Tier}" : "")</MudText>
+                </div>
+                <div class="apbs-bot-views" role="group" aria-label="Bot detail view">
+                    <button type="button" aria-pressed="@(_generation ? "false" : "true")" @onclick="() => _generation = false">Loadout
+                    </button>
+                    <button type="button" aria-pressed="@(_generation ? "true" : "false")" @onclick="() => _generation = true">Generation
+                    </button>
+                </div>
+            </div>
         }
     </TitleContent>
     <DialogContent>
@@ -20,187 +30,223 @@
         {
             var bot = Bot;
 
-            <h3 class="apbs-section-title">Bot Information</h3>
-            <MudGrid Class="apbs-log-detail-grid" Spacing="1">
-                <MudItem xs="12" sm="6" md="3">
-                    <MudText Typo="Typo.overline">Type</MudText>
-                    <MudText>@bot.BotType</MudText>
-                </MudItem>
-                <MudItem xs="12" sm="6" md="3">
-                    <MudText Typo="Typo.overline">Source</MudText>
-                    <MudText>@(bot.IsApbsBot ? "APBS" : "Vanilla")</MudText>
-                </MudItem>
-                <MudItem xs="12" sm="6" md="3">
-                    <MudText Typo="Typo.overline">Level</MudText>
-                    <MudText>@bot.Level</MudText>
-                </MudItem>
-                <MudItem xs="12" sm="6" md="3">
-                    <MudText Typo="Typo.overline">Difficulty</MudText>
-                    <MudText>@bot.Difficulty</MudText>
-                </MudItem>
-                <MudItem xs="12" sm="6" md="3">
-                    <MudText Typo="Typo.overline">Tier</MudText>
-                    <MudText>@(bot.IsApbsBot ? bot.Tier.ToString() : "—")</MudText>
-                </MudItem>
-                <MudItem xs="12" sm="6" md="3">
-                    <MudText Typo="Typo.overline">Poverty Bot</MudText>
-                    <MudText>@(bot.IsApbsBot && bot.PovertyBot ? "Yes" : "No")</MudText>
-                </MudItem>
-                <MudItem xs="12" sm="6" md="3">
-                    <MudText Typo="Typo.overline">Prestige Level</MudText>
-                    <MudText>@bot.PrestigeLevel</MudText>
-                </MudItem>
-                <MudItem xs="12" sm="6" md="3">
-                    <MudText Typo="Typo.overline">Grenades</MudText>
-                    <MudText>@bot.GrenadeCount</MudText>
-                </MudItem>
-                <MudItem xs="12" sm="4">
-                    <MudText Typo="Typo.overline">Game Version</MudText>
-                    <MudText>@(bot.GameVersion ?? "—")</MudText>
-                </MudItem>
-                <MudItem xs="12" sm="4">
-                    <MudText Typo="Typo.overline">Dog Tag</MudText>
-                    <MudText>@(bot.DogTagId ?? "—")</MudText>
-                </MudItem>
-                <MudItem xs="12" sm="4">
-                    <MudText Typo="Typo.overline">Spawned</MudText>
-                    <MudText>@bot.Timestamp.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture)</MudText>
-                </MudItem>
-                <MudItem xs="12" sm="6">
-                    <MudText Typo="Typo.overline">Raid</MudText>
-                    <MudText>@(bot.RaidId ?? "Unknown raid")</MudText>
-                </MudItem>
-                <MudItem xs="6" sm="3">
-                    <MudText Typo="Typo.overline">Map</MudText>
-                    <MudText>@(bot.Map ?? "—")</MudText>
-                </MudItem>
-                <MudItem xs="6" sm="3">
-                    <MudText Typo="Typo.overline">Reference Level</MudText>
-                    <MudText>@(bot.ReferenceLevel?.ToString(CultureInfo.InvariantCulture) ?? "—")</MudText>
-                </MudItem>
-            </MudGrid>
-
-            <MudDivider Class="my-2"/>
-
-            <h3 class="apbs-section-title">Weapons</h3>
-            <MudGrid Class="apbs-log-detail-grid" Spacing="1">
-                <MudItem xs="6" sm="3">
-                    <MudText Typo="Typo.overline">Primary</MudText>
-                    <MudText>@(bot.Primary?.Name ?? "—")</MudText>
-                    @if (!string.IsNullOrWhiteSpace(bot.Primary?.Caliber))
-                    {
-                        <MudText Typo="Typo.caption" Color="Color.Secondary">@bot.Primary!.Caliber</MudText>
-                    }
-                </MudItem>
-                <MudItem xs="6" sm="3">
-                    <MudText Typo="Typo.overline">Secondary</MudText>
-                    <MudText>@(bot.Secondary?.Name ?? "—")</MudText>
-                    @if (!string.IsNullOrWhiteSpace(bot.Secondary?.Caliber))
-                    {
-                        <MudText Typo="Typo.caption" Color="Color.Secondary">@bot.Secondary!.Caliber</MudText>
-                    }
-                </MudItem>
-                <MudItem xs="6" sm="3">
-                    <MudText Typo="Typo.overline">Holster</MudText>
-                    <MudText>@(bot.Holster?.Name ?? "—")</MudText>
-                    @if (!string.IsNullOrWhiteSpace(bot.Holster?.Caliber))
-                    {
-                        <MudText Typo="Typo.caption" Color="Color.Secondary">@bot.Holster!.Caliber</MudText>
-                    }
-                </MudItem>
-                <MudItem xs="6" sm="3">
-                    <MudText Typo="Typo.overline">Melee</MudText>
-                    <MudText>@(bot.Melee?.Name ?? "—")</MudText>
-                </MudItem>
-            </MudGrid>
-
-            <MudExpansionPanels MultiExpansion="true" @key="bot">
-                @foreach (var (label, weapon) in GetWeaponBuilds(bot))
-                {
-                    <MudExpansionPanel Text="@($"{label} assembly · {weapon.Name}")">
-                        @if (weapon.Attachments is null)
+            @if (_generation)
+            {
+                <div class="apbs-generation-details">
+                    <section>
+                        <h3 class="apbs-section-title">Level and tier</h3>
+                        <dl class="apbs-loadout-rows">
+                            <dt>Source</dt>
+                            <dd>@(bot.IsApbsBot ? "APBS" : "Vanilla")</dd>
+                            <dt>Reference Level</dt>
+                            <dd>@(bot.ReferenceLevel?.ToString(CultureInfo.InvariantCulture) ?? "—")</dd>
+                            <dt>Level</dt>
+                            <dd>@bot.Level</dd>
+                            <dt>Level difference</dt>
+                            <dd>@((bot.Level - bot.ReferenceLevel)?.ToString("+0;-0;0", CultureInfo.InvariantCulture) ?? "—")</dd>
+                            <dt>Tier</dt>
+                            <dd>@(bot.IsApbsBot ? bot.Tier.ToString() : "—")</dd>
+                            <dt>Poverty Bot</dt>
+                            <dd>@(bot is { IsApbsBot: true, PovertyBot: true } ? "Yes" : "No")</dd>
+                        </dl>
+                    </section>
+                    <section>
+                        <h3 class="apbs-section-title">Bot profile</h3>
+                        <dl class="apbs-loadout-rows">
+                            <dt>Type</dt>
+                            <dd>@bot.BotType</dd>
+                            <dt>Difficulty</dt>
+                            <dd>@bot.Difficulty</dd>
+                            <dt>Prestige Level</dt>
+                            <dd>@bot.PrestigeLevel</dd>
+                            <dt>Game Version</dt>
+                            <dd>@(bot.GameVersion ?? "—")</dd>
+                            <dt>Firearms</dt>
+                            <dd>@GetWeaponBuilds(bot).Count()</dd>
+                            <dt>Grenades</dt>
+                            <dd>@bot.GrenadeCount</dd>
+                        </dl>
+                    </section>
+                    <section>
+                        <h3 class="apbs-section-title">Raid record</h3>
+                        <dl class="apbs-loadout-rows">
+                            <dt>Map</dt>
+                            <dd>@(bot.Map ?? "—")</dd>
+                            <dt>Spawned</dt>
+                            <dd>@bot.Timestamp.ToString("yyyy-MM-dd HH:mm:ss.fff", CultureInfo.InvariantCulture)</dd>
+                            <dt>Raid</dt>
+                            <dd>@(bot.RaidId ?? "Unknown raid")</dd>
+                        </dl>
+                    </section>
+                    <section class="apbs-generation-source">
+                        <h3 class="apbs-section-title">Tier data</h3>
+                        @if (bot.Generation is {} source)
                         {
-                            <MudText Typo="Typo.body2">This log predates weapon assembly capture.</MudText>
-                        }
-                        else if (weapon.Attachments.Count == 0)
-                        {
-                            <MudText Typo="Typo.body2">No attachments</MudText>
+                            <dl class="apbs-loadout-rows">
+                                <dt>Active preset</dt>
+                                <dd>@(source.Preset ?? "APBS base data")</dd>
+                                <dt>Equipment</dt>
+                                <dd>
+                                    @if (source.EquipmentEntries.Count == 0)
+                                    {
+                                        <span>No entry used</span>
+                                    }
+                                    @foreach (var entry in source.EquipmentEntries)
+                                    {
+                                        <div>@entry</div>
+                                    }
+                                </dd>
+                                <dt>Chances</dt>
+                                <dd>
+                                    @foreach (var entry in source.ChancesEntries)
+                                    {
+                                        <div>@entry</div>
+                                    }
+                                </dd>
+                            </dl>
                         }
                         else
                         {
-                            <ul class="apbs-weapon-assembly" aria-label="@($"{label} attachments")">
-                                @foreach (var attachment in weapon.Attachments)
-                                {
-                                    <li style="@($"padding-inline-start: {Math.Min(attachment.Depth, 8) * 12}px")">
-                                        <span>@attachment.Name</span>
-                                        <span class="apbs-weapon-assembly-slot">@attachment.Slot</span>
-                                    </li>
-                                }
-                            </ul>
+                            <MudText Typo="Typo.body2">@(bot.IsApbsBot ? "Not recorded in this log." : "Vanilla generation")</MudText>
                         }
-                    </MudExpansionPanel>
-                }
-            </MudExpansionPanels>
-
-            <MudDivider Class="my-2"/>
-
-            <h3 class="apbs-section-title">Equipment</h3>
-            <MudGrid Class="apbs-log-detail-grid" Spacing="1">
-                <MudItem xs="6" sm="4">
-                    <MudText Typo="Typo.overline">Helmet</MudText>
-                    <MudText>@(bot.Helmet?.Name ?? "—")</MudText>
-                </MudItem>
-                <MudItem xs="6" sm="4">
-                    <MudText Typo="Typo.overline">Night Vision</MudText>
-                    <MudText>@(bot.NightVision?.Name ?? "—")</MudText>
-                </MudItem>
-                <MudItem xs="6" sm="4">
-                    <MudText Typo="Typo.overline">Earpiece</MudText>
-                    <MudText>@(bot.EarPiece?.Name ?? "—")</MudText>
-                </MudItem>
-            </MudGrid>
-
-            <MudDivider Class="my-2"/>
-
-            <h3 class="apbs-section-title">Armor</h3>
-            @if (bot.Armor is not null)
-            {
-                <MudGrid Class="apbs-log-detail-grid" Spacing="1">
-                    <MudItem xs="12" sm="4">
-                        <MudText Typo="Typo.overline">Armor</MudText>
-                        <MudText>@bot.Armor.Name</MudText>
-                    </MudItem>
-                    <MudItem xs="6" sm="2">
-                        <MudText Typo="Typo.overline">Front</MudText>
-                        <MudText>@FormatArmorClass(bot.Armor.FrontPlateClass)</MudText>
-                    </MudItem>
-                    <MudItem xs="6" sm="2">
-                        <MudText Typo="Typo.overline">Back</MudText>
-                        <MudText>@FormatArmorClass(bot.Armor.BackPlateClass)</MudText>
-                    </MudItem>
-                    <MudItem xs="6" sm="2">
-                        <MudText Typo="Typo.overline">Left</MudText>
-                        <MudText>@FormatArmorClass(bot.Armor.LeftPlateClass)</MudText>
-                    </MudItem>
-                    <MudItem xs="6" sm="2">
-                        <MudText Typo="Typo.overline">Right</MudText>
-                        <MudText>@FormatArmorClass(bot.Armor.RightPlateClass)</MudText>
-                    </MudItem>
-                </MudGrid>
+                    </section>
+                    <section class="apbs-generation-quest">
+                        <h3 class="apbs-section-title">APBS quest</h3>
+                        @if (bot.Generation?.Quest is {} quest)
+                        {
+                            <MudText Typo="Typo.subtitle2">@quest</MudText>
+                            <dl class="apbs-loadout-rows">
+                                @foreach (var (label, options) in bot.Generation.Requirements)
+                                {
+                                    <dt>@label</dt>
+                                    <dd class="apbs-quest-options">
+                                        @foreach (var option in options)
+                                        {
+                                            <span title="@option">@BotLogs.GetQuestRequirementName(option)</span>
+                                        }
+                                    </dd>
+                                }
+                            </dl>
+                        }
+                        else
+                        {
+                            <MudText
+                                Typo="Typo.body2">@(bot.Generation is not null ? "None assigned" : bot.IsApbsBot ? "Not recorded in this log." : "Not applicable to vanilla generation")</MudText>
+                        }
+                    </section>
+                </div>
             }
-            else
+            else if (Visible)
             {
-                <MudText Color="Color.Secondary">No armor</MudText>
+                var rig = BotLogs.GetLoggedEquipment(bot, "TacticalVest");
+                var backpack = BotLogs.GetLoggedEquipment(bot, "Backpack");
+                <div class="apbs-bot-loadout">
+                    <section class="apbs-loadout-preview" aria-label="Loadout preview">
+                        <CharacterPreview @key="bot" Bot="bot"/>
+                    </section>
+                    <section class="apbs-loadout-details" aria-label="Equipped items">
+                        <h3 class="apbs-section-title">Weapons</h3>
+                        <MudExpansionPanels MultiExpansion="true" @key="bot">
+                            @foreach (var (label, weapon) in GetWeaponBuilds(bot))
+                            {
+                                <MudExpansionPanel Text="@($"{label} · {weapon.Name}")">
+                                    @if (!string.IsNullOrWhiteSpace(weapon.Caliber))
+                                    {
+                                        <MudText Typo="Typo.body2">Caliber: @weapon.Caliber</MudText>
+                                    }
+                                    @if (weapon.Attachments is null)
+                                    {
+                                        <MudText Typo="Typo.body2">This log predates weapon assembly capture.</MudText>
+                                    }
+                                    else if (weapon.Attachments.Count == 0)
+                                    {
+                                        <MudText Typo="Typo.body2">No attachments</MudText>
+                                    }
+                                    else
+                                    {
+                                        <ul class="apbs-weapon-assembly" aria-label="@($"{label} attachments")">
+                                            @foreach (var attachment in weapon.Attachments)
+                                            {
+                                                <li style="@($"padding-inline-start: {Math.Min(attachment.Depth, 8) * 12}px")">
+                                                    <span>@attachment.Name</span>
+                                                    <span class="apbs-weapon-assembly-slot">@attachment.Slot</span>
+                                                </li>
+                                            }
+                                        </ul>
+                                    }
+                                </MudExpansionPanel>
+                            }
+                        </MudExpansionPanels>
+                        @if (bot.Primary is null && bot.Secondary is null && bot.Holster is null)
+                        {
+                            <MudText Typo="Typo.body2">No firearms</MudText>
+                        }
+
+                        <MudDivider Class="my-2"/>
+
+                        <h3 class="apbs-section-title">Equipment</h3>
+                        <dl class="apbs-loadout-rows">
+                            <dt>Melee</dt>
+                            <dd>@(bot.Melee?.Name ?? "—")</dd>
+                            <dt>Helmet</dt>
+                            <dd>@(bot.Helmet?.Name ?? "—")</dd>
+                            <dt>Night vision</dt>
+                            <dd>@(bot.NightVision?.Name ?? "—")</dd>
+                            <dt>Earpiece</dt>
+                            <dd>@(bot.EarPiece?.Name ?? "—")</dd>
+                            <dt>@(rig.ArmouredRig == true ? "Armoured rig" : "Rig")</dt>
+                            <dd>@rig.Name</dd>
+                            <dt>Backpack</dt>
+                            <dd>@backpack.Name</dd>
+                            @if (bot.BotType == BotLogType.Pmc)
+                            {
+                                <dt>Dog tag</dt>
+                                <dd>@(bot.DogTagId ?? "—")</dd>
+                            }
+                        </dl>
+
+                        <MudDivider Class="my-2"/>
+
+                        <h3 class="apbs-section-title">Armor</h3>
+                        @if (bot.Armor is not null && (bot.Armor.Id != rig.Template || rig.ArmouredRig != false))
+                        {
+                            <MudText Typo="Typo.subtitle2">@bot.Armor.Name</MudText>
+                            <dl class="apbs-loadout-rows">
+                                <dt>Front plate</dt>
+                                <dd>@FormatArmorClass(bot.Armor.FrontPlateClass)</dd>
+                                <dt>Back plate</dt>
+                                <dd>@FormatArmorClass(bot.Armor.BackPlateClass)</dd>
+                                <dt>Left plate</dt>
+                                <dd>@FormatArmorClass(bot.Armor.LeftPlateClass)</dd>
+                                <dt>Right plate</dt>
+                                <dd>@FormatArmorClass(bot.Armor.RightPlateClass)</dd>
+                            </dl>
+                        }
+                        else
+                        {
+                            <MudText Color="Color.Secondary">No armor</MudText>
+                        }
+                    </section>
+                </div>
             }
         }
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="@(() => OnPrevious.InvokeAsync())" Disabled="@(!HasPrevious)" Variant="Variant.Text" Color="Color.Inherit">
+        @if (!_generation)
+        {
+            <details class="apbs-preview-controls">
+                <summary>Preview controls</summary>
+                <p>@BotPreviewCanvas.Controls</p>
+            </details>
+        }
+        <MudButton data-preview-navigation="previous" OnClick="@(() => OnPrevious.InvokeAsync())" Disabled="@(!HasPrevious)"
+                   Variant="Variant.Text" Color="Color.Inherit">
             Previous bot
         </MudButton>
-        <MudButton OnClick="@(() => OnNext.InvokeAsync())" Disabled="@(!HasNext)" Variant="Variant.Text" Color="Color.Inherit">Next bot
+        <MudButton data-preview-navigation="next" OnClick="@(() => OnNext.InvokeAsync())" Disabled="@(!HasNext)" Variant="Variant.Text"
+                   Color="Color.Inherit">Next bot
         </MudButton>
-        <MudButton OnClick="@Close" Variant="Variant.Outlined" Color="Color.Inherit">Close</MudButton>
+        <MudButton data-preview-navigation="close" OnClick="@Close" Variant="Variant.Outlined" Color="Color.Inherit">Close</MudButton>
     </DialogActions>
 </MudDialog>
 
@@ -217,12 +263,12 @@
     {
         if (bot.Primary is {} primary)
         {
-            yield return ("Primary", primary);
+            yield return (bot.GetFirearmSlotLabel("FirstPrimaryWeapon"), primary);
         }
 
         if (bot.Secondary is {} secondary)
         {
-            yield return ("Secondary", secondary);
+            yield return (bot.GetFirearmSlotLabel("SecondPrimaryWeapon"), secondary);
         }
 
         if (bot.Holster is {} holster)
@@ -230,6 +276,8 @@
             yield return ("Holster", holster);
         }
     }
+
+    private bool _generation;
 
     private readonly DialogOptions _dialogOptions = new() { MaxWidth = MaxWidth.Large, FullWidth = true, CloseOnEscapeKey = true };
 

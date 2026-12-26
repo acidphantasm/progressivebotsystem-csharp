@@ -81,19 +81,17 @@ public class BotEquipmentHelper(RandomUtil randomUtil, DataLoader dataLoader, Ap
         return dataLoader.AllTierDataDirty.Tiers[1].AmmoData ?? throw new InvalidOperationException(); // fallback to tier 1
     }
 
-    private EquipmentTierData GetTierEquipment(int tierNumber, bool ignoreCheck = false)
+    private EquipmentTierData GetTierEquipment(int tierNumber, out int resolvedTier)
     {
-        if (!ignoreCheck)
-        {
-            tierNumber = CheckChadOrChill(tierNumber);
-        }
+        resolvedTier = CheckChadOrChill(tierNumber);
 
-        if (dataLoader.AllTierDataDirty.Tiers.TryGetValue(tierNumber, out var tierData))
+        if (dataLoader.AllTierDataDirty.Tiers.TryGetValue(resolvedTier, out var tierData))
         {
             return tierData.EquipmentData ?? throw new InvalidOperationException();
         }
 
-        apbsLogger.Error("Equipment Data Unknown tier number: " + tierNumber);
+        apbsLogger.Error("Equipment Data Unknown tier number: " + resolvedTier);
+        resolvedTier = 1;
         return dataLoader.AllTierDataDirty.Tiers[1].EquipmentData ?? throw new InvalidOperationException(); // fallback to tier 1
     }
 
@@ -159,6 +157,11 @@ public class BotEquipmentHelper(RandomUtil randomUtil, DataLoader dataLoader, Ap
         }
     }
 
+    internal BotGenerationLogScope BeginGenerationLog(QuestData? quest)
+    {
+        return new BotGenerationLogScope(dataLoader.ActivePresetName, quest);
+    }
+
     private static bool UseDefaultFollowerData(string botRole)
     {
         return ModConfig.Config.FollowerBots.UseDefaultFollowerData
@@ -168,212 +171,70 @@ public class BotEquipmentHelper(RandomUtil randomUtil, DataLoader dataLoader, Ap
 
     public Dictionary<ApbsEquipmentSlots, Dictionary<MongoId, double>> GetEquipmentByBotRole(string botRole, int tierNumber)
     {
-        var tieredEquipmentData = GetTierEquipment(tierNumber);
+        var tieredEquipmentData = GetTierEquipment(tierNumber, out var resolvedTier);
         if (UseDefaultFollowerData(botRole))
         {
             botRole = "default";
         }
 
-        return botRole switch
+        var (entry, pool) = botRole switch
         {
-            "pmcusec" => tieredEquipmentData.PmcUsec.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
+            "pmcusec" => ("pmcUSEC", tieredEquipmentData.PmcUsec.Equipment),
+            "pmcbear" => ("pmcBEAR", tieredEquipmentData.PmcBear.Equipment),
+            "marksman" or "cursedassault" or "assault" or "crazyassaultevent" or "assaultgroup" or "crazyassault" => (
+                "scav",
+                tieredEquipmentData.Scav.Equipment
             ),
-            "pmcbear" => tieredEquipmentData.PmcBear.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "marksman" or "cursedassault" or "assault" or "crazyassaultevent" or "assaultgroup" or "crazyassault" => tieredEquipmentData.Scav.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "bossboar" => tieredEquipmentData.BossBoar.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "bossboarsniper" => tieredEquipmentData.BossBoarSniper.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "bossbully" => tieredEquipmentData.BossBully.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "bossgluhar" => tieredEquipmentData.BossGluhar.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "bosskilla" => tieredEquipmentData.BossKilla.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "bosskillaagro" => tieredEquipmentData.BossKillaAgro.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "bosskojaniy" => tieredEquipmentData.BossKojaniy.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "bosskolontay" => tieredEquipmentData.BossKolontay.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "bosssanitar" => tieredEquipmentData.BossSanitar.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "bosstagilla" => tieredEquipmentData.BossTagilla.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "bosstagillaagro" => tieredEquipmentData.BossTagillaAgro.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "bosspartisan" => tieredEquipmentData.BossPartisan.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "bosszryachiy" => tieredEquipmentData.BossZryachiy.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "bossknight" => tieredEquipmentData.BossKnight.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "followerbigpipe" => tieredEquipmentData.FollowerBigPipe.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "followerbirdeye" => tieredEquipmentData.FollowerBirdeye.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "sectantpriest" => tieredEquipmentData.SectantPriest.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "sectantwarrior" => tieredEquipmentData.SectantWarrior.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "exusec" or "arenafighterevent" or "arenafighter" => tieredEquipmentData.ExUsec.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "pmcbot" => tieredEquipmentData.PmcBot.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "assaulttutorial" => tieredEquipmentData.AssaultTutorial.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "blackdivision" => tieredEquipmentData.BlackDivision.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "bossbullyblackdiv" => tieredEquipmentData.BossBullyBlackDiv.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "bosswedge" => tieredEquipmentData.BossWedge.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "bosswedgelab" => tieredEquipmentData.BossWedgeLab.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "exusecfree" => tieredEquipmentData.ExUsecFree.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "followerbullyblackdiv" => tieredEquipmentData.FollowerBullyBlackDiv.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "followerwedgelab" => tieredEquipmentData.FollowerWedgeLab.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "pmcbotblackdiv" => tieredEquipmentData.PmcBotBlackDiv.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "sentry" => tieredEquipmentData.Sentry.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "vsrf" => tieredEquipmentData.Vsrf.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "vsrfsniper" => tieredEquipmentData.VsrfSniper.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "followerboar" => tieredEquipmentData.FollowerBoar.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "followerboarclose1" => tieredEquipmentData.FollowerBoarClose1.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "followerboarclose2" => tieredEquipmentData.FollowerBoarClose2.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "followerbully" => tieredEquipmentData.FollowerBully.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "followergluharassault" => tieredEquipmentData.FollowerGluharAssault.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "followergluharscout" => tieredEquipmentData.FollowerGluharScout.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "followergluharsecurity" => tieredEquipmentData.FollowerGluharSecurity.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "followerkojaniy" => tieredEquipmentData.FollowerKojaniy.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "followerkolontayassault" => tieredEquipmentData.FollowerKolontayAssault.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "followerkolontaysecurity" => tieredEquipmentData.FollowerKolontaySecurity.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "followersanitar" => tieredEquipmentData.FollowerSanitar.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "followertagilla" => tieredEquipmentData.FollowerTagilla.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "followerzryachiy" => tieredEquipmentData.FollowerZryachiy.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            "tagillahelperagro" => tieredEquipmentData.TagillaHelperAgro.Equipment.ToDictionary(
-                kvp => kvp.Key,
-                kvp => new Dictionary<MongoId, double>(kvp.Value)
-            ),
-            _ => tieredEquipmentData.Default.Equipment.ToDictionary(kvp => kvp.Key, kvp => new Dictionary<MongoId, double>(kvp.Value)),
+            "bossboar" => ("bossboar", tieredEquipmentData.BossBoar.Equipment),
+            "bossboarsniper" => ("bossboarsniper", tieredEquipmentData.BossBoarSniper.Equipment),
+            "bossbully" => ("bossbully", tieredEquipmentData.BossBully.Equipment),
+            "bossgluhar" => ("bossgluhar", tieredEquipmentData.BossGluhar.Equipment),
+            "bosskilla" => ("bosskilla", tieredEquipmentData.BossKilla.Equipment),
+            "bosskillaagro" => ("bosskillaagro", tieredEquipmentData.BossKillaAgro.Equipment),
+            "bosskojaniy" => ("bosskojaniy", tieredEquipmentData.BossKojaniy.Equipment),
+            "bosskolontay" => ("bosskolontay", tieredEquipmentData.BossKolontay.Equipment),
+            "bosssanitar" => ("bosssanitar", tieredEquipmentData.BossSanitar.Equipment),
+            "bosstagilla" => ("bosstagilla", tieredEquipmentData.BossTagilla.Equipment),
+            "bosstagillaagro" => ("bosstagillaagro", tieredEquipmentData.BossTagillaAgro.Equipment),
+            "bosspartisan" => ("bosspartisan", tieredEquipmentData.BossPartisan.Equipment),
+            "bosszryachiy" => ("bosszryachiy", tieredEquipmentData.BossZryachiy.Equipment),
+            "bossknight" => ("bossknight", tieredEquipmentData.BossKnight.Equipment),
+            "followerbigpipe" => ("followerbigpipe", tieredEquipmentData.FollowerBigPipe.Equipment),
+            "followerbirdeye" => ("followerbirdeye", tieredEquipmentData.FollowerBirdeye.Equipment),
+            "sectantpriest" => ("sectantpriest", tieredEquipmentData.SectantPriest.Equipment),
+            "sectantwarrior" => ("sectantwarrior", tieredEquipmentData.SectantWarrior.Equipment),
+            "exusec" or "arenafighterevent" or "arenafighter" => ("exusec", tieredEquipmentData.ExUsec.Equipment),
+            "pmcbot" => ("pmcbot", tieredEquipmentData.PmcBot.Equipment),
+            "assaulttutorial" => ("assaulttutorial", tieredEquipmentData.AssaultTutorial.Equipment),
+            "blackdivision" => ("blackdivision", tieredEquipmentData.BlackDivision.Equipment),
+            "bossbullyblackdiv" => ("bossbullyblackdiv", tieredEquipmentData.BossBullyBlackDiv.Equipment),
+            "bosswedge" => ("bosswedge", tieredEquipmentData.BossWedge.Equipment),
+            "bosswedgelab" => ("bosswedgelab", tieredEquipmentData.BossWedgeLab.Equipment),
+            "exusecfree" => ("exusecfree", tieredEquipmentData.ExUsecFree.Equipment),
+            "followerbullyblackdiv" => ("followerbullyblackdiv", tieredEquipmentData.FollowerBullyBlackDiv.Equipment),
+            "followerwedgelab" => ("followerwedgelab", tieredEquipmentData.FollowerWedgeLab.Equipment),
+            "pmcbotblackdiv" => ("pmcbotblackdiv", tieredEquipmentData.PmcBotBlackDiv.Equipment),
+            "sentry" => ("sentry", tieredEquipmentData.Sentry.Equipment),
+            "vsrf" => ("vsrf", tieredEquipmentData.Vsrf.Equipment),
+            "vsrfsniper" => ("vsrfsniper", tieredEquipmentData.VsrfSniper.Equipment),
+            "followerboar" => ("followerboar", tieredEquipmentData.FollowerBoar.Equipment),
+            "followerboarclose1" => ("followerboarclose1", tieredEquipmentData.FollowerBoarClose1.Equipment),
+            "followerboarclose2" => ("followerboarclose2", tieredEquipmentData.FollowerBoarClose2.Equipment),
+            "followerbully" => ("followerbully", tieredEquipmentData.FollowerBully.Equipment),
+            "followergluharassault" => ("followergluharassault", tieredEquipmentData.FollowerGluharAssault.Equipment),
+            "followergluharscout" => ("followergluharscout", tieredEquipmentData.FollowerGluharScout.Equipment),
+            "followergluharsecurity" => ("followergluharsecurity", tieredEquipmentData.FollowerGluharSecurity.Equipment),
+            "followerkojaniy" => ("followerkojaniy", tieredEquipmentData.FollowerKojaniy.Equipment),
+            "followerkolontayassault" => ("followerkolontayassault", tieredEquipmentData.FollowerKolontayAssault.Equipment),
+            "followerkolontaysecurity" => ("followerkolontaysecurity", tieredEquipmentData.FollowerKolontaySecurity.Equipment),
+            "followersanitar" => ("followersanitar", tieredEquipmentData.FollowerSanitar.Equipment),
+            "followertagilla" => ("followertagilla", tieredEquipmentData.FollowerTagilla.Equipment),
+            "followerzryachiy" => ("followerzryachiy", tieredEquipmentData.FollowerZryachiy.Equipment),
+            "tagillahelperagro" => ("tagillahelperagro", tieredEquipmentData.TagillaHelperAgro.Equipment),
+            _ => ("default", tieredEquipmentData.Default.Equipment),
         };
+        BotGenerationLogScope.Current?.EquipmentEntries.Add($"Tier{resolvedTier}_equipment.json / {entry} / equipment");
+        return pool.ToDictionary(kvp => kvp.Key, kvp => new Dictionary<MongoId, double>(kvp.Value));
     }
 
     public Dictionary<MongoId, double> GetEquipmentByBotRoleAndSlot(string botRole, int tierNumber, ApbsEquipmentSlots slot)
@@ -394,59 +255,64 @@ public class BotEquipmentHelper(RandomUtil randomUtil, DataLoader dataLoader, Ap
             botRole = "default";
         }
 
-        return botRole switch
+        var (entry, pool) = botRole switch
         {
-            "pmcusec" => tieredChancesData.PmcUsec.Chances,
-            "pmcbear" => tieredChancesData.PmcBear.Chances,
-            "marksman" or "cursedassault" or "assault" or "crazyassaultevent" or "assaultgroup" or "crazyassault" => tieredChancesData.Scav.Chances,
-            "bossboar" => tieredChancesData.BossBoar.Chances,
-            "bossboarsniper" => tieredChancesData.BossBoarSniper.Chances,
-            "bossbully" => tieredChancesData.BossBully.Chances,
-            "bossgluhar" => tieredChancesData.BossGluhar.Chances,
-            "bosskilla" => tieredChancesData.BossKilla.Chances,
-            "bosskillaagro" => tieredChancesData.BossKillaAgro.Chances,
-            "bosskojaniy" => tieredChancesData.BossKojaniy.Chances,
-            "bosskolontay" => tieredChancesData.BossKolontay.Chances,
-            "bosssanitar" => tieredChancesData.BossSanitar.Chances,
-            "bosstagilla" => tieredChancesData.BossTagilla.Chances,
-            "bosstagillaagro" => tieredChancesData.BossTagillaAgro.Chances,
-            "bosspartisan" => tieredChancesData.BossPartisan.Chances,
-            "bosszryachiy" => tieredChancesData.BossZryachiy.Chances,
-            "bossknight" => tieredChancesData.BossKnight.Chances,
-            "followerbigpipe" => tieredChancesData.FollowerBigPipe.Chances,
-            "followerbirdeye" => tieredChancesData.FollowerBirdeye.Chances,
-            "sectantpriest" => tieredChancesData.SectantPriest.Chances,
-            "sectantwarrior" => tieredChancesData.SectantWarrior.Chances,
-            "exusec" or "arenafighterevent" or "arenafighter" => tieredChancesData.ExUsec.Chances,
-            "pmcbot" => tieredChancesData.PmcBot.Chances,
-            "assaulttutorial" => tieredChancesData.AssaultTutorial.Chances,
-            "blackdivision" => tieredChancesData.BlackDivision.Chances,
-            "bossbullyblackdiv" => tieredChancesData.BossBullyBlackDiv.Chances,
-            "bosswedge" => tieredChancesData.BossWedge.Chances,
-            "bosswedgelab" => tieredChancesData.BossWedgeLab.Chances,
-            "exusecfree" => tieredChancesData.ExUsecFree.Chances,
-            "followerbullyblackdiv" => tieredChancesData.FollowerBullyBlackDiv.Chances,
-            "followerwedgelab" => tieredChancesData.FollowerWedgeLab.Chances,
-            "pmcbotblackdiv" => tieredChancesData.PmcBotBlackDiv.Chances,
-            "sentry" => tieredChancesData.Sentry.Chances,
-            "vsrf" => tieredChancesData.Vsrf.Chances,
-            "vsrfsniper" => tieredChancesData.VsrfSniper.Chances,
-            "followerboar" => tieredChancesData.FollowerBoar.Chances,
-            "followerboarclose1" => tieredChancesData.FollowerBoarClose1.Chances,
-            "followerboarclose2" => tieredChancesData.FollowerBoarClose2.Chances,
-            "followerbully" => tieredChancesData.FollowerBully.Chances,
-            "followergluharassault" => tieredChancesData.FollowerGluharAssault.Chances,
-            "followergluharscout" => tieredChancesData.FollowerGluharScout.Chances,
-            "followergluharsecurity" => tieredChancesData.FollowerGluharSecurity.Chances,
-            "followerkojaniy" => tieredChancesData.FollowerKojaniy.Chances,
-            "followerkolontayassault" => tieredChancesData.FollowerKolontayAssault.Chances,
-            "followerkolontaysecurity" => tieredChancesData.FollowerKolontaySecurity.Chances,
-            "followersanitar" => tieredChancesData.FollowerSanitar.Chances,
-            "followertagilla" => tieredChancesData.FollowerTagilla.Chances,
-            "followerzryachiy" => tieredChancesData.FollowerZryachiy.Chances,
-            "tagillahelperagro" => tieredChancesData.TagillaHelperAgro.Chances,
-            _ => tieredChancesData.Default.Chances,
+            "pmcusec" => ("pmcUSEC", tieredChancesData.PmcUsec.Chances),
+            "pmcbear" => ("pmcBEAR", tieredChancesData.PmcBear.Chances),
+            "marksman" or "cursedassault" or "assault" or "crazyassaultevent" or "assaultgroup" or "crazyassault" => (
+                "scav",
+                tieredChancesData.Scav.Chances
+            ),
+            "bossboar" => ("bossboar", tieredChancesData.BossBoar.Chances),
+            "bossboarsniper" => ("bossboarsniper", tieredChancesData.BossBoarSniper.Chances),
+            "bossbully" => ("bossbully", tieredChancesData.BossBully.Chances),
+            "bossgluhar" => ("bossgluhar", tieredChancesData.BossGluhar.Chances),
+            "bosskilla" => ("bosskilla", tieredChancesData.BossKilla.Chances),
+            "bosskillaagro" => ("bosskillaagro", tieredChancesData.BossKillaAgro.Chances),
+            "bosskojaniy" => ("bosskojaniy", tieredChancesData.BossKojaniy.Chances),
+            "bosskolontay" => ("bosskolontay", tieredChancesData.BossKolontay.Chances),
+            "bosssanitar" => ("bosssanitar", tieredChancesData.BossSanitar.Chances),
+            "bosstagilla" => ("bosstagilla", tieredChancesData.BossTagilla.Chances),
+            "bosstagillaagro" => ("bosstagillaagro", tieredChancesData.BossTagillaAgro.Chances),
+            "bosspartisan" => ("bosspartisan", tieredChancesData.BossPartisan.Chances),
+            "bosszryachiy" => ("bosszryachiy", tieredChancesData.BossZryachiy.Chances),
+            "bossknight" => ("bossknight", tieredChancesData.BossKnight.Chances),
+            "followerbigpipe" => ("followerbigpipe", tieredChancesData.FollowerBigPipe.Chances),
+            "followerbirdeye" => ("followerbirdeye", tieredChancesData.FollowerBirdeye.Chances),
+            "sectantpriest" => ("sectantpriest", tieredChancesData.SectantPriest.Chances),
+            "sectantwarrior" => ("sectantwarrior", tieredChancesData.SectantWarrior.Chances),
+            "exusec" or "arenafighterevent" or "arenafighter" => ("exusec", tieredChancesData.ExUsec.Chances),
+            "pmcbot" => ("pmcbot", tieredChancesData.PmcBot.Chances),
+            "assaulttutorial" => ("assaulttutorial", tieredChancesData.AssaultTutorial.Chances),
+            "blackdivision" => ("blackdivision", tieredChancesData.BlackDivision.Chances),
+            "bossbullyblackdiv" => ("bossbullyblackdiv", tieredChancesData.BossBullyBlackDiv.Chances),
+            "bosswedge" => ("bosswedge", tieredChancesData.BossWedge.Chances),
+            "bosswedgelab" => ("bosswedgelab", tieredChancesData.BossWedgeLab.Chances),
+            "exusecfree" => ("exusecfree", tieredChancesData.ExUsecFree.Chances),
+            "followerbullyblackdiv" => ("followerbullyblackdiv", tieredChancesData.FollowerBullyBlackDiv.Chances),
+            "followerwedgelab" => ("followerwedgelab", tieredChancesData.FollowerWedgeLab.Chances),
+            "pmcbotblackdiv" => ("pmcbotblackdiv", tieredChancesData.PmcBotBlackDiv.Chances),
+            "sentry" => ("sentry", tieredChancesData.Sentry.Chances),
+            "vsrf" => ("vsrf", tieredChancesData.Vsrf.Chances),
+            "vsrfsniper" => ("vsrfsniper", tieredChancesData.VsrfSniper.Chances),
+            "followerboar" => ("followerboar", tieredChancesData.FollowerBoar.Chances),
+            "followerboarclose1" => ("followerboarclose1", tieredChancesData.FollowerBoarClose1.Chances),
+            "followerboarclose2" => ("followerboarclose2", tieredChancesData.FollowerBoarClose2.Chances),
+            "followerbully" => ("followerbully", tieredChancesData.FollowerBully.Chances),
+            "followergluharassault" => ("followergluharassault", tieredChancesData.FollowerGluharAssault.Chances),
+            "followergluharscout" => ("followergluharscout", tieredChancesData.FollowerGluharScout.Chances),
+            "followergluharsecurity" => ("followergluharsecurity", tieredChancesData.FollowerGluharSecurity.Chances),
+            "followerkojaniy" => ("followerkojaniy", tieredChancesData.FollowerKojaniy.Chances),
+            "followerkolontayassault" => ("followerkolontayassault", tieredChancesData.FollowerKolontayAssault.Chances),
+            "followerkolontaysecurity" => ("followerkolontaysecurity", tieredChancesData.FollowerKolontaySecurity.Chances),
+            "followersanitar" => ("followersanitar", tieredChancesData.FollowerSanitar.Chances),
+            "followertagilla" => ("followertagilla", tieredChancesData.FollowerTagilla.Chances),
+            "followerzryachiy" => ("followerzryachiy", tieredChancesData.FollowerZryachiy.Chances),
+            "tagillahelperagro" => ("tagillahelperagro", tieredChancesData.TagillaHelperAgro.Chances),
+            _ => ("default", tieredChancesData.Default.Chances),
         };
+        BotGenerationLogScope.Current?.ChancesEntries.Add($"Tier{resolvedTier}_chances.json / {entry} / chances");
+        return pool;
     }
 
     public Dictionary<string, Dictionary<MongoId, double>> GetAmmoByBotRole(string botRole, int tierNumber)
@@ -466,7 +332,8 @@ public class BotEquipmentHelper(RandomUtil randomUtil, DataLoader dataLoader, Ap
 
         return botRole switch
         {
-            "marksman" or "cursedassault" or "assault" or "crazyassaultevent" or "assaultgroup" or "crazyassault" => tieredAmmoData.ScavAmmo,
+            "marksman" or "cursedassault" or "assault" or "crazyassaultevent" or "assaultgroup" or "crazyassault" =>
+                tieredAmmoData.ScavAmmo,
             "pmcusec" or "pmcbear" => tieredAmmoData.PmcAmmo,
             _ => tieredAmmoData.BossAmmo,
         };

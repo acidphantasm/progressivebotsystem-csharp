@@ -638,7 +638,29 @@ public class CustomBotEquipmentModGenerator(
         GenerateWeaponRequest request,
         QuestData? questData,
         string weaponTpl,
-        bool forceMountedOptic = false
+        bool forceMountedOptic = false,
+        Func<List<Item>, bool>? validateBuild = null
+    )
+    {
+        var placement = questData is null ? new OpticPlacement() : null;
+        GenerateWeaponMods(sessionId, request, questData, weaponTpl, forceMountedOptic, placement);
+        RemoveEmptyOpticMounts(request.Weapon);
+        if (placement is not null && placement.Slots.Count > 0)
+        {
+            return TryPlaceRolledOptic(sessionId, request, weaponTpl, placement, validateBuild) ?? request.Weapon;
+        }
+        return request.Weapon;
+    }
+
+    private void GenerateWeaponMods(
+        MongoId sessionId,
+        GenerateWeaponRequest request,
+        QuestData? questData,
+        string weaponTpl,
+        bool forceMountedOptic,
+        OpticPlacement? placement,
+        string? rolledSlot = null,
+        MongoId? candidate = null
     )
     {
         if (request.ParentTemplate.HasNoSlotsCartridgesOrChambers())
@@ -655,7 +677,7 @@ public class CustomBotEquipmentModGenerator(
                 )
             );
 
-            return request.Weapon;
+            return;
         }
 
         // Get pool of mods that fit weapon
@@ -673,6 +695,11 @@ public class CustomBotEquipmentModGenerator(
         var sortedModKeys = SortModKeys(compatibleModsPool.Keys.ToHashSet(), request.ParentTemplate.Id);
         foreach (var modSlot in sortedModKeys)
         {
+            if (rolledSlot is not null && rolledSlot != modSlot)
+            {
+                continue;
+            }
+
             // Check weapon has slot for mod to fit in
             var modsParentSlot = GetModItemSlotFromDbTemplate(modSlot, request.ParentTemplate);
             if (modsParentSlot is null)
@@ -703,11 +730,27 @@ public class CustomBotEquipmentModGenerator(
             var chanceSlot = modSlot == ModScope000Key && request.ParentTemplate.Id == "69555be939fb0a1a6f0ad12e" ? ModScopeKey : modSlot;
 
             // Check spawn chance of mod
-            var modSpawnResult =
-                request.ParentTemplate.Id == ItemTpl.ASSAULTRIFLE_HK_G36_556X45_ASSAULT_RIFLE && modSlot == ModMountKey
-                || forceMountedOptic && modSlot.StartsWith(ModScopeKey, StringComparison.OrdinalIgnoreCase)
-                    ? ModSpawn.SPAWN
-                    : ShouldModBeSpawned(modsParentSlot, chanceSlot, request.ModSpawnChances, botEquipConfig);
+            var ancestors = GetWeaponAttachmentAncestors(request.Weapon, request.WeaponId);
+            var primaryScope =
+                placement is not null
+                && modSlot.StartsWith(ModScopeKey, StringComparison.OrdinalIgnoreCase)
+                && OpticHelper.IsPrimaryOpticSlot(modSlot, request.ParentTemplate)
+                && ancestors.All(parent => parent.Template != ItemTpl.MOUNT_NCSTAR_MPR45_BACKUP && !IsWeaponOptic(parent.Template));
+            ModSpawn modSpawnResult;
+            if (primaryScope && !modsParentSlot.Required)
+            {
+                placement!.ScopeRoll ??= randomUtil.RollChance(request.ModSpawnChances.GetValueOrDefault(ModScopeKey));
+                modSpawnResult = placement.ScopeRoll.Value ? ModSpawn.SPAWN : ModSpawn.SKIP;
+            }
+            else
+            {
+                modSpawnResult =
+                    rolledSlot == modSlot
+                    || request.ParentTemplate.Id == ItemTpl.ASSAULTRIFLE_HK_G36_556X45_ASSAULT_RIFLE && modSlot == ModMountKey
+                    || forceMountedOptic && modSlot.StartsWith(ModScopeKey, StringComparison.OrdinalIgnoreCase)
+                        ? ModSpawn.SPAWN
+                        : ShouldModBeSpawned(modsParentSlot, chanceSlot, request.ModSpawnChances, botEquipConfig);
+            }
 
             if (questData is not null && !itemHelper.IsOfBaseclasses(weaponTpl, [BaseClasses.PISTOL, BaseClasses.REVOLVER]))
             {
@@ -737,11 +780,13 @@ public class CustomBotEquipmentModGenerator(
             ModToSpawnRequest modToSpawnRequest = new()
             {
                 ModSlot = modSlot,
-                IsRandomisableSlot = isRandomisableSlot,
+                IsRandomisableSlot = !candidate.HasValue && isRandomisableSlot,
                 RandomisationSettings = randomisationSettings,
                 BotWeaponSightWhitelist = botWeaponSightWhitelist,
                 BotEquipBlacklist = botEquipBlacklist,
-                ItemModPool = compatibleModsPool,
+                ItemModPool = candidate.HasValue
+                    ? new Dictionary<string, HashSet<MongoId>> { [modSlot] = [candidate.Value] }
+                    : compatibleModsPool,
                 Weapon = request.Weapon,
                 AmmoTpl = request.AmmoTpl,
                 ParentTemplate = request.ParentTemplate,
@@ -750,13 +795,29 @@ public class CustomBotEquipmentModGenerator(
                 ConflictingItemTpls = request.ConflictingItemTpls,
                 BotData = request.BotData,
             };
-            var modToAdd = ChooseModToPutIntoSlot(
-                modToSpawnRequest,
-                questData,
-                weaponTpl,
-                weaponMods: request.ModPool,
-                attachmentParentId: request.WeaponId
-            );
+            var modToAdd = ChooseModToPutIntoSlot(modToSpawnRequest, questData, weaponTpl, request.ModPool, request.WeaponId);
+
+            if (placement is not null && !modsParentSlot.Required && IsPrimaryOpticPath(modToSpawnRequest, request.WeaponId))
+            {
+                var selected = modToAdd?.Value;
+                if (selected is not null ? IsOpticOrScopeMount(selected.Id) : compatibleModsPool[modSlot].Any(IsOpticOrScopeMount))
+                {
+                    if (!primaryScope)
+                    {
+                        placement.ScopeRoll ??= randomUtil.RollChance(request.ModSpawnChances.GetValueOrDefault(ModScopeKey));
+                        if (!placement.ScopeRoll.Value)
+                        {
+                            continue;
+                        }
+                    }
+                    var onHandguard = ancestors.Any(parent => itemHelper.IsOfBaseclass(parent.Template, BaseClasses.HANDGUARD));
+                    placement.Slots.Add(new RolledOpticSlot(request, modSlot, onHandguard, selected?.Id));
+                    if (onHandguard)
+                    {
+                        continue;
+                    }
+                }
+            }
 
             // Compatible mod not found
             if (modToAdd is null)
@@ -776,20 +837,7 @@ public class CustomBotEquipmentModGenerator(
                 var isInLine = parents.All(parent =>
                     parent.Template != ItemTpl.MOUNT_NCSTAR_MPR45_BACKUP && !IsWeaponOptic(parent.Template)
                 );
-                if (
-                    isInLine
-                    && (
-                        request.Weapon.Any(item => IsInLineOptic(request.Weapon, item))
-                        || parents
-                            .TakeWhile(parent => !string.Equals(parent.SlotId, "mod_reciever", StringComparison.OrdinalIgnoreCase))
-                            .Any(parent => itemHelper.IsOfBaseclass(parent.Template, BaseClasses.HANDGUARD))
-                            && !IsSagChassisScopePath(parents, modSlot)
-                            && (
-                                !parents.Any(parent => parent.Template == ItemTpl.MOUNT_TTS_SYSTEM_HANDGUARD_TOP_RAIL)
-                                || !randomUtil.GetChance100(Math.Clamp(ModConfig.Config.GeneralConfig.HandguardOpticChance, 0, 100))
-                            )
-                    )
-                )
+                if (isInLine && request.Weapon.Any(item => IsInLineOptic(request.Weapon, item)))
                 {
                     continue;
                 }
@@ -966,138 +1014,89 @@ public class CustomBotEquipmentModGenerator(
                         ConflictingItemTpls = request.ConflictingItemTpls,
                     };
                     // Call self recursively to add mods to this mod
-                    GenerateModsForWeapon(sessionId, recursiveRequestData, questData, weaponTpl, scopeMount);
+                    GenerateWeaponMods(sessionId, recursiveRequestData, questData, weaponTpl, scopeMount, placement);
                 }
             }
         }
-
-        return request.Weapon;
     }
 
-    internal List<Item>? TryUseHandguardOptic(GenerateWeaponRequest request)
+    private bool IsOpticOrScopeMount(MongoId id)
     {
-        var chance = Math.Clamp(ModConfig.Config.GeneralConfig.HandguardOpticChance, 0, 100);
-        if (chance == 0)
+        if (IsWeaponOptic(id))
         {
-            return null;
+            return true;
         }
+        if (id == ItemTpl.MOUNT_NCSTAR_MPR45_BACKUP || !itemHelper.IsOfBaseclass(id, BaseClasses.MOUNT))
+        {
+            return false;
+        }
+        var slots = itemHelper.GetItem(id).Value?.Properties?.Slots;
+        return slots?.Any() == true && slots.All(slot => slot.Name.StartsWith(ModScopeKey, StringComparison.OrdinalIgnoreCase));
+    }
 
+    private List<Item>? TryPlaceRolledOptic(
+        MongoId sessionId,
+        GenerateWeaponRequest request,
+        string weaponTpl,
+        OpticPlacement placement,
+        Func<List<Item>, bool>? validateBuild
+    )
+    {
         var weapon = request.Weapon;
-        var handguards = weapon
-            .Where(item =>
-                itemHelper.IsOfBaseclass(item.Template, BaseClasses.HANDGUARD)
-                && request.ModPool.TryGetValue(item.Template, out var slots)
-                && slots.Any(slot => slot.Key.StartsWith(ModScopeKey, StringComparison.OrdinalIgnoreCase) && slot.Value.Any(IsWeaponOptic))
-            )
-            .ToList();
-        if (handguards.Count == 0)
+        var primary = weapon.FirstOrDefault(item => IsInLineOptic(weapon, item));
+        var preferForward =
+            placement.Slots.Any(slot => slot.OnHandguard)
+            && randomUtil.GetChance100(Math.Clamp(ModConfig.Config.GeneralConfig.HandguardOpticChance, 0, 100));
+        var removed = new HashSet<MongoId>();
+        if (primary is not null)
         {
-            return null;
-        }
-        var primaryOptics = weapon.Where(item => IsInLineOptic(weapon, item)).Take(2).ToList();
-        if (primaryOptics.Count != 1)
-        {
-            return null;
-        }
-
-        var removedItems = new HashSet<MongoId>();
-        var attachments = weapon.ToLookup(item => item.ParentId);
-        var primary = primaryOptics[0];
-        var primaryMount = weapon.FirstOrDefault(item => item.Id == primary.ParentId);
-        if (
-            primaryMount is not null
-            && itemHelper.IsOfBaseclass(primaryMount.Template, BaseClasses.MOUNT)
-            && attachments[primaryMount.Id].Count() == 1
-            && CanRemoveWeaponAttachment(weapon, primaryMount)
-        )
-        {
-            primary = primaryMount;
-        }
-
-        var branchesToRemove = weapon.Where(item => item.Template == ItemTpl.MOUNT_NCSTAR_MPR45_BACKUP).Append(primary);
-        foreach (var branch in branchesToRemove)
-        {
-            if (!CanRemoveWeaponAttachment(weapon, branch))
+            if (!preferForward || !CanRemoveWeaponAttachment(weapon, primary))
             {
                 return null;
             }
-
-            removedItems.UnionWith(GetWeaponBranch(branch, attachments).Select(item => item.Id));
+            foreach (var item in GetWeaponBranch(primary, weapon.ToLookup(item => item.ParentId)))
+            {
+                removed.Add(item.Id);
+            }
         }
 
-        var candidateWeapon = weapon.Where(item => !removedItems.Contains(item.Id)).ToList();
-        var conflicts = candidateWeapon
-            .SelectMany(item => itemHelper.GetItem(item.Template).Value?.Properties?.ConflictingItems ?? [])
-            .ToHashSet();
-        var botBlacklist = botEquipmentFilterService.GetBotEquipmentBlacklist(
-            request.BotData.EquipmentRole,
-            RaidInformation.CurrentRaidLevel
-        );
-        var sightWhitelist = botEquipmentFilterService.GetBotWeaponSightWhitelist(request.BotData.EquipmentRole);
-
-        foreach (var handguard in handguards.Where(item => !removedItems.Contains(item.Id)))
+        var baseWeapon = weapon.Where(item => !removed.Contains(item.Id)).ToList();
+        RemoveEmptyOpticMounts(baseWeapon);
+        foreach (var site in placement.Slots.OrderByDescending(slot => slot.OnHandguard == preferForward))
         {
-            if (!request.ModPool.TryGetValue(handguard.Template, out var handguardSlots))
+            if (
+                primary is not null && !site.OnHandguard
+                || !baseWeapon.Any(item => item.Id == site.Parent.WeaponId)
+                || baseWeapon.Any(item => item.ParentId == site.Parent.WeaponId && item.SlotId == site.Slot)
+            )
             {
                 continue;
             }
-
-            var handguardTemplate = itemHelper.GetItem(handguard.Template).Value;
-            foreach (var (slot, items) in handguardSlots)
+            var candidates = request.ModPool[site.Parent.ParentTemplate.Id][site.Slot].Where(IsOpticOrScopeMount);
+            foreach (var id in candidates.OrderByDescending(id => id == site.FirstChoice))
             {
-                if (
-                    !slot.StartsWith(ModScopeKey, StringComparison.OrdinalIgnoreCase)
-                    || candidateWeapon.Any(item => item.ParentId == handguard.Id && item.SlotId == slot)
-                )
+                var attempt = site.Parent with
                 {
-                    continue;
-                }
-
-                var pool = items
-                    .Where(id => IsWeaponOptic(id) && !_globallyBlacklistedMods.Contains(id))
-                    .Where(id => !(itemHelper.GetItem(id).Value?.Properties?.Slots?.Any(s => s.Required) ?? false))
-                    .ToHashSet();
-                var slotTemplate = GetModItemSlotFromDbTemplate(slot, handguardTemplate);
-                if (pool.Count == 0 || slotTemplate is null)
-                {
-                    continue;
-                }
-
-                var modRequest = new ModToSpawnRequest
-                {
-                    ModSlot = slot,
-                    BotWeaponSightWhitelist = sightWhitelist,
-                    BotEquipBlacklist = botBlacklist,
-                    ItemModPool = new Dictionary<string, HashSet<MongoId>> { [slot] = pool },
-                    Weapon = candidateWeapon,
-                    ParentTemplate = handguardTemplate,
-                    ModSpawnResult = ModSpawn.SPAWN,
-                    ConflictingItemTpls = conflicts,
-                    BotData = request.BotData,
+                    Weapon = [.. baseWeapon],
+                    WeaponStats = request.WeaponStats with { HasOptic = false },
+                    ModLimits = cloner.Clone(request.ModLimits),
+                    ModSpawnChances = new Dictionary<string, double>(request.ModSpawnChances),
+                    ConflictingItemTpls = baseWeapon
+                        .SelectMany(item => itemHelper.GetItem(item.Template).Value?.Properties?.ConflictingItems ?? [])
+                        .ToHashSet(),
                 };
-                var optic = ChooseModToPutIntoSlot(modRequest, null, request.ParentTemplate.Id, true, request.ModPool, handguard.Id);
-                if (
-                    optic is not { } selected
-                    || selected.Value is null
-                    || !pool.Contains(selected.Value.Id)
-                    || !IsModValidForSlot(optic, slotTemplate, slot, handguardTemplate, request.BotData.Role)
-                )
+                if (primary is not null && attempt.ModLimits.Scope?.Count > 0)
                 {
-                    continue;
+                    attempt.ModLimits.Scope.Count--;
                 }
-
-                if (!randomUtil.GetChance100(chance))
+                GenerateWeaponMods(sessionId, attempt, null, weaponTpl, false, null, site.Slot, id);
+                RemoveEmptyOpticMounts(attempt.Weapon);
+                if (attempt.Weapon.Any(item => IsInLineOptic(attempt.Weapon, item)) && (validateBuild?.Invoke(attempt.Weapon) ?? true))
                 {
-                    return null;
+                    return attempt.Weapon;
                 }
-
-                candidateWeapon.Add(
-                    CreateModItem(new MongoId(), selected.Value.Id, handguard.Id, slot, selected.Value, request.BotData.Role)
-                );
-                return candidateWeapon;
             }
         }
-
         return null;
     }
 
@@ -1174,19 +1173,6 @@ public class CustomBotEquipmentModGenerator(
                 BaseClasses.SPECIAL_SCOPE,
             ]
         );
-    }
-
-    private static bool IsSagChassisScopePath(List<Item> parents, string slot)
-    {
-        foreach (var parent in parents)
-        {
-            if (parent.Template == ItemTpl.HANDGUARD_SVD_SAG_MK1_CHASSIS)
-            {
-                return slot == ModScopeKey;
-            }
-            slot = parent.SlotId ?? string.Empty;
-        }
-        return false;
     }
 
     private bool IsInLineOptic(List<Item> weapon, Item item)
@@ -1479,7 +1465,12 @@ public class CustomBotEquipmentModGenerator(
     /// <returns>itemHelper.getItem() result</returns>
     private bool IsPrimaryOpticPath(ModToSpawnRequest request, string? attachmentParentId)
     {
-        return OpticHelper.IsPrimaryOpticSlot(request.ModSlot, request.ParentTemplate)
+        var supportsPrimaryOptic =
+            OpticHelper.IsPrimaryOpticSlot(request.ModSlot, request.ParentTemplate)
+            || request.ModSlot.StartsWith("mod_tactical", StringComparison.OrdinalIgnoreCase)
+                && request.ItemModPool.TryGetValue(request.ModSlot, out var options)
+                && options.Any(IsOpticOrScopeMount);
+        return supportsPrimaryOptic
             && request.ParentTemplate.Id != ItemTpl.MOUNT_NCSTAR_MPR45_BACKUP
             && !IsWeaponOptic(request.ParentTemplate.Id)
             && GetWeaponAttachmentAncestors(request.Weapon, attachmentParentId)
@@ -1490,7 +1481,6 @@ public class CustomBotEquipmentModGenerator(
         ModToSpawnRequest request,
         QuestData? questData,
         string weaponTpl,
-        bool allowHandguardOptic = false,
         Dictionary<MongoId, Dictionary<string, HashSet<MongoId>>>? weaponMods = null,
         string? attachmentParentId = null
     )
@@ -1553,7 +1543,7 @@ public class CustomBotEquipmentModGenerator(
                 request.BotWeaponSightWhitelist,
                 weaponMods,
                 candidate => !IsModBanned(candidate, request.BotData.Role, questData),
-                request.ModSlot.StartsWith(ModMountKey, StringComparison.OrdinalIgnoreCase)
+                !request.ModSlot.StartsWith(ModScopeKey, StringComparison.OrdinalIgnoreCase)
             );
 
             if (modPool.Count == 0 && parentSlot?.Required != true)
@@ -1650,15 +1640,6 @@ public class CustomBotEquipmentModGenerator(
                     _ => modPool,
                 };
             }
-        }
-
-        if (
-            !allowHandguardOptic
-            && itemHelper.IsOfBaseclass(request.ParentTemplate.Id, BaseClasses.HANDGUARD)
-            && !(request.ParentTemplate.Id == ItemTpl.HANDGUARD_SVD_SAG_MK1_CHASSIS && request.ModSlot == ModScopeKey)
-        )
-        {
-            modPool = modPool?.Where(id => !IsWeaponOptic(id)).ToHashSet();
         }
 
         modPool = ApplyGlobalModBlacklist(modPool ?? [], request.BotData.Role, questData);
@@ -2820,5 +2801,13 @@ public class CustomBotEquipmentModGenerator(
         }
 
         return filteredScopesAndMods;
+    }
+
+    private sealed record RolledOpticSlot(GenerateWeaponRequest Parent, string Slot, bool OnHandguard, MongoId? FirstChoice);
+
+    private sealed class OpticPlacement
+    {
+        public bool? ScopeRoll { get; set; }
+        public List<RolledOpticSlot> Slots { get; } = [];
     }
 }

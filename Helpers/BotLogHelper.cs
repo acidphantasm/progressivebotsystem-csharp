@@ -11,7 +11,7 @@ using SPTarkov.Server.Core.Models.Enums;
 namespace ProgressiveBotSystem.Helpers;
 
 [Injectable(InjectionType.Singleton)]
-public partial class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
+public partial class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper, ItemImportHelper itemImportHelper)
 {
     private static readonly Regex _htmlTagRegex = MyRegex();
     private readonly List<MongoId> _grenadeList =
@@ -38,6 +38,7 @@ public partial class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
 
         var botLogData = new BotLogData
         {
+            Appearance = GetAppearance(botBase),
             Timestamp = DateTime.Now,
             Role = botInfo.Settings?.Role ?? "Unknown",
             Name = botInfo.Nickname ?? "Unknown",
@@ -50,12 +51,110 @@ public partial class BotLogHelper(ItemHelper itemHelper, TierHelper tierHelper)
         };
 
         SetRaidInformation(botLogData, botInfo);
+        if (botInfo.TryGetExtensionData(out var extra) && extra?.TryGetValue(BotGenerationLog.ExtensionKey, out var generation) == true)
+        {
+            botLogData.Generation = generation switch
+            {
+                BotGenerationLog captured => captured,
+                JsonElement { ValueKind: JsonValueKind.Object } json => json.Deserialize<BotGenerationLog>(JsonSerializerOptions.Web),
+                _ => null,
+            };
+        }
         SetTierInformation(botLogData, botInfo, isApbsBot);
         SetWeapons(botLogData, botInventory);
         SetEquipment(botLogData, botInventory);
         SetArmor(botLogData, botInventory);
 
         return botLogData;
+    }
+
+    public string GetQuestRequirementName(string value)
+    {
+        if (!MongoId.IsValidMongoId(value))
+        {
+            return value;
+        }
+        return CleanName(itemHelper.GetItemName(value)) ?? value;
+    }
+
+    public (string Name, bool? ArmouredRig, string? Template) GetLoggedEquipment(BotLogData bot, string slot)
+    {
+        if (bot.Appearance is null)
+        {
+            return ("Not recorded", false, null);
+        }
+
+        var part = bot.Appearance.FirstOrDefault(part => part.Parent == -1 && part.Slot == slot);
+        if (part is null)
+        {
+            return ("—", false, null);
+        }
+        if (!MongoId.IsValidMongoId(part.Template))
+        {
+            return (part.Template, null, part.Template);
+        }
+
+        var item = itemHelper.GetItem(part.Template).Value;
+        var name = item is null ? part.Template : CleanName(itemHelper.GetItemName(part.Template)) ?? part.Template;
+        return (name, item is null ? null : slot == "TacticalVest" && itemImportHelper.IsArmouredRig(item), part.Template);
+    }
+
+    private static List<BotPreviewPart> GetAppearance(BotBase bot)
+    {
+        var parts = new List<BotPreviewPart>();
+        var appearance = bot.Customization;
+        void AddClothing(string slot, MongoId? template)
+        {
+            if (template.HasValue)
+            {
+                parts.Add(new BotPreviewPart(-1, slot, template.Value.ToString()));
+            }
+        }
+        AddClothing("Body", appearance?.Body);
+        AddClothing("Feet", appearance?.Feet);
+        AddClothing("Hands", appearance?.Hands);
+        AddClothing("Head", appearance?.Head);
+
+        var children = bot.Inventory!.Items!.ToLookup(item => item.ParentId);
+        var visited = new HashSet<string>();
+        void AddItem(Item item, int parent)
+        {
+            if (!visited.Add(item.Id.ToString()))
+            {
+                return;
+            }
+            var index = parts.Count;
+            parts.Add(new BotPreviewPart(parent, item.SlotId!, item.Template.ToString()));
+            foreach (var child in children[item.Id])
+            {
+                if (child.SlotId?.StartsWith("mod_", StringComparison.OrdinalIgnoreCase) == true)
+                {
+                    AddItem(child, index);
+                }
+            }
+        }
+        foreach (var item in children[bot.Inventory.Equipment.ToString()])
+        {
+            if (
+                item.SlotId
+                is "Headwear"
+                    or "Earpiece"
+                    or "FaceCover"
+                    or "Eyewear"
+                    or "ArmorVest"
+                    or "TacticalVest"
+                    or "Backpack"
+                    or "Armband"
+                    or "FirstPrimaryWeapon"
+                    or "SecondPrimaryWeapon"
+                    or "Holster"
+                    or "Scabbard"
+            )
+            {
+                AddItem(item, -1);
+            }
+        }
+        return parts;
     }
 
     private static void SetRaidInformation(BotLogData botLogData, Info botInfo)

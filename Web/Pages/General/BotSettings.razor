@@ -437,7 +437,7 @@
 
                         <MudSliderTT
                             Label="Handguard Optic Chance"
-                            TooltipText="Chance to move a rolled primary optic to a compatible handguard. At 0, in-line optics stay off handguards."
+                            TooltipText="When a primary optic rolls, chance to prefer a compatible handguard rail over the receiver. At 0%, the receiver is preferred. If only the handguard can fit the optic, it is still used."
                             @bind-Value="HandguardOpticChance"
                             Min="0"
                             Max="100"

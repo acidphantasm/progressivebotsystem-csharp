@@ -1,18 +1,18 @@
 ﻿[
   {
     "Version": "3.0.0",
-    "ReleaseDate": "December 24, 2026",
+    "ReleaseDate": "December 26, 2026",
     "IsLatest": true,
     "NewFeatures": [
       "Followers all now have their own data for generation, they will no longer be beefcake guards",
-      "WebConfig toggle for allowing users to go back to beefcake guards if they want"
+      "WebConfig toggle for allowing users to go back to beefcake guards if they want",
+      "WebConfig custom level deltas and weights got some expanded settings and a preview comparison vs default",
+      "WebConfig Bot Generation data got a new preview feature - only works on local server computer"
     ],
     "Changes": [
       "All legacy presets must be rebuilt, this rarely happens but is happening now due to the follower/guard handling change + all new bots",
       "Added all new bots to be managed by APBS",
-      "Added new weapons",
-      "Added new equipment",
-      "Added new attachments",
+      "Added new weapons, equipment, attachments, and clothing",
       "Added various explicit compatibility logic for some guns that were too restrictive",
       "Adjusted various optic scope whitelists for Pmcs",
       "Adjusted various logic to align with SPT 5.0",

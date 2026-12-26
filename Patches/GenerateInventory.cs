@@ -116,6 +116,7 @@ public class GenerateInventoryPatch : AbstractPatch
         }
 
         // Pull chances and generation by the tier number - this follows poverty to ensure you get the right data
+        using var capture = ModConfig.Config.Debug.EnableBotEquipmentLog ? _botEquipmentHelper.BeginGenerationLog(questData) : null;
         var chancesData = _botEquipmentHelper.GetChancesByBotRole(botGenerationDetails.RoleLowercase, tierNumber, out var chancesTier);
         var chances = new ApbsChances
         {
@@ -180,6 +181,10 @@ public class GenerateInventoryPatch : AbstractPatch
             _botInventoryContainerService.ClearCache(botId);
         }
 
+        if (capture is not null)
+        {
+            botGenerationDetails.AddToExtensionData(BotGenerationLog.ExtensionKey, capture.Log);
+        }
         __result = botInventory;
         return false;
     }
