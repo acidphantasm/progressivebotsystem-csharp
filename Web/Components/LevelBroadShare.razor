@@ -1,0 +1,103 @@
+@using ProgressiveBotSystem.Models
+@using ProgressiveBotSystem.Models.Enums
+@using ProgressiveBotSystem.Services
+@inject PresetStateService PresetStateService
+
+<h2 class="apbs-section-title mt-4 mb-2">Curve Settings</h2>
+<p class="apbs-section-description">Applies to all seven player tiers on this tab.</p>
+<MudGrid Class="mb-4">
+    <MudSliderTT Label="@(Weighted ? "Within-Tier Broad Share (%)" : "Maximum Broad Share (%)")"
+                 TooltipText="@(Weighted
+                                  ? "Spreads levels within each selected bot tier. All seven player-tier rows keep their configured tier shares."
+                                  : "Larger deviations from the default deltas use more of this share.")"
+                 Min="0" Max="100" Immediate="true" Value="GetShare(ModConfig.Config)" ValueChanged="SetShare"
+                 HasPendingChanges="@(PresetStateService.PendingChanges.Contains(SettingKey))"
+                 IsNonDefault="@(GetShare(ModConfig.Config) != GetShare(Defaults))"
+                 OnUndo="@(() => SetShare(GetShare(ModConfig.OriginalConfig)))" OnDefault="@(() => SetShare(GetShare(Defaults)))"/>
+
+    <MudSelectUndoDefaultTT Label="Broad Taper" Nested="false" Items="Tapers"
+                            TooltipText="Linear gives an edge level half the broad weight of the center. Flat gives every eligible level the same broad weight."
+                            Value="@GetTaper(ModConfig.Config).ToString()"
+                            ValueChanged="@(value => SetTaper(Enum.Parse<LevelTaper>(value)))"
+                            HasPendingChanges="@(PresetStateService.PendingChanges.Contains(TaperKey))"
+                            IsNonDefault="@(GetTaper(ModConfig.Config) != GetTaper(Defaults))"
+                            OnUndo="@(() => SetTaper(GetTaper(ModConfig.OriginalConfig)))"
+                            OnDefault="@(() => SetTaper(GetTaper(Defaults)))"/>
+
+    @if (!Weighted)
+    {
+        <MudSliderTT Label="Chance to Exceed Player Level (%)" Min="0" Max="100" Immediate="true"
+                     TooltipText="Target for the core Delta curve across all seven player tiers. Level limits and the broad share affect the final percentage."
+                     Value="Deltas(ModConfig.Config).ChanceToExceedPercent" ValueChanged="SetChanceToExceed"
+                     HasPendingChanges="@(PresetStateService.PendingChanges.Contains(ChanceKey))"
+                     IsNonDefault="@(Deltas(ModConfig.Config).ChanceToExceedPercent != Deltas(Defaults).ChanceToExceedPercent)"
+                     OnUndo="@(() => SetChanceToExceed(Deltas(ModConfig.OriginalConfig).ChanceToExceedPercent))"
+                     OnDefault="@(() => SetChanceToExceed(Deltas(Defaults).ChanceToExceedPercent))"/>
+    }
+</MudGrid>
+
+@code {
+    [Parameter] public bool Weighted { get; set; }
+    [Parameter] public bool Scav { get; set; }
+    [Parameter] public EventCallback Changed { get; set; }
+
+    private static readonly ApbsServerConfig Defaults = new();
+    private static readonly string[] Tapers = Enum.GetNames<LevelTaper>();
+    private string SettingKey
+    {
+        get => $"{GroupKey}.BroadSharePercent";
+    }
+    private string TaperKey
+    {
+        get => $"{GroupKey}.BroadTaper";
+    }
+    private string ChanceKey
+    {
+        get => $"{GroupKey}.ChanceToExceedPercent";
+    }
+    private string GroupKey
+    {
+        get => $"Custom{(Scav ? "Scav" : "")}Level{(Weighted ? "Weights" : "Deltas")}";
+    }
+
+    private CustomLevelWeight Weights(ApbsServerConfig config) => Scav ? config.CustomScavLevelWeights : config.CustomLevelWeights;
+    private CustomLevelDelta Deltas(ApbsServerConfig config) => Scav ? config.CustomScavLevelDeltas : config.CustomLevelDeltas;
+    private int GetShare(ApbsServerConfig config) => Weighted ? Weights(config).BroadSharePercent : Deltas(config).BroadSharePercent;
+
+    private LevelTaper GetTaper(ApbsServerConfig config) => Weighted ? Weights(config).BroadTaper : Deltas(config).BroadTaper;
+
+    private async Task SetTaper(LevelTaper value)
+    {
+        Utils.UpdateView(value.ToString(), GetTaper(ModConfig.OriginalConfig).ToString(), TaperKey);
+        if (Weighted)
+        {
+            Weights(ModConfig.Config).BroadTaper = value;
+        }
+        else
+        {
+            Deltas(ModConfig.Config).BroadTaper = value;
+        }
+        await Changed.InvokeAsync();
+    }
+
+    private async Task SetChanceToExceed(int value)
+    {
+        Utils.UpdateView(value, Deltas(ModConfig.OriginalConfig).ChanceToExceedPercent, ChanceKey);
+        Deltas(ModConfig.Config).ChanceToExceedPercent = value;
+        await Changed.InvokeAsync();
+    }
+
+    private async Task SetShare(int value)
+    {
+        Utils.UpdateView(value, GetShare(ModConfig.OriginalConfig), SettingKey);
+        if (Weighted)
+        {
+            Weights(ModConfig.Config).BroadSharePercent = value;
+        }
+        else
+        {
+            Deltas(ModConfig.Config).BroadSharePercent = value;
+        }
+        await Changed.InvokeAsync();
+    }
+}

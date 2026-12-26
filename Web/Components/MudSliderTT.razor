@@ -2,7 +2,7 @@
             HasPendingChanges="@HasPendingChanges" IsNonDefault="@IsNonDefault" OnUndo="@OnUndo" OnDefault="@OnDefault">
     <div class="apbs-slider-control">
         <span class="apbs-slider-value">@Value</span>
-        <MudSlider Value="@Value" ValueChanged="@ValueChanged" ValueLabel="true" Min="@Min" Max="@Max"
+        <MudSlider Value="@Value" ValueChanged="@ValueChanged" ValueLabel="true" Immediate="@Immediate" Min="@Min" Max="@Max"
                    Color="Color.Tertiary" Variant="Variant.Outlined" Size="Size.Medium" aria-label="@Label"/>
     </div>
 </SettingRow>
@@ -12,6 +12,7 @@
     [Parameter] public string TooltipText { get; set; } = "";
     [Parameter] public int Value { get; set; }
     [Parameter] public EventCallback<int> ValueChanged { get; set; }
+    [Parameter] public bool Immediate { get; set; }
     [Parameter] public int Min { get; set; } = 1;
     [Parameter] public int Max { get; set; } = 100;
     [Parameter] public bool HasPendingChanges { get; set; }

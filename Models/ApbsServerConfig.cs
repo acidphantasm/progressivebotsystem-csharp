@@ -1112,6 +1112,12 @@ public class CustomLevelWeight
     [JsonPropertyName("enable")]
     public bool Enable { get; set; }
 
+    [JsonPropertyName("broadSharePercent")]
+    public int BroadSharePercent { get; set; } = 75;
+
+    [JsonPropertyName("broadTaper")]
+    public LevelTaper BroadTaper { get; set; } = LevelTaper.Linear;
+
     [JsonPropertyName("tier1")]
     public List<WeightedTierChance> Tier1 { get; set; } = BuildDefaultWeights(1);
 
@@ -1198,6 +1204,15 @@ public class CustomLevelDelta
 {
     [JsonPropertyName("enable")]
     public bool Enable { get; set; }
+
+    [JsonPropertyName("broadSharePercent")]
+    public int BroadSharePercent { get; set; } = 75;
+
+    [JsonPropertyName("broadTaper")]
+    public LevelTaper BroadTaper { get; set; } = LevelTaper.Linear;
+
+    [JsonPropertyName("chanceToExceedPercent")]
+    public int ChanceToExceedPercent { get; set; } = 10;
 
     [JsonPropertyName("tier1")]
     public MinMax Tier1 { get; set; } = new() { Min = 79, Max = 15 };

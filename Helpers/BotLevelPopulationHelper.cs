@@ -58,11 +58,6 @@ public class BotLevelPopulationHelper(TierHelper tierHelper, RandomUtil randomUt
             : 0;
         var playerPrestige = Math.Clamp(RaidInformation.HighestPrestigeLevel, 0, maxPrestige);
 
-        var playerProgress = playerPrestige * expTableLength + playerLevel - 1;
-        var minAllowedProgression = 0;
-        var maxAllowedProgression = (maxPrestige + 1) * expTableLength - 1;
-        var maxSupportedProgression = maxAllowedProgression;
-
         var levelOverride =
             !details.IsPmc || config.PmcBots.AdditionalOptions.UseGroundZeroSplit ? details.LocationSpecificPmcLevelOverride : null;
 
@@ -70,6 +65,49 @@ public class BotLevelPopulationHelper(TierHelper tierHelper, RandomUtil randomUt
         var maxLevel = Math.Min(expTableLength, Math.Min(templateBounds.Max, levelOverride?.Max ?? expTableLength));
 
         var useScavLevelSettings = !details.IsPmc && (details.Role.Contains("assault") || details.Role.Contains("marksman"));
+        return GetLevelDistribution(
+            playerLevel,
+            playerPrestige,
+            maxPrestige,
+            minLevel,
+            maxLevel,
+            expTableLength,
+            useScavLevelSettings,
+            true
+        );
+    }
+
+    public double[] GetExpectedCounts(int playerLevel, int levelCount, bool scav, bool custom)
+    {
+        var distribution = GetLevelDistribution(playerLevel, 0, 0, 1, levelCount, levelCount, scav, custom);
+        var counts = new double[levelCount];
+        var previous = 0d;
+        for (var index = 0; index < distribution.ProgressionIndices.Length; index++)
+        {
+            var cumulative = distribution.CumulativeProbabilities[index];
+            counts[distribution.ProgressionIndices[index]] = 1000 * (cumulative - previous);
+            previous = cumulative;
+        }
+        return counts;
+    }
+
+    private PopulationDistribution GetLevelDistribution(
+        int playerLevel,
+        int playerPrestige,
+        int maxPrestige,
+        int minLevel,
+        int maxLevel,
+        int expTableLength,
+        bool useScavLevelSettings,
+        bool custom
+    )
+    {
+        var config = ModConfig.Config;
+        var playerProgress = playerPrestige * expTableLength + playerLevel - 1;
+        var minAllowedProgression = 0;
+        var maxAllowedProgression = (maxPrestige + 1) * expTableLength - 1;
+        var maxSupportedProgression = maxAllowedProgression;
+
         var playerTier = tierHelper.GetTierInfo(playerLevel);
         var useWeightedLevels = config.LevelPickingMode == BotLevelPickingMode.Weighted;
         var defaultWeights = TierDefaults.WeightDefaults[playerTier.Tier - 1];
@@ -83,22 +121,26 @@ public class BotLevelPopulationHelper(TierHelper tierHelper, RandomUtil randomUt
             .ToArray();
 
         var customWeights = useScavLevelSettings ? config.CustomScavLevelWeights : config.CustomLevelWeights;
-        var preferences =
-            useWeightedLevels && customWeights.Enable
-                ? tierHelper
-                    .Tiers.Select(tier => new TierPreference(
-                        tier.PlayerMinLevel,
-                        Math.Min(tier.PlayerMaxLevel, expTableLength),
-                        customWeights[playerTier.Tier].FirstOrDefault(weight => weight.Tier == tier.Tier)?.Weight ?? 0
-                    ))
-                    .Where(tier => tier.Min <= tier.Max)
-                    .ToArray()
-                : defaultPreferences;
+        var exactShares = custom && useWeightedLevels && customWeights.Enable;
+        var preferences = exactShares
+            ? tierHelper
+                .Tiers.Select(tier => new TierPreference(
+                    tier.PlayerMinLevel,
+                    Math.Min(tier.PlayerMaxLevel, expTableLength),
+                    customWeights[playerTier.Tier].FirstOrDefault(weight => weight.Tier == tier.Tier)?.Weight ?? 0
+                ))
+                .Where(tier => tier.Min <= tier.Max)
+                .ToArray()
+            : defaultPreferences;
 
         var defaultMinProgression = minAllowedProgression;
         var defaultMaxProgression = maxAllowedProgression;
 
-        if (!useWeightedLevels)
+        var broadShare = exactShares ? Math.Clamp(customWeights.BroadSharePercent, 0, 100) / 100d : 0d;
+        var taper = exactShares ? customWeights.BroadTaper : LevelTaper.Linear;
+        var chanceToExceed = HigherProgressChance;
+
+        if (!useWeightedLevels || exactShares)
         {
             var defaultDeltas = (useScavLevelSettings ? TierDefaults.ScavDeltaDefaults : TierDefaults.PmcDeltaDefaults)[
                 playerTier.Tier - 1
@@ -107,9 +149,21 @@ public class BotLevelPopulationHelper(TierHelper tierHelper, RandomUtil randomUt
             defaultMaxProgression = Math.Min(maxSupportedProgression, playerProgress + defaultDeltas.Max);
 
             var customDeltas = useScavLevelSettings ? config.CustomScavLevelDeltas : config.CustomLevelDeltas;
-            var activeDeltas = customDeltas.Enable ? customDeltas[playerTier.Tier] : defaultDeltas;
-            minAllowedProgression = Math.Max(0, playerProgress - activeDeltas.Min);
-            maxAllowedProgression = Math.Min(maxSupportedProgression, playerProgress + activeDeltas.Max);
+            if (!exactShares)
+            {
+                if (custom && customDeltas.Enable)
+                {
+                    taper = customDeltas.BroadTaper;
+                    chanceToExceed = Math.Clamp(customDeltas.ChanceToExceedPercent, 0, 100) / 100d;
+                }
+                var activeDeltas = custom && customDeltas.Enable ? customDeltas[playerTier.Tier] : defaultDeltas;
+                minAllowedProgression = Math.Max(0, playerProgress - activeDeltas.Min);
+                maxAllowedProgression = Math.Min(maxSupportedProgression, playerProgress + activeDeltas.Max);
+
+                var lowerChange = Math.Abs(activeDeltas.Min - defaultDeltas.Min) / (double)Math.Max(1, defaultDeltas.Min);
+                var upperChange = Math.Abs(activeDeltas.Max - defaultDeltas.Max) / (double)Math.Max(1, 79 - defaultDeltas.Max);
+                broadShare = Math.Clamp(customDeltas.BroadSharePercent, 0, 100) / 100d * Math.Min(1, Math.Max(lowerChange, upperChange));
+            }
         }
 
         var preferenceKey = useWeightedLevels
@@ -119,7 +173,7 @@ public class BotLevelPopulationHelper(TierHelper tierHelper, RandomUtil randomUt
             ? string.Join(';', defaultPreferences.Select(tier => $"{tier.Min},{tier.Max},{tier.Weight}"))
             : string.Empty;
         var cacheKey =
-            $"{playerProgress}|{expTableLength}|{maxSupportedProgression}|{minAllowedProgression}|{maxAllowedProgression}|{defaultMinProgression}|{defaultMaxProgression}|{minLevel}|{maxLevel}|{useWeightedLevels}|{preferenceKey}|{defaultPreferenceKey}";
+            $"{playerProgress}|{expTableLength}|{maxSupportedProgression}|{minAllowedProgression}|{maxAllowedProgression}|{defaultMinProgression}|{defaultMaxProgression}|{minLevel}|{maxLevel}|{useWeightedLevels}|{exactShares}|{broadShare:R}|{taper}|{chanceToExceed:R}|{preferenceKey}|{defaultPreferenceKey}";
 
         lock (_cacheLock)
         {
@@ -135,13 +189,13 @@ public class BotLevelPopulationHelper(TierHelper tierHelper, RandomUtil randomUt
                 maxLevel,
                 preferences,
                 expTableLength,
-                useWeightedLevels,
+                useWeightedLevels && !exactShares,
                 maxPrestige > 0
             );
             if (allowedCandidates.ProgressionIndices.Length == 0)
             {
                 throw new InvalidOperationException(
-                    $"No permitted bot levels for '{details.Role}' at level {playerLevel}, prestige {playerPrestige}. Check level preferences, delta bounds and map limits."
+                    $"No permitted bot levels for '{(useScavLevelSettings ? "scav" : "bot")}' at level {playerLevel}, prestige {playerPrestige}. Check level preferences, delta bounds and map limits."
                 );
             }
 
@@ -152,7 +206,7 @@ public class BotLevelPopulationHelper(TierHelper tierHelper, RandomUtil randomUt
                 maxLevel,
                 defaultPreferences,
                 expTableLength,
-                useWeightedLevels,
+                useWeightedLevels && !exactShares,
                 maxPrestige > 0
             );
 
@@ -165,7 +219,7 @@ public class BotLevelPopulationHelper(TierHelper tierHelper, RandomUtil randomUt
                     maxLevel,
                     defaultPreferences,
                     expTableLength,
-                    useWeightedLevels,
+                    useWeightedLevels && !exactShares,
                     maxPrestige > 0
                 );
             }
@@ -178,7 +232,11 @@ public class BotLevelPopulationHelper(TierHelper tierHelper, RandomUtil randomUt
                 playerProgress,
                 maxSupportedProgression,
                 expTableLength,
-                useWeightedLevels
+                useWeightedLevels && !exactShares,
+                broadShare,
+                taper,
+                chanceToExceed,
+                exactShares ? preferences : null
             );
 
             if (_distributions.Count >= CacheLimit)
@@ -276,7 +334,11 @@ public class BotLevelPopulationHelper(TierHelper tierHelper, RandomUtil randomUt
         int playerProgress,
         int maxSupportedProgression,
         int expTableLength,
-        bool weighted
+        bool weighted,
+        double broadShare,
+        LevelTaper taper,
+        double chanceToExceed,
+        TierPreference[]? exactTiers
     )
     {
         var defaultProgressionSpan = defaultProgression[^1] - defaultProgression[0] + 1;
@@ -303,9 +365,13 @@ public class BotLevelPopulationHelper(TierHelper tierHelper, RandomUtil randomUt
         var coreProbabilityBuffer = new double[defaultProgression.Length];
         var curveCenter = Math.Max(0, playerProgress - 4d);
         var targetAheadChance =
-            HigherProgressChance * Math.Clamp((maxSupportedProgression - playerProgress) / Math.Min(10d, expTableLength), 0, 1);
+            chanceToExceed * Math.Clamp((maxSupportedProgression - playerProgress) / Math.Min(10d, expTableLength), 0, 1);
 
-        if (playerProgress >= 9 && defaultProgression[0] <= playerProgress && defaultProgression[^1] > playerProgress)
+        if (
+            (playerProgress >= 9 || Math.Abs(chanceToExceed - HigherProgressChance) > 0.001)
+            && defaultProgression[0] <= playerProgress
+            && defaultProgression[^1] > playerProgress
+        )
         {
             var minCurveCenter = defaultProgression[0] - defaultProgressionSpan * 3d;
             var maxCurveCenter = defaultProgression[^1] + defaultProgressionSpan * 3d;
@@ -376,7 +442,70 @@ public class BotLevelPopulationHelper(TierHelper tierHelper, RandomUtil randomUt
                 + Math.Log(Math.Exp(coreLogContribution - maxLogContribution) + Math.Exp(newcomerLogContribution - maxLogContribution));
         }
 
+        var tierIndices = exactTiers is null
+            ? null
+            : allowedProgression
+                .Select(position =>
+                {
+                    var level = position % expTableLength + 1;
+                    return Array.FindIndex(exactTiers, tier => level >= tier.Min && level <= tier.Max);
+                })
+                .ToArray();
+
+        if (tierIndices is not null && broadShare == 0)
+        {
+            // Center each tier separately so distant tiers retain their share even when their core probabilities underflow.
+            foreach (var group in Enumerable.Range(0, tierIndices.Length).GroupBy(index => tierIndices[index]))
+            {
+                var maximum = group.Max(index => selectedProbabilityBuffer[index]);
+                foreach (var index in group)
+                {
+                    selectedProbabilityBuffer[index] -= maximum;
+                }
+            }
+        }
         Normalize(selectedProbabilityBuffer);
+        if (broadShare > 0)
+        {
+            var center = Math.Clamp(playerProgress, allowedProgression[0], allowedProgression[^1]);
+            var broad = new double[allowedProgression.Length];
+            for (var index = 0; index < broad.Length; index++)
+            {
+                var offset = allowedProgression[index] - center;
+                var width = offset < 0 ? center - allowedProgression[0] : allowedProgression[^1] - center;
+                broad[index] = taper == LevelTaper.Flat ? 1 : 1 - .5 * Math.Abs(offset) / Math.Max(1, width);
+            }
+            var total = broad.Sum();
+            for (var index = 0; index < broad.Length; index++)
+            {
+                selectedProbabilityBuffer[index] = (1 - broadShare) * selectedProbabilityBuffer[index] + broadShare * broad[index] / total;
+            }
+        }
+
+        if (exactTiers is not null && tierIndices is not null)
+        {
+            var totals = new double[exactTiers.Length];
+            for (var index = 0; index < tierIndices.Length; index++)
+            {
+                if (tierIndices[index] >= 0)
+                {
+                    totals[tierIndices[index]] += selectedProbabilityBuffer[index];
+                }
+            }
+            for (var index = 0; index < tierIndices.Length; index++)
+            {
+                var tier = tierIndices[index];
+                selectedProbabilityBuffer[index] =
+                    tier >= 0 && exactTiers[tier].Weight > 0
+                        ? selectedProbabilityBuffer[index] * exactTiers[tier].Weight / totals[tier]
+                        : 0;
+            }
+            if (!selectedProbabilityBuffer.Any(value => value > 0))
+            {
+                throw new InvalidOperationException("No weighted bot tier overlaps the permitted level range.");
+            }
+        }
+
         var cumulative = new double[allowedProgression.Length];
         var normalization = selectedProbabilityBuffer.Sum();
         var cumulativeProbability = 0d;

@@ -1304,8 +1304,8 @@ body:has(.apbs-reduced-motion) .apbs-dialog * {
     grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
-.apbs-weight-rows .apbs-setting-control > .mud-input-control {
-    max-width: 10rem;
+.apbs-weight-rows.mud-grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
 }
 
 @media (max-width: 650px) {

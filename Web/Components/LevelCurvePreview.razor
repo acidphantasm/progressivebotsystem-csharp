@@ -1,0 +1,67 @@
+@using ProgressiveBotSystem.Helpers
+@inject TierHelper TierHelper
+@inject BotLevelPopulationHelper PopulationHelper
+
+<h2 class="apbs-section-title mt-4 mb-2">Level Preview</h2>
+<p class="apbs-section-description">Expected bots at each level out of 1,000 spawns, at prestige zero with the full map and template level range.</p>
+<MudGrid>
+    <MudSliderTT Label="Reference Player Level" TooltipText="@($"Player Tier {PlayerTier} · Levels {_minimumLevel}–{_maximumLevel}")"
+                 Min="_minimumLevel" Max="_maximumLevel" Value="ReferenceLevel" ValueChanged="ReferenceLevelChanged" Immediate="true"/>
+</MudGrid>
+@if (_error is not null)
+{
+    <MudAlert Severity="Severity.Warning">@_error</MudAlert>
+}
+else
+{
+    <MudChart T="double" ChartType="ChartType.Line" ChartSeries="_series" ChartLabels="_labels" ChartOptions="_options"
+              Width="100%" Height="320px" CanHideSeries MatchBoundsToSize/>
+}
+
+@code {
+    [Parameter] public int Revision { get; set; }
+    [Parameter] public int PlayerTier { get; set; }
+    [Parameter] public int ReferenceLevel { get; set; }
+    [Parameter] public EventCallback<int> ReferenceLevelChanged { get; set; }
+    [Parameter] public int LevelCount { get; set; }
+    [Parameter] public bool Scav { get; set; }
+
+    private readonly LineChartOptions _options = new()
+    {
+        YAxisRequireZeroPoint = true,
+        XAxisTitle = "Bot level",
+        YAxisTitle = "Expected bots",
+        TooltipTitleFormat = "{{SERIES_NAME}} · Level {{X_VALUE}}",
+        TooltipSubtitleFormat = "{{Y_VALUE}} bots"
+    };
+    private readonly List<ChartSeries<double>> _series =
+    [
+        new() { Name = "Default", TooltipYValueFormat = "N2" },
+        new() { Name = "Custom", TooltipYValueFormat = "N2" }
+    ];
+    private string[] _labels = [];
+    private string? _error;
+    private int _minimumLevel;
+    private int _maximumLevel;
+
+    protected override void OnParametersSet()
+    {
+        var range = TierHelper.Tiers.First(tier => ReferenceLevel >= tier.PlayerMinLevel && ReferenceLevel <= tier.PlayerMaxLevel);
+        _minimumLevel = range.PlayerMinLevel;
+        _maximumLevel = Math.Min(range.PlayerMaxLevel, LevelCount);
+        try
+        {
+            _error = null;
+            if (_labels.Length != LevelCount)
+            {
+                _labels = Enumerable.Range(1, LevelCount).Select(level => level.ToString()).ToArray();
+            }
+            _series[0].Data = PopulationHelper.GetExpectedCounts(ReferenceLevel, LevelCount, Scav, false);
+            _series[1].Data = PopulationHelper.GetExpectedCounts(ReferenceLevel, LevelCount, Scav, true);
+        }
+        catch (InvalidOperationException exception)
+        {
+            _error = exception.Message;
+        }
+    }
+}

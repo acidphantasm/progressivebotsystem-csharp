@@ -1206,6 +1206,9 @@
   "levelPickingMode": 1,
   "customLevelDeltas": {
     "enable": false,
+    "broadSharePercent": 75,
+    "broadTaper": 0,
+    "chanceToExceedPercent": 10,
     "tier1": {
       "min": 79,
       "max": 15
@@ -1237,6 +1240,9 @@
   },
   "customScavLevelDeltas": {
     "enable": false,
+    "broadSharePercent": 75,
+    "broadTaper": 0,
+    "chanceToExceedPercent": 10,
     "tier1": {
       "min": 79,
       "max": 15
@@ -1268,6 +1274,8 @@
   },
   "customLevelWeights": {
     "enable": false,
+    "broadSharePercent": 75,
+    "broadTaper": 0,
     "tier1": [
       {
         "tier": 1,
@@ -1481,6 +1489,8 @@
   },
   "customScavLevelWeights": {
     "enable": false,
+    "broadSharePercent": 75,
+    "broadTaper": 0,
     "tier1": [
       {
         "tier": 1,

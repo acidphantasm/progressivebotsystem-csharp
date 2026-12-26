@@ -3,7 +3,7 @@
 @inject PresetStateService PresetStateService
 @inject ISnackbar Snackbar
 
-<MudGrid Class="apbs-level-rows apbs-weight-rows">
+<MudGrid Class="apbs-tier-grid apbs-weight-rows">
     @for (var i = 0; i < 7; i++)
     {
         var targetTier = i + 1;
@@ -11,7 +11,7 @@
         var (_, targetMin, targetMax) = TierDefaults.Ranges[i];
         var entry = GetOrAddEntry(Entries, targetTier);
         var originalEntry = GetOrAddEntry(Original, targetTier);
-        <SettingRow Label="@($"Tier {targetTier}")" Description="@($"Bot levels {targetMin}–{targetMax}")" Nested="true"
+        <SettingRow Label="@($"Tier {targetTier}")" Description="@($"Bot levels {targetMin}–{targetMax}")"
                     HasPendingChanges="@HasPendingChange(targetTier)"
                     IsNonDefault="@(entry.Weight != defaultWeight)"
                     OnUndo="@(() => OnWeightChanged(targetTier, originalEntry.Weight, originalEntry.Weight))"
@@ -24,6 +24,7 @@
 </MudGrid>
 
 @code {
+    [Parameter] public EventCallback Changed { get; set; }
     [Parameter] public List<WeightedTierChance> Entries { get; set; } = null!;
     [Parameter] public List<WeightedTierChance> Original { get; set; } = null!;
     [Parameter] public int[] DefaultWeights { get; set; } = null!;
@@ -45,7 +46,7 @@
     private bool HasPendingChange(int targetTier) =>
         PresetStateService.PendingChanges.Contains($"{PendingKeyPrefix}T{targetTier}");
 
-    private void OnWeightChanged(int targetTier, int value, int originalValue)
+    private async Task OnWeightChanged(int targetTier, int value, int originalValue)
     {
         if (value == 0 && !Entries.Any(entry => entry.Tier != targetTier && entry.Weight > 0))
         {
@@ -54,5 +55,6 @@
         }
         Utils.UpdateView(value, originalValue, $"{PendingKeyPrefix}T{targetTier}");
         GetOrAddEntry(Entries, targetTier).Weight = value;
+        await Changed.InvokeAsync();
     }
 }

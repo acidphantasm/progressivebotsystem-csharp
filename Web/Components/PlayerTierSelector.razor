@@ -1,0 +1,33 @@
+@using ProgressiveBotSystem.Helpers
+@using ProgressiveBotSystem.Models
+@inject TierHelper TierHelper
+
+<div class="d-flex flex-column flex-sm-row align-sm-center gap-2 px-3 my-2">
+    <span id="@_labelId" class="apbs-setting-label">Player tier to edit</span>
+    <div class="apbs-preset-nav-row" role="group" aria-labelledby="@_labelId">
+        @foreach (var range in TierHelper.Tiers.Where(tier => tier.PlayerMinLevel <= LevelCount))
+        {
+            var tier = TierHelper.GetTierByLevel(range.PlayerMinLevel);
+            var levels = $"Levels {range.PlayerMinLevel}–{Math.Min(range.PlayerMaxLevel, LevelCount)}";
+            <button type="button" class="apbs-preset-nav-link" @onclick="@(() => SelectRange(range.PlayerMinLevel))"
+                    aria-pressed="@(ReferenceLevel >= range.PlayerMinLevel && ReferenceLevel <= range.PlayerMaxLevel ? "true" : "false")"
+                    aria-label="@($"Tier {tier}, {levels}")" title="@levels">Tier @tier</button>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public int ReferenceLevel { get; set; }
+    [Parameter] public EventCallback<int> ReferenceLevelChanged { get; set; }
+    [Parameter] public int LevelCount { get; set; }
+
+    private readonly string _labelId = $"apbs-player-tier-{Guid.NewGuid():N}";
+    private TierData CurrentRange => TierHelper.Tiers.First(tier => ReferenceLevel >= tier.PlayerMinLevel && ReferenceLevel <= tier.PlayerMaxLevel);
+
+    private Task SelectRange(int minimum)
+    {
+        var range = TierHelper.Tiers.First(tier => tier.PlayerMinLevel == minimum);
+        var offset = ReferenceLevel - CurrentRange.PlayerMinLevel;
+        return ReferenceLevelChanged.InvokeAsync(Math.Min(minimum + offset, Math.Min(range.PlayerMaxLevel, LevelCount)));
+    }
+}

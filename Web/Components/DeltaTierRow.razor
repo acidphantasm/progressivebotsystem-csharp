@@ -17,6 +17,7 @@
     OnDefault="OnDefaultBoth"/>
 
 @code {
+    [Parameter] public EventCallback Changed { get; set; }
     [Parameter] public int Tier { get; set; }
     [Parameter] public int PlayerMin { get; set; }
     [Parameter] public int PlayerMax { get; set; }
@@ -36,27 +37,29 @@
         get => PresetStateService.PendingChanges.Contains($"{PendingKeyPrefix}Max");
     }
 
-    private void OnMinChanged(int value)
+    private async Task OnMinChanged(int value)
     {
         Utils.UpdateView(value, Original.Min, $"{PendingKeyPrefix}Min");
         Current.Min = value;
+        await Changed.InvokeAsync();
     }
 
-    private void OnMaxChanged(int value)
+    private async Task OnMaxChanged(int value)
     {
         Utils.UpdateView(value, Original.Max, $"{PendingKeyPrefix}Max");
         Current.Max = value;
+        await Changed.InvokeAsync();
     }
 
-    private void OnUndoBoth()
+    private async Task OnUndoBoth()
     {
-        OnMinChanged(Original.Min);
-        OnMaxChanged(Original.Max);
+        await OnMinChanged(Original.Min);
+        await OnMaxChanged(Original.Max);
     }
 
-    private void OnDefaultBoth()
+    private async Task OnDefaultBoth()
     {
-        OnMinChanged(DefaultValue.Min);
-        OnMaxChanged(DefaultValue.Max);
+        await OnMinChanged(DefaultValue.Min);
+        await OnMaxChanged(DefaultValue.Max);
     }
 }
