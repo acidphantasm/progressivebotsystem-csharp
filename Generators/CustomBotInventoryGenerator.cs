@@ -68,6 +68,7 @@ public class CustomBotInventoryGenerator
         ApbsEquipmentSlots.Earpiece,
         ApbsEquipmentSlots.ArmouredRig,
     ];
+    private readonly DateHelper _dateHelper;
     private readonly ItemHelper _itemHelper;
 
     private readonly ISptLogger<CustomBotInventoryGenerator> _logger;
@@ -93,6 +94,7 @@ public class CustomBotInventoryGenerator
         WeightedRandomHelper weightedRandomHelper,
         ItemHelper itemHelper,
         WeatherHelper weatherHelper,
+        DateHelper dateHelper,
         ServerLocalisationService serverLocalisationService,
         BotEquipmentFilterService botEquipmentFilterService,
         BotEquipmentModPoolService botEquipmentModPoolService,
@@ -116,6 +118,7 @@ public class CustomBotInventoryGenerator
         _weightedRandomHelper = weightedRandomHelper;
         _itemHelper = itemHelper;
         _weatherHelper = weatherHelper;
+        _dateHelper = dateHelper;
         _serverLocalisationService = serverLocalisationService;
         _botEquipmentFilterService = botEquipmentFilterService;
         _botEquipmentModPoolService = botEquipmentModPoolService;
@@ -269,7 +272,10 @@ public class CustomBotInventoryGenerator
 
         // Keep the Christmas armour and rig together when a PMC rolls a quest loadout.
         var chestQuestData =
-            equipmentPool[ApbsEquipmentSlots.ArmorVest].ContainsKey(ItemTpl.ARMOR_6B13_M_ASSAULT_ARMOR_CHRISTMAS_EDITION)
+            _dateHelper.IsChristmasEnabled()
+            && equipmentPool[ApbsEquipmentSlots.ArmorVest].Count == 1
+            && equipmentPool[ApbsEquipmentSlots.TacticalVest].Count == 1
+            && equipmentPool[ApbsEquipmentSlots.ArmorVest].ContainsKey(ItemTpl.ARMOR_6B13_M_ASSAULT_ARMOR_CHRISTMAS_EDITION)
             && equipmentPool[ApbsEquipmentSlots.TacticalVest].ContainsKey(ItemTpl.CHESTRIG_BLACKROCK_CHEST_RIG_GRAY)
                 ? null
                 : questData;
