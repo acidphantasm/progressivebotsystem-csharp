@@ -1,4 +1,6 @@
-﻿@layout MainLayout
+﻿@using Microsoft.AspNetCore.Authorization
+@layout MainLayout
+@attribute [AllowAnonymous]
 
 <MudNavMenu Rounded="true" Margin="Margin.Dense" Class="apbs-sidebar-menu">
     <MudNavLink Href="/progressivebotsystem" Match="NavLinkMatch.All" Icon="@Icons.Material.Filled.Home">Overview</MudNavLink>

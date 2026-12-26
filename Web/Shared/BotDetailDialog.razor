@@ -1,5 +1,12 @@
 ﻿@using System.Globalization
+@using Microsoft.AspNetCore.Authorization
+@using ProgressiveBotSystem.Helpers
 @using ProgressiveBotSystem.Models
+@using ProgressiveBotSystem.Models.Enums
+@inject BotLogHelper BotLogs
+
+@attribute [AllowAnonymous]
+
 <MudDialog Class="apbs-dialog apbs-log-details" Visible="@Visible" VisibleChanged="OnDialogVisibleChanged" Options="_dialogOptions">
     <TitleContent>
         @if (Bot is not null)
